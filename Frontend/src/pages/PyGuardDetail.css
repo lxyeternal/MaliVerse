@@ -1,0 +1,111 @@
+.pyguard-detail {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.detail-header {
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.detail-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.loading-container,
+.error-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  padding: 24px;
+}
+
+.overview-card,
+.section-card,
+.risk-card,
+.summary-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+}
+
+.overview-card .ant-card-head,
+.section-card .ant-card-head,
+.risk-card .ant-card-head,
+.summary-card .ant-card-head {
+  background: #fafafa;
+  border-bottom: 2px solid #e8e8e8;
+}
+
+.package-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.tool-report pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.pyguard-detail .ant-descriptions-item-label {
+  font-weight: 600;
+  background: #fafafa;
+}
+
+.pyguard-detail .ant-collapse-header {
+  font-weight: 500;
+}
+
+.pyguard-detail .ant-collapse-header .ant-collapse-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pyguard-detail .ant-collapse-header .ant-space {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.pyguard-detail .ant-timeline-item-content {
+  margin-left: 18px;
+}
+
+.risk-card .ant-statistic {
+  text-align: center;
+}
+
+.risk-card .ant-statistic-title {
+  font-size: 12px;
+  color: #8c8c8c;
+  margin-bottom: 4px;
+}
+
+.risk-card .ant-statistic-content {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Prevent Divider text from breaking */
+.pyguard-detail .ant-divider-inner-text {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .detail-content {
+    padding: 16px;
+  }
+
+  .package-header {
+    flex-direction: column;
+  }
+
+  .risk-card .ant-statistic-content {
+    font-size: 20px;
+  }
+}
+

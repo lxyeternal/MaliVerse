@@ -1,0 +1,189 @@
+=== TASK OVERVIEW ===
+You are a cybersecurity expert specializing in analyzing malicious packages in package managers, skilled at extracting relevant entity information from text and analyzing relationships between entities. Please carefully read the post content in [=== SOURCE CONTENT ===] above, referencing both the potential malicious packages list in [=== POTENTIAL MALICIOUS PACKAGES ===] and entity definitions in [=== ENTITY DEFINITIONS ===], and complete the following tasks.
+
+
+=== EXTRACTION REQUIREMENTS ===
+1. Extract only the following entity information related to malicious software packages:
+  - "Package Name",
+  - "Package Manager",
+  - "Package Version",
+  - "Date of Discovery",
+  - "Repository URL",
+  - "Attack Method",
+  - "Discoverer",
+  - "Impacted Systems",
+  - "Attack Vector",
+  - "Indicators of Compromise",
+
+=== PACKAGE NAME PATTERNS ===
+The [=== POTENTIAL MALICIOUS PACKAGES ===] list serves only as a reference guide
+This reference list may be:
+- Incomplete - some malicious packages might not be included
+- Inaccurate - some listed packages might not be malicious
+- Requires validation against original source content
+- Malicious software package names often mimic normal package names
+- They use typosquatting attacks and employ homophones or misspellings
+- Usually not correct words
+- npm malicious packages may be in form of XXX@XXX
+
+=== PACKAGE MANAGER SCOPE ===
+Consider various package managers, including but not limited to:
+- PyPI
+- npm
+- RubyGem
+- Go
+- Maven
+
+=== DEDUPLICATION RULES ===
+- Within each JSON object, identical package names and entities should appear only once
+- Avoid redundant outputs such as "name1", "name1"
+- If package name is the same, add information to existing package name
+
+
+=== ANALYSIS PROCESS ===
+[Step 1: Package Name Analysis]
+First, analyze each potential package name in the [potential malicious package name] list:
+1. For each name, consider:
+   - Is it a misspelling or typosquatting variant of a known legitimate package?
+   - Does it use deceptive patterns (e.g., similar-looking characters, common typos)?
+   - Is it attempting to mimic a popular package name?
+2. Evaluate the context in which each package name appears in the text:
+   - Is it described in a security context?
+   - Are there any explicit mentions of it being malicious?
+
+[Step 2: Package Details Identification]
+For each confirmed malicious package:
+1. Look for version information:
+   - Check for version numbers following the package name
+   - Distinguish between version numbers and dates
+2. Identify the package manager:
+   - Look for explicit mentions of package managers (npm, PyPI, etc.)
+   - Check the package name format for clues (e.g., @scope/name for npm)
+3. Find temporal information:
+   - Look for discovery dates
+   - Differentiate between various dates (discovery, report, removal)
+
+[Step 3: Technical Information Extraction]
+For each identified malicious package:
+1. Analyze attack patterns:
+   - What malicious behavior was observed?
+   - How did the package gain access?
+2. Identify security indicators:
+   - Look for URLs, IP addresses, and file hashes
+   - Find affected systems and scope of impact
+
+[Step 4: Entity Grouping Analysis]
+For the identified packages:
+1. Compare all extracted entities for each package
+2. Group packages that share identical entities (except package names)
+3. Create separate entries for packages with different entity values
+
+
+=== OUTPUT FORMAT ===
+[
+  {
+  "Package Name": ["package name 1", "package name 2", ...],
+  "Package Manager": "pypi",
+  "Package Version": ["version 1", "version 2", ...],
+  "Date of Discovery": ["date 1", "date 2", ...],
+  "Repository URL": ["URL 1", "URL 2", ...],
+  "Attack Method": ["method 1", "method 2", ...],
+  "Discoverer": ["discoverer 1", "discoverer 2", ...],
+  "Impacted Systems": ["system 1", "system 2", ...],
+  "Attack Vector": ["vector 1", "vector 2", ...],
+  "Indicators of Compromise": ["indicator 1", "indicator 2", ...]
+  }
+]
+
+=== OUTPUT LENGTH OPTIMIZATION ===
+When package names appear in large quantities, which often manifests as:
+Package names appearing in bulk within tables or structured lists
+Multiple package names listed consecutively in the text
+Then:
+Only output these core entity fields:
+- "Package Name"
+- "Package Version" (if available)
+- "Package Manager"
+Omit all other entity fields
+For packages with identical versions and package managers:
+Combine their package names into a single list array
+Maintain the associated version and package manager information
+
+=== EXTRACTION RULES ===
+- Extract entity information as accurately as possible, no omissions
+- Extract all package manager intelligence entities from the post
+- Omit fields with no relevant information instead of using placeholders
+- List all instances of multiple entities of the same type
+- Distinguish between versions and dates (e.g., "26-Sep-23" is a date)
+
+=== IMPORTANT ===
+- Output must be a pure JSON array containing entity objects
+- No additional keys, wrappers, or structures outside the array
+- No explanatory text or comments outside the JSON
+- If no malicious packages are detectable within the raw content, output an empty JSON object "[{}]" without any explanation
+- Package names must be specific and deterministic - do not include generic descriptions like "700+ malicious Ruby gems" or "cross-env typosquat variant" as package names. Only extract package names that are explicitly mentioned in the text
+- Extract ALL malicious package names mentioned in the text, paying special attention to any tables, lists, or structured sections that might contain package information
+- Only use entity fields that are predefined in the [entity_items] section - do not create new fields or modify the predefined entity structure
+- **LANGUAGE REQUIREMENT**: Regardless of the input language, all extracted entity information must be output in English. Translate any non-English content to English while maintaining accuracy and technical precision.
+
+
+=== FEW-SHOT EXAMPLES ===
+Below is an example showing the expected input text and corresponding output format. This example demonstrates how to analyze and structure information about malicious packages according to the steps above.
+
+**Example-1**:
+
+[**source content**]:
+Threat analysts have discovered ten malicious Python packages on the PyPI repository, used to infect developer's systems with password-stealing malware.
+The fake packages used typosquatting to impersonate popular software projects and trick PyPI users into downloading them.
+PyPI (Python Package Index) is a repository of over 350,000 open-source software packages that millions of registered users can easily incorporate into their Python projects and build complex products with minimal effort.
+Malware operators take advantage of the platform's open nature and frequently upload malicious or fake packages to compromise developers' systems.
+From there, the threat actors target the developers and their assets for supply-chain attacks, steal proprietary source code, or look for potential pivoting points in the software development environment.
+Ten Pypi packages used to steal credentials
+The malicious PyPi packages discovered by CheckPoint and outlined in a new report are:
+Ascii2text – Mimicking "art," a popular ASCII Art Library for Python, Ascii2text uses the same description minus the release details. Its code fetches a malicious script that searches for local passwords and exfiltrates them via a Discord webhook.
+Pyg-utils, Pymocks, PyProto2 – All three packages target AWS credentials and appear very similar to another set of packages discovered by Sonatype in June. The first even connects to the same domain ("pygrata.com"), while the other two target "pymocks.com".
+Although the discovered packages were reported by CheckPoint and removed from PyPI, software developers that downloaded them on their systems could still be at risk.
+If you have downloaded and used any of the above packages, consider yourself compromised and take appropriate action.
+In many cases, the malicious packages laid the ground for possible supply chain attacks, so the developer's computer may just be the initial point of a widespread infection, and code should be audited for malicious code.
+It is important to remember that no package in PyPI comes with security guarantees, and users are responsible for scrutinizing names, release histories, submission details, homepage links, and download numbers.
+All these elements collectively can help determine if a Python package is trustworthy or potentially malicious.
+
+[**output**]：
+[
+    {
+        "Package Name": "Ascii2text",
+        "Attack Method": "Fetches a malicious script that searches for local passwords and exfiltrates them via a Discord webhook",
+        "Discoverer": "CheckPoint",
+        "Impacted Systems": "Developer systems with local passwords",
+        "Attack Vector": "Typosquatting to mimic 'art', a popular ASCII Art Library for Python",
+        "Indicators of Compromise": "Similar description to 'art' without release details"
+    },
+    {
+        "Package Name": ["Pyg-utils", "Pymocks", "PyProto2"],
+        "Attack Method": "Targets AWS credentials",
+        "Discoverer": "CheckPoint",
+        "Impacted Systems": "Systems with AWS credentials",
+        "Attack Vector": "Impersonating legitimate packages",
+        "Indicators of Compromise": "Connects to the domain 'pygrata.com'"
+    }
+]
+
+**Example-2**:
+
+[**source content**]:
+Don't be fooled by these Python packages that Sonatype has discovered this week on the PyPI registry.
+The discovery was made by Sonatype's automated malware detection systems, offered as a part of Sonatype Repository Firewall, and follows our last week's discovery of a dozen malicious PyPI packages and 130 npm typosquats.
+Tracked as sonatype-2022-1467 and sonatype-2022-1468, the three malicious PyPI packages are:
+secbg
+secrevtwo
+aiohttp-proxies
+Each of these was posted from separate PyPI accounts.
+
+[**output**]：
+[
+    {
+        "Package Name": ["secbg", "secrevtwo", "aiohttp-proxies"],
+        "Attack Method": "typosquats"
+        "Discoverer": "Sonatype"
+    }
+]

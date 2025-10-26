@@ -1,0 +1,121 @@
+"""
+PyGuard API Client for Monitor
+Calls PyGuard API for package detection
+"""
+
+import requests
+import time
+from typing import Tuple, Dict, Any
+from loguru import logger
+
+
+class PyGuardClient:
+    """Client to communicate with PyGuard detection API"""
+    
+    def __init__(self, api_url: str = "http://pyguard:8001"):
+        """
+        Initialize PyGuard API client
+        
+        Args:
+            api_url: Base URL of PyGuard API service
+        """
+        self.api_url = api_url.rstrip('/')
+        self.timeout = 600  # 10 minutes timeout for detection
+        
+    def check_health(self) -> bool:
+        """Check if PyGuard API is available"""
+        try:
+            response = requests.get(
+                f"{self.api_url}/health",
+                timeout=5
+            )
+            return response.status_code == 200
+        except Exception as e:
+            logger.error(f"PyGuard API health check failed: {e}")
+            return False
+    
+    def _convert_path_for_pyguard(self, path: str) -> str:
+        """
+        Convert Monitor container path to PyGuard container path
+        
+        Monitor uses: /app/monitor/packages/... (mounts host ./Packages/Monitor)
+        PyGuard uses: /app/pyguard/packages/... (mounts host ./Packages)
+        
+        So Monitor's /app/monitor/packages maps to PyGuard's /app/pyguard/packages/Monitor
+        """
+        return path.replace("/app/monitor/packages", "/app/pyguard/packages/Monitor")
+    
+    def detect_package(
+        self,
+        package_path: str,
+        compressed_path: str,
+        package_name: str,
+        version: str
+    ) -> Tuple[bool, Dict[str, Any]]:
+        """
+        Call PyGuard API to detect package
+        
+        Args:
+            package_path: Path to unzipped package directory
+            compressed_path: Path to compressed package file
+            package_name: Name of the package
+            version: Version string
+            
+        Returns:
+            Tuple of (success, results_dict)
+            results_dict contains:
+                - bandit: {flag, report, execution_time}
+                - warehouse: {flag, report, execution_time}
+                - ossgadget: {flag, report, execution_time}
+                - guarddog: {flag, report, execution_time}
+                - pyguard: {flag, report, execution_time}
+        """
+        try:
+            logger.info(f"Calling PyGuard API for {package_name} {version}")
+            
+            # Convert paths for PyGuard container
+            pyguard_package_path = self._convert_path_for_pyguard(package_path)
+            pyguard_compressed_path = self._convert_path_for_pyguard(compressed_path)
+            
+            logger.debug(f"Path conversion: {package_path} -> {pyguard_package_path}")
+            
+            request_data = {
+                "package_path": pyguard_package_path,
+                "compressed_path": pyguard_compressed_path,
+                "package_name": package_name,
+                "version": version
+            }
+            
+            start_time = time.time()
+            response = requests.post(
+                f"{self.api_url}/detect",
+                json=request_data,
+                timeout=self.timeout
+            )
+            api_time = time.time() - start_time
+            
+            if response.status_code != 200:
+                logger.error(f"PyGuard API returned status {response.status_code}: {response.text}")
+                return False, {}
+            
+            data = response.json()
+            
+            if not data.get("success", False):
+                logger.error(f"PyGuard API detection failed: {data.get('error', 'Unknown error')}")
+                return False, {}
+            
+            # Extract results
+            results = data.get("results", {})
+            logger.info(f"PyGuard API detection completed in {api_time:.2f}s")
+            
+            return True, results
+            
+        except requests.Timeout:
+            logger.error(f"PyGuard API request timeout after {self.timeout}s")
+            return False, {}
+        except Exception as e:
+            logger.error(f"PyGuard API request failed: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
+            return False, {}
+

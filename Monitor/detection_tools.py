@@ -1,0 +1,265 @@
+"""
+Detection Tools for Monitor
+Integrates with PyGuard API and handles result processing, database storage, and notifications
+"""
+
+import os
+from pathlib import Path
+from typing import Optional, Dict, Any
+from loguru import logger
+
+from database import get_db_manager
+from pyguard_client import PyGuardClient
+
+
+class DetectionTools:
+    """
+    Detection tools that call PyGuard API and process results
+    Maintains the same interface as the original CascadeTools
+    """
+    
+    def __init__(self, pyguard_api_url: str = None):
+        """
+        Initialize detection tools
+        
+        Args:
+            pyguard_api_url: URL of PyGuard API (default: http://pyguard:8001)
+        """
+        if pyguard_api_url is None:
+            pyguard_api_url = os.getenv("PYGUARD_API_URL", "http://pyguard:8001")
+        
+        self.client = PyGuardClient(pyguard_api_url)
+        self.db = get_db_manager()
+        
+        self.zip_filepath = ""
+        self.unzip_path = ""
+        self.filename = ""
+        self.version = ""
+        
+        logger.info(f"DetectionTools initialized with PyGuard API: {pyguard_api_url}")
+    
+    def detect_main(
+        self,
+        type: str,
+        filename: str,
+        version: str,
+        fullpath: str,
+        unzip_path: str,
+        package_metadata: Optional[Dict[str, Any]] = None
+    ):
+        """
+        Main detection function - calls PyGuard API and processes results
+        
+        Args:
+            type: Detection type ("release" or "update")
+            filename: Package name
+            version: Package version
+            fullpath: Path to compressed package file
+            unzip_path: Path to unzipped package directory
+            package_metadata: Package metadata from crawler
+        """
+        self.zip_filepath = fullpath
+        self.unzip_path = unzip_path
+        self.filename = filename
+        self.version = version
+        
+        logger.info(f"Starting detection for {filename} {version}")
+        logger.info(f"Compressed: {fullpath}")
+        logger.info(f"Unzipped: {unzip_path}")
+        
+        # Check PyGuard API health
+        if not self.client.check_health():
+            logger.error("PyGuard API is not available, detection failed")
+            self._save_error_results(type, package_metadata)
+            return
+        
+        # Call PyGuard API for detection
+        success, results = self.client.detect_package(
+            package_path=unzip_path,
+            compressed_path=fullpath,
+            package_name=filename,
+            version=version
+        )
+        
+        if not success:
+            logger.error("PyGuard API detection failed")
+            self._save_error_results(type, package_metadata)
+            return
+        
+        # Extract tool results (same format as original)
+        bandit_result = results.get("bandit", {}).get("flag", 3)
+        bandit_report = results.get("bandit", {}).get("report", "")
+        bandit_time = results.get("bandit", {}).get("execution_time", 0)
+        
+        warehouse_result = results.get("warehouse", {}).get("flag", 3)
+        warehouse_report = results.get("warehouse", {}).get("report", "")
+        warehouse_time = results.get("warehouse", {}).get("execution_time", 0)
+        
+        ossgadget_result = results.get("ossgadget", {}).get("flag", 3)
+        ossgadget_report = results.get("ossgadget", {}).get("report", "")
+        ossgadget_time = results.get("ossgadget", {}).get("execution_time", 0)
+        
+        guarddog_result = results.get("guarddog", {}).get("flag", 3)
+        guarddog_report = results.get("guarddog", {}).get("report", "")
+        guarddog_time = results.get("guarddog", {}).get("execution_time", 0)
+        
+        pyguard_result = results.get("pyguard", {}).get("flag", 3)
+        pyguard_report = results.get("pyguard", {}).get("report", "")
+        pyguard_time = results.get("pyguard", {}).get("execution_time", 0)
+        
+        # Build execution time metadata for each tool
+        execution_times = {
+            "bandit": bandit_time,
+            "warehouse": warehouse_time,
+            "ossgadget": ossgadget_time,
+            "guarddog": guarddog_time,
+            "pyguard": pyguard_time
+        }
+        
+        # Build detection results dict
+        detection_results = {
+            "bandit": bandit_result,
+            "warehouse": warehouse_result,
+            "ossgadget": ossgadget_result,
+            "guarddog": guarddog_result,
+            "pyguard": pyguard_result
+        }
+        
+        # Calculate statistics
+        malicious_count = sum(1 for r in detection_results.values() if r == 1)
+        benign_count = sum(1 for r in detection_results.values() if r == 0)
+        timeout_count = sum(1 for r in detection_results.values() if r == 2)
+        error_count = sum(1 for r in detection_results.values() if r == 3)
+        
+        # Determine detection_flag
+        if malicious_count > 0:
+            detection_flag = "malicious"
+        elif error_count > 0:
+            detection_flag = "error"
+        elif timeout_count > 0:
+            detection_flag = "timeout"
+        else:
+            detection_flag = "benign"
+        
+        # Calculate risk score (only for malicious packages)
+        risk_score = int((malicious_count / len(detection_results)) * 100) if malicious_count > 0 else 0
+        
+        # Get package metadata
+        meta = package_metadata or {}
+        
+        # Insert package record first to get package ID (for ALL packages, not just malicious ones)
+        package_id, doc_id = self.db.insert_package_record(
+            package_name=filename,
+            version=version,
+            package_manager="pypi",
+            download_link=meta.get("download_link"),
+            author=meta.get("author"),
+            description=meta.get("description"),
+            publish_time=meta.get("publish_time"),
+            download_time=meta.get("download_time"),
+            local_path=fullpath,
+            unzip_path=unzip_path,
+            detection_flag=detection_flag,
+            detection_results=detection_results,
+            malicious_tool_count=malicious_count,
+            benign_tool_count=benign_count,
+            timeout_tool_count=timeout_count,
+            error_tool_count=error_count,
+            total_tool_count=len(detection_results),
+            risk_score=risk_score,
+            detection_source=f"monitor_{type}",
+            execution_times=execution_times
+        )
+        
+        # Now save detection details for each tool with the same package ID
+        self.db.insert_detection_detail(
+            filename, version, "bandit", bandit_result, bandit_report,
+            id=package_id,
+            metadata={"execution_time": bandit_time}
+        )
+        self.db.insert_detection_detail(
+            filename, version, "warehouse", warehouse_result, warehouse_report,
+            id=package_id,
+            metadata={"execution_time": warehouse_time}
+        )
+        self.db.insert_detection_detail(
+            filename, version, "ossgadget", ossgadget_result, ossgadget_report,
+            id=package_id,
+            metadata={"execution_time": ossgadget_time}
+        )
+        self.db.insert_detection_detail(
+            filename, version, "guarddog", guarddog_result, guarddog_report,
+            id=package_id,
+            metadata={"execution_time": guarddog_time}
+        )
+        self.db.insert_detection_detail(
+            filename, version, "pyguard", pyguard_result, pyguard_report,
+            id=package_id,
+            metadata={"execution_time": pyguard_time}
+        )
+        
+        # Send Discord notification for malicious packages
+        if guarddog_result == 1 or pyguard_result == 1:
+            try:
+                from notification.discord_notification import send_discord_notification
+                send_discord_notification(
+                    type, self.zip_filepath, bandit_result,
+                    warehouse_result, ossgadget_result, guarddog_result,
+                    pyguard_result, guarddog_report, pyguard_report
+                )
+            except ImportError:
+                logger.warning("Discord notification module not available, skipping notification")
+            except Exception as e:
+                logger.error(f"Failed to send Discord notification: {e}")
+        
+        logger.info(f"Source: {type}, Analysis File: {self.zip_filepath}")
+        logger.info(f"Package ID: {package_id}")
+        logger.info(f"Detection Results - Bandit: {bandit_result}, Warehouse: {warehouse_result}, "
+                   f"Ossgadget: {ossgadget_result}, Guarddog: {guarddog_result}, PyGuard: {pyguard_result}")
+        logger.info(f"Detection Flag: {detection_flag}, Risk Score: {risk_score}")
+    
+    def _save_error_results(self, type: str, package_metadata: Optional[Dict[str, Any]]):
+        """Save error results when PyGuard API is unavailable"""
+        detection_results = {
+            "bandit": 3,
+            "warehouse": 3,
+            "ossgadget": 3,
+            "guarddog": 3,
+            "pyguard": 3
+        }
+        
+        execution_times = {
+            "bandit": 0,
+            "warehouse": 0,
+            "ossgadget": 0,
+            "guarddog": 0,
+            "pyguard": 0
+        }
+        
+        meta = package_metadata or {}
+        
+        package_id, doc_id = self.db.insert_package_record(
+            package_name=self.filename,
+            version=self.version,
+            package_manager="pypi",
+            download_link=meta.get("download_link"),
+            author=meta.get("author"),
+            description=meta.get("description"),
+            publish_time=meta.get("publish_time"),
+            download_time=meta.get("download_time"),
+            local_path=self.zip_filepath,
+            unzip_path=self.unzip_path,
+            detection_flag="error",
+            detection_results=detection_results,
+            malicious_tool_count=0,
+            benign_tool_count=0,
+            timeout_tool_count=0,
+            error_tool_count=5,
+            total_tool_count=5,
+            risk_score=0,
+            detection_source=f"monitor_{type}",
+            execution_times=execution_times
+        )
+        
+        logger.error(f"Saved error results for {self.filename} {self.version}, package_id={package_id}")
+

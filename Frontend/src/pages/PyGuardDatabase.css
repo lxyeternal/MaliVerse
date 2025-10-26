@@ -1,0 +1,71 @@
+.pyguard-database {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.database-header {
+  padding: 20px 0;
+}
+
+.database-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+}
+
+.search-card,
+.table-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.search-card .ant-card-body {
+  padding: 20px;
+}
+
+.table-card .ant-card-body {
+  padding: 0;
+}
+
+.pyguard-database .ant-table {
+  font-size: 14px;
+}
+
+.pyguard-database .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.pyguard-database .ant-table-tbody > tr:hover > td {
+  background: #f0f7ff;
+}
+
+.pyguard-database .ant-progress-line {
+  margin: 0;
+}
+
+.pyguard-database .ant-statistic {
+  text-align: center;
+}
+
+.pyguard-database .ant-statistic-title {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.pyguard-database .ant-statistic-content {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .database-content {
+    padding: 0 16px 24px;
+  }
+  
+  .pyguard-database .ant-statistic-content {
+    font-size: 24px;
+  }
+}
+

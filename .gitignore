@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+
+# Output and temporary files
+output/
+tmp/
+temp/
+*.tmp
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node modules (for frontend)
+node_modules/
+
+# Environment variables
+.env
+.env.local
+
+# Large package directories - keep folders but ignore contents
+Packages/IntelliRadar/npm/*
+!Packages/IntelliRadar/npm/.gitkeep
+Packages/IntelliRadar/pypi/*
+!Packages/IntelliRadar/pypi/.gitkeep
+Packages/Monitor/releasepkgs/*
+!Packages/Monitor/releasepkgs/.gitkeep
+Packages/Monitor/unzip/*
+!Packages/Monitor/unzip/.gitkeep
+Packages/Monitor/updatepkgs/*
+!Packages/Monitor/updatepkgs/.gitkeep
+Packages/PyGuard/*
+!Packages/PyGuard/.gitkeep
+

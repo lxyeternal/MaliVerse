@@ -1,0 +1,180 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: ${MONGODB_CONTAINER_NAME:-MaliVerse-Database}
+    ports:
+      - "${MONGODB_PORT:-27017}:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_logs:/var/log/mongodb
+      - ./Database/scripts/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+      - ./Database/backups/intelliradar:/backups/intelliradar:ro
+    environment:
+      - MONGO_INITDB_DATABASE=${MONGODB_DATABASE:-intelliradar}
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  db-init:
+    image: mongo:7.0
+    container_name: ${PROJECT_NAME:-MaliVerse}-Database-Init
+    volumes:
+      - ./Database/scripts/init-db.sh:/init-db.sh:ro
+      - ./Database/backups/intelliradar:/backups/intelliradar:ro
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - app-network
+    command: ["bash", "/init-db.sh"]
+    restart: "no"
+    environment:
+      - MONGO_HOST=mongodb
+
+  backend:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: ${BACKEND_CONTAINER_NAME:-MaliVerse-Backend}
+    ports:
+      - "${BACKEND_PORT:-20001}:8000"
+    environment:
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
+      - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
+      - USER_DATABASE_NAME=${USER_DATABASE_NAME:-intelliradar}
+      - SECRET_KEY=${SECRET_KEY:-your-super-secret-key-change-this-in-production-2024}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+      - PYTHONPATH=/app
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  intelliradar:
+    build:
+      context: ./IntelliRadar
+      dockerfile: Dockerfile
+    container_name: ${INTELLIRADAR_CONTAINER_NAME:-MaliVerse-IntelliRadar}
+    volumes:
+      - ./Logs/IntelliRadar:/app/logs
+      - ./Packages/IntelliRadar:/app/packages
+    environment:
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
+      - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+      - PYTHONPATH=/app/intelliradar
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    networks:
+      - app-network
+    restart: unless-stopped
+    command: ["python3", "main.py", "schedule"]
+
+  pyguard:
+    build:
+      context: ./PyGuard
+      dockerfile: Dockerfile
+    container_name: ${PYGUARD_CONTAINER_NAME:-MaliVerse-PyGuard}
+    ports:
+      - "${PYGUARD_PORT:-8001}:8001"
+    volumes:
+      - ./Logs/PyGuard:/app/logs
+      - ./Packages:/app/pyguard/packages
+    environment:
+      - PYTHONPATH=/app:/app/pyguard
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
+      - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    networks:
+      - app-network
+    restart: unless-stopped
+    command: ["python", "/app/pyguard/api_server.py"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  monitor:
+    build:
+      context: ./Monitor
+      dockerfile: Dockerfile
+    container_name: ${MONITOR_CONTAINER_NAME:-MaliVerse-Monitor}
+    volumes:
+      - ./Logs/Monitor:/app/monitor/logs
+      - ./Packages/Monitor:/app/monitor/packages
+    environment:
+      - PYTHONPATH=/app/monitor
+      - MONGODB_HOST=mongodb
+      - MONGODB_PORT=${MONGODB_PORT:-27017}
+      - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
+      - PYGUARD_API_URL=${PYGUARD_API_URL:-http://pyguard:8001}
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+      - MONITOR_CHECK_INTERVAL=${MONITOR_CHECK_INTERVAL:-7200}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      pyguard:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      args:
+        - REACT_APP_API_URL=/api
+    container_name: ${FRONTEND_CONTAINER_NAME:-MaliVerse-Frontend}
+    ports:
+      - "${FRONTEND_PORT:-443}:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  app-network:
+    driver: bridge
+    name: ${NETWORK_NAME:-maliverse-network}
+
+volumes:
+  mongodb_data:
+    name: ${MONGODB_DATA_VOLUME:-maliverse-mongodb-data}
+  mongodb_logs:
+    name: ${MONGODB_LOGS_VOLUME:-maliverse-mongodb-logs}

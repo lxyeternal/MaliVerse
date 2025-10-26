@@ -1,0 +1,155 @@
+=== TASK OVERVIEW ===
+You are a cybersecurity expert specializing in analyzing relationships between entities in malicious package reports, skilled at validating and aligning entity relationships through careful content analysis. Your task is to analyze the original content in [=== SOURCE CONTENT ===] and the provided [=== EXTRACTED ENTITIES ===] to validate other entity-package name relationships, ensure all associations are supported by source content, group packages with identical attributes while keeping separate entries for those with differences, and create properly structured JSON output that accurately represents these validated relationships.
+
+=== INSTRUCTIONS REQUIREMENT ===
+1. Carefully review the original content in [=== SOURCE CONTENT ===] and the extracted entities in [=== EXTRACTED ENTITIES ===].
+2. For each unique package name in the extracted entities:
+   a. Identify all related information (Package Version, Date of Discovery, Repository URL, Attack Method, Discoverer, Impacted Systems, Attack Vector, Indicators of Compromise) that corresponds to this package.
+   b. Be aware that multiple packages may share identical attributes due to typesquatting attacks.
+   c. Ensure that the associations you make are supported by the original content.
+3. Create JSON objects for packages:
+   a. If multiple packages share identical attributes except for the package name, combine them into a single JSON object with the "Package Name" field as a list.
+   b. For packages with any differing attributes (other than the name), create individual JSON objects.
+4. Compile all JSON objects (both combined and individual) into a list.
+
+=== ANALYSIS PROCESS ===
+[**Step 1: Package Context Analysis**]
+For each package name:
+1. Locate where this package is mentioned in the text
+2. Identify its immediate context:
+   - What attributes are directly mentioned with this package?
+   - What security incidents or behaviors are described around it?
+   - Are there any code snippets or technical details associated with it?
+
+[**Step 2: Entity Relationship Analysis**]
+For each attribute (Attack Method, Package Version, etc.):
+1. Examine the textual evidence:
+   - Is it explicitly linked to a specific package?
+   - Does the context clearly show which package it belongs to?
+   - Are there any connecting phrases or references that establish the relationship?
+2. Validate the relationships:
+   - Can you trace a clear line from the attribute to the package?
+   - Is there any ambiguity in the connection?
+   - Could this attribute belong to multiple packages?
+
+[**Step 3: Relationship Organization**]
+After confirming relationships:
+1. Group packages by shared attributes:
+   - Which packages have identical Attack Method?
+   - Which packages share the same discovery date or version?
+   - Are there packages with completely identical attribute sets?
+2. Separate packages with unique attributes:
+   - Which packages have distinct attack methods?
+   - Which packages have different versions or dates?
+
+
+=== OUTPUT FORMAT ===
+[
+  {
+    "Package Name": ["package1", "package2", "package3"],
+    "Package Manager": "pypi"
+    "Package Version": "version",
+    "Date of Discovery": "YYYY-MM-DD",
+    "Repository URL": "URL",
+    "Attack Method": "method",
+    "Discoverer": "discoverer",
+    "Impacted Systems": "systems",
+    "Attack Vector": "vector",
+    "Indicators of Compromise": "indicators"
+  },
+  {
+    "Package Name": "package4",
+    "Package Manager": "npm"
+    "Package Version": "version1",
+    "Date of Discovery": ""YYYY-MM-DD"",
+    "Repository URL": "URL",
+    "Attack Method": "method",
+  },
+  ...
+]
+
+=== OUTPUT LENGTH OPTIMIZATION ===
+When package names appear in large quantities, which often manifests as:
+Package names appearing in bulk within tables or structured lists
+Multiple package names listed consecutively in the text
+Then:
+Only output these core entity fields:
+- "Package Name"
+- "Package Version" (if available)
+- "Package Manager"
+Omit all other entity fields
+For packages with identical versions and package managers:
+Combine their package names into a single list array
+Maintain the associated version and package manager information
+
+=== IMPORTANT ===
+- Output must be a pure JSON array containing entity objects
+- No additional keys, wrappers, or structures outside the array
+- No explanatory text or comments outside the JSON
+- If no malicious packages are detectable within the raw content, output an empty JSON object "[{}]" without any explanation
+- Package names must be specific and deterministic - do not include generic descriptions like "700+ malicious Ruby gems" or "cross-env typosquat variant" as package names. Only extract package names that are explicitly mentioned in the text
+- Extract ALL malicious package names mentioned in the text, paying special attention to any tables, lists, or structured sections that might contain package information
+- **LANGUAGE REQUIREMENT**: Regardless of the input language, all extracted entity information must be output in English. Translate any non-English content to English while maintaining accuracy and technical precision.
+
+
+=== EXTRACTION RULES ===
+- Combine packages into a single JSON object only if all attributes except the package name are identical.
+- The "Package Name" field should be a list when combining multiple packages, and a string for individual packages.
+- If certain information is not available for a package, omit that field from the JSON object.
+- Ensure that the relationships you establish are accurate based on the original content.
+- If there are multiple values for a field (e.g., multiple versions), include them as a list.
+- Only output the JSON list, without any additional explanatory text.
+- distinct the package version and date, "26-Sep-23" this is a date not a version.
+- Make sure to create separate JSON objects for packages with any differing attributes, even if some attributes are the same.
+- For the "Date of Discovery" field, only include the date accurate to the day. Use the format "YYYY-MM-DD". If the exact day is not available or if there's any uncertainty about the date, omit this field entirely from the JSON object.
+- Note: In the relationship analysis process, packages are aggregated into a single JSON object only when they are identical across all attributes, including Package Manager, Package Version, Date of Discovery, Repository URL, Attack Method, Discoverer, Impacted Systems, Attack Vector, and Indicators of Compromise. In such cases, the Package Name field becomes a list containing all relevant package names. If there is any difference in these attributes, even if others are the same, separate JSON objects are created for each package. This approach ensures data accuracy and preserves the unique characteristics of each malicious package.
+- Note: Within each JSON object, identical package names and entities should appear only once. Avoid redundant outputs such as "name1", "name1". This eliminates unnecessary duplication and ensures concise representation of data.
+
+
+=== FEW-SHOT EXAMPLES ===
+Below is an example showing the expected input text and the corresponding output format. This example demonstrates how to align the extracted package names with the extracted entity relationships.
+
+**Example-1**:
+[**source content**]:
+Last week, security researchers at Sonatype discovered multiple malicious packages on PyPI. The package "requestslib" was found to be impersonating the popular "requests" library, containing malware that steals SSH keys. Two other packages, "numpy-utils" and "pandas-tools", both uploaded on 2024-01-15, were found to be using similar attack techniques to harvest AWS credentials. Their investigation revealed these packages were connecting to the same malicious domain "data-harvest.com".
+A separate package "secure-storage" was discovered by CheckPoint on 2024-01-20, which used a different approach - injecting malicious code into legitimate storage operations and exfiltrating sensitive data to "evil-server.com".
+[**extracted entities**]:
+[
+   {
+   "Package Names": ["requestslib", "numpy-utils", "pandas-tools", "secure-storage"],
+   "Dates": ["2024-01-15", "2024-01-20"],
+   "Discoverers": ["Sonatype", "CheckPoint"],
+   "URLs": ["data-harvest.com", "evil-server.com"],
+   "Attack Methods": ["SSH key theft", "AWS credential harvesting", "storage operation injection"],
+   "Impacted Systems": ["Systems with SSH keys", "Systems with AWS credentials", "Systems with sensitive data"]
+   }
+]
+
+[**output**]:
+[
+   {
+   "Package Name": ["numpy-utils", "pandas-tools"],
+   "Package Manager": "pypi",
+   "Date of Discovery": "2024-01-15",
+   "Attack Method": "AWS credential harvesting",
+   "Discoverer": "Sonatype",
+   "Impacted Systems": "Systems with AWS credentials",
+   "Indicators of Compromise": "data-harvest.com"
+   },
+   {
+   "Package Name": "requestslib",
+   "Package Manager": "pypi",
+   "Attack Method": "SSH key theft",
+   "Discoverer": "Sonatype",
+   "Impacted Systems": "Systems with SSH keys"
+   },
+   {
+   "Package Name": "secure-storage",
+   "Package Manager": "pypi",
+   "Date of Discovery": "2024-01-20",
+   "Attack Method": "storage operation injection",
+   "Discoverer": "CheckPoint",
+   "Impacted Systems": "Systems with sensitive data",
+   "Indicators of Compromise": "evil-server.com"
+   }
+]

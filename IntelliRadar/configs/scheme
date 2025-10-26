@@ -1,0 +1,56 @@
+{
+  "id": "IR-20241223-pypi-a7b3c8d2",
+  "package_name": "shlackbot",
+  "package_manager": "pypi",
+  "package_versions": ["1.0.0", "1.0.1"],
+  "repository_url": "https://pypi.org/project/shlackbot/",
+  
+  "credit": {
+    "sources": [
+      {
+        "discoverer": "ReversingLabs",
+        "data_source": "osv",
+        "discovery_date": "2021-11-26T00:00:00Z",
+        "source_link": "https://osv.dev/vulnerability/PYSEC-2021-123"
+      },
+      {
+        "discoverer": "奇安信威胁情报中心",
+        "data_source": "qianxin", 
+        "discovery_date": "2021-11-26T00:00:00Z",
+        "source_link": "https://tianwen.qianxin.com/blog/2021/11/26/Malware-packages-11-20/"
+      }
+    ],
+    "collected_at": "2024-12-23T20:54:42Z"
+  },
+  "references": [
+    {
+      "url": "https://osv.dev/vulnerability/PYSEC-2021-123",
+      "type": "osv"
+    },
+    {
+      "url": "https://tianwen.qianxin.com/blog/2021/11/26/Malware-packages-11-20/",
+      "type": "qianxin"
+    }
+  ],
+  
+  "threat_info": {
+    "attack_methods": ["信息窃取", "DNS exfiltration"],
+    "attack_vectors": ["通过DNS请求回传信息"], 
+    "targets": ["Linux", "Windows", "macOS"],
+  },
+
+  "patch_info": {
+    "fix_method": "Update to a secure version"
+  },
+  
+  "indicators_of_compromise": [
+    "http://security.hsd1.co/6ca3/",
+    "http://enjglpdgtgrbn4b.m.pipedream.net"
+  ],
+  
+  "metadata": {
+    "last_updated": "2024-12-23T20:54:42Z",
+    "data_quality_score": 0.95,
+    "confidence_level": "high"
+  }
+}

@@ -1,0 +1,105 @@
+<svg width="1400" height="1150" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font-family: Arial, sans-serif; font-size: 32px; font-weight: 600; fill: #1a1a1a; }
+      .subtitle { font-family: Arial, sans-serif; font-size: 15px; fill: #666; }
+      .layer-label { font-family: Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #888; letter-spacing: 1.5px; text-transform: uppercase; }
+      .box-title { font-family: Arial, sans-serif; font-size: 17px; font-weight: 600; fill: #fff; }
+      .box-subtitle { font-family: Arial, sans-serif; font-size: 12px; fill: #fff; opacity: 0.85; }
+      .box-text { font-family: Arial, sans-serif; font-size: 12px; fill: #fff; opacity: 0.75; }
+    </style>
+  </defs>
+  
+  <!-- 背景 -->
+  <rect width="1400" height="1150" fill="#fafbfc"/>
+  
+  <!-- Title -->
+  <text x="700" y="45" text-anchor="middle" class="title">MaliVerse Architecture</text>
+  <text x="700" y="68" text-anchor="middle" class="subtitle">Malicious Package Intelligence Platform</text>
+  
+  <!-- ========== Users ========== -->
+  <rect x="500" y="110" width="400" height="65" rx="8" fill="#667eea" stroke="#5a67d8" stroke-width="1.5"/>
+  <text x="700" y="140" text-anchor="middle" class="box-title">👤 Users</text>
+  <text x="700" y="158" text-anchor="middle" class="box-subtitle">Web Browser / API Clients</text>
+  
+  <!-- 双向箭头 - 简单线条和三角形 -->
+  <line x1="700" y1="175" x2="700" y2="215" stroke="#718096" stroke-width="2.5"/>
+  <polygon points="700,220 695,210 705,210" fill="#718096"/>
+  <polygon points="700,170 695,180 705,180" fill="#718096"/>
+  
+  <!-- ========== Frontend ========== -->
+  <rect x="500" y="220" width="400" height="80" rx="8" fill="#4299e1" stroke="#3182ce" stroke-width="1.5"/>
+  <text x="700" y="250" text-anchor="middle" class="box-title">🖥️ Frontend</text>
+  <text x="700" y="267" text-anchor="middle" class="box-subtitle">Port 443 (HTTPS)</text>
+  <text x="700" y="285" text-anchor="middle" class="box-text">React + Ant Design + Nginx</text>
+  
+  <!-- 双向箭头 -->
+  <line x1="700" y1="300" x2="700" y2="340" stroke="#718096" stroke-width="2.5"/>
+  <polygon points="700,345 695,335 705,335" fill="#718096"/>
+  <polygon points="700,295 695,305 705,305" fill="#718096"/>
+  
+  <!-- ========== Backend ========== -->
+  <rect x="450" y="345" width="500" height="90" rx="8" fill="#9f7aea" stroke="#805ad5" stroke-width="1.5"/>
+  <text x="700" y="377" text-anchor="middle" class="box-title">🔐 Backend - API Gateway</text>
+  <text x="700" y="394" text-anchor="middle" class="box-subtitle">Port 20001</text>
+  <text x="700" y="412" text-anchor="middle" class="box-text">FastAPI + JWT Authentication</text>
+  <text x="700" y="427" text-anchor="middle" class="box-text">API Routing & Data Aggregation</text>
+  
+  <!-- 双向箭头 -->
+  <line x1="700" y1="435" x2="700" y2="485" stroke="#718096" stroke-width="2.5"/>
+  <polygon points="700,490 695,480 705,480" fill="#718096"/>
+  <polygon points="700,430 695,440 705,440" fill="#718096"/>
+  
+  <!-- ========== Data Storage Layer ========== -->
+  <rect x="120" y="490" width="1160" height="180" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="150" y="510" class="layer-label">Data Storage Layer</text>
+  
+  <!-- MongoDB -->
+  <rect x="170" y="535" width="480" height="110" rx="8" fill="#ed8936" stroke="#dd6b20" stroke-width="1.5"/>
+  <text x="410" y="567" text-anchor="middle" class="box-title">💾 MongoDB</text>
+  <text x="410" y="584" text-anchor="middle" class="box-subtitle">Port 27017</text>
+  <text x="410" y="605" text-anchor="middle" class="box-text">intelliradar | pyguard | monitor</text>
+  <text x="410" y="623" text-anchor="middle" class="box-text">Threat Intelligence & Analysis Results</text>
+  
+  <!-- File Storage -->
+  <rect x="750" y="535" width="480" height="110" rx="8" fill="#ed8936" stroke="#dd6b20" stroke-width="1.5"/>
+  <text x="990" y="567" text-anchor="middle" class="box-title">📁 File Storage</text>
+  <text x="990" y="584" text-anchor="middle" class="box-subtitle">Persistent File System</text>
+  <text x="990" y="605" text-anchor="middle" class="box-text">Logs/ | Packages/</text>
+  <text x="990" y="623" text-anchor="middle" class="box-text">Service Logs & Downloaded Packages</text>
+  
+  <!-- 双向箭头 -->
+  <line x1="700" y1="670" x2="700" y2="720" stroke="#718096" stroke-width="2.5"/>
+  <polygon points="700,725 695,715 705,715" fill="#718096"/>
+  <polygon points="700,665 695,675 705,675" fill="#718096"/>
+  
+  <!-- ========== Data Collection Layer ========== -->
+  <rect x="120" y="725" width="1160" height="180" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="150" y="745" class="layer-label">Data Collection Layer</text>
+  
+  <!-- IntelliRadar -->
+  <rect x="170" y="770" width="480" height="110" rx="8" fill="#f687b3" stroke="#ed64a6" stroke-width="1.5"/>
+  <text x="410" y="802" text-anchor="middle" class="box-title">📡 IntelliRadar</text>
+  <text x="410" y="819" text-anchor="middle" class="box-subtitle">Threat Intelligence Collection</text>
+  <text x="410" y="840" text-anchor="middle" class="box-text">Crawl Sources | Download Packages</text>
+  <text x="410" y="858" text-anchor="middle" class="box-text">LLM Analysis | Every 12 Hours</text>
+  
+  <!-- Monitor -->
+  <rect x="750" y="770" width="480" height="110" rx="8" fill="#f687b3" stroke="#ed64a6" stroke-width="1.5"/>
+  <text x="990" y="802" text-anchor="middle" class="box-title">👁️ Monitor</text>
+  <text x="990" y="819" text-anchor="middle" class="box-subtitle">Real-time Package Monitoring</text>
+  <text x="990" y="840" text-anchor="middle" class="box-text">RSS Feeds | New Package Detection</text>
+  <text x="990" y="858" text-anchor="middle" class="box-text">Continuous Scan | Every 2 Hours</text>
+  
+  <!-- 双向箭头 -->
+  <line x1="700" y1="905" x2="700" y2="960" stroke="#718096" stroke-width="2.5"/>
+  <polygon points="700,965 695,955 705,955" fill="#718096"/>
+  <polygon points="700,900 695,910 705,910" fill="#718096"/>
+  
+  <!-- ========== PyGuard Service ========== -->
+  <rect x="400" y="965" width="600" height="105" rx="8" fill="#48bb78" stroke="#38a169" stroke-width="1.5"/>
+  <text x="700" y="1000" text-anchor="middle" class="box-title">🛡️ PyGuard Service</text>
+  <text x="700" y="1017" text-anchor="middle" class="box-subtitle">Port 8001 (Internal API)</text>
+  <text x="700" y="1038" text-anchor="middle" class="box-text">Python Package Security Analysis</text>
+  <text x="700" y="1056" text-anchor="middle" class="box-text">Malicious Detection | RAG | Static Analysis | FAISS</text>
+</svg>
