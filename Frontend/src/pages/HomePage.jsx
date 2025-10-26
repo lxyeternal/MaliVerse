@@ -19,7 +19,8 @@ import {
   SecurityScanOutlined,
   RocketOutlined,
   CodeOutlined,
-  FileTextOutlined
+  FileTextOutlined,
+  CheckCircleOutlined
 } from '@ant-design/icons'
 import { getStatistics, getLatestThreats } from '../services/api'
 import ThreatTrendsChart from '../components/ThreatTrendsChart'
@@ -237,120 +238,6 @@ const HomePage = () => {
         </Row>
       </div>
 
-      {/* Threat Trends Chart */}
-      <div className="trends-section">
-        <ThreatTrendsChart />
-      </div>
-
-      <div className="detailed-stats-section">
-        <Row gutter={[16, 16]} className="detail-row">
-          {/* Confidence Distribution */}
-          <Col xs={24} lg={8} className="detail-col">
-            <Card 
-              title={<><SafetyCertificateOutlined /> Confidence Distribution</>} 
-              className="detail-card"
-              loading={loading}
-            >
-              <div className="detail-card-body confidence-card">
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                    <Text strong style={{ color: '#52c41a' }}>High Confidence</Text>
-                    <Text>{getHighConfidenceCount()}</Text>
-                  </div>
-                  <Progress 
-                    percent={Math.round((getHighConfidenceCount() / statistics.total_threats) * 100)} 
-                    strokeColor="#52c41a"
-                    showInfo={false}
-                  />
-                </div>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                    <Text strong style={{ color: '#faad14' }}>Medium Confidence</Text>
-                    <Text>{getMediumConfidenceCount()}</Text>
-                  </div>
-                  <Progress 
-                    percent={Math.round((getMediumConfidenceCount() / statistics.total_threats) * 100)} 
-                    strokeColor="#faad14"
-                    showInfo={false}
-                  />
-                </div>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                    <Text strong style={{ color: '#ff4d4f' }}>Low Confidence</Text>
-                    <Text>{getLowConfidenceCount()}</Text>
-                  </div>
-                  <Progress 
-                    percent={Math.round((getLowConfidenceCount() / statistics.total_threats) * 100)} 
-                    strokeColor="#ff4d4f"
-                    showInfo={false}
-                  />
-                </div>
-              </div>
-            </Card>
-          </Col>
-
-          {/* Top Package Managers */}
-          <Col xs={24} lg={8} className="detail-col">
-            <Card 
-              title={<><DatabaseOutlined /> Top Package Managers</>} 
-              className="detail-card"
-              loading={loading}
-            >
-              <div className="detail-card-body">
-                <List
-                  size="small"
-                  dataSource={getTopPackageManagers()}
-                  className="detail-card-list"
-                  renderItem={(item) => (
-                    <List.Item>
-                      <div className="detail-list-row">
-                        <Space>
-                          <Tag color="blue">{item.name?.toUpperCase() || 'UNKNOWN'}</Tag>
-                        </Space>
-                        <Space>
-                          <Text strong>{item.count}</Text>
-                          <Text type="secondary">({item.percentage}%)</Text>
-                        </Space>
-                      </div>
-                    </List.Item>
-                  )}
-                />
-              </div>
-            </Card>
-          </Col>
-
-          {/* Top Data Sources */}
-          <Col xs={24} lg={8} className="detail-col">
-            <Card 
-              title={<><GlobalOutlined /> Top Data Sources</>} 
-              className="detail-card"
-              loading={loading}
-            >
-              <div className="detail-card-body">
-                <List
-                  size="small"
-                  dataSource={getTopDataSources()}
-                  className="detail-card-list"
-                  renderItem={(item) => (
-                    <List.Item>
-                      <div className="detail-list-row">
-                        <Space>
-                          <Tag color="green">{item.name?.toUpperCase() || 'UNKNOWN'}</Tag>
-                        </Space>
-                        <Space>
-                          <Text strong>{item.count}</Text>
-                          <Text type="secondary">({item.percentage}%)</Text>
-                        </Space>
-                      </div>
-                    </List.Item>
-                  )}
-                />
-              </div>
-            </Card>
-          </Col>
-        </Row>
-      </div>
-
       {/* Latest Malicious Packages */}
       <div className="latest-packages-section">
         <Card 
@@ -474,45 +361,310 @@ const HomePage = () => {
         </Card>
       </div>
 
-      <div className="features-section">
-        <Row gutter={[32, 32]} justify="center" className="features-row">
-          <Col xs={24} sm={12} lg={7} className="features-col">
-            <Card className="feature-card" hoverable>
-              <div className="feature-icon">
+      {/* Threat Trends Chart */}
+      <div className="trends-section">
+        <ThreatTrendsChart />
+      </div>
+
+      <div className="detailed-stats-section">
+        <Row gutter={[16, 16]} className="detail-row">
+          {/* Confidence Distribution */}
+          <Col xs={24} lg={8} className="detail-col">
+            <Card 
+              title={<><SafetyCertificateOutlined /> Confidence Distribution</>} 
+              className="detail-card"
+              loading={loading}
+            >
+              <div className="detail-card-body confidence-card">
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <Text strong style={{ color: '#52c41a' }}>High Confidence</Text>
+                    <Text>{getHighConfidenceCount()}</Text>
+                  </div>
+                  <Progress 
+                    percent={Math.round((getHighConfidenceCount() / statistics.total_threats) * 100)} 
+                    strokeColor="#52c41a"
+                    showInfo={false}
+                  />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <Text strong style={{ color: '#faad14' }}>Medium Confidence</Text>
+                    <Text>{getMediumConfidenceCount()}</Text>
+                  </div>
+                  <Progress 
+                    percent={Math.round((getMediumConfidenceCount() / statistics.total_threats) * 100)} 
+                    strokeColor="#faad14"
+                    showInfo={false}
+                  />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <Text strong style={{ color: '#ff4d4f' }}>Low Confidence</Text>
+                    <Text>{getLowConfidenceCount()}</Text>
+                  </div>
+                  <Progress 
+                    percent={Math.round((getLowConfidenceCount() / statistics.total_threats) * 100)} 
+                    strokeColor="#ff4d4f"
+                    showInfo={false}
+                  />
+                </div>
+              </div>
+            </Card>
+          </Col>
+
+          {/* Top Package Managers */}
+          <Col xs={24} lg={8} className="detail-col">
+            <Card 
+              title={<><DatabaseOutlined /> Top Package Managers</>} 
+              className="detail-card"
+              loading={loading}
+            >
+              <div className="detail-card-body">
+                <List
+                  size="small"
+                  dataSource={getTopPackageManagers()}
+                  className="detail-card-list"
+                  renderItem={(item) => (
+                    <List.Item>
+                      <div className="detail-list-row">
+                        <Space>
+                          <Tag color="blue">{item.name?.toUpperCase() || 'UNKNOWN'}</Tag>
+                        </Space>
+                        <Space>
+                          <Text strong>{item.count}</Text>
+                          <Text type="secondary">({item.percentage}%)</Text>
+                        </Space>
+                      </div>
+                    </List.Item>
+                  )}
+                />
+              </div>
+            </Card>
+          </Col>
+
+          {/* Top Data Sources */}
+          <Col xs={24} lg={8} className="detail-col">
+            <Card 
+              title={<><GlobalOutlined /> Top Data Sources</>} 
+              className="detail-card"
+              loading={loading}
+            >
+              <div className="detail-card-body">
+                <List
+                  size="small"
+                  dataSource={getTopDataSources()}
+                  className="detail-card-list"
+                  renderItem={(item) => (
+                    <List.Item>
+                      <div className="detail-list-row">
+                        <Space>
+                          <Tag color="green">{item.name?.toUpperCase() || 'UNKNOWN'}</Tag>
+                        </Space>
+                        <Space>
+                          <Text strong>{item.count}</Text>
+                          <Text type="secondary">({item.percentage}%)</Text>
+                        </Space>
+                      </div>
+                    </List.Item>
+                  )}
+                />
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      </div>
+
+      {/* Core Platforms Section */}
+      <div className="platforms-section">
+        <div className="section-header">
+          <Title level={2} className="section-title">
+            Core Platforms
+          </Title>
+          <Paragraph className="section-description">
+            Comprehensive threat intelligence ecosystem powered by automated detection and real-time intelligence gathering
+          </Paragraph>
+        </div>
+        
+        <Row gutter={[32, 32]} justify="center" className="platforms-row">
+          {/* IntelliRadar Platform */}
+          <Col xs={24} lg={8} className="platform-col">
+            <Card className="platform-card intelliradar-card" hoverable>
+              <div className="platform-badge">
+                <Tag color="#722ed1">🚀 AI-Powered</Tag>
+              </div>
+              <div className="platform-icon intelliradar-icon">
+                <BarChartOutlined />
+              </div>
+              <div className="platform-card-body">
+                <Title level={3}>IntelliRadar</Title>
+                <Text className="platform-subtitle">LLM-Based Intelligence Platform</Text>
+                <Paragraph className="platform-description">
+                  Revolutionize threat detection with AI-powered intelligence gathering from 24+ sources (Twitter, blogs, forums). 
+                  Extract and verify malicious packages in real-time, reducing intelligence lag from weeks to hours.
+                </Paragraph>
+                <div className="platform-features">
+                  <div className="platform-feature-item">
+                    <ThunderboltOutlined /> <Text>Real-time Intelligence</Text>
+                  </div>
+                  <div className="platform-feature-item">
+                    <GlobalOutlined /> <Text>24+ Information Sources</Text>
+                  </div>
+                  <div className="platform-feature-item">
+                    <SafetyCertificateOutlined /> <Text>Multi-source Validation</Text>
+                  </div>
+                </div>
+                <Link to="/database">
+                  <Button type="primary" size="large" block icon={<ArrowRightOutlined />} className="platform-button">
+                    Explore IntelliRadar
+                  </Button>
+                </Link>
+              </div>
+            </Card>
+          </Col>
+
+          {/* Monitor Platform */}
+          <Col xs={24} lg={8} className="platform-col">
+            <Card className="platform-card monitor-card" hoverable>
+              <div className="platform-badge">
+                <Tag color="#13c2c2">⚡ Active Detection</Tag>
+              </div>
+              <div className="platform-icon monitor-icon">
+                <SecurityScanOutlined />
+              </div>
+              <div className="platform-card-body">
+                <Title level={3}>Monitor</Title>
+                <Text className="platform-subtitle">Automated Detection Pipeline</Text>
+                <Paragraph className="platform-description">
+                  Continuous monitoring of newly published PyPI packages using PyGuard and advanced detection methods. 
+                  Automated analysis pipeline ensures comprehensive coverage of emerging threats.
+                </Paragraph>
+                <div className="platform-features">
+                  <div className="platform-feature-item">
+                    <EyeOutlined /> <Text>Continuous Monitoring</Text>
+                  </div>
+                  <div className="platform-feature-item">
+                    <BugOutlined /> <Text>PyGuard Integration</Text>
+                  </div>
+                  <div className="platform-feature-item">
+                    <RocketOutlined /> <Text>Automated Pipeline</Text>
+                  </div>
+                </div>
+                <Link to="/pyguard">
+                  <Button type="primary" size="large" block icon={<ArrowRightOutlined />} className="platform-button">
+                    View Pipeline Status
+                  </Button>
+                </Link>
+              </div>
+            </Card>
+          </Col>
+
+          {/* Pipeline Task */}
+          <Col xs={24} lg={8} className="platform-col">
+            <Card className="platform-card database-card" hoverable>
+              <div className="platform-badge">
+                <Tag color="#1890ff">🔄 Pipeline Tasks</Tag>
+              </div>
+              <div className="platform-icon database-icon">
                 <DatabaseOutlined />
               </div>
-              <div className="feature-card-body">
-                <Title level={3}>Comprehensive Database</Title>
-                <Paragraph>
-                  Access in-depth intelligence for malicious packages across PyPI, npm, Maven, NuGet and more, with rich metadata and full history.
+              <div className="platform-card-body">
+                <Title level={3}>Pipeline Task</Title>
+                <Text className="platform-subtitle">Automated Task Management</Text>
+                <Paragraph className="platform-description">
+                  Monitor and manage automated detection pipeline tasks in real-time. 
+                  Track task execution, review results, and manage the detection workflow.
                 </Paragraph>
+                <div className="platform-features">
+                  <div className="platform-feature-item">
+                    <ClockCircleOutlined /> <Text>Real-time Monitoring</Text>
+                  </div>
+                  <div className="platform-feature-item">
+                    <RocketOutlined /> <Text>Task Management</Text>
+                  </div>
+                  <div className="platform-feature-item">
+                    <CheckCircleOutlined /> <Text>Status Tracking</Text>
+                  </div>
+                </div>
+                <Link to="/pipeline-monitor">
+                  <Button type="primary" size="large" block icon={<ArrowRightOutlined />} className="platform-button">
+                    View Pipeline Tasks
+                  </Button>
+                </Link>
               </div>
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={7} className="features-col">
-            <Card className="feature-card" hoverable>
-              <div className="feature-icon">
-                <SafetyOutlined />
+        </Row>
+      </div>
+
+      {/* Value Proposition Section */}
+      <div className="value-section">
+        <Row gutter={[48, 48]} align="middle" className="value-row">
+          <Col xs={24} lg={12} className="value-text-col">
+            <div className="value-content">
+              <Tag color="red" className="value-tag">
+                <FireOutlined /> Critical Challenge
+              </Tag>
+              <Title level={2} className="value-title">
+                Closing the Intelligence Gap
+              </Title>
+              <Paragraph className="value-description">
+                Traditional security databases suffer from <Text strong style={{color: '#ff4d4f'}}>weeks to months</Text> of delay 
+                between threat discovery and database inclusion. During this gap, malicious packages can be downloaded 
+                <Text strong style={{color: '#ff4d4f'}}> thousands of times</Text>.
+              </Paragraph>
+              <Paragraph className="value-description">
+                <Text strong style={{color: '#52c41a'}}>MaliVerse IntelliRadar</Text> bridges this gap by automatically 
+                monitoring 24+ unstructured intelligence sources (Twitter, blogs, forums) and using LLM-powered analysis 
+                to extract and verify threats in real-time.
+              </Paragraph>
+              <div className="value-stats">
+                <div className="value-stat-item">
+                  <Title level={3} style={{color: '#ff4d4f', marginBottom: 0}}>72.4%</Title>
+                  <Text type="secondary">Malicious packages remain in mirrors after removal</Text>
+                </div>
+                <div className="value-stat-item">
+                  <Title level={3} style={{color: '#1890ff', marginBottom: 0}}>24+</Title>
+                  <Text type="secondary">Intelligence sources monitored</Text>
+                </div>
+                <div className="value-stat-item">
+                  <Title level={3} style={{color: '#52c41a', marginBottom: 0}}>Real-time</Title>
+                  <Text type="secondary">Intelligence extraction with LLM</Text>
+                </div>
               </div>
-              <div className="feature-card-body">
-                <Title level={3}>Real-time Intelligence</Title>
-                <Paragraph>
-                  Stay on top of emerging threats with automated collection, unified monitoring, and actionable oversight of the pipeline.
-                </Paragraph>
-              </div>
-            </Card>
+            </div>
           </Col>
-          <Col xs={24} sm={12} lg={7} className="features-col">
-            <Card className="feature-card" hoverable>
-              <div className="feature-icon">
-                <WarningOutlined />
-              </div>
-              <div className="feature-card-body">
-                <Title level={3}>Advanced Filtering</Title>
-                <Paragraph>
-                  Slice intelligence by package manager, confidence level, date range, data source and more to pinpoint exactly what you need.
-                </Paragraph>
-              </div>
+          <Col xs={24} lg={12} className="value-visual-col">
+            <Card className="timeline-card">
+              <Title level={4} style={{marginBottom: 24, textAlign: 'center'}}>
+                Traditional vs. IntelliRadar Response Time
+              </Title>
+              <Timeline mode="left" className="value-timeline">
+                <Timeline.Item color="red" label="Day 0">
+                  <Text strong>Malicious Package Published</Text>
+                  <br />
+                  <Text type="secondary">Attacker uploads malware to registry</Text>
+                </Timeline.Item>
+                <Timeline.Item color="orange" label="Day 1-7">
+                  <Text strong>First Discovery & Disclosure</Text>
+                  <br />
+                  <Text type="secondary">Researchers post on Twitter/blogs</Text>
+                  <br />
+                  <Tag color="green" style={{marginTop: 8}}>✓ IntelliRadar detects here</Tag>
+                </Timeline.Item>
+                <Timeline.Item color="blue" label="Day 7-30">
+                  <Text strong>Security Reports Published</Text>
+                  <br />
+                  <Text type="secondary">Companies release formal analysis</Text>
+                </Timeline.Item>
+                <Timeline.Item color="gray" label="Day 30-60">
+                  <Text strong>Database Inclusion</Text>
+                  <br />
+                  <Text type="secondary">Traditional databases finally updated</Text>
+                  <br />
+                  <Tag color="red" style={{marginTop: 8}}>⚠ Weeks of exposure</Tag>
+                </Timeline.Item>
+              </Timeline>
             </Card>
           </Col>
         </Row>
