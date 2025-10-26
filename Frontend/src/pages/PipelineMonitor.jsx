@@ -15,7 +15,8 @@ import {
   Empty,
   Modal,
   Descriptions,
-  Steps
+  Steps,
+  Tabs
 } from 'antd'
 import {
   PlayCircleOutlined,
@@ -32,17 +33,25 @@ import {
   BarChartOutlined,
   LineChartOutlined,
   DeploymentUnitOutlined,
-  FileTextOutlined
+  FileTextOutlined,
+  SafetyOutlined,
+  RadarChartOutlined,
+  ShieldOutlined
 } from '@ant-design/icons'
 import {
   getTaskDashboardSummary,
   getLatestPipelineTasks,
   getRunningPipelineTasks,
-  getPipelineTaskDetail
+  getPipelineTaskDetail,
+  getMonitorDashboardSummary,
+  getLatestMonitorTasks,
+  getRunningMonitorTasks,
+  getMonitorTaskDetail
 } from '../services/api'
 import './PipelineMonitor.css'
 
 const { Title, Text } = Typography
+const { TabPane } = Tabs
 
 const stageStatusBadge = {
   wait: { color: 'default', text: 'Pending' },
@@ -55,16 +64,27 @@ const formatNumber = (value) =>
   new Intl.NumberFormat('en-US').format(Number.isFinite(value) ? value : 0)
 
 const PipelineMonitor = () => {
-  const [dashboardData, setDashboardData] = useState(null)
-  const [latestTasks, setLatestTasks] = useState([])
-  const [runningTasks, setRunningTasks] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [activeTab, setActiveTab] = useState('intelliradar')
+  
+  // IntelliRadar state
+  const [intelliradarDashboard, setIntelliradarDashboard] = useState(null)
+  const [intelliradarLatestTasks, setIntelliradarLatestTasks] = useState([])
+  const [intelliradarRunningTasks, setIntelliradarRunningTasks] = useState([])
+  const [intelliradarLoading, setIntelliradarLoading] = useState(true)
+  
+  // PyGuard Monitor state
+  const [monitorDashboard, setMonitorDashboard] = useState(null)
+  const [monitorLatestTasks, setMonitorLatestTasks] = useState([])
+  const [monitorRunningTasks, setMonitorRunningTasks] = useState([])
+  const [monitorLoading, setMonitorLoading] = useState(true)
+  
+  // Common state
   const [detailModalVisible, setDetailModalVisible] = useState(false)
   const [selectedTask, setSelectedTask] = useState(null)
   const [activeStage, setActiveStage] = useState(0)
   const [stagePinned, setStagePinned] = useState(false)
 
-  const pipelineStages = useMemo(
+  const intelliradarStages = useMemo(
     () => [
       {
         key: 'crawl',
@@ -98,202 +118,151 @@ const PipelineMonitor = () => {
     []
   )
 
+  const monitorStages = useMemo(
+    () => [
+      {
+        key: 'rss',
+        title: 'RSS Feed Collection',
+        description:
+          'Monitor PyPI RSS feed for new package releases',
+        icon: <RadarChartOutlined />
+      },
+      {
+        key: 'detection',
+        title: 'Package Detection',
+        description:
+          'Run multi-tool cascade detection on each package',
+        icon: <SafetyOutlined />
+      },
+      {
+        key: 'analysis',
+        title: 'Result Analysis',
+        description:
+          'Aggregate results from all detection tools',
+        icon: <BarChartOutlined />
+      },
+      {
+        key: 'storage',
+        title: 'Storage & Alert',
+        description:
+          'Store results and send alerts for malicious packages',
+        icon: <DatabaseOutlined />
+      }
+    ],
+    []
+  )
+
   useEffect(() => {
-    fetchDashboardData()
-    fetchLatestTasks()
-    fetchRunningTasks()
+    fetchIntelliradarData()
+    fetchMonitorData()
   }, [])
 
   useEffect(() => {
     const interval = setInterval(() => {
-      fetchRunningTasks()
+      if (activeTab === 'intelliradar') {
+        fetchIntelliradarRunningTasks()
+      } else {
+        fetchMonitorRunningTasks()
+      }
     }, 5000)
 
     return () => clearInterval(interval)
-  }, [])
+  }, [activeTab])
 
   useEffect(() => {
-    if (runningTasks.length > 0) {
-      fetchDashboardData()
-      fetchLatestTasks()
+    if (activeTab === 'intelliradar' && intelliradarRunningTasks.length > 0) {
+      fetchIntelliradarDashboard()
+      fetchIntelliradarLatestTasks()
+    } else if (activeTab === 'monitor' && monitorRunningTasks.length > 0) {
+      fetchMonitorDashboard()
+      fetchMonitorLatestTasks()
     }
-  }, [runningTasks.length])
+  }, [intelliradarRunningTasks.length, monitorRunningTasks.length, activeTab])
 
-  const referenceTask = useMemo(
-    () => runningTasks[0] || latestTasks[0] || null,
-    [runningTasks, latestTasks]
-  )
+  // IntelliRadar data fetching
+  const fetchIntelliradarData = async () => {
+    await fetchIntelliradarDashboard()
+    await fetchIntelliradarLatestTasks()
+    await fetchIntelliradarRunningTasks()
+    setIntelliradarLoading(false)
+  }
 
-  const stageStatusMap = useMemo(() => {
-    const base = { crawl: 'wait', analysis: 'wait', merge: 'wait', publish: 'wait' }
-    const task = referenceTask
-    if (!task) {
-      return base
-    }
-
-    const status = { ...base }
-
-    if (task.status === 'failed') {
-      status.crawl = task.source_results?.length ? 'finish' : 'error'
-      status.analysis = 'error'
-      status.merge = 'error'
-      status.publish = 'error'
-      return status
-    }
-
-    const sourceResults = task.source_results || []
-
-    if (task.status === 'running') {
-      status.crawl = 'process'
-    }
-
-    if (sourceResults.length > 0) {
-      status.crawl = 'finish'
-      status.analysis = task.status === 'running' ? 'process' : 'finish'
-    }
-
-    if (task.merger_result) {
-      status.analysis = 'finish'
-      status.merge =
-        task.merger_result.status === 'failed'
-          ? 'error'
-          : task.merger_result.status === 'success'
-          ? 'finish'
-          : 'process'
-    } else if (task.status === 'running' && sourceResults.length > 0) {
-      status.merge = 'process'
-    }
-
-    if (task.status === 'completed') {
-      status.merge = status.merge === 'error' ? 'error' : 'finish'
-      status.publish = 'finish'
-    } else if (
-      task.status === 'running' &&
-      (status.merge === 'finish' || task.merger_result)
-    ) {
-      status.publish = 'process'
-    }
-
-    return status
-  }, [referenceTask])
-
-  const currentStageIndex = useMemo(() => {
-    const processIdx = pipelineStages.findIndex(
-      (stage) => stageStatusMap[stage.key] === 'process'
-    )
-    if (processIdx >= 0) return processIdx
-
-    const errorIdx = pipelineStages.findIndex(
-      (stage) => stageStatusMap[stage.key] === 'error'
-    )
-    if (errorIdx >= 0) return errorIdx
-
-    let lastFinished = -1
-    pipelineStages.forEach((stage, idx) => {
-      if (stageStatusMap[stage.key] === 'finish') {
-        lastFinished = idx
-      }
-    })
-    if (lastFinished >= 0) {
-      return Math.min(lastFinished + 1, pipelineStages.length - 1)
-    }
-    return 0
-  }, [pipelineStages, stageStatusMap])
-
-  useEffect(() => {
-    if (!stagePinned && activeStage !== currentStageIndex) {
-      setActiveStage(currentStageIndex)
-    }
-  }, [currentStageIndex, stagePinned]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const aggregatedSourceStats = useMemo(() => {
-    const sourceResults = referenceTask?.source_results || []
-    return sourceResults.reduce(
-      (acc, item) => {
-        acc.links += item.links_discovered || 0
-        acc.content += item.content_saved || 0
-        acc.failed += item.links_failed || 0
-        return acc
-      },
-      { links: 0, content: 0, failed: 0 }
-    )
-  }, [referenceTask])
-
-  const flowMetrics = useMemo(() => {
-    const totalSources = referenceTask?.total_sources || 0
-    const successSources = referenceTask?.success_sources || 0
-    const successRate = totalSources
-      ? Math.round((successSources / totalSources) * 100)
-      : 0
-
-    return [
-      {
-        key: 'sources',
-        label: 'Sources processed',
-        value: `${successSources}/${totalSources}`,
-        hint: 'Completed / Total',
-        progress: successRate,
-        icon: <BugOutlined />
-      },
-      {
-        key: 'links',
-        label: 'Links discovered',
-        value: formatNumber(aggregatedSourceStats.links),
-        hint: 'Aggregated across crawlers',
-        icon: <LineChartOutlined />
-      },
-      {
-        key: 'content',
-        label: 'Content saved',
-        value: formatNumber(aggregatedSourceStats.content),
-        hint: 'Articles ready for analysis',
-        icon: <FileTextOutlined />
-      },
-      {
-        key: 'intelligence',
-        label: 'Merged intelligence',
-        value: formatNumber(referenceTask?.merger_result?.merged_count ?? 0),
-        hint: referenceTask?.merger_result
-          ? 'Latest merge output'
-          : 'Waiting for merge stage',
-        icon: <DatabaseOutlined />
-      }
-    ]
-  }, [referenceTask, aggregatedSourceStats])
-
-  const fetchDashboardData = async () => {
+  const fetchIntelliradarDashboard = async () => {
     try {
       const response = await getTaskDashboardSummary()
-      setDashboardData(response.data)
+      setIntelliradarDashboard(response.data)
     } catch (error) {
-      console.error('Failed to fetch dashboard data:', error)
-    } finally {
-      setLoading(false)
+      console.error('Failed to fetch IntelliRadar dashboard:', error)
     }
   }
 
-  const fetchLatestTasks = async () => {
+  const fetchIntelliradarLatestTasks = async () => {
     try {
       const response = await getLatestPipelineTasks(10)
-      setLatestTasks(response.data)
+      setIntelliradarLatestTasks(response.data)
     } catch (error) {
-      console.error('Failed to fetch latest tasks:', error)
+      console.error('Failed to fetch IntelliRadar tasks:', error)
     }
   }
 
-  const fetchRunningTasks = async () => {
+  const fetchIntelliradarRunningTasks = async () => {
     try {
       const response = await getRunningPipelineTasks()
-      setRunningTasks(response.data)
+      setIntelliradarRunningTasks(response.data)
     } catch (error) {
-      console.error('Failed to fetch running tasks:', error)
+      console.error('Failed to fetch IntelliRadar running tasks:', error)
     }
   }
 
-  const showTaskDetail = async (taskId) => {
+  // PyGuard Monitor data fetching
+  const fetchMonitorData = async () => {
+    await fetchMonitorDashboard()
+    await fetchMonitorLatestTasks()
+    await fetchMonitorRunningTasks()
+    setMonitorLoading(false)
+  }
+
+  const fetchMonitorDashboard = async () => {
+    try {
+      const response = await getMonitorDashboardSummary()
+      setMonitorDashboard(response.data)
+    } catch (error) {
+      console.error('Failed to fetch Monitor dashboard:', error)
+    }
+  }
+
+  const fetchMonitorLatestTasks = async () => {
+    try {
+      const response = await getLatestMonitorTasks(10)
+      setMonitorLatestTasks(response.data)
+    } catch (error) {
+      console.error('Failed to fetch Monitor tasks:', error)
+    }
+  }
+
+  const fetchMonitorRunningTasks = async () => {
+    try {
+      const response = await getRunningMonitorTasks()
+      setMonitorRunningTasks(response.data)
+    } catch (error) {
+      console.error('Failed to fetch Monitor running tasks:', error)
+    }
+  }
+
+  const showIntelliradarTaskDetail = async (taskId) => {
     try {
       const response = await getPipelineTaskDetail(taskId)
-      setSelectedTask(response.data)
+      setSelectedTask({ ...response.data, type: 'intelliradar' })
+      setDetailModalVisible(true)
+    } catch (error) {
+      console.error('Failed to fetch task detail:', error)
+    }
+  }
+
+  const showMonitorTaskDetail = async (taskId) => {
+    try {
+      const response = await getMonitorTaskDetail(taskId)
+      setSelectedTask({ ...response.data, type: 'monitor' })
       setDetailModalVisible(true)
     } catch (error) {
       console.error('Failed to fetch task detail:', error)
@@ -303,8 +272,11 @@ const PipelineMonitor = () => {
   const getStatusTag = (status) => {
     const config = {
       completed: { color: 'success', icon: <CheckCircleOutlined />, text: 'COMPLETED' },
+      success: { color: 'success', icon: <CheckCircleOutlined />, text: 'COMPLETED' },
       running: { color: 'processing', icon: <PlayCircleOutlined />, text: 'RUNNING' },
-      failed: { color: 'error', icon: <CloseCircleOutlined />, text: 'FAILED' }
+      started: { color: 'processing', icon: <PlayCircleOutlined />, text: 'RUNNING' },
+      failed: { color: 'error', icon: <CloseCircleOutlined />, text: 'FAILED' },
+      error: { color: 'error', icon: <CloseCircleOutlined />, text: 'FAILED' }
     }
     const conf =
       config[status] || { color: 'default', icon: null, text: status?.toUpperCase() }
@@ -345,255 +317,179 @@ const PipelineMonitor = () => {
     })
   }
 
-  const activeStageKey = pipelineStages[activeStage]?.key
-  const activeStageStatus = activeStageKey ? stageStatusMap[activeStageKey] : 'wait'
-  const stageStatusMeta = stageStatusBadge[activeStageStatus] || stageStatusBadge.wait
-
-  const renderStageDetail = () => {
-    const stage = pipelineStages[activeStage]
-    if (!stage) {
+  // Render functions - IntelliRadar
+  const renderIntelliradarDashboard = () => {
+    if (intelliradarLoading) {
       return (
-        <Empty
-          className="stage-empty"
-          description="Select a stage to explore its execution history"
-        />
+        <div className="pipeline-monitor-loading">
+          <Spin size="large" />
+          <Text style={{ marginTop: 16, color: 'white' }}>Loading IntelliRadar Data...</Text>
+        </div>
       )
     }
 
-    if (!referenceTask && stage.key !== 'publish') {
-      return (
-        <Empty
-          className="stage-empty"
-          description="No pipeline execution data yet. Run a crawl to populate the dashboard."
-        />
-      )
-    }
+    const referenceTask = intelliradarRunningTasks[0] || intelliradarLatestTasks[0] || null
 
-    switch (stage.key) {
-      case 'crawl': {
-        const sourceResults = referenceTask?.source_results || []
-        if (!sourceResults.length) {
           return (
-            <Empty
-              className="stage-empty"
-              description="Waiting for crawler output. Sources will appear as soon as the crawl starts."
-            />
-          )
-        }
-
-        return (
-          <Timeline mode="left" className="stage-timeline">
-            {sourceResults.map((result, index) => {
-              const color =
-                result.status === 'success'
-                  ? '#52c41a'
-                  : result.status === 'running'
-                  ? '#1890ff'
-                  : '#ff4d4f'
-              return (
-                <Timeline.Item
-                  key={`${result.source}-${index}`}
-                  color={color}
-                >
-                  <div className="timeline-item-header">
-                    <Tag color="geekblue">{result.source}</Tag>
-                    <Text strong>{formatNumber(result.links_discovered || 0)} links</Text>
-                  </div>
-                  <div className="timeline-item-meta">
-                    <span>
-                      <FileTextOutlined /> {formatNumber(result.content_saved || 0)} saved
-                    </span>
-                    <span>
-                      <ClockCircleOutlined />{' '}
-                      {result.duration ? `${result.duration.toFixed(1)}s` : 'N/A'}
-                    </span>
-                  </div>
-                  {result.pipeline_mode === false && (
-                    <Text type="secondary">Links-only mode</Text>
-                  )}
-                  {result.error && <Text type="danger">Error: {result.error}</Text>}
-                </Timeline.Item>
-              )
-            })}
-          </Timeline>
-        )
-      }
-      case 'analysis': {
-        const totalSources = referenceTask?.total_sources || 0
-        const successSources = referenceTask?.success_sources || 0
-        const failedSources = referenceTask?.failed_sources || 0
-        const runningCount = Math.max(totalSources - successSources - failedSources, 0)
-        const successRate = totalSources
-          ? Math.round((successSources / totalSources) * 100)
-          : 0
-
-        return (
-          <>
-            <div className="stage-analysis-progress">
-              <div className="progress-header">
-                <Text strong>Source success rate</Text>
+      <div className="pipeline-content">
+        {intelliradarRunningTasks.length > 0 && (
+          <div className="running-tasks-alert">
+            <Card className="running-alert-card">
+              <Space size="large" align="center" wrap>
+                <PlayCircleOutlined spin style={{ fontSize: 32, color: '#1890ff' }} />
+                <div>
+                  <Title level={4} style={{ margin: 0 }}>
+                    {intelliradarRunningTasks.length} Task{intelliradarRunningTasks.length > 1 ? 's' : ''} Running
+                  </Title>
                 <Text type="secondary">
-                  {successSources}/{totalSources} sources completed
+                    Intelligence collection pipeline is actively running...
                 </Text>
               </div>
-              <Progress
-                percent={successRate}
-                status={failedSources > 0 ? 'exception' : 'active'}
-                strokeColor="#667eea"
-              />
-              <Space size="small" wrap>
-                <Tag color="success">Success {successSources}</Tag>
-                <Tag color="processing">Running {runningCount}</Tag>
-                <Tag color="error">Failed {failedSources}</Tag>
+                <Button type="primary" icon={<ReloadOutlined />} onClick={fetchIntelliradarDashboard}>
+                  Refresh
+                </Button>
               </Space>
+            </Card>
             </div>
-            <div className="stage-analysis-grid">
-              <div className="stage-analysis-card">
-                <span className="analysis-label">Links collected</span>
-                <span className="analysis-value">
-                  {formatNumber(aggregatedSourceStats.links)}
-                </span>
-                <span className="analysis-footnote">
-                  Across all active sources
-                </span>
-              </div>
-              <div className="stage-analysis-card">
-                <span className="analysis-label">Content saved</span>
-                <span className="analysis-value">
-                  {formatNumber(aggregatedSourceStats.content)}
-                </span>
-                <span className="analysis-footnote">
-                  Ready for LLM verification
-                </span>
-              </div>
-              <div className="stage-analysis-card">
-                <span className="analysis-label">Failures</span>
-                <span className="analysis-value">
-                  {formatNumber(aggregatedSourceStats.failed)}
-                </span>
-                <span className="analysis-footnote">
-                  Links requiring retry
-                </span>
-              </div>
-            </div>
-          </>
-        )
-      }
-      case 'merge': {
-        const merger = referenceTask?.merger_result
-        if (!merger) {
-          return (
-            <Empty
-              className="stage-empty"
-              description="Merge stage will start after analysis completes."
-            />
-          )
-        }
+        )}
 
-        const confidenceStats = merger.confidence_stats || {}
-        return (
-          <div className="stage-merge-content">
-            <Row gutter={16} className="stage-merge-grid">
-              <Col xs={24} md={12}>
-                <div className="stage-analysis-card">
-                  <span className="analysis-label">Packages merged</span>
-                  <span className="analysis-value">
-                    {formatNumber(merger.merged_count || 0)}
-                  </span>
-                  <span className="analysis-footnote">
-                    Latest aggregation result
-                  </span>
+        <div className="dashboard-stats">
+          <Row gutter={[16, 16]}>
+            <Col xs={24} md={8}>
+              <Card className="stat-card today-card">
+                <div className="stat-card-header">
+                  <FireOutlined className="stat-icon" />
+                  <Title level={4}>Today</Title>
                 </div>
+                <Row gutter={[8, 16]}>
+                  <Col span={12}>
+                    <Statistic
+                      title="Tasks"
+                      value={intelliradarDashboard?.today?.total_tasks || 0}
+                      valueStyle={{ color: '#667eea', fontSize: 28 }}
+                    />
               </Col>
-              <Col xs={24} md={12}>
-                <div className="stage-analysis-card">
-                  <span className="analysis-label">Merge status</span>
-                  <span className="analysis-value">
-                    {(merger.status || 'pending').toUpperCase()}
-                  </span>
-                  <span className="analysis-footnote">
-                    {merger.timestamp ? formatDateTime(merger.timestamp) : 'Awaiting completion'}
-                  </span>
-                </div>
+                  <Col span={12}>
+                    <Statistic
+                      title="Success Rate"
+                      value={intelliradarDashboard?.today?.success_rate || 0}
+                      suffix="%"
+                      valueStyle={{ color: '#52c41a', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Intelligence"
+                      value={intelliradarDashboard?.today?.total_intelligence || 0}
+                      valueStyle={{ color: '#1890ff', fontSize: 24 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Sources"
+                      value={intelliradarDashboard?.today?.success_sources || 0}
+                      valueStyle={{ color: '#faad14', fontSize: 24 }}
+                    />
               </Col>
             </Row>
-            <Space size="small" wrap style={{ marginTop: 16 }}>
-              <Tag color="success">High: {confidenceStats.high || 0}</Tag>
-              <Tag color="warning">Medium: {confidenceStats.medium || 0}</Tag>
-              <Tag color="error">Low: {confidenceStats.low || 0}</Tag>
-            </Space>
-            {merger.error && (
-              <Text type="danger" style={{ marginTop: 12, display: 'block' }}>
-                Error: {merger.error}
-              </Text>
-            )}
+              </Card>
+            </Col>
+
+            <Col xs={24} md={8}>
+              <Card className="stat-card yesterday-card">
+                <div className="stat-card-header">
+                  <ClockCircleOutlined className="stat-icon" />
+                  <Title level={4}>Yesterday</Title>
           </div>
-        )
-      }
-      case 'publish': {
-        const history = latestTasks.slice(0, 6)
-        if (!history.length) {
-          return (
-            <Empty
-              className="stage-empty"
-              description="No recent pipeline executions yet."
-            />
-          )
-        }
+                <Row gutter={[8, 16]}>
+                  <Col span={12}>
+                    <Statistic
+                      title="Tasks"
+                      value={intelliradarDashboard?.yesterday?.total_tasks || 0}
+                      valueStyle={{ color: '#667eea', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Success Rate"
+                      value={intelliradarDashboard?.yesterday?.success_rate || 0}
+                      suffix="%"
+                      valueStyle={{ color: '#52c41a', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Intelligence"
+                      value={intelliradarDashboard?.yesterday?.total_intelligence || 0}
+                      valueStyle={{ color: '#1890ff', fontSize: 24 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Sources"
+                      value={intelliradarDashboard?.yesterday?.success_sources || 0}
+                      valueStyle={{ color: '#faad14', fontSize: 24 }}
+                    />
+                  </Col>
+                </Row>
+              </Card>
+            </Col>
 
-        return (
-          <Timeline mode="left" className="stage-timeline">
-            {history.map((task) => {
-              const color =
-                task.status === 'completed'
-                  ? '#52c41a'
-                  : task.status === 'running'
-                  ? '#1890ff'
-                  : '#ff4d4f'
-              return (
-                <Timeline.Item color={color} key={task.task_id}>
-                  <div className="timeline-item-header">
-                    {getStatusTag(task.status)}
-                    <Text strong className="timeline-task-id">
-                      {task.task_id.slice(0, 20)}...
-                    </Text>
+            <Col xs={24} md={8}>
+              <Card className="stat-card week-card">
+                <div className="stat-card-header">
+                  <BarChartOutlined className="stat-icon" />
+                  <Title level={4}>This Week</Title>
                   </div>
-                  <div className="timeline-task-meta">
-                    <span>
-                      <ClockCircleOutlined /> {formatDateTime(task.start_time)}
-                    </span>
-                    <span>
-                      <ThunderboltOutlined />{' '}
-                      {formatNumber(task.merger_result?.merged_count || 0)} packages
-                    </span>
-                  </div>
-                  <div className="timeline-task-actions">
-                    <Button
-                      type="link"
-                      size="small"
-                      icon={<EyeOutlined />}
-                      onClick={() => showTaskDetail(task.task_id)}
-                    >
-                      View detail
-                    </Button>
-                  </div>
-                </Timeline.Item>
-              )
-            })}
-          </Timeline>
-        )
-      }
-      default:
-        return (
-          <Empty
-            className="stage-empty"
-            description="Select a stage to explore its execution history"
-          />
-        )
-    }
-  }
+                <Row gutter={[8, 16]}>
+                  <Col span={12}>
+                    <Statistic
+                      title="Tasks"
+                      value={intelliradarDashboard?.week?.total_tasks || 0}
+                      valueStyle={{ color: '#667eea', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Success Rate"
+                      value={intelliradarDashboard?.week?.success_rate || 0}
+                      suffix="%"
+                      valueStyle={{ color: '#52c41a', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Intelligence"
+                      value={intelliradarDashboard?.week?.total_intelligence || 0}
+                      valueStyle={{ color: '#1890ff', fontSize: 24 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Sources"
+                      value={intelliradarDashboard?.week?.success_sources || 0}
+                      valueStyle={{ color: '#faad14', fontSize: 24 }}
+                    />
+                  </Col>
+                </Row>
+              </Card>
+            </Col>
+          </Row>
+        </div>
 
-  const taskColumns = [
+        <div className="monitor-content">
+          <Card
+            title={
+              <Space>
+                <DatabaseOutlined />
+                <span>Recent IntelliRadar Tasks</span>
+              </Space>
+            }
+            className="tasks-card"
+          >
+            <Table
+              dataSource={intelliradarLatestTasks}
+              columns={[
     {
       title: 'Task ID',
       dataIndex: 'task_id',
@@ -673,50 +569,57 @@ const PipelineMonitor = () => {
           type="link"
           size="small"
           icon={<EyeOutlined />}
-          onClick={() => showTaskDetail(record.task_id)}
+                      onClick={() => showIntelliradarTaskDetail(record.task_id)}
         >
           Detail
         </Button>
       )
     }
-  ]
+              ]}
+              rowKey="task_id"
+              pagination={
+                intelliradarLatestTasks.length > 5 ? {
+                  pageSize: 5,
+                  showSizeChanger: false,
+                  showTotal: (total) => `Total ${total} tasks`
+                } : false
+              }
+              size="small"
+              scroll={{ x: 1000 }}
+            />
+          </Card>
+        </div>
+      </div>
+    )
+  }
 
-  if (loading) {
+  // Render functions - PyGuard Monitor
+  const renderMonitorDashboard = () => {
+    if (monitorLoading) {
     return (
       <div className="pipeline-monitor-loading">
         <Spin size="large" />
-        <Text style={{ marginTop: 16, color: 'white' }}>Loading Pipeline Data...</Text>
+          <Text style={{ marginTop: 16, color: 'white' }}>Loading Monitor Data...</Text>
       </div>
     )
   }
 
   return (
-    <div className="pipeline-monitor">
-      <div className="monitor-hero">
-        <div className="monitor-hero-content">
-          <Title level={1} className="monitor-hero-title">
-            <RocketOutlined /> Pipeline Monitor
-          </Title>
-          <Text className="monitor-hero-description">
-            Visualize the MaliVerse collection pipeline in real time. Track every stage—from crawling to intelligence merge—in one intuitive flow.
-          </Text>
-        </div>
-      </div>
-
-      {runningTasks.length > 0 && (
+      <div className="pipeline-content">
+        {monitorRunningTasks.length > 0 && (
         <div className="running-tasks-alert">
           <Card className="running-alert-card">
             <Space size="large" align="center" wrap>
-              <PlayCircleOutlined spin style={{ fontSize: 32, color: '#1890ff' }} />
+                <ShieldOutlined spin style={{ fontSize: 32, color: '#52c41a' }} />
               <div>
                 <Title level={4} style={{ margin: 0 }}>
-                  {runningTasks.length} Task{runningTasks.length > 1 ? 's' : ''} Running
+                    {monitorRunningTasks.length} Monitor Task{monitorRunningTasks.length > 1 ? 's' : ''} Running
                 </Title>
                 <Text type="secondary">
-                  Pipeline is actively collecting intelligence...
+                    PyPI package monitoring is actively scanning...
                 </Text>
               </div>
-              <Button type="primary" icon={<ReloadOutlined />} onClick={fetchDashboardData}>
+                <Button type="primary" icon={<ReloadOutlined />} onClick={fetchMonitorDashboard}>
                 Refresh
               </Button>
             </Space>
@@ -736,30 +639,30 @@ const PipelineMonitor = () => {
                 <Col span={12}>
                   <Statistic
                     title="Tasks"
-                    value={dashboardData?.today?.total_tasks || 0}
+                      value={monitorDashboard?.today?.total_tasks || 0}
                     valueStyle={{ color: '#667eea', fontSize: 28 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
                     title="Success Rate"
-                    value={dashboardData?.today?.success_rate || 0}
+                      value={monitorDashboard?.today?.success_rate || 0}
                     suffix="%"
                     valueStyle={{ color: '#52c41a', fontSize: 28 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
-                    title="Intelligence"
-                    value={dashboardData?.today?.total_intelligence || 0}
+                      title="Packages"
+                      value={monitorDashboard?.today?.success_packages || 0}
                     valueStyle={{ color: '#1890ff', fontSize: 24 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
-                    title="Sources"
-                    value={dashboardData?.today?.success_sources || 0}
-                    valueStyle={{ color: '#faad14', fontSize: 24 }}
+                      title="Malicious"
+                      value={monitorDashboard?.today?.total_malicious_detected || 0}
+                      valueStyle={{ color: '#ff4d4f', fontSize: 24 }}
                   />
                 </Col>
               </Row>
@@ -776,30 +679,30 @@ const PipelineMonitor = () => {
                 <Col span={12}>
                   <Statistic
                     title="Tasks"
-                    value={dashboardData?.yesterday?.total_tasks || 0}
+                      value={monitorDashboard?.yesterday?.total_tasks || 0}
                     valueStyle={{ color: '#667eea', fontSize: 28 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
                     title="Success Rate"
-                    value={dashboardData?.yesterday?.success_rate || 0}
+                      value={monitorDashboard?.yesterday?.success_rate || 0}
                     suffix="%"
                     valueStyle={{ color: '#52c41a', fontSize: 28 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
-                    title="Intelligence"
-                    value={dashboardData?.yesterday?.total_intelligence || 0}
+                      title="Packages"
+                      value={monitorDashboard?.yesterday?.success_packages || 0}
                     valueStyle={{ color: '#1890ff', fontSize: 24 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
-                    title="Sources"
-                    value={dashboardData?.yesterday?.success_sources || 0}
-                    valueStyle={{ color: '#faad14', fontSize: 24 }}
+                      title="Malicious"
+                      value={monitorDashboard?.yesterday?.total_malicious_detected || 0}
+                      valueStyle={{ color: '#ff4d4f', fontSize: 24 }}
                   />
                 </Col>
               </Row>
@@ -816,30 +719,30 @@ const PipelineMonitor = () => {
                 <Col span={12}>
                   <Statistic
                     title="Tasks"
-                    value={dashboardData?.week?.total_tasks || 0}
+                      value={monitorDashboard?.week?.total_tasks || 0}
                     valueStyle={{ color: '#667eea', fontSize: 28 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
                     title="Success Rate"
-                    value={dashboardData?.week?.success_rate || 0}
+                      value={monitorDashboard?.week?.success_rate || 0}
                     suffix="%"
                     valueStyle={{ color: '#52c41a', fontSize: 28 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
-                    title="Intelligence"
-                    value={dashboardData?.week?.total_intelligence || 0}
+                      title="Packages"
+                      value={monitorDashboard?.week?.success_packages || 0}
                     valueStyle={{ color: '#1890ff', fontSize: 24 }}
                   />
                 </Col>
                 <Col span={12}>
                   <Statistic
-                    title="Sources"
-                    value={dashboardData?.week?.success_sources || 0}
-                    valueStyle={{ color: '#faad14', fontSize: 24 }}
+                      title="Malicious"
+                      value={monitorDashboard?.week?.total_malicious_detected || 0}
+                      valueStyle={{ color: '#ff4d4f', fontSize: 24 }}
                   />
                 </Col>
               </Row>
@@ -848,121 +751,100 @@ const PipelineMonitor = () => {
         </Row>
       </div>
 
-      <div className="pipeline-flow-section">
-        <Card className="pipeline-flow-card" bordered={false}>
-          <div className="pipeline-flow-header">
-            <Space size="large" align="center">
-              <DeploymentUnitOutlined className="pipeline-flow-icon" />
-              <div>
-                <Title level={3} style={{ marginBottom: 4 }}>
-                  Pipeline flow overview
-                </Title>
-                <Text type="secondary">
-                  Follow the intelligence stream from data collection to publication.
-                </Text>
-              </div>
+        <div className="monitor-content">
+          <Card
+            title={
+              <Space>
+                <ShieldOutlined />
+                <span>Recent PyPI Monitor Tasks</span>
             </Space>
-            <Space size="small" wrap>
-              {referenceTask ? (
-                <>
-                  {getStatusTag(referenceTask.status)}
-                  <Text type="secondary">
-                    Task {referenceTask.task_id.slice(0, 16)}...
+            }
+            className="tasks-card"
+          >
+            <Table
+              dataSource={monitorLatestTasks}
+              columns={[
+                {
+                  title: 'Task ID',
+                  dataIndex: ['metadata', 'task_id'],
+                  key: 'task_id',
+                  width: 220,
+                  render: (id) => (
+                    <Text code copyable style={{ fontSize: '12px' }}>
+                      {id}
                   </Text>
-                </>
-              ) : (
-                <Tag color="default">No recent tasks</Tag>
-              )}
+                  )
+                },
+                {
+                  title: 'Status',
+                  dataIndex: 'status',
+                  key: 'status',
+                  width: 120,
+                  align: 'center',
+                  render: (status) => getStatusTag(status)
+                },
+                {
+                  title: 'Packages',
+                  key: 'packages',
+                  width: 120,
+                  align: 'center',
+                  render: (record) => (
+                    <Space direction="vertical" size={0}>
+                      <Text strong style={{ color: '#52c41a' }}>
+                        {record.metadata?.success_packages || 0}
+                      </Text>
+                      <Text type="secondary" style={{ fontSize: '12px' }}>
+                        / {record.metadata?.total_packages || 0}
+                      </Text>
             </Space>
-          </div>
-
-          <Steps
-            current={activeStage}
-            className="pipeline-steps"
-            onChange={(index) => {
-              setActiveStage(index)
-              setStagePinned(index !== currentStageIndex)
-            }}
-            items={pipelineStages.map((stage) => ({
-              title: stage.title,
-              description: stage.description,
-              status: stageStatusMap[stage.key],
-              icon: stage.icon
-            }))}
-          />
-
-          <div className="flow-metric-grid">
-            {flowMetrics.map((metric) => (
-              <div key={metric.key} className="flow-metric-card">
-                <div className="metric-icon">{metric.icon}</div>
-                <div className="metric-body">
-                  <span className="metric-label">{metric.label}</span>
-                  <span className="metric-value">{metric.value}</span>
-                  <span className="metric-hint">{metric.hint}</span>
-                  {metric.progress !== undefined && (
-                    <Progress
-                      percent={metric.progress}
-                      size="small"
-                      strokeColor="#667eea"
-                    />
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="stage-detail-panel">
-            <div className="stage-detail-header">
-              <div>
-                <Title level={4} className="stage-detail-title">
-                  {pipelineStages[activeStage]?.title}
-                </Title>
-                <Text type="secondary">
-                  {pipelineStages[activeStage]?.description}
+                  )
+                },
+                {
+                  title: 'Malicious',
+                  key: 'malicious',
+                  width: 100,
+                  align: 'center',
+                  render: (record) => (
+                    <Text strong style={{ color: '#ff4d4f' }}>
+                      {record.metadata?.total_malicious_detected || 0}
                 </Text>
-              </div>
-              <div className="stage-detail-actions">
-                {stageStatusMeta && (
-                  <Tag color={stageStatusMeta.color}>{stageStatusMeta.text}</Tag>
-                )}
-                {stagePinned && (
-                  <Button type="link" size="small" onClick={() => setStagePinned(false)}>
-                    Follow live
-                  </Button>
-                )}
-                {referenceTask && (
+                  )
+                },
+                {
+                  title: 'Duration',
+                  dataIndex: ['metadata', 'total_duration'],
+                  key: 'duration',
+                  width: 100,
+                  align: 'center',
+                  render: (duration) => <Text>{formatDuration(duration)}</Text>
+                },
+                {
+                  title: 'Start Time',
+                  dataIndex: 'timestamp',
+                  key: 'start_time',
+                  width: 160,
+                  render: (time) => <Text type="secondary">{formatDateTime(time)}</Text>
+                },
+                {
+                  title: 'Action',
+                  key: 'action',
+                  width: 100,
+                  align: 'center',
+                  render: (record) => (
                   <Button
                     type="link"
                     size="small"
                     icon={<EyeOutlined />}
-                    onClick={() => showTaskDetail(referenceTask.task_id)}
+                      onClick={() => showMonitorTaskDetail(record.metadata?.task_id)}
                   >
-                    Current task
+                      Detail
                   </Button>
-                )}
-              </div>
-            </div>
-            {renderStageDetail()}
-          </div>
-        </Card>
-      </div>
-
-      <div className="monitor-content">
-        <Card
-          title={
-            <Space>
-              <DatabaseOutlined />
-              <span>Recent pipeline tasks</span>
-            </Space>
-          }
-          className="tasks-card"
-        >
-          <Table
-            dataSource={latestTasks}
-            columns={taskColumns}
-            rowKey="task_id"
+                  )
+                }
+              ]}
+              rowKey={(record) => record.metadata?.task_id}
             pagination={
-              latestTasks.length > 5 ? {
+                monitorLatestTasks.length > 5 ? {
                 pageSize: 5,
                 showSizeChanger: false,
                 showTotal: (total) => `Total ${total} tasks`
@@ -973,12 +855,164 @@ const PipelineMonitor = () => {
           />
         </Card>
       </div>
+      </div>
+    )
+  }
 
+  // Modal for task details
+  const renderTaskDetailModal = () => {
+    if (!selectedTask) return null
+
+    if (selectedTask.type === 'monitor') {
+      const metadata = selectedTask.metadata || {}
+      const toolStats = metadata.tool_statistics || {}
+      
+      return (
+        <Modal
+          title={
+            <Space>
+              <ShieldOutlined />
+              <span>PyPI Monitor Task Details</span>
+            </Space>
+          }
+          open={detailModalVisible}
+          onCancel={() => setDetailModalVisible(false)}
+          footer={null}
+          width={1200}
+          className="task-detail-modal"
+        >
+          <Descriptions bordered column={2} size="small">
+            <Descriptions.Item label="Task ID" span={2}>
+              <Text code copyable>{metadata.task_id}</Text>
+            </Descriptions.Item>
+            <Descriptions.Item label="Task Type">
+              <Tag color="cyan">RELEASE MONITOR</Tag>
+            </Descriptions.Item>
+            <Descriptions.Item label="Status">
+              {getStatusTag(selectedTask.status)}
+            </Descriptions.Item>
+            <Descriptions.Item label="Start Time">
+              {formatDateTime(metadata.start_time)}
+            </Descriptions.Item>
+            <Descriptions.Item label="End Time">
+              {formatDateTime(metadata.end_time)}
+            </Descriptions.Item>
+            <Descriptions.Item label="Duration">
+              {formatDuration(metadata.total_duration)}
+            </Descriptions.Item>
+            <Descriptions.Item label="Workers">
+              {metadata.workers || 1}
+            </Descriptions.Item>
+            <Descriptions.Item label="Total Packages">
+              {metadata.total_packages || 0}
+            </Descriptions.Item>
+            <Descriptions.Item label="Success Packages">
+              <Text type="success">{metadata.success_packages || 0}</Text>
+            </Descriptions.Item>
+            <Descriptions.Item label="Failed Packages">
+              <Text type="danger">{metadata.failed_packages || 0}</Text>
+            </Descriptions.Item>
+            <Descriptions.Item label="Total Malicious">
+              <Text type="danger" strong>{metadata.total_malicious_detected || 0}</Text>
+            </Descriptions.Item>
+          </Descriptions>
+
+          <Title level={5} style={{ marginTop: 24 }}>
+            Detection Tool Statistics
+          </Title>
+          <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+            {Object.entries(toolStats).map(([toolName, stats]) => (
+              <Col xs={24} sm={12} md={8} lg={6} key={toolName}>
+                <Card size="small" className="tool-stat-card">
+                  <Statistic
+                    title={toolName.toUpperCase()}
+                    value={stats.malicious_count || 0}
+                    suffix={`/ ${(stats.malicious_count || 0) + (stats.benign_count || 0)}`}
+                    valueStyle={{ 
+                      color: stats.malicious_count > 0 ? '#ff4d4f' : '#52c41a',
+                      fontSize: 20
+                    }}
+                  />
+                  <div style={{ marginTop: 8, fontSize: 12 }}>
+                    <Text type="success">Benign: {stats.benign_count || 0}</Text>
+                    <br />
+                    <Text type="danger">Malicious: {stats.malicious_count || 0}</Text>
+                  </div>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+
+          {metadata.package_results && metadata.package_results.length > 0 && (
+            <>
+              <Title level={5} style={{ marginTop: 24 }}>
+                Package Detection Results
+              </Title>
+              <Table
+                dataSource={metadata.package_results}
+                rowKey={(record) => `${record.package}-${record.version}`}
+                pagination={{ pageSize: 10 }}
+                size="small"
+                scroll={{ x: 800 }}
+                columns={[
+                  {
+                    title: 'Package',
+                    dataIndex: 'package',
+                    key: 'package',
+                    width: 200,
+                    render: (pkg) => <Text strong>{pkg}</Text>
+                  },
+                  {
+                    title: 'Version',
+                    dataIndex: 'version',
+                    key: 'version',
+                    width: 150
+                  },
+                  {
+                    title: 'Status',
+                    dataIndex: 'status',
+                    key: 'status',
+                    width: 100,
+                    align: 'center',
+                    render: (status) => getStatusTag(status)
+                  },
+                  {
+                    title: 'Duration',
+                    dataIndex: 'duration',
+                    key: 'duration',
+                    width: 100,
+                    align: 'center',
+                    render: (dur) => formatDuration(dur)
+                  },
+                  {
+                    title: 'Detection',
+                    dataIndex: 'detection_results',
+                    key: 'detection',
+                    render: (results) => {
+                      if (!results) return '-'
+                      const maliciousCount = Object.values(results).filter(r => r === 1).length
+                      return maliciousCount > 0 ? (
+                        <Tag color="error">{maliciousCount} tools flagged</Tag>
+                      ) : (
+                        <Tag color="success">Clean</Tag>
+                      )
+                    }
+                  }
+                ]}
+              />
+            </>
+          )}
+        </Modal>
+      )
+    }
+
+    // IntelliRadar task detail modal (original code)
+    return (
       <Modal
         title={
           <Space>
             <DatabaseOutlined />
-            <span>Task details</span>
+            <span>IntelliRadar Task Details</span>
           </Space>
         }
         open={detailModalVisible}
@@ -987,8 +1021,6 @@ const PipelineMonitor = () => {
         width={1000}
         className="task-detail-modal"
       >
-        {selectedTask && (
-          <div>
             <Descriptions bordered column={2} size="small">
               <Descriptions.Item label="Task ID" span={2}>
                 <Text code copyable>{selectedTask.task_id}</Text>
@@ -1102,10 +1134,52 @@ const PipelineMonitor = () => {
                   </Space>
                 </Card>
               </>
-            )}
-          </div>
         )}
       </Modal>
+    )
+  }
+
+  return (
+    <div className="pipeline-monitor">
+      <div className="monitor-hero">
+        <div className="monitor-hero-content">
+          <Title level={1} className="monitor-hero-title">
+            <RocketOutlined /> Pipeline Monitor
+          </Title>
+          <Text className="monitor-hero-description">
+            Visualize the MaliVerse collection pipelines in real time. Track IntelliRadar threat intelligence gathering and PyPI package monitoring—in one unified dashboard.
+          </Text>
+        </div>
+      </div>
+
+      <Tabs 
+        activeKey={activeTab}
+        onChange={setActiveTab}
+        size="large"
+        className="pipeline-tabs"
+        items={[
+          {
+            key: 'intelliradar',
+            label: (
+              <span>
+                <BugOutlined /> IntelliRadar Pipeline
+              </span>
+            ),
+            children: renderIntelliradarDashboard()
+          },
+          {
+            key: 'monitor',
+            label: (
+              <span>
+                <ShieldOutlined /> PyPI Monitor
+              </span>
+            ),
+            children: renderMonitorDashboard()
+          }
+        ]}
+      />
+
+      {renderTaskDetailModal()}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 """
-Pipeline Task Monitoring API
+IntelliRadar Task Monitoring API
 Provides task execution history, status queries for frontend visualization
 """
 
@@ -8,7 +8,7 @@ from typing import List, Dict, Optional
 from datetime import datetime, timedelta
 from ..database import db_manager
 
-router = APIRouter(prefix="/api/tasks", tags=["Task Monitor"])
+router = APIRouter(prefix="/api/intelliradar/tasks", tags=["IntelliRadar Tasks"])
 
 
 @router.get("/dashboard/summary")

@@ -10,6 +10,7 @@ from .routes.auth_routes import router as auth_router
 from .routes.intelliradar_routes import router as intelliradar_router
 from .routes.intelliradar_task_routes import router as intelliradar_task_router
 from .routes.pyguard_routes import router as pyguard_router
+from .routes.monitor_task_routes import router as monitor_task_router
 from loguru import logger
 
 app = FastAPI(
@@ -55,6 +56,7 @@ app.include_router(auth_router)
 app.include_router(intelliradar_router)
 app.include_router(intelliradar_task_router)
 app.include_router(pyguard_router)
+app.include_router(monitor_task_router)
 
 
 @app.on_event("startup")
@@ -92,7 +94,8 @@ async def root():
             "auth": "/api/auth",
             "threats": "/api/threats",
             "pyguard": "/api/pyguard",
-            "tasks": "/api/tasks"
+            "intelliradar_tasks": "/api/intelliradar/tasks",
+            "monitor_tasks": "/api/monitor/tasks"
         }
     }
 

@@ -255,6 +255,9 @@ Update these fields in both files:
 # Make the deployment script executable
    chmod +x deploy.sh
 
+# only deploy special docker
+   cd /home/dev/MaliVerse && docker compose build frontend backend
+
 # Run the deployment - that's it!
    ./deploy.sh
    ```

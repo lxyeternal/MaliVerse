@@ -606,3 +606,92 @@
   font-size: 24px;
   font-weight: 600;
 }
+
+/* Tabs Styles */
+.pipeline-tabs {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.pipeline-tabs .ant-tabs-nav {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 16px 16px 0 0;
+  padding: 8px 16px 0;
+  backdrop-filter: blur(10px);
+  margin-bottom: 0;
+}
+
+.pipeline-tabs .ant-tabs-tab {
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+  font-size: 16px;
+  padding: 12px 24px;
+  transition: all 0.3s ease;
+}
+
+.pipeline-tabs .ant-tabs-tab:hover {
+  color: white;
+}
+
+.pipeline-tabs .ant-tabs-tab-active {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px 12px 0 0;
+}
+
+.pipeline-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: white !important;
+  font-weight: 600;
+}
+
+.pipeline-tabs .ant-tabs-ink-bar {
+  background: white;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+}
+
+.pipeline-tabs .ant-tabs-content {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 0 0 16px 16px;
+  min-height: 400px;
+  padding-top: 24px;
+}
+
+.pipeline-content {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+/* Tool Statistics Card */
+.tool-stat-card {
+  border-radius: 12px;
+  border: 1px solid rgba(102, 126, 234, 0.2);
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 242, 255, 0.95) 100%);
+}
+
+.tool-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+  border-color: rgba(102, 126, 234, 0.4);
+}
+
+.tool-stat-card .ant-statistic-title {
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 8px;
+}
+
+.tool-stat-card .ant-statistic-content {
+  font-size: 20px;
+}
+
+@media (max-width: 768px) {
+  .pipeline-tabs {
+    padding: 0 16px;
+  }
+
+  .pipeline-tabs .ant-tabs-tab {
+    font-size: 14px;
+    padding: 10px 16px;
+  }
+}

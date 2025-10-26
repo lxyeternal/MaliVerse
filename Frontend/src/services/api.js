@@ -146,30 +146,63 @@ export const refreshAuthToken = async () => {
   })
 }
 
-// Pipeline task monitor endpoints
+// IntelliRadar task monitor endpoints
 export const getTaskDashboardSummary = async () => {
-  return apiCall('/api/tasks/dashboard/summary')
+  return apiCall('/api/intelliradar/tasks/dashboard/summary')
 }
 
 export const getLatestPipelineTasks = async (limit = 10) => {
   const query = limit ? `?limit=${encodeURIComponent(limit)}` : ''
-  return apiCall(`/api/tasks/latest${query}`)
+  return apiCall(`/api/intelliradar/tasks/latest${query}`)
 }
 
 export const getRunningPipelineTasks = async () => {
-  return apiCall('/api/tasks/running/current')
+  return apiCall('/api/intelliradar/tasks/running/current')
 }
 
 export const getSourcePerformanceStats = async (days = 30) => {
   const query = days ? `?days=${encodeURIComponent(days)}` : ''
-  return apiCall(`/api/tasks/statistics/sources${query}`)
+  return apiCall(`/api/intelliradar/tasks/statistics/sources${query}`)
 }
 
 export const getPipelineTaskDetail = async (taskId) => {
   if (!taskId) {
     throw new Error('Task ID is required')
   }
-  return apiCall(`/api/tasks/${encodeURIComponent(taskId)}`)
+  return apiCall(`/api/intelliradar/tasks/${encodeURIComponent(taskId)}`)
+}
+
+// PyGuard Monitor task endpoints
+export const getMonitorDashboardSummary = async () => {
+  return apiCall('/api/monitor/tasks/dashboard/summary')
+}
+
+export const getLatestMonitorTasks = async (limit = 10) => {
+  const query = limit ? `?limit=${encodeURIComponent(limit)}` : ''
+  return apiCall(`/api/monitor/tasks/latest${query}`)
+}
+
+export const getRunningMonitorTasks = async () => {
+  return apiCall('/api/monitor/tasks/running/current')
+}
+
+export const getMonitorTaskDetail = async (taskId) => {
+  if (!taskId) {
+    throw new Error('Task ID is required')
+  }
+  return apiCall(`/api/monitor/tasks/${encodeURIComponent(taskId)}`)
+}
+
+export const getMonitorToolStatistics = async (days = 7) => {
+  const query = days ? `?days=${encodeURIComponent(days)}` : ''
+  return apiCall(`/api/monitor/tasks/statistics/tools${query}`)
+}
+
+export const getPackageDetectionLogs = async (taskId) => {
+  if (!taskId) {
+    throw new Error('Task ID is required')
+  }
+  return apiCall(`/api/monitor/tasks/package-logs/${encodeURIComponent(taskId)}`)
 }
 
 export default {
@@ -184,6 +217,12 @@ export default {
   getRunningPipelineTasks,
   getSourcePerformanceStats,
   getPipelineTaskDetail,
+  getMonitorDashboardSummary,
+  getLatestMonitorTasks,
+  getRunningMonitorTasks,
+  getMonitorTaskDetail,
+  getMonitorToolStatistics,
+  getPackageDetectionLogs,
   registerUser,
   loginUser,
   getCurrentUser,

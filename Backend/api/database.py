@@ -637,6 +637,13 @@ class DatabaseManager:
         return self.async_db.intelliradar_tasks
 
 
+    async def get_pyguard_tasks_collection(self):
+        """Get PyGuard monitor tasks collection"""
+        if self.async_db is None:
+            await self.connect_async()
+        return self.async_db.pyguard_tasks
+
+
     async def get_task(self, task_id: str) -> Optional[Dict]:
         """Get single task details"""
         collection = await self.get_tasks_collection()
