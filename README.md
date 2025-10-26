@@ -142,61 +142,7 @@ MaliVerse/
 
 ### Service Communication Architecture
 
-![MaliVerse Architecture](./Docs/images/maliverse-architecture.svg)
-
-```
-                         ┌─────────────────────┐
-                         │       Users         │
-                         └──────────┬──────────┘
-                                    │
-                                    ↓
-                    ┌───────────────────────────────┐
-                    │      Frontend (443)           │
-                    │   React + Nginx + HTTPS       │
-                    └──────────────┬────────────────┘
-                                   │ /api/* requests
-                                   ↓
-                    ┌───────────────────────────────┐
-                    │      Backend (20001)          │
-                    │  API Gateway + Auth + Routes  │
-                    └───────┬───────────────┬───────┘
-                            │               │
-                            ↓               ↓
-        ┌───────────────────────────────────────────────────┐
-        │         Data Storage Layer                        │
-        ├─────────────────────┬─────────────────────────────┤
-        │  MongoDB (27017)    │  File Storage (Packages)    │
-        │  • Threat Intel     │  • Downloaded .whl/.tar.gz  │
-        │  • Package Metadata │  • Source code files        │
-        │  • Analysis Results │  • Extracted packages       │
-        └──────┬──────────────┴──────────────┬──────────────┘
-               ↑                             ↑
-               │ Read/Write                  │ Read/Write
-               │                             │
-        ┌──────┴─────────────────────────────┴──────┐
-        │         Data Collection Layer             │
-        ├───────────────────┬───────────────────────┤
-        │  IntelliRadar     │      Monitor          │
-        │  • Crawl 22+      │  • RSS Monitoring     │
-        │    sources        │  • New pkg detection  │
-        │  • Download pkgs  │  • Alert system       │
-        │  • Store metadata │  • Store logs         │
-        └────────┬──────────┴──────────┬────────────┘
-                 │                     │
-                 │ Call for analysis   │ Call for analysis
-                 ↓                     ↓
-              ┌─────────────────────────────────────┐
-              │         PyGuard (8001)              │
-              │      Analysis Engine (Bottom)       │
-              │  • Static Analysis                  │
-              │  • Dynamic Analysis                 │
-              │  • LLM-based Detection              │
-              │  • RAG + FAISS Similarity           │
-              │  • API Behavior Analysis            │
-              │  ⚠️  Read-Only (No DB Write)        │
-              └─────────────────────────────────────┘
-```
-
+![MaliVerse Architecture](./Docs/images/maliverse-architecture.png)
 
 ### Key Design Principles
 
