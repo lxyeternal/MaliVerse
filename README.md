@@ -257,6 +257,8 @@ Update these fields in both files:
 
 # only deploy special docker
    cd /home/dev/MaliVerse && docker compose build frontend backend
+   cd /home/dev/MaliVerse && docker compose up -d frontend backend
+
 
 # Run the deployment - that's it!
    ./deploy.sh
