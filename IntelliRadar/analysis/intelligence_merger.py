@@ -17,7 +17,8 @@ class IntelligenceMerger:
     """威胁情报智能合并器"""
     
     def __init__(self, mongodb_manager):
-        self.db = mongodb_manager
+        self.mongodb_manager = mongodb_manager
+        self.db = mongodb_manager.db
         
         # 高可信度数据源 (置信度100%)
         self.high_confidence_sources = {'github', 'snykdb', 'osv'}

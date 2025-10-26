@@ -85,7 +85,7 @@ class MongoDBStorageManager:
                     "source": source,
                     "url": url,
                     "post_date": normalized_post_date,
-                    "discovered_at": get_current_collected_at(),
+                    "collected_at": get_current_collected_at(),
                     "status": DocumentStatus.PROCESSED if content else DocumentStatus.PENDING,
                     "has_content": bool(content),
                     "has_analysis": False,

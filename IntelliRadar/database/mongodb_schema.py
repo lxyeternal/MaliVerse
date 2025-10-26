@@ -32,7 +32,7 @@ class MongoDBSchema:
     def _create_indexes(self):
         """Create database indexes for optimal query performance"""
         self.links.create_index([("url", ASCENDING)], unique=True)
-        self.links.create_index([("source", ASCENDING), ("discovered_at", DESCENDING)])
+        self.links.create_index([("source", ASCENDING), ("collected_at", DESCENDING)])
         self.links.create_index([("post_date", DESCENDING)])
         self.links.create_index([("timestamp", ASCENDING)])
         
@@ -63,7 +63,7 @@ class MongoDBSchema:
             "source": "str",
             "url": "str",
             "post_date": "str",
-            "discovered_at": "datetime",
+            "collected_at": "datetime",
             "status": "str",
             "has_content": "bool",
             "has_analysis": "bool",
