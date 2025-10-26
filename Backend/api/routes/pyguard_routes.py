@@ -134,6 +134,7 @@ async def list_packages(
     detection_flag: Optional[str] = Query(None, description="Filter by: malicious/benign/timeout/error"),
     package_manager: Optional[str] = Query(None, description="Filter by package manager: pypi/npm/maven"),
     min_risk_score: Optional[int] = Query(None, ge=0, le=100, description="Minimum risk score"),
+    tool_name: Optional[str] = Query(None, description="Filter by detection tool: bandit/warehouse/ossgadget/guarddog/pyguard"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
     skip: int = Query(0, ge=0, description="Number of results to skip (pagination)")
 ):
@@ -144,6 +145,7 @@ async def list_packages(
     - detection_flag: Filter by detection status
     - package_manager: Filter by package manager
     - min_risk_score: Filter packages with risk score >= this value
+    - tool_name: Filter by specific detection tool (shows packages where this tool detected as malicious)
     - limit: Maximum results to return
     - skip: Skip N results (for pagination)
     """
@@ -161,6 +163,10 @@ async def list_packages(
             query["package_manager"] = package_manager
         if min_risk_score is not None:
             query["risk_score"] = {"$gte": min_risk_score}
+        
+        # Filter by specific tool detection result (1 = malicious)
+        if tool_name:
+            query[f"detection_results.{tool_name}"] = 1
         
         # Query database
         cursor = db.pyguard_threats.find(

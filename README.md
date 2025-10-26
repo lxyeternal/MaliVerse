@@ -142,6 +142,8 @@ MaliVerse/
 
 ### Service Communication Architecture
 
+![MaliVerse Architecture](./Docs/images/maliverse-architecture.svg)
+
 ```
                          ┌─────────────────────┐
                          │       Users         │
