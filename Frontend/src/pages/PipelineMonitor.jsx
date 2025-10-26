@@ -36,7 +36,7 @@ import {
   FileTextOutlined,
   SafetyOutlined,
   RadarChartOutlined,
-  ShieldOutlined
+  SafetyCertificateOutlined
 } from '@ant-design/icons'
 import {
   getTaskDashboardSummary,
@@ -610,7 +610,7 @@ const PipelineMonitor = () => {
         <div className="running-tasks-alert">
           <Card className="running-alert-card">
             <Space size="large" align="center" wrap>
-                <ShieldOutlined spin style={{ fontSize: 32, color: '#52c41a' }} />
+                <SafetyCertificateOutlined spin style={{ fontSize: 32, color: '#52c41a' }} />
               <div>
                 <Title level={4} style={{ margin: 0 }}>
                     {monitorRunningTasks.length} Monitor Task{monitorRunningTasks.length > 1 ? 's' : ''} Running
@@ -755,7 +755,7 @@ const PipelineMonitor = () => {
           <Card
             title={
               <Space>
-                <ShieldOutlined />
+                <SafetyCertificateOutlined />
                 <span>Recent PyPI Monitor Tasks</span>
             </Space>
             }
@@ -871,7 +871,7 @@ const PipelineMonitor = () => {
         <Modal
           title={
             <Space>
-              <ShieldOutlined />
+              <SafetyCertificateOutlined />
               <span>PyPI Monitor Task Details</span>
             </Space>
           }
@@ -1171,7 +1171,7 @@ const PipelineMonitor = () => {
             key: 'monitor',
             label: (
               <span>
-                <ShieldOutlined /> PyPI Monitor
+                <SafetyCertificateOutlined /> PyPI Monitor
               </span>
             ),
             children: renderMonitorDashboard()
