@@ -13,7 +13,8 @@ import {
   Col,
   message,
   Tooltip,
-  Alert
+  Alert,
+  Statistic
 } from 'antd'
 import { Link, useNavigate } from 'react-router-dom'
 import { 
@@ -21,18 +22,23 @@ import {
   ReloadOutlined, 
   EyeOutlined,
   CalendarOutlined,
-  FilterOutlined
+  FilterOutlined,
+  DatabaseOutlined,
+  AppstoreOutlined,
+  GlobalOutlined,
+  ClockCircleOutlined
 } from '@ant-design/icons'
-import { getThreats } from '../services/api'
+import { getThreats, getStatistics } from '../services/api'
 import { useAuth } from '../context/AuthContext.jsx'
 import './ThreatDatabase.css'
 
-const { Title } = Typography
+const { Title, Text } = Typography
 const { RangePicker } = DatePicker
 const { Option } = Select
 
 const ThreatDatabase = () => {
   const [threats, setThreats] = useState([])
+  const [statistics, setStatistics] = useState(null)
   const [loading, setLoading] = useState(false)
   const [pagination, setPagination] = useState({
     current: 1,
@@ -182,6 +188,16 @@ const ThreatDatabase = () => {
     }
   }
 
+  // Fetch statistics
+  const fetchStatistics = async () => {
+    try {
+      const stats = await getStatistics()
+      setStatistics(stats)
+    } catch (error) {
+      console.error('Failed to fetch statistics:', error)
+    }
+  }
+
   // Fetch threat data
   const fetchThreats = async (page = 1, pageSize = 20) => {
     setLoading(true)
@@ -231,6 +247,7 @@ const ThreatDatabase = () => {
   }
 
   useEffect(() => {
+    fetchStatistics()
     fetchThreats(1, 20)
   }, [isAuthenticated])
 
@@ -371,6 +388,52 @@ const ThreatDatabase = () => {
       </div>
 
       <div className="database-content">
+        {/* Statistics Cards */}
+        {statistics && (
+          <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+            <Col xs={24} sm={12} md={6}>
+              <Card className="stat-card">
+                <Statistic
+                  title="Total Threats"
+                  value={statistics.total_threats || 0}
+                  prefix={<DatabaseOutlined />}
+                  valueStyle={{ color: '#1890ff' }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={6}>
+              <Card className="stat-card">
+                <Statistic
+                  title="Package Managers"
+                  value={statistics.package_managers?.length || 0}
+                  prefix={<AppstoreOutlined />}
+                  valueStyle={{ color: '#52c41a' }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={6}>
+              <Card className="stat-card">
+                <Statistic
+                  title="Data Sources"
+                  value={statistics.data_sources?.length || 0}
+                  prefix={<GlobalOutlined />}
+                  valueStyle={{ color: '#faad14' }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={6}>
+              <Card className="stat-card">
+                <Statistic
+                  title="Recent Updates"
+                  value={statistics.recent_updates?.length || 0}
+                  prefix={<ClockCircleOutlined />}
+                  valueStyle={{ color: '#722ed1' }}
+                />
+              </Card>
+            </Col>
+          </Row>
+        )}
+
         <Card className="search-card">
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={12} md={6}>

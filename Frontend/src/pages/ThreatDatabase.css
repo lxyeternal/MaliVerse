@@ -34,6 +34,36 @@
   margin: 0 auto;
 }
 
+/* Statistics Cards */
+.threat-database .stat-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.threat-database .stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.threat-database .ant-statistic {
+  text-align: center;
+}
+
+.threat-database .ant-statistic-title {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.threat-database .ant-statistic-content {
+  font-size: 28px;
+  font-weight: 600;
+}
+
 .search-card {
   margin-bottom: 24px;
   border-radius: 16px;
@@ -247,6 +277,10 @@
     padding: 12px 8px;
     font-size: 13px;
   }
+
+  .threat-database .ant-statistic-content {
+    font-size: 24px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -258,5 +292,9 @@
     height: 36px;
     padding: 0 12px;
     font-size: 13px;
+  }
+
+  .threat-database .ant-statistic-content {
+    font-size: 20px;
   }
 }
