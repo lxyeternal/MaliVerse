@@ -102,7 +102,12 @@ MaliVerse/
 │   │   ├── pages/         # Application pages
 │   │   │   ├── HomePage.jsx
 │   │   │   ├── ThreatDatabase.jsx
+│   │   │   ├── ThreatDetail.jsx
+│   │   │   ├── PyGuardDatabase.jsx
+│   │   │   ├── PyGuardDetail.jsx
 │   │   │   ├── PipelineMonitor.jsx
+│   │   │   ├── Statistics.jsx
+│   │   │   ├── Search.jsx
 │   │   │   └── Auth.jsx
 │   │   └── services/      # API service layer
 │   ├── nginx.conf         # Nginx reverse proxy
@@ -165,7 +170,7 @@ External Access:
 ├── PyGuard API: http://YOUR_SERVER_IP:8001 (Optional, for direct access)
 └── Database: Internal only (Port 27017)
 
-Internal Container Network (maliVerse-network):
+Internal Container Network (maliverse-network):
 ├── Frontend Container: nginx:80 → External:443
 ├── Backend Container: fastapi:8000 → External:20001
 ├── PyGuard Container: fastapi:8001 → External:8001
@@ -278,18 +283,18 @@ docker ps
 ```
 
 You should see 6 containers running:
-- `maliverse-frontend`
-- `maliverse-backend`
-- `maliverse-pyguard`
-- `maliverse-intelliradar`
-- `maliverse-monitor`
-- `maliverse-mongodb`
+- `MaliVerse-Frontend`
+- `MaliVerse-Backend`
+- `MaliVerse-PyGuard`
+- `MaliVerse-IntelliRadar`
+- `MaliVerse-Monitor`
+- `MaliVerse-Database`
 
 ### Troubleshooting
 
 If any service fails:
 ```bash
-docker logs maliverse-backend  # Check logs
+docker logs MaliVerse-Backend  # Check logs
 docker-compose restart         # Restart all
 ```
 
