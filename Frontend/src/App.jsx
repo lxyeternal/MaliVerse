@@ -11,6 +11,7 @@ import PipelineMonitor from './pages/PipelineMonitor'
 import PyGuardDatabase from './pages/PyGuardDatabase'
 import PyGuardDetail from './pages/PyGuardDetail'
 import AuthPage from './pages/Auth'
+import About from './pages/About'
 import './App.css'
 
 const { Content } = Layout
@@ -31,6 +32,7 @@ function App() {
               <Route path="/threats/:id" element={<ThreatDetail />} />
               <Route path="/pyguard" element={<PyGuardDatabase />} />
               <Route path="/pyguard/:packageName/:version" element={<PyGuardDetail />} />
+              <Route path="/about" element={<About />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/register" element={<AuthPage />} />
             </Routes>

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Layout, Menu, Button, Dropdown, Space } from 'antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { HomeOutlined, DatabaseOutlined, RocketOutlined, UserOutlined, LogoutOutlined, LoginOutlined, BugOutlined } from '@ant-design/icons'
+import { HomeOutlined, DatabaseOutlined, RocketOutlined, UserOutlined, LogoutOutlined, LoginOutlined, BugOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const { Header } = Layout
@@ -31,6 +31,11 @@ const Navigation = () => {
       key: '/pipeline-monitor',
       icon: <RocketOutlined />,
       label: <Link to="/pipeline-monitor">Pipeline Monitor</Link>,
+    },
+    {
+      key: '/about',
+      icon: <InfoCircleOutlined />,
+      label: <Link to="/about">About</Link>,
     },
   ]
 
