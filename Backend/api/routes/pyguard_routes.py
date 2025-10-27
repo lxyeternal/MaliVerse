@@ -107,15 +107,31 @@ async def get_statistics():
             db_manager.connect_sync()
             db = db_manager.sync_db
         
+        # Calculate PyGuard-specific statistics
+        # For packages: count based on PyGuard tool's detection result (detection_results.pyguard)
+        total_packages = db.pyguard_threats.count_documents({})
+        
+        # Count packages where PyGuard tool detected as malicious (detection_results.pyguard = 1)
+        malicious_by_pyguard = db.pyguard_threats.count_documents({"detection_results.pyguard": 1})
+        
+        # Count packages where PyGuard tool detected as benign (detection_results.pyguard = 0)
+        benign_by_pyguard = db.pyguard_threats.count_documents({"detection_results.pyguard": 0})
+        
+        # Count packages where PyGuard had timeout (detection_results.pyguard = 2)
+        timeout_by_pyguard = db.pyguard_threats.count_documents({"detection_results.pyguard": 2})
+        
+        # Count packages where PyGuard had error (detection_results.pyguard = 3)
+        error_by_pyguard = db.pyguard_threats.count_documents({"detection_results.pyguard": 3})
+        
         stats = {
-            # Package statistics (from pyguard_threats)
-            "total_packages": db.pyguard_threats.count_documents({}),
-            "malicious_packages": db.pyguard_threats.count_documents({"detection_flag": "malicious"}),
-            "benign_packages": db.pyguard_threats.count_documents({"detection_flag": "benign"}),
-            "timeout_packages": db.pyguard_threats.count_documents({"detection_flag": "timeout"}),
-            "error_packages": db.pyguard_threats.count_documents({"detection_flag": "error"}),
+            # Package statistics (from pyguard_threats, filtered by PyGuard tool's result)
+            "total_packages": total_packages,
+            "malicious_packages": malicious_by_pyguard,
+            "benign_packages": benign_by_pyguard,
+            "timeout_packages": timeout_by_pyguard,
+            "error_packages": error_by_pyguard,
             
-            # Detection details statistics (from pyguard_details)
+            # Detection details statistics (from pyguard_details - all tools)
             "total_detections": db.pyguard_details.count_documents({}),
             "malicious_detections": db.pyguard_details.count_documents({"result": 1}),
             "clean_detections": db.pyguard_details.count_documents({"result": 0}),

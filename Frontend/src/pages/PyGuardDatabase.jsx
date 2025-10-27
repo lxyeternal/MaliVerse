@@ -168,9 +168,14 @@ const PyGuardDatabase = () => {
       title: 'Version',
       dataIndex: 'version',
       key: 'version',
-      width: 180,
+      width: 150,
+      ellipsis: {
+        showTitle: false,
+      },
       render: (text) => (
-        <Tag style={{ fontFamily: 'Monaco, monospace' }}>{text}</Tag>
+        <Tooltip placement="topLeft" title={text}>
+          <Tag style={{ fontFamily: 'Monaco, monospace', maxWidth: '100%' }}>{text}</Tag>
+        </Tooltip>
       ),
     },
     {
@@ -210,25 +215,6 @@ const PyGuardDatabase = () => {
         </div>
       ),
       sorter: (a, b) => a.risk_score - b.risk_score,
-    },
-    {
-      title: 'Tools',
-      key: 'tools',
-      width: 150,
-      render: (_, record) => (
-        <Space size="small">
-          <Tooltip title="Malicious detections">
-            <Tag color="red" icon={<BugOutlined />}>
-              {record.malicious_tool_count}
-            </Tag>
-          </Tooltip>
-          <Tooltip title="Benign detections">
-            <Tag color="green" icon={<SafetyCertificateOutlined />}>
-              {record.benign_tool_count}
-            </Tag>
-          </Tooltip>
-        </Space>
-      ),
     },
     {
       title: 'Detection Time',
@@ -419,7 +405,7 @@ const PyGuardDatabase = () => {
               showTotal: (total, range) =>
                 `${range[0]}-${range[1]} of ${total} packages`,
             }}
-            scroll={{ x: 1400 }}
+            scroll={{ x: 1200 }}
           />
         </Card>
       </div>

@@ -50,6 +50,356 @@ const PyGuardDetail = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // Render Guarddog report in formatted way
+  const renderGuarddogReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    
+    try {
+      // Parse guarddog output
+      const lines = reportStr.trim().split('\n')
+      const indicators = []
+      let currentIndicator = null
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
+        
+        // Match lines like "exfiltrate-sensitive-data: found 1 source code matches"
+        const indicatorMatch = line.match(/^([a-z-]+):\s+found\s+(\d+)\s+source code match/i)
+        if (indicatorMatch) {
+          if (currentIndicator) {
+            indicators.push(currentIndicator)
+          }
+          currentIndicator = {
+            name: indicatorMatch[1],
+            count: parseInt(indicatorMatch[2]),
+            details: []
+          }
+        } else if (currentIndicator && line.trim().startsWith('*')) {
+          // Detail line starts with *
+          currentIndicator.details.push(line.trim().substring(1).trim())
+        }
+      }
+      
+      if (currentIndicator) {
+        indicators.push(currentIndicator)
+      }
+      
+      if (indicators.length === 0) {
+        // Fallback to showing first line if it contains summary
+        const firstLine = lines[0]
+        if (firstLine && firstLine.includes('potentially malicious indicators')) {
+          return (
+            <Alert
+              message="Guarddog Detection"
+              description={firstLine}
+              type="warning"
+              showIcon
+            />
+          )
+        }
+        return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+      }
+      
+      return (
+        <div style={{ padding: '12px' }}>
+          <Alert
+            message={`Found ${indicators.length} malicious indicator(s)`}
+            type="error"
+            showIcon
+            style={{ marginBottom: 16 }}
+          />
+          {indicators.map((indicator, idx) => (
+            <Card key={idx} size="small" style={{ marginBottom: 12 }} title={
+              <Space>
+                <WarningOutlined style={{ color: '#ff4d4f' }} />
+                <Text strong>{indicator.name}</Text>
+                <Tag color="red">{indicator.count} match{indicator.count > 1 ? 'es' : ''}</Tag>
+              </Space>
+            }>
+              {indicator.details.length > 0 ? (
+                <ul style={{ margin: 0, paddingLeft: 20 }}>
+                  {indicator.details.map((detail, detailIdx) => (
+                    <li key={detailIdx} style={{ marginBottom: 8 }}>
+                      <Text style={{ fontSize: '12px' }}>{detail}</Text>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </Card>
+          ))}
+        </div>
+      )
+    } catch (e) {
+      console.error('Failed to parse Guarddog report:', e)
+      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+  }
+
+  // Render Bandit4mal report in formatted way
+  const renderBanditReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    
+    try {
+      const lines = reportStr.trim().split('\n')
+      const issues = []
+      let currentIssue = null
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
+        
+        // Match lines like ">> Issue: [B824:url_found] url_found"
+        if (line.startsWith('>> Issue:')) {
+          if (currentIssue) {
+            issues.push(currentIssue)
+          }
+          const issueMatch = line.match(/\[([^\]]+)\]\s+(.+)/)
+          currentIssue = {
+            id: issueMatch ? issueMatch[1] : 'Unknown',
+            name: issueMatch ? issueMatch[2] : 'Unknown',
+            severity: '',
+            confidence: '',
+            location: '',
+            moreInfo: '',
+            code: []
+          }
+        } else if (currentIssue) {
+          if (line.includes('Severity:')) {
+            const match = line.match(/Severity:\s+(\w+)\s+Confidence:\s+(\w+)/)
+            if (match) {
+              currentIssue.severity = match[1]
+              currentIssue.confidence = match[2]
+            }
+          } else if (line.includes('Location:')) {
+            currentIssue.location = line.split('Location:')[1]?.trim() || ''
+          } else if (line.includes('More Info:')) {
+            currentIssue.moreInfo = line.split('More Info:')[1]?.trim() || ''
+          } else if (line.match(/^\d+\s+/) && !line.startsWith('--')) {
+            currentIssue.code.push(line)
+          }
+        }
+      }
+      
+      if (currentIssue) {
+        issues.push(currentIssue)
+      }
+      
+      if (issues.length === 0) {
+        return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+      }
+      
+      const getSeverityColor = (severity) => {
+        if (severity === 'High') return 'red'
+        if (severity === 'Medium') return 'orange'
+        return 'blue'
+      }
+      
+      return (
+        <div style={{ padding: '12px' }}>
+          <Alert
+            message={`Found ${issues.length} issue(s)`}
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16 }}
+          />
+          {issues.map((issue, idx) => (
+            <Card key={idx} size="small" style={{ marginBottom: 12 }} title={
+              <Space>
+                <BugOutlined style={{ color: '#ff4d4f' }} />
+                <Text code>{issue.id}</Text>
+                <Tag color={getSeverityColor(issue.severity)}>{issue.severity}</Tag>
+              </Space>
+            }>
+              <Descriptions size="small" column={1} bordered style={{ marginBottom: 8 }}>
+                <Descriptions.Item label="Issue">{issue.name}</Descriptions.Item>
+                <Descriptions.Item label="Severity">
+                  <Space>
+                    <Tag color={getSeverityColor(issue.severity)}>{issue.severity}</Tag>
+                    <Tag>{issue.confidence} Confidence</Tag>
+                  </Space>
+                </Descriptions.Item>
+                {issue.location && <Descriptions.Item label="Location"><Text code style={{ fontSize: '11px' }}>{issue.location}</Text></Descriptions.Item>}
+                {issue.moreInfo && <Descriptions.Item label="More Info"><a href={issue.moreInfo} target="_blank" rel="noopener noreferrer">{issue.moreInfo}</a></Descriptions.Item>}
+              </Descriptions>
+              {issue.code.length > 0 && (
+                <pre style={{ background: '#f5f5f5', padding: '8px', borderRadius: '4px', fontSize: '11px', margin: 0, overflow: 'auto' }}>
+                  {issue.code.join('\n')}
+                </pre>
+              )}
+            </Card>
+          ))}
+        </div>
+      )
+    } catch (e) {
+      console.error('Failed to parse Bandit report:', e)
+      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+  }
+
+  // Render OSSGadget report in formatted way
+  const renderOSSGadgetReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    
+    try {
+      const lines = reportStr.trim().split('\n')
+      const matches = []
+      let currentMatch = null
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
+        
+        // Match lines like "[31m--[ [0m[34mMatch #[0m[33m1[0m"
+        if (line.includes('Match #')) {
+          if (currentMatch) {
+            matches.push(currentMatch)
+          }
+          currentMatch = {
+            ruleId: '',
+            tag: '',
+            severity: '',
+            confidence: '',
+            filename: '',
+            pattern: '',
+            code: []
+          }
+        } else if (currentMatch) {
+          if (line.includes('Rule Id:')) {
+            currentMatch.ruleId = line.split('Rule Id:')[1]?.replace(/\x1B\[\d+m/g, '').trim() || ''
+          } else if (line.includes('Tag:')) {
+            currentMatch.tag = line.split('Tag:')[1]?.replace(/\x1B\[\d+m/g, '').trim() || ''
+          } else if (line.includes('Severity:')) {
+            const match = line.match(/Severity:\s+([^,]+),\s+Confidence:\s+(.+)/)
+            if (match) {
+              currentMatch.severity = match[1].replace(/\x1B\[\d+m/g, '').trim()
+              currentMatch.confidence = match[2].replace(/\x1B\[\d+m/g, '').trim()
+            }
+          } else if (line.includes('Filename:')) {
+            currentMatch.filename = line.split('Filename:')[1]?.replace(/\x1B\[\d+m/g, '').trim() || ''
+          } else if (line.includes('Pattern:')) {
+            currentMatch.pattern = line.split('Pattern:')[1]?.replace(/\x1B\[\d+m/g, '').trim() || ''
+          } else if (line.match(/^\x1B\[\d+;\d+m\d+\s+\|/) || line.match(/^\d+\s+\|/)) {
+            currentMatch.code.push(line.replace(/\x1B\[\d+;\d+m/g, '').replace(/\x1B\[\d+m/g, ''))
+          }
+        }
+      }
+      
+      if (currentMatch) {
+        matches.push(currentMatch)
+      }
+      
+      if (matches.length === 0) {
+        return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+      }
+      
+      return (
+        <div style={{ padding: '12px' }}>
+          <Alert
+            message={`${matches.length} match(es) found`}
+            type="error"
+            showIcon
+            style={{ marginBottom: 16 }}
+          />
+          {matches.map((match, idx) => (
+            <Card key={idx} size="small" style={{ marginBottom: 12 }} title={
+              <Space>
+                <WarningOutlined style={{ color: '#ff4d4f' }} />
+                <Text code>{match.ruleId}</Text>
+                <Tag color="red">{match.severity}</Tag>
+              </Space>
+            }>
+              <Descriptions size="small" column={1} bordered style={{ marginBottom: 8 }}>
+                <Descriptions.Item label="Tag"><Text code style={{ fontSize: '11px' }}>{match.tag}</Text></Descriptions.Item>
+                <Descriptions.Item label="Severity">
+                  <Space>
+                    <Tag color="red">{match.severity}</Tag>
+                    <Tag color="blue">{match.confidence} Confidence</Tag>
+                  </Space>
+                </Descriptions.Item>
+                {match.filename && <Descriptions.Item label="Filename"><Text code style={{ fontSize: '11px' }}>{match.filename}</Text></Descriptions.Item>}
+                {match.pattern && <Descriptions.Item label="Pattern"><Text code style={{ fontSize: '11px' }}>{match.pattern}</Text></Descriptions.Item>}
+              </Descriptions>
+              {match.code.length > 0 && (
+                <pre style={{ background: '#f5f5f5', padding: '8px', borderRadius: '4px', fontSize: '11px', margin: 0, overflow: 'auto' }}>
+                  {match.code.join('\n')}
+                </pre>
+              )}
+            </Card>
+          ))}
+        </div>
+      )
+    } catch (e) {
+      console.error('Failed to parse OSSGadget report:', e)
+      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+  }
+
+  // Render PyPIWarehouse report in formatted way
+  const renderPyPIWarehouseReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    
+    try {
+      const lines = reportStr.trim().split('\n')
+      const detections = {}
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
+        
+        // Parse lines like "networking_in_setup /path/to/file.py"
+        const parts = line.split(' ')
+        if (parts.length >= 2) {
+          const detectionType = parts[0]
+          const filePath = parts[1]
+          const detail = parts.slice(2).join(' ')
+          
+          if (!detections[detectionType]) {
+            detections[detectionType] = []
+          }
+          
+          detections[detectionType].push({
+            file: filePath,
+            detail: detail
+          })
+        }
+      }
+      
+      const detectionKeys = Object.keys(detections)
+      if (detectionKeys.length === 0) {
+        return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+      }
+      
+      return (
+        <div style={{ padding: '12px' }}>
+          <Alert
+            message={`Found ${detectionKeys.length} detection type(s)`}
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16 }}
+          />
+          {detectionKeys.map((detectionType, idx) => (
+            <Card key={idx} size="small" style={{ marginBottom: 12 }} title={
+              <Space>
+                <BugOutlined style={{ color: '#faad14' }} />
+                <Text strong>{detectionType.replace(/_/g, ' ')}</Text>
+                <Tag color="orange">{detections[detectionType].length} match{detections[detectionType].length > 1 ? 'es' : ''}</Tag>
+              </Space>
+            }>
+              <Collapse 
+                size="small"
+                items={detections[detectionType].map((item, itemIdx) => ({
+                  key: itemIdx,
+                  label: <Text code style={{ fontSize: '11px' }}>{item.file}</Text>,
+                  children: item.detail ? <Text style={{ fontSize: '12px' }}>{item.detail}</Text> : <Text type="secondary" style={{ fontSize: '12px' }}>No additional details</Text>
+                }))}
+              />
+            </Card>
+          ))}
+        </div>
+      )
+    } catch (e) {
+      console.error('Failed to parse PyPIWarehouse report:', e)
+      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+  }
+
   // Render PyGuard report in formatted way
   const renderPyGuardReport = (reportStr) => {
     try {
@@ -417,81 +767,147 @@ const PyGuardDetail = () => {
               </Descriptions>
             </Card>
 
-            {/* Tool Detection Results */}
-            <Card
-              className="section-card"
-              title={
-                <Space>
-                  <ThunderboltOutlined />
-                  Detection Tool Results
-                </Space>
-              }
-            >
-              {packageData.tool_details && packageData.tool_details.length > 0 ? (
-                <Collapse accordion>
-                  {packageData.tool_details.map((tool, index) => (
-                    <Panel
-                      key={index}
-                      header={
-                        <Space>
-                          {getToolResultIcon(tool.result)}
-                          <Text strong>{formatToolName(tool.tool_name)}</Text>
-                          <Tag color={getToolResultColor(tool.result)}>
-                            {getToolResultText(tool.result)}
-                          </Tag>
-                          {packageData.execution_times && packageData.execution_times[tool.tool_name] && (
-                            <Text type="secondary" style={{ fontSize: '12px' }}>
-                              ({packageData.execution_times[tool.tool_name].toFixed(2)}s)
-                            </Text>
-                          )}
-                        </Space>
-                      }
-                    >
-                      <Descriptions column={1} size="small" bordered>
-                        <Descriptions.Item label="Tool Name">
-                          <Text code>{tool.tool_name}</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Result">
-                          <Tag color={getToolResultColor(tool.result)}>
-                            {getToolResultText(tool.result)}
-                          </Tag>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Detection Time">
-                          {new Date(tool.detection_time).toLocaleString()}
-                        </Descriptions.Item>
-                      </Descriptions>
+            {/* PyGuard Detection Results - Main Section */}
+            {packageData.tool_details && packageData.tool_details.find(t => t.tool_name === 'pyguard') && (
+              <Card
+                className="section-card pyguard-main-card"
+                title={
+                  <Space>
+                    <BugOutlined style={{ fontSize: '18px' }} />
+                    <Text strong style={{ fontSize: '16px' }}>PyGuard Detection Results</Text>
+                    {packageData.detection_results && packageData.detection_results.pyguard !== undefined && (
+                      <Tag color={getToolResultColor(packageData.detection_results.pyguard)} style={{ fontSize: '14px' }}>
+                        {getToolResultText(packageData.detection_results.pyguard)}
+                      </Tag>
+                    )}
+                  </Space>
+                }
+              >
+                {(() => {
+                  const pyguardTool = packageData.tool_details.find(t => t.tool_name === 'pyguard')
+                  return (
+                    <div>
+                      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+                        <Col span={8}>
+                          <Statistic
+                            title="Detection Result"
+                            value={getToolResultText(pyguardTool.result)}
+                            valueStyle={{ 
+                              color: pyguardTool.result === 1 ? '#ff4d4f' : pyguardTool.result === 0 ? '#52c41a' : '#8c8c8c',
+                              fontSize: '20px'
+                            }}
+                            prefix={getToolResultIcon(pyguardTool.result)}
+                          />
+                        </Col>
+                        {packageData.execution_times && packageData.execution_times.pyguard && (
+                          <Col span={8}>
+                            <Statistic
+                              title="Execution Time"
+                              value={packageData.execution_times.pyguard.toFixed(2)}
+                              suffix="s"
+                              valueStyle={{ fontSize: '20px' }}
+                              prefix={<ClockCircleOutlined />}
+                            />
+                          </Col>
+                        )}
+                        <Col span={8}>
+                          <Statistic
+                            title="Detection Time"
+                            value={new Date(pyguardTool.detection_time).toLocaleTimeString()}
+                            valueStyle={{ fontSize: '14px' }}
+                          />
+                        </Col>
+                      </Row>
                       
-                      {tool.report && (
-                        <>
-                          <Divider orientation="left">Report</Divider>
-                          <div className="tool-report">
-                            {tool.tool_name === 'pyguard' ? (
-                              renderPyGuardReport(tool.report)
-                            ) : (
-                              <pre style={{ 
-                                background: '#f5f5f5', 
-                                padding: '12px', 
-                                borderRadius: '4px',
-                                overflow: 'auto',
-                                maxHeight: '400px',
-                                fontSize: '12px',
-                                lineHeight: '1.5',
-                                whiteSpace: 'pre-wrap',
-                                wordBreak: 'break-word'
-                              }}>
-                                {tool.report}
-                              </pre>
-                            )}
-                          </div>
-                        </>
+                      {pyguardTool.report && (
+                        <div className="pyguard-report">
+                          {renderPyGuardReport(pyguardTool.report)}
+                        </div>
                       )}
-                    </Panel>
-                  ))}
+                    </div>
+                  )
+                })()}
+              </Card>
+            )}
+
+            {/* Other Tool Detection Results - Only show malicious ones, collapsible */}
+            {packageData.tool_details && packageData.tool_details.filter(t => t.tool_name !== 'pyguard' && t.result === 1).length > 0 && (
+              <Card
+                className="section-card"
+                title={
+                  <Space>
+                    <ThunderboltOutlined />
+                    <Text>Other Detection Tools</Text>
+                    <Tag color="orange">{packageData.tool_details.filter(t => t.tool_name !== 'pyguard' && t.result === 1).length} Malicious Detection(s)</Tag>
+                  </Space>
+                }
+              >
+                <Collapse accordion>
+                  {packageData.tool_details
+                    .filter(t => t.tool_name !== 'pyguard' && t.result === 1)
+                    .map((tool, index) => (
+                      <Panel
+                        key={index}
+                        header={
+                          <Space>
+                            {getToolResultIcon(tool.result)}
+                            <Text strong>{formatToolName(tool.tool_name)}</Text>
+                            <Tag color={getToolResultColor(tool.result)}>
+                              {getToolResultText(tool.result)}
+                            </Tag>
+                            {packageData.execution_times && packageData.execution_times[tool.tool_name] && (
+                              <Text type="secondary" style={{ fontSize: '12px' }}>
+                                ({packageData.execution_times[tool.tool_name].toFixed(2)}s)
+                              </Text>
+                            )}
+                          </Space>
+                        }
+                      >
+                        <Descriptions column={1} size="small" bordered style={{ marginBottom: 12 }}>
+                          <Descriptions.Item label="Tool Name">
+                            <Text code>{tool.tool_name}</Text>
+                          </Descriptions.Item>
+                          <Descriptions.Item label="Result">
+                            <Tag color={getToolResultColor(tool.result)}>
+                              {getToolResultText(tool.result)}
+                            </Tag>
+                          </Descriptions.Item>
+                          <Descriptions.Item label="Detection Time">
+                            {new Date(tool.detection_time).toLocaleString()}
+                          </Descriptions.Item>
+                        </Descriptions>
+                        
+                        {tool.report && (
+                          <>
+                            <Divider orientation="left">Detection Report</Divider>
+                            <div className="tool-report">
+                              {tool.tool_name === 'guarddog' && renderGuarddogReport(tool.report)}
+                              {tool.tool_name === 'bandit4mal' && renderBanditReport(tool.report)}
+                              {tool.tool_name === 'ossgadget' && renderOSSGadgetReport(tool.report)}
+                              {tool.tool_name === 'pypiwarehouse' && renderPyPIWarehouseReport(tool.report)}
+                              {!['guarddog', 'bandit4mal', 'ossgadget', 'pypiwarehouse'].includes(tool.tool_name) && (
+                                <pre style={{ 
+                                  background: '#f5f5f5', 
+                                  padding: '12px', 
+                                  borderRadius: '4px',
+                                  overflow: 'auto',
+                                  maxHeight: '400px',
+                                  fontSize: '12px',
+                                  lineHeight: '1.5',
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word'
+                                }}>
+                                  {tool.report}
+                                </pre>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </Panel>
+                    ))}
                 </Collapse>
-              ) : (
-                <Empty description="No tool detection results available" />
-              )}
-            </Card>
+              </Card>
+            )}
           </Col>
 
           {/* Sidebar */}
