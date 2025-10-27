@@ -26,6 +26,7 @@ class PackageDetectionSummary(BaseModel):
     total_tool_count: int
     detection_time: str
     detection_source: str
+    detection_results: Dict[str, int] = Field(default_factory=dict, description="Detection results by tool: 0=benign, 1=malicious, 2=timeout, 3=error")
 
 
 class DetectionDetail(BaseModel):
@@ -147,21 +148,19 @@ async def get_statistics():
 
 @router.get("/packages", response_model=List[PackageDetectionSummary])
 async def list_packages(
-    detection_flag: Optional[str] = Query(None, description="Filter by: malicious/benign/timeout/error"),
+    pyguard_result: Optional[int] = Query(None, ge=0, le=3, description="Filter by PyGuard result: 0=benign, 1=malicious, 2=timeout, 3=error"),
     package_manager: Optional[str] = Query(None, description="Filter by package manager: pypi/npm/maven"),
     min_risk_score: Optional[int] = Query(None, ge=0, le=100, description="Minimum risk score"),
-    tool_name: Optional[str] = Query(None, description="Filter by detection tool: pyguard/bandit4mal/pypiwarehouse/ossgadget/guarddog"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
     skip: int = Query(0, ge=0, description="Number of results to skip (pagination)")
 ):
     """
-    List packages with detection results
+    List packages with PyGuard detection results
     
     Query parameters:
-    - detection_flag: Filter by detection status
+    - pyguard_result: Filter by PyGuard detection result (0=benign, 1=malicious, 2=timeout, 3=error)
     - package_manager: Filter by package manager
     - min_risk_score: Filter packages with risk score >= this value
-    - tool_name: Filter by specific detection tool (shows packages where this tool detected as malicious)
     - limit: Maximum results to return
     - skip: Skip N results (for pagination)
     """
@@ -173,16 +172,12 @@ async def list_packages(
         
         # Build query filter
         query = {}
-        if detection_flag:
-            query["detection_flag"] = detection_flag
+        if pyguard_result is not None:
+            query["detection_results.pyguard"] = pyguard_result
         if package_manager:
             query["package_manager"] = package_manager
         if min_risk_score is not None:
             query["risk_score"] = {"$gte": min_risk_score}
-        
-        # Filter by specific tool detection result (1 = malicious)
-        if tool_name:
-            query[f"detection_results.{tool_name}"] = 1
         
         # Query database
         cursor = db.pyguard_threats.find(
@@ -199,7 +194,8 @@ async def list_packages(
                 "benign_tool_count": 1,
                 "total_tool_count": 1,
                 "detection_time": 1,
-                "detection_source": 1
+                "detection_source": 1,
+                "detection_results": 1
             }
         ).sort("detection_time", -1).skip(skip).limit(limit)
         
@@ -253,9 +249,18 @@ async def get_package_report(
                 "version": version
             },
             {"_id": 0}
-        ).sort("detection_time", 1)
+        )
         
         tool_details = list(details_cursor)
+        
+        # Sort tool_details: PYGUARD first, then others by tool_name
+        def sort_tools(tool):
+            if tool.get('tool_name', '').upper() == 'PYGUARD':
+                return (0, tool.get('tool_name', ''))  # PYGUARD first
+            else:
+                return (1, tool.get('tool_name', ''))  # Others alphabetically
+        
+        tool_details.sort(key=sort_tools)
         
         # Combine into full report
         report = {

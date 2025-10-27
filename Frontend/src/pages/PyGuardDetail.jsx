@@ -589,43 +589,48 @@ const PyGuardDetail = () => {
     return '#52c41a'
   }
 
-  // Get detection flag color
-  const getFlagColor = (flag) => {
-    switch (flag) {
-      case 'malicious':
-        return 'red'
-      case 'benign':
-        return 'green'
-      case 'timeout':
-        return 'orange'
-      case 'error':
-        return 'volcano'
-      default:
-        return 'default'
-    }
+  // Get PyGuard result color (0=benign, 1=malicious, 2=timeout, 3=error)
+  const getPyGuardResultColor = (result) => {
+    if (result === 1) return 'red'      // malicious
+    if (result === 0) return 'green'    // benign
+    if (result === 2) return 'orange'   // timeout
+    if (result === 3) return 'volcano'  // error
+    return 'default'                     // undefined/null
   }
 
-  // Get tool result icon
+  // Get PyGuard result text (0=benign, 1=malicious, 2=timeout, 3=error)
+  const getPyGuardResultText = (result) => {
+    if (result === 1) return 'MALICIOUS'
+    if (result === 0) return 'BENIGN'
+    if (result === 2) return 'TIMEOUT'
+    if (result === 3) return 'ERROR'
+    return 'UNKNOWN'
+  }
+
+  // Get tool result icon (0=benign, 1=malicious, 2=timeout, 3=error)
   const getToolResultIcon = (result) => {
     if (result === 1) return <BugOutlined style={{ color: '#ff4d4f' }} />
     if (result === 0) return <SafetyCertificateOutlined style={{ color: '#52c41a' }} />
-    if (result === -1) return <ClockCircleOutlined style={{ color: '#faad14' }} />
+    if (result === 2) return <ClockCircleOutlined style={{ color: '#faad14' }} />
+    if (result === 3) return <ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />
     return <ExclamationCircleOutlined style={{ color: '#8c8c8c' }} />
   }
 
-  // Get tool result text
+  // Get tool result text (0=benign, 1=malicious, 2=timeout, 3=error)
   const getToolResultText = (result) => {
     if (result === 1) return 'Malicious'
     if (result === 0) return 'Benign'
-    if (result === -1) return 'Timeout'
-    return 'Error'
+    if (result === 2) return 'Timeout'
+    if (result === 3) return 'Error'
+    return 'Unknown'
   }
 
-  // Get tool result color
+  // Get tool result color (0=benign, 1=malicious, 2=timeout, 3=error)
   const getToolResultColor = (result) => {
     if (result === 1) return 'red'
     if (result === 0) return 'green'
-    if (result === -1) return 'orange'
+    if (result === 2) return 'orange'
+    if (result === 3) return 'volcano'
     return 'default'
   }
 
@@ -720,8 +725,8 @@ const PyGuardDetail = () => {
                     <Tag color="blue" style={{ fontSize: '14px' }}>
                       {packageData.package_manager?.toUpperCase()}
                     </Tag>
-                    <Tag color={getFlagColor(packageData.detection_flag)} style={{ fontSize: '14px' }}>
-                      {packageData.detection_flag?.toUpperCase()}
+                    <Tag color={getPyGuardResultColor(packageData.detection_results?.pyguard)} style={{ fontSize: '14px' }}>
+                      {getPyGuardResultText(packageData.detection_results?.pyguard)}
                     </Tag>
                   </Space>
                 </div>
@@ -987,7 +992,15 @@ const PyGuardDetail = () => {
                 }
               >
                 <Timeline>
-                  {Object.entries(packageData.detection_results).map(([tool, result]) => (
+                  {Object.entries(packageData.detection_results)
+                    .sort(([toolA], [toolB]) => {
+                      // PYGUARD always comes first
+                      if (toolA.toUpperCase() === 'PYGUARD') return -1;
+                      if (toolB.toUpperCase() === 'PYGUARD') return 1;
+                      // Others sorted alphabetically
+                      return toolA.localeCompare(toolB);
+                    })
+                    .map(([tool, result]) => (
                     <Timeline.Item
                       key={tool}
                       dot={getToolResultIcon(result)}

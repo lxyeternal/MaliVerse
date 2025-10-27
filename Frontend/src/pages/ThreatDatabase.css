@@ -130,41 +130,44 @@
 }
 
 /* Input and Select customizations */
-.ant-input {
+.threat-database .ant-input {
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   transition: all 0.3s ease;
+  height: 40px;
 }
 
-.ant-input:focus {
+.threat-database .ant-input:focus {
   border-color: #667eea;
   box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
 }
 
-.ant-select .ant-select-selector {
+.threat-database .ant-select .ant-select-selector {
   border-radius: 8px !important;
   border: 1px solid #e2e8f0 !important;
+  height: 40px !important;
 }
 
-.ant-select-focused .ant-select-selector {
+.threat-database .ant-select-focused .ant-select-selector {
   border-color: #667eea !important;
   box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1) !important;
 }
 
-.ant-picker {
+.threat-database .ant-picker {
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   width: 100%;
+  height: 40px;
 }
 
-.ant-picker:hover,
-.ant-picker-focused {
+.threat-database .ant-picker:hover,
+.threat-database .ant-picker-focused {
   border-color: #667eea;
   box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
 }
 
 /* Button customizations */
-.ant-btn {
+.threat-database .ant-btn {
   border-radius: 8px;
   font-weight: 500;
   transition: all 0.3s ease;
@@ -174,29 +177,29 @@
   min-width: fit-content;
 }
 
-.ant-btn-primary {
+.threat-database .ant-btn-primary {
   background: linear-gradient(45deg, #667eea, #764ba2);
   border: none;
 }
 
-.ant-btn-primary:hover {
+.threat-database .ant-btn-primary:hover {
   background: linear-gradient(45deg, #5a6fd8, #6a4190);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
-.ant-btn-default {
+.threat-database .ant-btn-default {
   border: 1px solid #e2e8f0;
   color: #64748b;
 }
 
-.ant-btn-default:hover {
+.threat-database .ant-btn-default:hover {
   border-color: #667eea;
   color: #667eea;
 }
 
 /* Small button specific styles */
-.ant-btn-sm {
+.threat-database .ant-btn-sm {
   white-space: nowrap;
   min-width: 80px;
   padding: 0 12px;

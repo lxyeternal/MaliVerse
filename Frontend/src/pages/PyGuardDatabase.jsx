@@ -12,8 +12,7 @@ import {
   Col,
   message,
   Tooltip,
-  Statistic,
-  Progress
+  Statistic
 } from 'antd'
 import { Link } from 'react-router-dom'
 import { 
@@ -44,10 +43,8 @@ const PyGuardDatabase = () => {
   
   // Filters
   const [filters, setFilters] = useState({
-    detection_flag: '',
+    pyguard_result: null,
     package_manager: '',
-    min_risk_score: '',
-    tool_name: '',
   })
 
   // Fetch statistics
@@ -110,10 +107,8 @@ const PyGuardDatabase = () => {
   const handleReset = () => {
     setSearchQuery('')
     setFilters({
-      detection_flag: '',
+      pyguard_result: null,
       package_manager: '',
-      min_risk_score: '',
-      tool_name: '',
     })
     fetchPackages()
   }
@@ -129,14 +124,6 @@ const PyGuardDatabase = () => {
     }
   }, [filters])
 
-  // Get risk level color
-  const getRiskColor = (score) => {
-    if (score >= 60) return '#ff4d4f'
-    if (score >= 40) return '#faad14'
-    if (score >= 20) return '#1890ff'
-    return '#52c41a'
-  }
-
   // Get detection flag color
   const getFlagColor = (flag) => {
     switch (flag) {
@@ -151,6 +138,24 @@ const PyGuardDatabase = () => {
       default:
         return 'default'
     }
+  }
+
+  // Get PyGuard detection result text (0=benign, 1=malicious, 2=timeout, 3=error)
+  const getPyGuardResultText = (result) => {
+    if (result === 1) return 'MALICIOUS'
+    if (result === 0) return 'BENIGN'
+    if (result === 2) return 'TIMEOUT'
+    if (result === 3) return 'ERROR'
+    return 'UNKNOWN'
+  }
+
+  // Get PyGuard detection result color (0=benign, 1=malicious, 2=timeout, 3=error)
+  const getPyGuardResultColor = (result) => {
+    if (result === 1) return 'red'      // malicious
+    if (result === 0) return 'green'    // benign
+    if (result === 2) return 'orange'   // timeout
+    if (result === 3) return 'volcano'  // error
+    return 'default'                     // undefined/null
   }
 
   // Table columns
@@ -189,32 +194,16 @@ const PyGuardDatabase = () => {
     },
     {
       title: 'Detection',
-      dataIndex: 'detection_flag',
-      key: 'detection_flag',
+      key: 'pyguard_detection',
       width: 120,
-      render: (flag) => (
-        <Tag color={getFlagColor(flag)}>
-          {flag?.toUpperCase()}
-        </Tag>
-      ),
-    },
-    {
-      title: 'Risk Score',
-      dataIndex: 'risk_score',
-      key: 'risk_score',
-      width: 150,
-      render: (score) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Progress
-            percent={score}
-            size="small"
-            strokeColor={getRiskColor(score)}
-            style={{ width: '80px', margin: 0 }}
-          />
-          <Text strong style={{ color: getRiskColor(score) }}>{score}</Text>
-        </div>
-      ),
-      sorter: (a, b) => a.risk_score - b.risk_score,
+      render: (_, record) => {
+        const pyguardResult = record.detection_results?.pyguard
+        return (
+          <Tag color={getPyGuardResultColor(pyguardResult)}>
+            {getPyGuardResultText(pyguardResult)}
+          </Tag>
+        )
+      },
     },
     {
       title: 'Detection Time',
@@ -303,8 +292,9 @@ const PyGuardDatabase = () => {
         {/* Search and Filters */}
         <Card className="search-card" style={{ marginBottom: 16 }}>
           <Row gutter={[16, 16]}>
-            <Col xs={24} md={6}>
+            <Col xs={24} md={8}>
               <Input
+                size="large"
                 placeholder="Search by package name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -313,37 +303,24 @@ const PyGuardDatabase = () => {
                 allowClear
               />
             </Col>
-            <Col xs={24} sm={12} md={3}>
+            <Col xs={24} sm={12} md={4}>
               <Select
+                size="large"
                 placeholder="Detection Result"
-                value={filters.detection_flag}
-                onChange={(value) => setFilters({ ...filters, detection_flag: value })}
+                value={filters.pyguard_result}
+                onChange={(value) => setFilters({ ...filters, pyguard_result: value })}
                 allowClear
                 style={{ width: '100%' }}
               >
-                <Option value="malicious">Malicious</Option>
-                <Option value="benign">Benign</Option>
-                <Option value="timeout">Timeout</Option>
-                <Option value="error">Error</Option>
+                <Option value={1}>Malicious</Option>
+                <Option value={0}>Benign</Option>
+                <Option value={2}>Timeout</Option>
+                <Option value={3}>Error</Option>
               </Select>
             </Col>
-            <Col xs={24} sm={12} md={3}>
+            <Col xs={24} sm={12} md={4}>
               <Select
-                placeholder="Detection Tool"
-                value={filters.tool_name}
-                onChange={(value) => setFilters({ ...filters, tool_name: value })}
-                allowClear
-                style={{ width: '100%' }}
-              >
-                <Option value="pyguard">PYGUARD</Option>
-                <Option value="bandit4mal">BANDIT4MAL</Option>
-                <Option value="pypiwarehouse">PyPI WAREHOUSE</Option>
-                <Option value="ossgadget">OSSGADGET</Option>
-                <Option value="guarddog">GUARDDOG</Option>
-              </Select>
-            </Col>
-            <Col xs={24} sm={12} md={3}>
-              <Select
+                size="large"
                 placeholder="Package Manager"
                 value={filters.package_manager}
                 onChange={(value) => setFilters({ ...filters, package_manager: value })}
@@ -355,23 +332,10 @@ const PyGuardDatabase = () => {
                 <Option value="maven">Maven</Option>
               </Select>
             </Col>
-            <Col xs={24} sm={12} md={3}>
-              <Select
-                placeholder="Min Risk Score"
-                value={filters.min_risk_score}
-                onChange={(value) => setFilters({ ...filters, min_risk_score: value })}
-                allowClear
-                style={{ width: '100%' }}
-              >
-                <Option value="20">≥ 20 (Low)</Option>
-                <Option value="40">≥ 40 (Medium)</Option>
-                <Option value="60">≥ 60 (High)</Option>
-                <Option value="80">≥ 80 (Critical)</Option>
-              </Select>
-            </Col>
-            <Col xs={24} md={6}>
+            <Col xs={24} md={8}>
               <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
                 <Button
+                  size="large"
                   type="primary"
                   icon={<SearchOutlined />}
                   onClick={handleSearch}
@@ -380,6 +344,7 @@ const PyGuardDatabase = () => {
                   Search
                 </Button>
                 <Button
+                  size="large"
                   icon={<ReloadOutlined />}
                   onClick={handleReset}
                 >

@@ -23,6 +23,40 @@
   padding: 20px;
 }
 
+/* 统一搜索框和筛选器的高度 */
+.search-card .ant-input-affix-wrapper,
+.search-card .ant-input,
+.search-card .ant-select-selector {
+  height: 40px !important;
+  min-height: 40px !important;
+}
+
+.search-card .ant-input-affix-wrapper {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.search-card .ant-input {
+  line-height: 1.5 !important;
+}
+
+.search-card .ant-select-selection-search {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.search-card .ant-select-selection-placeholder,
+.search-card .ant-select-selection-item {
+  line-height: 40px !important;
+}
+
+.search-card .ant-btn-lg {
+  height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
 .table-card .ant-card-body {
   padding: 0;
 }
