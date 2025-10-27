@@ -26,11 +26,10 @@ class PyGuardTaskLogger:
             "total_duration": 0,
             "tool_statistics": {
                 "bandit4mal": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []},
-                "oss_detect_backdoor": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []},
-                "yara": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []},
-                "package_typosquatting": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []},
-                "code_similarity": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []},
-                "rag_llm": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []}
+                "pypiwarehouse": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []},
+                "ossgadget": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []},
+                "guarddog": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []},
+                "pyguard": {"malicious_count": 0, "benign_count": 0, "malicious_packages": [], "benign_packages": []}
             },
             "total_malicious_detected": 0,
             "malicious_packages": [],

@@ -279,6 +279,18 @@ const PyGuardDetail = () => {
     return 'default'
   }
 
+  // Format tool name for display
+  const formatToolName = (toolName) => {
+    const nameMap = {
+      'pyguard': 'PYGUARD',
+      'bandit4mal': 'BANDIT4MAL',
+      'pypiwarehouse': 'PyPI WAREHOUSE',
+      'ossgadget': 'OSSGADGET',
+      'guarddog': 'GUARDDOG'
+    }
+    return nameMap[toolName] || toolName.toUpperCase()
+  }
+
   if (loading) {
     return (
       <div className="pyguard-detail">
@@ -423,7 +435,7 @@ const PyGuardDetail = () => {
                       header={
                         <Space>
                           {getToolResultIcon(tool.result)}
-                          <Text strong>{tool.tool_name}</Text>
+                          <Text strong>{formatToolName(tool.tool_name)}</Text>
                           <Tag color={getToolResultColor(tool.result)}>
                             {getToolResultText(tool.result)}
                           </Tag>
@@ -566,7 +578,7 @@ const PyGuardDetail = () => {
                       color={result === 1 ? 'red' : result === 0 ? 'green' : 'gray'}
                     >
                       <Space direction="vertical" size={0}>
-                        <Text strong>{tool}</Text>
+                        <Text strong>{formatToolName(tool)}</Text>
                         <Tag color={getToolResultColor(result)} size="small">
                           {getToolResultText(result)}
                         </Tag>

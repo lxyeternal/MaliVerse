@@ -87,13 +87,13 @@ class DetectionTools:
             return
         
         # Extract tool results (same format as original)
-        bandit_result = results.get("bandit", {}).get("flag", 3)
-        bandit_report = results.get("bandit", {}).get("report", "")
-        bandit_time = results.get("bandit", {}).get("execution_time", 0)
+        bandit_result = results.get("bandit4mal", {}).get("flag", 3)
+        bandit_report = results.get("bandit4mal", {}).get("report", "")
+        bandit_time = results.get("bandit4mal", {}).get("execution_time", 0)
         
-        warehouse_result = results.get("warehouse", {}).get("flag", 3)
-        warehouse_report = results.get("warehouse", {}).get("report", "")
-        warehouse_time = results.get("warehouse", {}).get("execution_time", 0)
+        warehouse_result = results.get("pypiwarehouse", {}).get("flag", 3)
+        warehouse_report = results.get("pypiwarehouse", {}).get("report", "")
+        warehouse_time = results.get("pypiwarehouse", {}).get("execution_time", 0)
         
         ossgadget_result = results.get("ossgadget", {}).get("flag", 3)
         ossgadget_report = results.get("ossgadget", {}).get("report", "")
@@ -109,8 +109,8 @@ class DetectionTools:
         
         # Build execution time metadata for each tool
         execution_times = {
-            "bandit": bandit_time,
-            "warehouse": warehouse_time,
+            "bandit4mal": bandit_time,
+            "pypiwarehouse": warehouse_time,
             "ossgadget": ossgadget_time,
             "guarddog": guarddog_time,
             "pyguard": pyguard_time
@@ -118,8 +118,8 @@ class DetectionTools:
         
         # Build detection results dict
         detection_results = {
-            "bandit": bandit_result,
-            "warehouse": warehouse_result,
+            "bandit4mal": bandit_result,
+            "pypiwarehouse": warehouse_result,
             "ossgadget": ossgadget_result,
             "guarddog": guarddog_result,
             "pyguard": pyguard_result
@@ -173,12 +173,12 @@ class DetectionTools:
         
         # Now save detection details for each tool with the same package ID
         self.db.insert_detection_detail(
-            filename, version, "bandit", bandit_result, bandit_report,
+            filename, version, "bandit4mal", bandit_result, bandit_report,
             id=package_id,
             metadata={"execution_time": bandit_time}
         )
         self.db.insert_detection_detail(
-            filename, version, "warehouse", warehouse_result, warehouse_report,
+            filename, version, "pypiwarehouse", warehouse_result, warehouse_report,
             id=package_id,
             metadata={"execution_time": warehouse_time}
         )
@@ -221,16 +221,16 @@ class DetectionTools:
     def _save_error_results(self, type: str, package_metadata: Optional[Dict[str, Any]]):
         """Save error results when PyGuard API is unavailable"""
         detection_results = {
-            "bandit": 3,
-            "warehouse": 3,
+            "bandit4mal": 3,
+            "pypiwarehouse": 3,
             "ossgadget": 3,
             "guarddog": 3,
             "pyguard": 3
         }
         
         execution_times = {
-            "bandit": 0,
-            "warehouse": 0,
+            "bandit4mal": 0,
+            "pypiwarehouse": 0,
             "ossgadget": 0,
             "guarddog": 0,
             "pyguard": 0

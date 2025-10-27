@@ -17,12 +17,22 @@ import subprocess
 from pathlib import Path
 from datetime import datetime
 from loguru import logger
+from concurrent.futures import ProcessPoolExecutor, TimeoutError as FuturesTimeoutError
+import multiprocessing
+import signal
 
 # Add parent directory to Python path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from configs.config import PyGuardConfig
 from core.package_analyzer import PackageAnalyzer
+from detect.cascade_tools import (
+    bandit_tool,
+    warehouse_tool,
+    ossgadget_tool,
+    guarddog_tool,
+    pyguard_tool
+)
 
 # Setup logging
 PyGuardConfig.LOGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -48,7 +58,8 @@ class DetectionRequest(BaseModel):
     compressed_path: str  # Path to compressed package file
     package_name: str
     version: str
-    detect_tools: list[str] = ["pyguard", "bandit", "warehouse", "ossgadget", "guarddog"]  # Tools to run
+    detect_tools: list[str] = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]  # Tools to run
+    max_workers: Optional[int] = None  # Maximum number of parallel processes (None = use config default)
 
 
 class ToolResult(BaseModel):
@@ -67,170 +78,33 @@ class DetectionResponse(BaseModel):
     error: Optional[str] = None
 
 
-def run_with_timeout(cmd, timeout=None):
-    """Run command with timeout"""
-    if timeout is None:
-        timeout = PyGuardConfig.TOOL_TIMEOUT
-    start_time = time.time()
-    process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+def run_tool_in_process(tool_name: str, package_path: str, compressed_path: str):
+    """
+    Wrapper function to run a tool in a separate process
+    This function must be picklable (top-level function)
     
+    Returns: (tool_name, flag, report, execution_time)
+    """
     try:
-        stdout, stderr = process.communicate(timeout=timeout)
-        return_code = process.returncode
-        execution_time = time.time() - start_time
-        return subprocess.CompletedProcess(
-            args=cmd,
-            returncode=return_code,
-            stdout=stdout,
-            stderr=stderr
-        ), execution_time
-    except subprocess.TimeoutExpired:
-        process.kill()
-        try:
-            process.wait(timeout=5)
-        except:
-            pass
-        return subprocess.CompletedProcess(
-            args=cmd,
-            returncode=-1,
-            stdout=f"Command execution timed out, terminated after {timeout} seconds",
-            stderr=""
-        ), timeout
-
-
-def bandit_tool(unzip_path: str):
-    """Run Bandit tool"""
-    cmd = ["bandit", "-r", unzip_path]
-    result, execution_time = run_with_timeout(cmd)
-    flag = 1
-    if result.returncode == -1:
-        logger.info(f"Bandit tool execution timeout ({execution_time} seconds)")
-        flag = 2  # timeout
-    elif ("No issues identified." in result.stdout) or (result.stdout == ""):
-        flag = 0
-    report = result.stdout.strip()
-    return flag, report, execution_time
-
-
-def warehouse_tool(unzip_path: str):
-    """Run PyPI Warehouse YARA tool"""
-    yara_rules = PyGuardConfig.YARA_SETUP_RULES
-    if not yara_rules.exists():
-        logger.warning(f"YARA rules file not found: {yara_rules}")
-        return 3, f"YARA rules file not found: {yara_rules}", 0  # error
-    
-    cmd = ["yara", "-r", str(yara_rules), unzip_path]
-    result, execution_time = run_with_timeout(cmd)
-    flag = 1
-    if result.returncode == -1:
-        logger.info(f"Warehouse tool execution timeout ({execution_time} seconds)")
-        flag = 2  # timeout
-    elif result.stdout.strip() == "":
-        flag = 0
-    report = result.stdout.strip()
-    return flag, report, execution_time
-
-
-def ossgadget_tool(unzip_path: str):
-    """Run OSSGadget tool"""
-    ossgadget_bin = PyGuardConfig.OSSGADGET_BINARY
-    if not ossgadget_bin.exists():
-        logger.warning(f"OSSGadget binary not found: {ossgadget_bin}")
-        return 3, f"OSSGadget binary not found: {ossgadget_bin}", 0  # error
-    
-    cmd_backdoor = [str(ossgadget_bin), unzip_path]
-    result, execution_time = run_with_timeout(cmd_backdoor)
-    flag = 1
-    if result.returncode == -1:
-        logger.info(f"Ossgadget tool execution timeout ({execution_time} seconds)")
-        flag = 2  # timeout
-    elif ("0 matches found." in result.stdout) or (result.stdout.strip() == ""):
-        flag = 0
-    report = result.stdout.strip()
-    return flag, report, execution_time
-
-
-def guarddog_tool(zip_filepath: str):
-    """Run Guarddog tool"""
-    cmd = ["guarddog", "pypi", "scan", zip_filepath]
-    result, execution_time = run_with_timeout(cmd)
-    flag = 1
-    if result.returncode == -1:
-        logger.info(f"Guarddog tool execution timeout ({execution_time} seconds)")
-        flag = 2  # timeout
-    elif ("0 potentially malicious indicators" in result.stdout) or (result.stdout.strip() == ""):
-        flag = 0
-    report = result.stdout.strip()
-    return flag, report, execution_time
-
-
-def pyguard_tool(unzip_path: str):
-    """Run PyGuard package-level analysis tool"""
-    start_time = time.time()
-    try:
-        logger.info(f"PyGuard tool analyzing package: {unzip_path}")
-        
-        analyzer = PackageAnalyzer()
-        result = analyzer.analyze_package(
-            package_path=Path(unzip_path),
-            package_manager="pypi",
-            output_path=None
-        )
-        
-        flag = 1 if result.is_package_malicious else 0
-        
-        report_data = {
-            "is_malicious": result.is_package_malicious,
-            "risk_level": result.max_risk_level,
-            "malicious_file_count": result.malicious_file_count,
-            "total_files_analyzed": result.total_files_analyzed,
-            "high_priority_files": result.high_priority_files,
-            "total_analysis_time": result.total_analysis_time,
-            "analysis_timestamp": result.analysis_timestamp,
-            "malicious_files": []
+        # Map tool names to functions
+        tool_functions = {
+            "bandit4mal": lambda: bandit_tool(package_path),
+            "pypiwarehouse": lambda: warehouse_tool(package_path),
+            "ossgadget": lambda: ossgadget_tool(package_path),
+            "guarddog": lambda: guarddog_tool(compressed_path),
+            "pyguard": lambda: pyguard_tool(package_path)
         }
         
-        for file_result in result.file_results:
-            if file_result.is_malicious:
-                file_info = {
-                    "file_path": file_result.file_path,
-                    "file_type": file_result.file_type,
-                    "priority": file_result.priority,
-                    "max_confidence": file_result.max_confidence,
-                    "max_risk_level": file_result.max_risk_level,
-                    "malicious_slice_count": file_result.malicious_slice_count,
-                    "slice_count": file_result.slice_count,
-                    "malicious_slices": []
-                }
-                
-                for slice_analysis in file_result.slice_analyses:
-                    if slice_analysis.get("is_malicious", False):
-                        file_info["malicious_slices"].append({
-                            "slice_id": slice_analysis.get("slice_id"),
-                            "confidence": slice_analysis.get("confidence"),
-                            "risk_level": slice_analysis.get("risk_level"),
-                            "matched_patterns": slice_analysis.get("matched_patterns", []),
-                            "explanation": slice_analysis.get("explanation", ""),
-                            "action_sequence": slice_analysis.get("action_sequence", [])
-                        })
-                
-                report_data["malicious_files"].append(file_info)
+        if tool_name not in tool_functions:
+            return tool_name, 3, f"Unknown tool: {tool_name}", 0.0
         
-        report = json.dumps(report_data, indent=2, ensure_ascii=False)
-        execution_time = time.time() - start_time
-        
-        logger.info(f"PyGuard tool detection completed: flag={flag}, "
-              f"malicious_files={result.malicious_file_count}/{result.total_files_analyzed}, "
-              f"risk_level={result.max_risk_level}")
-        
-        return flag, report, execution_time
+        flag, report, exec_time = tool_functions[tool_name]()
+        return tool_name, flag, report, exec_time
         
     except Exception as e:
-        logger.error(f"PyGuard tool execution exception: {str(e)}")
         import traceback
-        logger.error(traceback.format_exc())
-        execution_time = time.time() - start_time
-        return 3, f"PyGuard tool execution exception: {str(e)}", execution_time  # error
+        error_msg = f"Process error running {tool_name}: {str(e)}\n{traceback.format_exc()}"
+        return tool_name, 3, error_msg, 0.0
 
 
 @app.get("/")
@@ -250,8 +124,8 @@ async def health_check():
         "status": "healthy",
         "timestamp": datetime.now().isoformat(),
         "tools": {
-            "bandit": "available",
-            "yara": "available" if PyGuardConfig.YARA_SETUP_RULES.exists() else "missing",
+            "bandit4mal": "available",
+            "pypiwarehouse": "available" if PyGuardConfig.YARA_SETUP_RULES.exists() else "missing",
             "ossgadget": "available" if PyGuardConfig.OSSGADGET_BINARY.exists() else "missing",
             "guarddog": "available",
             "pyguard": "available"
@@ -262,7 +136,7 @@ async def health_check():
 @app.post("/detect", response_model=DetectionResponse)
 async def detect_package(request: DetectionRequest):
     """
-    Analyze a package with all detection tools
+    Analyze a package with all detection tools in parallel
     
     Args:
         request: DetectionRequest containing package info and paths
@@ -273,6 +147,11 @@ async def detect_package(request: DetectionRequest):
     logger.info(f"Received detection request for {request.package_name} {request.version}")
     logger.info(f"Package path: {request.package_path}")
     logger.info(f"Compressed path: {request.compressed_path}")
+    logger.info(f"Tools to run: {request.detect_tools}")
+    
+    # Use config default if max_workers not specified
+    max_workers = request.max_workers if request.max_workers is not None else PyGuardConfig.MAX_WORKERS
+    logger.info(f"Max parallel workers: {max_workers}")
     
     try:
         # Validate paths
@@ -291,42 +170,63 @@ async def detect_package(request: DetectionRequest):
                 detail=f"Compressed path not found: {request.compressed_path}"
             )
         
-        # Run requested detection tools
-        logger.info(f"Running detection tools: {request.detect_tools}")
+        # Run detection tools in parallel using ProcessPoolExecutor
+        logger.info(f"Starting parallel execution of {len(request.detect_tools)} tools with {max_workers} workers")
         results = {}
+        timeout_per_tool = PyGuardConfig.TOOL_TIMEOUT
         
-        # Map tool names to functions
-        tool_functions = {
-            "bandit": lambda: bandit_tool(str(package_path)),
-            "warehouse": lambda: warehouse_tool(str(package_path)),
-            "ossgadget": lambda: ossgadget_tool(str(package_path)),
-            "guarddog": lambda: guarddog_tool(str(compressed_path)),
-            "pyguard": lambda: pyguard_tool(str(package_path))
-        }
-        
-        # Run only requested tools
-        for tool_name in request.detect_tools:
-            if tool_name not in tool_functions:
-                logger.warning(f"Unknown tool requested: {tool_name}, skipping")
-                continue
+        # Use ProcessPoolExecutor for parallel execution
+        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+            # Submit all tool tasks
+            future_to_tool = {}
+            for tool_name in request.detect_tools:
+                future = executor.submit(
+                    run_tool_in_process,
+                    tool_name,
+                    str(package_path),
+                    str(compressed_path)
+                )
+                future_to_tool[future] = tool_name
+                logger.info(f"Submitted {tool_name} to process pool")
             
-            try:
-                logger.info(f"Running {tool_name} tool...")
-                flag, report, exec_time = tool_functions[tool_name]()
-                results[tool_name] = ToolResult(
-                    flag=flag,
-                    report=report,
-                    execution_time=exec_time
-                )
-                logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
-            except Exception as e:
-                logger.error(f"Error running {tool_name}: {e}")
-                results[tool_name] = ToolResult(
-                    flag=3,
-                    report=f"Error: {str(e)}",
-                    execution_time=0.0
-                )
+            # Collect results with timeout for each tool
+            for future in future_to_tool:
+                tool_name = future_to_tool[future]
+                try:
+                    # Wait for result with timeout
+                    tool_name_result, flag, report, exec_time = future.result(timeout=timeout_per_tool)
+                    
+                    results[tool_name] = ToolResult(
+                        flag=flag,
+                        report=report,
+                        execution_time=exec_time
+                    )
+                    logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
+                    
+                except FuturesTimeoutError:
+                    # Tool exceeded timeout
+                    logger.warning(f"{tool_name} exceeded timeout of {timeout_per_tool}s")
+                    results[tool_name] = ToolResult(
+                        flag=2,
+                        report=f"Tool execution exceeded timeout of {timeout_per_tool} seconds",
+                        execution_time=timeout_per_tool
+                    )
+                    # Cancel the future to trigger process cleanup
+                    future.cancel()
+                    
+                except Exception as e:
+                    # Tool encountered an error
+                    logger.error(f"Error executing {tool_name}: {e}")
+                    import traceback
+                    logger.error(traceback.format_exc())
+                    results[tool_name] = ToolResult(
+                        flag=3,
+                        report=f"Process execution error: {str(e)}",
+                        execution_time=0.0
+                    )
         
+        # Process pool is automatically cleaned up after 'with' block
+        logger.info(f"All processes completed and cleaned up")
         logger.info(f"Detection completed for {request.package_name} {request.version}")
         result_summary = {tool: res.flag for tool, res in results.items()}
         logger.info(f"Results summary: {result_summary}")

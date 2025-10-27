@@ -349,11 +349,11 @@ const PyGuardDatabase = () => {
                 allowClear
                 style={{ width: '100%' }}
               >
-                <Option value="bandit">Bandit</Option>
-                <Option value="warehouse">Warehouse</Option>
-                <Option value="ossgadget">OSSGadget</Option>
-                <Option value="guarddog">GuardDog</Option>
-                <Option value="pyguard">PyGuard</Option>
+                <Option value="pyguard">PYGUARD</Option>
+                <Option value="bandit4mal">BANDIT4MAL</Option>
+                <Option value="pypiwarehouse">PyPI WAREHOUSE</Option>
+                <Option value="ossgadget">OSSGADGET</Option>
+                <Option value="guarddog">GUARDDOG</Option>
               </Select>
             </Col>
             <Col xs={24} sm={12} md={3}>

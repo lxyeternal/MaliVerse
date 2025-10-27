@@ -55,8 +55,6 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
-      db-init:
-        condition: service_completed_successfully
     networks:
       - app-network
     restart: unless-stopped
@@ -83,8 +81,6 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
-      db-init:
-        condition: service_completed_successfully
     networks:
       - app-network
     restart: unless-stopped
@@ -108,8 +104,6 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
-      db-init:
-        condition: service_completed_successfully
     networks:
       - app-network
     restart: unless-stopped
@@ -142,8 +136,6 @@ services:
         condition: service_healthy
       pyguard:
         condition: service_healthy
-      db-init:
-        condition: service_completed_successfully
     networks:
       - app-network
     restart: unless-stopped

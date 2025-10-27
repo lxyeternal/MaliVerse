@@ -48,7 +48,10 @@ class PyGuardConfig:
     PACKAGE_UNDERSTANDING_MAX_TOKENS = 20000  # Max tokens for file content in package understanding
     
     # Tool execution timeout (seconds)
-    TOOL_TIMEOUT = 300
+    TOOL_TIMEOUT = 600
+    
+    # Parallel execution configuration
+    MAX_WORKERS = 5  # Maximum number of parallel processes for tool execution
     
     PROMPTS = {
         "code_slicing": ("code_prompts", "code_slicing_prompt.txt"),

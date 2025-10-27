@@ -15,31 +15,39 @@ router = APIRouter(prefix="/api/monitor/tasks", tags=["Monitor Tasks"])
 async def get_monitor_dashboard_summary():
     """Get PyGuard monitor dashboard summary (today, yesterday, this week)"""
     try:
+        from datetime import timezone
+        
+        # Use naive datetime (no timezone) to match database format
         now = datetime.now()
         today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         yesterday_start = today_start - timedelta(days=1)
         week_start = today_start - timedelta(days=7)
         
+        # Convert to ISO format strings for comparison (timestamps are stored as strings without timezone)
+        today_start_str = today_start.isoformat()
+        yesterday_start_str = yesterday_start.isoformat()
+        week_start_str = week_start.isoformat()
+        
         pyguard_tasks_collection = await db_manager.get_pyguard_tasks_collection()
         
-        # Get today's tasks
+        # Get today's tasks (timestamp is stored as string)
         cursor = pyguard_tasks_collection.find({
             "task_type": "release_monitor",
-            "timestamp": {"$gte": today_start}
+            "timestamp": {"$gte": today_start_str}
         })
         today_tasks = await cursor.to_list(length=None)
         
         # Get yesterday's tasks
         cursor = pyguard_tasks_collection.find({
             "task_type": "release_monitor",
-            "timestamp": {"$gte": yesterday_start, "$lt": today_start}
+            "timestamp": {"$gte": yesterday_start_str, "$lt": today_start_str}
         })
         yesterday_tasks = await cursor.to_list(length=None)
         
         # Get week's tasks
         cursor = pyguard_tasks_collection.find({
             "task_type": "release_monitor",
-            "timestamp": {"$gte": week_start}
+            "timestamp": {"$gte": week_start_str}
         })
         week_tasks = await cursor.to_list(length=None)
         
@@ -50,10 +58,19 @@ async def get_monitor_dashboard_summary():
             failed = len([t for t in tasks if t.get('status') in ['failed', 'error']])
             running = len([t for t in tasks if t.get('status') == 'started'])
             
+            # Sum total_packages from all tasks (includes all package statuses)
             total_packages = sum(t.get('metadata', {}).get('total_packages', 0) for t in tasks)
             success_packages = sum(t.get('metadata', {}).get('success_packages', 0) for t in tasks)
             
-            total_malicious = sum(t.get('metadata', {}).get('total_malicious_detected', 0) for t in tasks)
+            # Count total malicious packages using pyguard tool statistics only
+            # This represents the malicious packages detected by PyGuard tool
+            total_malicious = 0
+            for t in tasks:
+                metadata = t.get('metadata', {})
+                tool_statistics = metadata.get('tool_statistics', {})
+                pyguard_stats = tool_statistics.get('pyguard', {})
+                # Only count malicious packages detected by pyguard
+                total_malicious += pyguard_stats.get('malicious_count', 0)
             
             return {
                 "total_tasks": total,
@@ -88,7 +105,7 @@ async def get_latest_monitor_tasks(limit: int = Query(10, ge=1, le=100)):
         
         cursor = pyguard_tasks_collection.find(
             {"task_type": "release_monitor"}
-        ).sort("timestamp", -1).limit(limit)
+        ).sort("metadata.start_time", -1).limit(limit)
         
         tasks = await cursor.to_list(length=None)
         
@@ -115,7 +132,7 @@ async def get_running_monitor_tasks():
         cursor = pyguard_tasks_collection.find({
             "task_type": "release_monitor",
             "status": "started"
-        }).sort("timestamp", -1)
+        }).sort("metadata.start_time", -1)
         
         tasks = await cursor.to_list(length=None)
         
@@ -175,7 +192,7 @@ async def get_package_detection_logs(task_id: str):
                 "$exists": True,
                 "$ne": None
             }
-        }).sort("timestamp", -1)
+        }).sort("metadata.start_time", -1)
         
         logs = await cursor.to_list(length=None)
         
@@ -203,9 +220,11 @@ async def get_tool_statistics(days: int = Query(7, ge=1, le=90)):
         
         pyguard_tasks_collection = await db_manager.get_pyguard_tasks_collection()
         
+        # metadata.start_time is stored as ISODate, so we can compare directly
+        # No need to convert to string - MongoDB handles datetime object comparison
         cursor = pyguard_tasks_collection.find({
             "task_type": "release_monitor",
-            "timestamp": {"$gte": start_date}
+            "metadata.start_time": {"$gte": start_date}
         })
         
         tasks = await cursor.to_list(length=None)

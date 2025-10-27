@@ -134,7 +134,7 @@ async def list_packages(
     detection_flag: Optional[str] = Query(None, description="Filter by: malicious/benign/timeout/error"),
     package_manager: Optional[str] = Query(None, description="Filter by package manager: pypi/npm/maven"),
     min_risk_score: Optional[int] = Query(None, ge=0, le=100, description="Minimum risk score"),
-    tool_name: Optional[str] = Query(None, description="Filter by detection tool: bandit/warehouse/ossgadget/guarddog/pyguard"),
+    tool_name: Optional[str] = Query(None, description="Filter by detection tool: pyguard/bandit4mal/pypiwarehouse/ossgadget/guarddog"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
     skip: int = Query(0, ge=0, description="Number of results to skip (pagination)")
 ):
@@ -421,12 +421,11 @@ async def get_tool_detections(
     Get detection results from a specific tool
     
     Available tools:
+    - pyguard
     - bandit4mal
-    - oss_detect_backdoor
-    - yara
-    - package_typosquatting
-    - code_similarity
-    - rag_llm
+    - pypiwarehouse
+    - ossgadget
+    - guarddog
     """
     try:
         db = db_manager.sync_db

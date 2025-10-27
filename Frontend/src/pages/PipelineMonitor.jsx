@@ -654,7 +654,7 @@ const PipelineMonitor = () => {
                 <Col span={12}>
                   <Statistic
                       title="Packages"
-                      value={monitorDashboard?.today?.success_packages || 0}
+                      value={monitorDashboard?.today?.total_packages || 0}
                     valueStyle={{ color: '#1890ff', fontSize: 24 }}
                   />
                 </Col>
@@ -694,7 +694,7 @@ const PipelineMonitor = () => {
                 <Col span={12}>
                   <Statistic
                       title="Packages"
-                      value={monitorDashboard?.yesterday?.success_packages || 0}
+                      value={monitorDashboard?.yesterday?.total_packages || 0}
                     valueStyle={{ color: '#1890ff', fontSize: 24 }}
                   />
                 </Col>
@@ -734,7 +734,7 @@ const PipelineMonitor = () => {
                 <Col span={12}>
                   <Statistic
                       title="Packages"
-                      value={monitorDashboard?.week?.success_packages || 0}
+                      value={monitorDashboard?.week?.total_packages || 0}
                     valueStyle={{ color: '#1890ff', fontSize: 24 }}
                   />
                 </Col>
