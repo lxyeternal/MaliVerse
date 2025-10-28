@@ -218,48 +218,25 @@ def pyguard_tool(unzip_path: str):
         
         flag = 1 if result.is_package_malicious else 0
         
-        report_data = {
-            "is_malicious": result.is_package_malicious,
-            "risk_level": result.max_risk_level,
-            "malicious_file_count": result.malicious_file_count,
-            "total_files_analyzed": result.total_files_analyzed,
-            "high_priority_files": result.high_priority_files,
-            "total_analysis_time": result.total_analysis_time,
-            "analysis_timestamp": result.analysis_timestamp,
-            "malicious_files": []
-        }
+        # Convert complete PackageAnalysisResult to dict (保存完整数据)
+        from dataclasses import asdict
+        report_data = asdict(result)
         
-        for file_result in result.file_results:
-            if file_result.is_malicious:
-                file_info = {
-                    "file_path": file_result.file_path,
-                    "file_type": file_result.file_type,
-                    "priority": file_result.priority,
-                    "max_confidence": file_result.max_confidence,
-                    "max_risk_level": file_result.max_risk_level,
-                    "malicious_slice_count": file_result.malicious_slice_count,
-                    "slice_count": file_result.slice_count,
-                    "malicious_slices": []
-                }
-                
-                for slice_analysis in file_result.slice_analyses:
-                    if slice_analysis.get("is_malicious", False):
-                        file_info["malicious_slices"].append({
-                            "slice_id": slice_analysis.get("slice_id"),
-                            "confidence": slice_analysis.get("confidence"),
-                            "risk_level": slice_analysis.get("risk_level"),
-                            "matched_patterns": slice_analysis.get("matched_patterns", []),
-                            "explanation": slice_analysis.get("explanation", ""),
-                            "action_sequence": slice_analysis.get("action_sequence", [])
-                        })
-                
-                report_data["malicious_files"].append(file_info)
+        # The report now contains ALL information:
+        # - package_purpose, package_features (包级别理解)
+        # - All file_results (including benign files, 所有文件)
+        # - All slice_analyses with complete details:
+        #   - code_snippet (代码片段)
+        #   - llm_reasoning (LLM推理，最重要！)
+        #   - api_sequence, action_sequence, object_sequence, intention_sequence
+        #   - matched_patterns, explanation, recommendation
         
         report = json.dumps(report_data, indent=2, ensure_ascii=False)
         execution_time = time.time() - start_time
         
         print(f"PyGuard tool detection completed: flag={flag}, "
-              f"malicious_files={len(report_data['malicious_files'])}, "
+              f"malicious_files={report_data['malicious_file_count']}, "
+              f"total_files={report_data['total_files_analyzed']}, "
               f"time={execution_time:.2f}s")
         
         return flag, report, execution_time

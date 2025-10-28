@@ -401,35 +401,81 @@ const PyGuardDetail = () => {
     }
   }
 
-  // Render PyGuard report in formatted way
+  // Render PyGuard report in formatted way (NEW: Complete data structure with package purpose, all files, code snippets, LLM reasoning)
   const renderPyGuardReport = (reportStr) => {
     try {
       const report = JSON.parse(reportStr)
       
       return (
         <div style={{ padding: '12px' }}>
-          {/* Summary */}
+          {/* Package-Level Understanding */}
+          {(report.package_purpose || report.package_features) && (
+            <Card 
+              size="small" 
+              style={{ marginBottom: 16, background: '#f0f5ff', borderColor: '#1890ff' }}
+              title={
+                <Space>
+                  <DatabaseOutlined style={{ color: '#1890ff' }} />
+                  <Text strong style={{ color: '#1890ff' }}>Package-Level Analysis</Text>
+                </Space>
+              }
+            >
+              {report.package_purpose && (
+                <div style={{ marginBottom: 12 }}>
+                  <Text strong>📦 Package Purpose:</Text>
+                  <Paragraph style={{ marginTop: 4, marginBottom: 0, paddingLeft: 12 }}>
+                    {report.package_purpose}
+                  </Paragraph>
+                </div>
+              )}
+              {report.package_features && (
+                <div>
+                  <Text strong>✨ Key Features:</Text>
+                  <Paragraph style={{ marginTop: 4, marginBottom: 0, paddingLeft: 12 }}>
+                    {report.package_features}
+                  </Paragraph>
+                </div>
+              )}
+            </Card>
+          )}
+
+          {/* Summary Statistics */}
           <Card size="small" style={{ marginBottom: 16 }}>
             <Row gutter={[16, 16]}>
-              <Col span={8}>
+              <Col span={6}>
                 <Statistic
-                  title="Risk Level"
-                  value={report.risk_level?.toUpperCase() || 'N/A'}
+                  title="Package Status"
+                  value={report.is_package_malicious ? 'MALICIOUS' : 'BENIGN'}
                   valueStyle={{ 
-                    color: report.is_malicious ? '#ff4d4f' : '#52c41a',
+                    color: report.is_package_malicious ? '#ff4d4f' : '#52c41a',
+                    fontSize: '18px',
+                    fontWeight: 'bold'
+                  }}
+                  prefix={report.is_package_malicious ? <WarningOutlined /> : <SafetyCertificateOutlined />}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Max Risk Level"
+                  value={report.max_risk_level?.toUpperCase() || 'N/A'}
+                  valueStyle={{ 
+                    color: report.max_risk_level === 'high' ? '#ff4d4f' : report.max_risk_level === 'medium' ? '#faad14' : '#52c41a',
                     fontSize: '18px'
                   }}
                 />
               </Col>
-              <Col span={8}>
+              <Col span={6}>
                 <Statistic
-                  title="Malicious Files"
+                  title="Files Analyzed"
                   value={report.malicious_file_count || 0}
                   suffix={`/ ${report.total_files_analyzed || 0}`}
-                  valueStyle={{ fontSize: '18px' }}
+                  valueStyle={{ 
+                    fontSize: '18px',
+                    color: report.malicious_file_count > 0 ? '#ff4d4f' : '#52c41a'
+                  }}
                 />
               </Col>
-              <Col span={8}>
+              <Col span={6}>
                 <Statistic
                   title="Analysis Time"
                   value={(report.total_analysis_time || 0).toFixed(2)}
@@ -440,115 +486,300 @@ const PyGuardDetail = () => {
             </Row>
           </Card>
 
-          {/* Malicious Files */}
-          {report.malicious_files && report.malicious_files.length > 0 && (
+          {/* All Files (Including Benign) */}
+          {report.file_results && report.file_results.length > 0 && (
             <div>
               <Title level={5} style={{ marginTop: 16, marginBottom: 12 }}>
-                Malicious Files ({report.malicious_files.length})
+                📁 File Analysis Results ({report.file_results.length} files)
               </Title>
-              {report.malicious_files.map((file, fileIdx) => (
-                <Card 
-                  key={fileIdx} 
-                  size="small" 
-                  style={{ marginBottom: 12 }}
-                  title={
-                    <Space>
-                      <WarningOutlined style={{ color: '#ff4d4f' }} />
-                      <Text code style={{ fontSize: '12px' }}>{file.file_path?.split('/').pop()}</Text>
-                      <Tag color="orange">{file.priority}</Tag>
-                    </Space>
-                  }
-                >
-                  <Descriptions size="small" column={2} bordered>
-                    <Descriptions.Item label="File Type" span={1}>
-                      <Tag>{file.file_type}</Tag>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Max Risk" span={1}>
-                      <Tag color={file.max_risk_level === 'high' ? 'red' : file.max_risk_level === 'medium' ? 'orange' : 'blue'}>
-                        {file.max_risk_level?.toUpperCase()}
-                      </Tag>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Confidence" span={1}>
-                      <Progress 
-                        percent={Math.round((file.max_confidence || 0) * 100)} 
-                        size="small" 
-                        status={file.max_confidence > 0.7 ? 'exception' : 'normal'}
-                      />
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Malicious Slices" span={1}>
-                      {file.malicious_slice_count} / {file.slice_count}
-                    </Descriptions.Item>
-                  </Descriptions>
+              
+              {/* Group files: malicious first, then benign */}
+              {(() => {
+                const maliciousFiles = report.file_results.filter(f => f.is_malicious)
+                const benignFiles = report.file_results.filter(f => !f.is_malicious)
+                
+                return (
+                  <>
+                    {/* Malicious Files Section */}
+                    {maliciousFiles.length > 0 && (
+                      <div style={{ marginBottom: 24 }}>
+                        <Alert
+                          message={`⚠️ Found ${maliciousFiles.length} malicious file(s)`}
+                          type="error"
+                          showIcon
+                          style={{ marginBottom: 12 }}
+                        />
+                        {maliciousFiles.map((file, fileIdx) => (
+                          <Card 
+                            key={`mal-${fileIdx}`}
+                            size="small" 
+                            style={{ marginBottom: 12, borderColor: '#ff4d4f' }}
+                            title={
+                              <Space>
+                                <WarningOutlined style={{ color: '#ff4d4f' }} />
+                                <Text code style={{ fontSize: '12px', color: '#ff4d4f' }}>
+                                  {file.file_path}
+                                </Text>
+                                <Tag color="red">{file.priority}</Tag>
+                                <Tag color={file.max_risk_level === 'high' ? 'red' : file.max_risk_level === 'medium' ? 'orange' : 'blue'}>
+                                  {file.max_risk_level?.toUpperCase()}
+                                </Tag>
+                              </Space>
+                            }
+                          >
+                            <Descriptions size="small" column={2} bordered style={{ marginBottom: 12 }}>
+                              <Descriptions.Item label="File Type">
+                                <Tag>{file.file_type}</Tag>
+                              </Descriptions.Item>
+                              <Descriptions.Item label="Confidence">
+                                <Progress 
+                                  percent={Math.round((file.max_confidence || 0) * 100)} 
+                                  size="small" 
+                                  status="exception"
+                                />
+                              </Descriptions.Item>
+                              <Descriptions.Item label="Slices">
+                                {file.malicious_slice_count} malicious / {file.slice_count} total
+                              </Descriptions.Item>
+                              <Descriptions.Item label="Analysis Time">
+                                {file.analysis_time?.toFixed(2)}s
+                              </Descriptions.Item>
+                            </Descriptions>
 
-                  {/* Malicious Slices */}
-                  {file.malicious_slices && file.malicious_slices.length > 0 && (
-                    <Collapse 
-                      size="small" 
-                      style={{ marginTop: 12 }}
-                      items={file.malicious_slices.map((slice, sliceIdx) => ({
-                        key: sliceIdx,
-                        label: (
-                          <Space>
-                            <Text strong>{slice.slice_id}</Text>
-                            <Tag color={slice.risk_level === 'high' ? 'red' : slice.risk_level === 'medium' ? 'orange' : 'blue'}>
-                              {slice.risk_level}
-                            </Tag>
-                            <Text type="secondary" style={{ fontSize: '12px' }}>
-                              Confidence: {Math.round((slice.confidence || 0) * 100)}%
-                            </Text>
-                          </Space>
-                        ),
-                        children: (
-                          <div>
-                            <Paragraph style={{ marginBottom: 12 }}>
-                              <Text strong>Explanation:</Text>
-                              <br />
-                              <Text>{slice.explanation}</Text>
-                            </Paragraph>
-                            
-                            {slice.matched_patterns && slice.matched_patterns.length > 0 && (
-                              <div style={{ marginBottom: 12 }}>
-                                <Text strong>Matched Patterns ({slice.matched_patterns.length}):</Text>
-                                <div style={{ marginTop: 8 }}>
-                                  {slice.matched_patterns.map((pattern, patternIdx) => (
-                                    <div key={patternIdx} style={{ marginBottom: 4 }}>
-                                      <Text code style={{ fontSize: '11px' }}>
-                                        {pattern.join(' → ')}
-                                      </Text>
-                                    </div>
-                                  ))}
-                                </div>
+                            {/* All Slice Analyses (with LLM reasoning and code) */}
+                            {file.slice_analyses && file.slice_analyses.length > 0 && (
+                              <div>
+                                <Text strong style={{ fontSize: '13px' }}>
+                                  🔬 Slice Analyses ({file.slice_analyses.length} slices):
+                                </Text>
+                                <Collapse 
+                                  size="small" 
+                                  style={{ marginTop: 8 }}
+                                  items={file.slice_analyses.map((analysis, sliceIdx) => ({
+                                    key: sliceIdx,
+                                    label: (
+                                      <Space>
+                                        <Text strong>Slice #{sliceIdx + 1}</Text>
+                                        <Tag color={
+                                          analysis.risk_level === 'high' ? 'red' : 
+                                          analysis.risk_level === 'medium' ? 'orange' : 
+                                          analysis.risk_level === 'low' ? 'blue' : 'default'
+                                        }>
+                                          {analysis.risk_level?.toUpperCase() || 'BENIGN'}
+                                        </Tag>
+                                        {analysis.confidence !== undefined && (
+                                          <Text type="secondary" style={{ fontSize: '12px' }}>
+                                            Confidence: {Math.round(analysis.confidence * 100)}%
+                                          </Text>
+                                        )}
+                                      </Space>
+                                    ),
+                                    children: (
+                                      <div>
+                                        {/* LLM Reasoning - Most Important! */}
+                                        {analysis.llm_reasoning && (
+                                          <div style={{ 
+                                            marginBottom: 16, 
+                                            padding: '12px', 
+                                            background: '#fffbe6', 
+                                            borderLeft: '4px solid #faad14',
+                                            borderRadius: '4px'
+                                          }}>
+                                            <Space direction="vertical" size={4} style={{ width: '100%' }}>
+                                              <Text strong style={{ fontSize: '13px', color: '#d46b08' }}>
+                                                🤖 LLM Analysis:
+                                              </Text>
+                                              <Paragraph style={{ marginBottom: 0, whiteSpace: 'pre-wrap' }}>
+                                                {analysis.llm_reasoning}
+                                              </Paragraph>
+                                            </Space>
+                                          </div>
+                                        )}
+
+                                        {/* Code Snippet - Show actual code */}
+                                        {analysis.code_snippet && (
+                                          <div style={{ marginBottom: 16 }}>
+                                            <Text strong style={{ fontSize: '13px' }}>
+                                              📝 Code Context:
+                                            </Text>
+                                            <pre style={{ 
+                                              marginTop: 8,
+                                              padding: '12px', 
+                                              background: '#f5f5f5', 
+                                              border: '1px solid #d9d9d9',
+                                              borderRadius: '4px',
+                                              fontSize: '12px',
+                                              lineHeight: '1.6',
+                                              overflow: 'auto',
+                                              maxHeight: '300px'
+                                            }}>
+                                              {analysis.code_snippet}
+                                            </pre>
+                                          </div>
+                                        )}
+
+                                        {/* Explanation */}
+                                        {analysis.explanation && (
+                                          <div style={{ marginBottom: 12 }}>
+                                            <Text strong>💡 Explanation:</Text>
+                                            <Paragraph style={{ marginTop: 4, marginBottom: 0, paddingLeft: 12 }}>
+                                              {analysis.explanation}
+                                            </Paragraph>
+                                          </div>
+                                        )}
+
+                                        {/* Recommendation */}
+                                        {analysis.recommendation && (
+                                          <div style={{ marginBottom: 12 }}>
+                                            <Text strong>🛡️ Recommendation:</Text>
+                                            <Paragraph style={{ marginTop: 4, marginBottom: 0, paddingLeft: 12 }}>
+                                              {analysis.recommendation}
+                                            </Paragraph>
+                                          </div>
+                                        )}
+
+                                        {/* API Sequence */}
+                                        {analysis.api_sequence && analysis.api_sequence.length > 0 && (
+                                          <div style={{ marginBottom: 12 }}>
+                                            <Text strong>🔗 API Call Sequence:</Text>
+                                            <div style={{ marginTop: 8, paddingLeft: 12 }}>
+                                              {analysis.api_sequence.map((api, idx) => (
+                                                <Tag key={idx} style={{ marginBottom: 4 }}>
+                                                  {api}
+                                                </Tag>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+
+                                        {/* Action Sequence */}
+                                        {analysis.action_sequence && analysis.action_sequence.length > 0 && (
+                                          <div style={{ marginBottom: 12 }}>
+                                            <Text strong>⚡ Action Sequence:</Text>
+                                            <div style={{ marginTop: 8, paddingLeft: 12 }}>
+                                              {analysis.action_sequence.map((action, idx) => (
+                                                <div key={idx} style={{ marginBottom: 4 }}>
+                                                  <Text code style={{ fontSize: '11px' }}>
+                                                    {idx + 1}. {action}
+                                                  </Text>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+
+                                        {/* Object Sequence */}
+                                        {analysis.object_sequence && analysis.object_sequence.length > 0 && (
+                                          <div style={{ marginBottom: 12 }}>
+                                            <Text strong>📦 Object Sequence:</Text>
+                                            <div style={{ marginTop: 8, paddingLeft: 12 }}>
+                                              {analysis.object_sequence.map((obj, idx) => (
+                                                <Tag key={idx} color="cyan" style={{ marginBottom: 4 }}>
+                                                  {obj}
+                                                </Tag>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+
+                                        {/* Matched Patterns */}
+                                        {analysis.matched_patterns && analysis.matched_patterns.length > 0 && (
+                                          <div style={{ marginBottom: 12 }}>
+                                            <Text strong>🎯 Matched Patterns ({analysis.matched_patterns.length}):</Text>
+                                            <div style={{ marginTop: 8, paddingLeft: 12 }}>
+                                              {analysis.matched_patterns.map((pattern, idx) => (
+                                                <div key={idx} style={{ marginBottom: 6 }}>
+                                                  <Text code style={{ fontSize: '11px', color: '#cf1322' }}>
+                                                    {Array.isArray(pattern) ? pattern.join(' → ') : pattern}
+                                                  </Text>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+
+                                        {/* Intention Sequence */}
+                                        {analysis.intention_sequence && analysis.intention_sequence.length > 0 && (
+                                          <div style={{ marginBottom: 12 }}>
+                                            <Text strong>🎯 Intention Sequence:</Text>
+                                            <div style={{ marginTop: 8, paddingLeft: 12 }}>
+                                              {analysis.intention_sequence.map((intention, idx) => (
+                                                <Tag key={idx} color="purple" style={{ marginBottom: 4 }}>
+                                                  {intention}
+                                                </Tag>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )
+                                  }))}
+                                />
                               </div>
                             )}
+                          </Card>
+                        ))}
+                      </div>
+                    )}
 
-                            {slice.action_sequence && slice.action_sequence.length > 0 && (
-                              <div style={{ marginBottom: 12 }}>
-                                <Text strong>Action Sequence ({slice.action_sequence.length}):</Text>
-                                <div style={{ marginTop: 8 }}>
-                                  {slice.action_sequence.map((action, actionIdx) => (
-                                    <div key={actionIdx} style={{ marginBottom: 4 }}>
-                                      <Text code style={{ fontSize: '11px' }}>
-                                        {action}
+                    {/* Benign Files Section */}
+                    {benignFiles.length > 0 && (
+                      <div>
+                        <Alert
+                          message={`✅ ${benignFiles.length} benign file(s) analyzed`}
+                          type="success"
+                          showIcon
+                          style={{ marginBottom: 12 }}
+                        />
+                        <Collapse 
+                          size="small"
+                          items={[{
+                            key: 'benign',
+                            label: <Text>Show benign files ({benignFiles.length})</Text>,
+                            children: (
+                              <div>
+                                {benignFiles.map((file, fileIdx) => (
+                                  <Card 
+                                    key={`ben-${fileIdx}`}
+                                    size="small" 
+                                    style={{ marginBottom: 8, borderColor: '#52c41a' }}
+                                    title={
+                                      <Space>
+                                        <SafetyCertificateOutlined style={{ color: '#52c41a' }} />
+                                        <Text code style={{ fontSize: '11px' }}>
+                                          {file.file_path}
+                                        </Text>
+                                        <Tag color="green">{file.priority}</Tag>
+                                        <Tag>{file.file_type}</Tag>
+                                      </Space>
+                                    }
+                                  >
+                                    <Space>
+                                      <Text type="secondary" style={{ fontSize: '12px' }}>
+                                        Slices: {file.slice_count}
                                       </Text>
-                                    </div>
-                                  ))}
-                                </div>
+                                      <Text type="secondary" style={{ fontSize: '12px' }}>
+                                        Time: {file.analysis_time?.toFixed(2)}s
+                                      </Text>
+                                    </Space>
+                                  </Card>
+                                ))}
                               </div>
-                            )}
-                          </div>
-                        )
-                      }))}
-                    />
-                  )}
-                </Card>
-              ))}
+                            )
+                          }]}
+                        />
+                      </div>
+                    )}
+                  </>
+                )
+              })()}
             </div>
           )}
 
-          {/* No malicious files */}
-          {(!report.malicious_files || report.malicious_files.length === 0) && (
+          {/* No files analyzed */}
+          {(!report.file_results || report.file_results.length === 0) && (
             <Empty 
-              description="No malicious files detected" 
+              description="No files analyzed" 
               image={Empty.PRESENTED_IMAGE_SIMPLE}
             />
           )}
@@ -657,7 +888,7 @@ const PyGuardDetail = () => {
     return nameMap[toolName] || toolName.toUpperCase()
   }
 
-  // Extract PyGuard statistics from report
+  // Extract PyGuard statistics from report (Updated for new data structure)
   const getPyGuardStats = () => {
     const pyguardTool = packageData.tool_details?.find(t => t.tool_name === 'pyguard')
     if (!pyguardTool || !pyguardTool.report) {
@@ -667,29 +898,15 @@ const PyGuardDetail = () => {
     try {
       const report = typeof pyguardTool.report === 'string' ? JSON.parse(pyguardTool.report) : pyguardTool.report
       
-      // Find max confidence from all malicious files
-      let maxConfidence = 0
-      let maxRiskLevel = 'low'
-      let totalMaliciousSlices = 0
-      
-      if (report.malicious_files && report.malicious_files.length > 0) {
-        report.malicious_files.forEach(file => {
-          if (file.max_confidence > maxConfidence) {
-            maxConfidence = file.max_confidence
-          }
-          if (file.max_risk_level === 'high' || (file.max_risk_level === 'medium' && maxRiskLevel === 'low')) {
-            maxRiskLevel = file.max_risk_level
-          }
-          totalMaliciousSlices += file.malicious_slice_count || 0
-        })
-      }
-
+      // Use new data structure fields
       return {
-        maxConfidence,
-        maxRiskLevel,
-        maliciousFileCount: report.malicious_files?.length || 0,
-        totalMaliciousSlices,
-        totalFilesAnalyzed: report.total_files_analyzed || 0
+        maxConfidence: report.max_risk_level === 'high' ? 1.0 : report.max_risk_level === 'medium' ? 0.7 : 0.3,
+        maxRiskLevel: report.max_risk_level || 'low',
+        maliciousFileCount: report.malicious_file_count || 0,
+        totalMaliciousSlices: report.file_results?.reduce((sum, file) => sum + (file.malicious_slice_count || 0), 0) || 0,
+        totalFilesAnalyzed: report.total_files_analyzed || 0,
+        packagePurpose: report.package_purpose,
+        packageFeatures: report.package_features
       }
     } catch (e) {
       console.error('Failed to parse PyGuard stats:', e)
