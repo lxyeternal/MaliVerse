@@ -535,6 +535,63 @@
 }
 
 /* Responsive Design */
+
+/* Large Tablets and Small Desktops (1024px - 1280px) */
+@media (max-width: 1280px) {
+  .monitor-content {
+    max-width: 100%;
+  }
+
+  .pipeline-flow-section {
+    max-width: 100%;
+  }
+
+  .flow-metric-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+/* Tablets and Medium Screens (768px - 1024px) */
+@media (max-width: 1024px) {
+  .monitor-hero-title {
+    font-size: 2.5rem !important;
+  }
+
+  .monitor-hero-description {
+    font-size: 1.1rem !important;
+  }
+
+  .pipeline-tabs .ant-tabs-tab {
+    font-size: 15px;
+    padding: 10px 20px;
+  }
+
+  .flow-metric-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  .stage-analysis-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  /* Table adjustments for tablets */
+  .pipeline-monitor .ant-table {
+    font-size: 13px;
+  }
+
+  .pipeline-monitor .ant-table-thead > tr > th {
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+
+  .pipeline-monitor .ant-table-tbody > tr > td {
+    padding: 12px 14px;
+  }
+}
+
+/* Mobile Landscape and Small Tablets (576px - 768px) */
 @media (max-width: 768px) {
   .monitor-hero {
     padding: 40px 16px 30px;
@@ -561,8 +618,9 @@
   }
 
   .stat-card-header {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
   }
 
   .stat-card-header .stat-icon {
@@ -575,25 +633,267 @@
 
   .flow-metric-grid {
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
   }
 
   .stage-analysis-grid {
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
+
+  .pipeline-tabs {
+    padding: 0 16px;
+  }
+
+  .pipeline-tabs .ant-tabs-tab {
+    font-size: 14px;
+    padding: 10px 16px;
+  }
+
+  /* Pipeline Flow Card optimization */
+  .pipeline-flow-card {
+    border-radius: 20px;
+  }
+
+  .pipeline-flow-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pipeline-steps .ant-steps-item-description {
+    font-size: 12px;
+  }
+
+  /* Table optimization for tablets */
+  .pipeline-monitor .ant-table {
+    font-size: 12px;
+  }
+
+  .pipeline-monitor .ant-table-thead > tr > th {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .pipeline-monitor .ant-table-tbody > tr > td {
+    padding: 10px 12px;
+  }
+
+  .pipeline-monitor .ant-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+
+  /* Statistic cards adjustment */
+  .stat-card .ant-statistic-content {
+    font-size: 22px;
+  }
+
+  .pipeline-monitor .ant-statistic-title {
+    font-size: 11px;
+  }
 }
 
-@media (max-width: 480px) {
+/* Mobile Portrait (480px - 576px) */
+@media (max-width: 576px) {
   .monitor-hero-title {
     font-size: 1.8rem !important;
+  }
+
+  .monitor-hero-description {
+    font-size: 0.95rem !important;
   }
 
   .stat-card {
     margin-bottom: 12px;
   }
 
+  .stat-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .stat-card-header .stat-icon {
+    font-size: 28px;
+  }
+
   .stage-detail-actions {
     width: 100%;
     justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .flow-metric-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .stage-analysis-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .tool-stat-card {
+    margin-bottom: 8px;
+  }
+
+  /* Pipeline flow optimization for mobile */
+  .pipeline-flow-card {
+    border-radius: 16px;
+  }
+
+  .pipeline-flow-icon {
+    font-size: 28px;
+    padding: 8px;
+  }
+
+  .pipeline-steps .ant-steps-item-title {
+    font-size: 13px;
+  }
+
+  .pipeline-steps .ant-steps-item-description {
+    font-size: 11px;
+    max-width: 100%;
+  }
+
+  .flow-metric-card {
+    padding: 14px 16px;
+  }
+
+  .flow-metric-card .metric-icon {
+    font-size: 24px;
+    padding: 8px;
+  }
+
+  .stage-detail-panel {
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  /* Smaller tables on mobile */
+  .pipeline-monitor .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pipeline-monitor .ant-table {
+    font-size: 11px;
+    min-width: 600px;
+  }
+
+  .pipeline-monitor .ant-table-thead > tr > th {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .pipeline-monitor .ant-table-tbody > tr > td {
+    padding: 8px 10px;
+  }
+
+  .pipeline-monitor .ant-statistic-content {
+    font-size: 20px;
+  }
+
+  .metric-value {
+    font-size: 22px;
+  }
+
+  .analysis-value {
+    font-size: 24px;
+  }
+}
+
+/* Small Mobile (max-width: 480px) */
+@media (max-width: 480px) {
+  .monitor-hero {
+    padding: 30px 12px 24px;
+  }
+
+  .monitor-hero-title {
+    font-size: 1.6rem !important;
+  }
+
+  .monitor-hero-description {
+    font-size: 0.9rem !important;
+  }
+
+  .dashboard-stats,
+  .monitor-content,
+  .running-tasks-alert,
+  .pipeline-flow-section,
+  .pipeline-tabs {
+    padding: 0 12px;
+  }
+
+  .stat-card-header h4 {
+    font-size: 16px;
+  }
+
+  .flow-metric-card,
+  .stage-analysis-card {
+    padding: 14px 16px;
+  }
+
+  .metric-icon {
+    font-size: 26px !important;
+  }
+
+  .metric-value {
+    font-size: 20px;
+  }
+
+  .analysis-value {
+    font-size: 22px;
+  }
+
+  .pipeline-tabs .ant-tabs-tab {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  .pipeline-monitor .ant-btn {
+    font-size: 12px;
+    padding: 4px 12px;
+    height: auto;
+  }
+
+  /* Pipeline flow for very small screens */
+  .pipeline-flow-card {
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .pipeline-flow-icon {
+    font-size: 24px;
+    padding: 6px;
+    border-radius: 12px;
+  }
+
+  .pipeline-steps .ant-steps-item-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .flow-metric-card {
+    padding: 12px 14px;
+  }
+
+  .flow-metric-card .metric-icon {
+    font-size: 22px;
+    padding: 6px;
+  }
+
+  .stage-detail-panel {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .stage-analysis-card {
+    padding: 14px;
+  }
+
+  .stage-merge-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 

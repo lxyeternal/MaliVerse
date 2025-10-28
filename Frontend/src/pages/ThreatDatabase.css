@@ -258,6 +258,26 @@
 }
 
 /* Responsive design */
+@media (max-width: 1024px) {
+  .database-header h2 {
+    font-size: 2.2rem !important;
+  }
+
+  .threat-database .ant-statistic-content {
+    font-size: 26px;
+  }
+
+  .ant-table-thead > tr > th {
+    padding: 14px;
+    font-size: 13px;
+  }
+
+  .ant-table-tbody > tr > td {
+    padding: 14px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 768px) {
   .database-content {
     padding: 0 16px 24px;
@@ -269,6 +289,16 @@
   
   .search-card .ant-card-body {
     padding: 16px;
+  }
+
+  /* 表格响应式优化 */
+  .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ant-table {
+    min-width: 800px;
   }
   
   .ant-table-tbody > tr > td {
@@ -283,6 +313,38 @@
 
   .threat-database .ant-statistic-content {
     font-size: 24px;
+  }
+
+  .threat-database .ant-input,
+  .threat-database .ant-select .ant-select-selector,
+  .threat-database .ant-picker {
+    height: 38px !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .database-header h2 {
+    font-size: 1.7rem !important;
+  }
+
+  .ant-table {
+    font-size: 12px;
+    min-width: 750px;
+  }
+
+  .ant-table-tbody > tr > td {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+  
+  .ant-table-thead > tr > th {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+
+  .ant-tag {
+    font-size: 11px;
+    padding: 1px 6px;
   }
 }
 
@@ -299,5 +361,22 @@
 
   .threat-database .ant-statistic-content {
     font-size: 20px;
+  }
+
+  .threat-database .ant-statistic-title {
+    font-size: 13px;
+  }
+
+  .ant-table {
+    font-size: 11px;
+    min-width: 700px;
+  }
+
+  .ant-pagination {
+    padding: 0 12px 12px;
+  }
+
+  .search-card .ant-card-body {
+    padding: 12px;
   }
 }

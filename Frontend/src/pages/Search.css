@@ -358,6 +358,26 @@
 }
 
 /* Responsive design */
+@media (max-width: 1024px) {
+  .search-page-title {
+    font-size: 2.2rem !important;
+  }
+
+  .search-form-card .ant-card-body {
+    padding: 28px 24px;
+  }
+
+  .search-results-table .ant-table-thead > tr > th {
+    padding: 14px 10px;
+    font-size: 13px;
+  }
+
+  .search-results-table .ant-table-tbody > tr > td {
+    padding: 14px 10px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 768px) {
   .search-page-header {
     padding: 24px 0;
@@ -380,6 +400,16 @@
   
   .search-form-card .ant-card-body {
     padding: 24px 16px;
+  }
+
+  /* 表格响应式优化 */
+  .search-results-table .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .search-results-table .ant-table {
+    min-width: 800px;
   }
   
   .search-actions {
@@ -412,6 +442,32 @@
   }
 }
 
+@media (max-width: 576px) {
+  .search-page-title {
+    font-size: 1.8rem !important;
+  }
+
+  .search-results-table .ant-table {
+    min-width: 750px;
+    font-size: 12px;
+  }
+
+  .search-results-table .ant-table-thead > tr > th {
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+
+  .search-results-table .ant-table-tbody > tr > td {
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+
+  .search-attack-methods .attack-method-tag {
+    font-size: 10px;
+    max-width: 100px;
+  }
+}
+
 @media (max-width: 480px) {
   .search-page-title {
     font-size: 1.8rem !important;
@@ -419,6 +475,11 @@
   
   .form-label {
     font-size: 13px;
+  }
+
+  .search-results-table .ant-table {
+    min-width: 700px;
+    font-size: 11px;
   }
   
   .search-results-table .ant-table-thead > tr > th,

@@ -246,7 +246,7 @@ const PyGuardDatabase = () => {
         {/* Statistics Cards */}
         {statistics && (
           <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Card>
                 <Statistic
                   title="Total Packages"
@@ -256,7 +256,7 @@ const PyGuardDatabase = () => {
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Card>
                 <Statistic
                   title="Malicious Packages"
@@ -266,7 +266,7 @@ const PyGuardDatabase = () => {
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Card>
                 <Statistic
                   title="Benign Packages"
@@ -276,7 +276,7 @@ const PyGuardDatabase = () => {
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Card>
                 <Statistic
                   title="Total Detections"
@@ -292,7 +292,7 @@ const PyGuardDatabase = () => {
         {/* Search and Filters */}
         <Card className="search-card" style={{ marginBottom: 16 }}>
           <Row gutter={[16, 16]}>
-            <Col xs={24} md={8}>
+            <Col xs={24} md={12} lg={8}>
               <Input
                 size="large"
                 placeholder="Search by package name..."
@@ -332,7 +332,7 @@ const PyGuardDatabase = () => {
                 <Option value="maven">Maven</Option>
               </Select>
             </Col>
-            <Col xs={24} md={8}>
+            <Col xs={24} md={12} lg={8}>
               <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
                 <Button
                   size="large"

@@ -905,6 +905,18 @@
 }
 
 /* Responsive Design for New Sections */
+@media (max-width: 1024px) {
+  .latest-packages-table .ant-table-thead > tr > th {
+    padding: 12px 10px;
+    font-size: 13px;
+  }
+  
+  .latest-packages-table .ant-table-tbody > tr > td {
+    padding: 12px 10px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 768px) {
   .detailed-stats-section {
     padding: 24px 16px !important;
@@ -928,6 +940,36 @@
   
   .latest-packages-card .ant-card-head-title {
     font-size: 16px;
+  }
+
+  /* 表格响应式优化 */
+  .latest-packages-table .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .latest-packages-table .ant-table {
+    min-width: 700px;
+  }
+
+  .latest-packages-table .ant-table-thead > tr > th {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+  
+  .latest-packages-table .ant-table-tbody > tr > td {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  .package-name-link {
+    font-size: 14px;
+  }
+
+  .package-manager-tag,
+  .confidence-tag {
+    font-size: 10px;
+    padding: 2px 6px;
   }
   
   .package-header {
@@ -954,6 +996,48 @@
   
   .detail-card .ant-card-head-title {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 576px) {
+  .latest-packages-table .ant-table {
+    min-width: 650px;
+  }
+
+  .latest-packages-table .ant-table-thead > tr > th {
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+  
+  .latest-packages-table .ant-table-tbody > tr > td {
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+
+  .package-name-link {
+    font-size: 13px;
+  }
+
+  .package-manager-tag,
+  .confidence-tag {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .latest-packages-section {
+    padding: 20px 12px !important;
+    margin: 32px 12px 0 !important;
+  }
+
+  .latest-packages-table .ant-card-body {
+    padding: 12px;
+  }
+
+  .latest-packages-table .ant-table {
+    font-size: 11px;
+    min-width: 600px;
   }
 }
 .confidence-card .ant-progress {

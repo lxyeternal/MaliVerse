@@ -93,13 +93,137 @@
   font-weight: 600;
 }
 
+@media (max-width: 1024px) {
+  .database-header h2 {
+    font-size: 2.2rem;
+  }
+
+  .pyguard-database .ant-statistic-content {
+    font-size: 26px;
+  }
+
+  .pyguard-database .ant-table-thead > tr > th {
+    padding: 14px;
+    font-size: 13px;
+  }
+
+  .pyguard-database .ant-table-tbody > tr > td {
+    padding: 14px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 768px) {
   .database-content {
     padding: 0 16px 24px;
   }
   
+  .database-header h2 {
+    font-size: 2rem;
+  }
+
+  .search-card .ant-card-body {
+    padding: 16px;
+  }
+
+  /* 表格响应式优化 */
+  .pyguard-database .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pyguard-database .ant-table {
+    min-width: 800px;
+  }
+
+  .pyguard-database .ant-table-thead > tr > th {
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+
+  .pyguard-database .ant-table-tbody > tr > td {
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+  
   .pyguard-database .ant-statistic-content {
     font-size: 24px;
+  }
+
+  .pyguard-database .ant-statistic-title {
+    font-size: 13px;
+  }
+
+  .pyguard-database .ant-tag {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+}
+
+@media (max-width: 576px) {
+  .database-header h2 {
+    font-size: 1.7rem;
+  }
+
+  .pyguard-database .ant-table {
+    min-width: 750px;
+    font-size: 11px;
+  }
+
+  .pyguard-database .ant-table-thead > tr > th {
+    padding: 10px 6px;
+    font-size: 11px;
+  }
+
+  .pyguard-database .ant-table-tbody > tr > td {
+    padding: 10px 6px;
+    font-size: 11px;
+  }
+
+  .pyguard-database .ant-statistic-content {
+    font-size: 22px;
+  }
+
+  .search-card .ant-btn {
+    font-size: 13px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 480px) {
+  .database-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .database-content {
+    padding: 0 12px 20px;
+  }
+
+  .pyguard-database .ant-statistic-content {
+    font-size: 20px;
+  }
+
+  .pyguard-database .ant-statistic-title {
+    font-size: 12px;
+  }
+
+  .pyguard-database .ant-table {
+    min-width: 700px;
+    font-size: 10px;
+  }
+
+  .search-card .ant-card-body {
+    padding: 12px;
+  }
+
+  .search-card .ant-btn {
+    font-size: 12px;
+    height: 36px;
+    padding: 0 10px;
+  }
+
+  .search-card .ant-btn-lg {
+    height: 36px !important;
   }
 }
 

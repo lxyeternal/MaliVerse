@@ -356,14 +356,14 @@ const PipelineMonitor = () => {
 
         <div className="dashboard-stats">
           <Row gutter={[16, 16]}>
-            <Col xs={24} md={8}>
+            <Col xs={24} sm={24} md={12} lg={8}>
               <Card className="stat-card today-card">
                 <div className="stat-card-header">
                   <FireOutlined className="stat-icon" />
                   <Title level={4}>Today</Title>
                 </div>
                 <Row gutter={[8, 16]}>
-                  <Col span={12}>
+                  <Col xs={12} sm={12} span={12}>
                     <Statistic
                       title="Tasks"
                       value={intelliradarDashboard?.today?.total_tasks || 0}
@@ -396,7 +396,7 @@ const PipelineMonitor = () => {
               </Card>
             </Col>
 
-            <Col xs={24} md={8}>
+            <Col xs={24} sm={24} md={12} lg={8}>
               <Card className="stat-card yesterday-card">
                 <div className="stat-card-header">
                   <ClockCircleOutlined className="stat-icon" />
@@ -436,7 +436,7 @@ const PipelineMonitor = () => {
               </Card>
             </Col>
 
-            <Col xs={24} md={8}>
+            <Col xs={24} sm={24} md={12} lg={8}>
               <Card className="stat-card week-card">
                 <div className="stat-card-header">
                   <BarChartOutlined className="stat-icon" />
@@ -630,14 +630,14 @@ const PipelineMonitor = () => {
 
       <div className="dashboard-stats">
         <Row gutter={[16, 16]}>
-          <Col xs={24} md={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card today-card">
               <div className="stat-card-header">
                 <FireOutlined className="stat-icon" />
                 <Title level={4}>Today</Title>
               </div>
               <Row gutter={[8, 16]}>
-                <Col span={12}>
+                <Col xs={12} sm={12} span={12}>
                   <Statistic
                     title="Tasks"
                       value={monitorDashboard?.today?.total_tasks || 0}
@@ -670,14 +670,14 @@ const PipelineMonitor = () => {
             </Card>
           </Col>
 
-          <Col xs={24} md={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card yesterday-card">
               <div className="stat-card-header">
                 <ClockCircleOutlined className="stat-icon" />
                 <Title level={4}>Yesterday</Title>
               </div>
               <Row gutter={[8, 16]}>
-                <Col span={12}>
+                <Col xs={12} sm={12} span={12}>
                   <Statistic
                     title="Tasks"
                       value={monitorDashboard?.yesterday?.total_tasks || 0}
@@ -710,14 +710,14 @@ const PipelineMonitor = () => {
             </Card>
           </Col>
 
-          <Col xs={24} md={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card week-card">
               <div className="stat-card-header">
                 <BarChartOutlined className="stat-icon" />
                 <Title level={4}>This Week</Title>
               </div>
               <Row gutter={[8, 16]}>
-                <Col span={12}>
+                <Col xs={12} sm={12} span={12}>
                   <Statistic
                     title="Tasks"
                       value={monitorDashboard?.week?.total_tasks || 0}
@@ -923,7 +923,7 @@ const PipelineMonitor = () => {
           </Title>
           <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
             {Object.entries(toolStats).map(([toolName, stats]) => (
-              <Col xs={24} sm={12} md={8} lg={6} key={toolName}>
+              <Col xs={12} sm={8} md={6} lg={4} xl={4} key={toolName}>
                 <Card size="small" className="tool-stat-card">
                   <Statistic
                     title={toolName.toUpperCase()}

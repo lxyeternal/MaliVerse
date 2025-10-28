@@ -175,7 +175,7 @@ const HomePage = () => {
 
       <div className="stats-section">
         <Row gutter={[24, 24]}>
-          <Col xs={24} sm={12} lg={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card" loading={loading}>
               <Statistic
                 title="Total Threats"
@@ -185,7 +185,7 @@ const HomePage = () => {
               />
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card" loading={loading}>
               <Statistic
                 title="High Confidence"
@@ -195,7 +195,7 @@ const HomePage = () => {
               />
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card" loading={loading}>
               <Statistic
                 title="Data Sources"
@@ -205,7 +205,7 @@ const HomePage = () => {
               />
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card" loading={loading}>
               <Statistic
                 title="Today's Discoveries"
@@ -215,7 +215,7 @@ const HomePage = () => {
               />
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card" loading={loading}>
               <Statistic
                 title="Packages with Source Code"
@@ -225,7 +225,7 @@ const HomePage = () => {
               />
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={8}>
+          <Col xs={24} sm={24} md={12} lg={8}>
             <Card className="stat-card" loading={loading}>
               <Statistic
                 title="Source Code Versions"
@@ -369,7 +369,7 @@ const HomePage = () => {
       <div className="detailed-stats-section">
         <Row gutter={[16, 16]} className="detail-row">
           {/* Confidence Distribution */}
-          <Col xs={24} lg={8} className="detail-col">
+          <Col xs={24} md={24} lg={8} className="detail-col">
             <Card 
               title={<><SafetyCertificateOutlined /> Confidence Distribution</>} 
               className="detail-card"
@@ -414,7 +414,7 @@ const HomePage = () => {
           </Col>
 
           {/* Top Package Managers */}
-          <Col xs={24} lg={8} className="detail-col">
+          <Col xs={24} md={12} lg={8} className="detail-col">
             <Card 
               title={<><DatabaseOutlined /> Top Package Managers</>} 
               className="detail-card"
@@ -444,7 +444,7 @@ const HomePage = () => {
           </Col>
 
           {/* Top Data Sources */}
-          <Col xs={24} lg={8} className="detail-col">
+          <Col xs={24} md={12} lg={8} className="detail-col">
             <Card 
               title={<><GlobalOutlined /> Top Data Sources</>} 
               className="detail-card"

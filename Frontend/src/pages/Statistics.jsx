@@ -160,7 +160,7 @@ const Statistics = () => {
         transition={{ delay: 0.1 }}
       >
         <Row gutter={[24, 24]} className="core-metrics">
-          <Col xs={24} sm={12} lg={6}>
+          <Col xs={24} sm={12} md={12} lg={6}>
             <Card className="metric-card danger">
               <Statistic
                 title="Total Threats"
@@ -174,7 +174,7 @@ suffix="items"
               </div>
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={6}>
+          <Col xs={24} sm={12} md={12} lg={6}>
             <Card className="metric-card info">
               <Statistic
                 title="Package Managers"
@@ -188,7 +188,7 @@ suffix="items"
               </div>
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={6}>
+          <Col xs={24} sm={12} md={12} lg={6}>
             <Card className="metric-card warning">
               <Statistic
                 title="Data Sources"
@@ -202,7 +202,7 @@ suffix="items"
               </div>
             </Card>
           </Col>
-          <Col xs={24} sm={12} lg={6}>
+          <Col xs={24} sm={12} md={12} lg={6}>
             <Card className="metric-card success">
               <Statistic
                 title="Today's Updates"
@@ -221,7 +221,7 @@ suffix="items"
 
       <Row gutter={[24, 24]}>
         {/* Confidence Distribution */}
-        <Col xs={24} lg={8}>
+        <Col xs={24} md={24} lg={8}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -262,7 +262,7 @@ suffix="items"
         </Col>
 
         {/* Top Package Managers */}
-        <Col xs={24} lg={8}>
+        <Col xs={24} md={12} lg={8}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -311,7 +311,7 @@ suffix="items"
         </Col>
 
         {/* Top Data Sources */}
-        <Col xs={24} lg={8}>
+        <Col xs={24} md={12} lg={8}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

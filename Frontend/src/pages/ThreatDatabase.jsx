@@ -391,7 +391,7 @@ const ThreatDatabase = () => {
         {/* Statistics Cards */}
         {statistics && (
           <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Card className="stat-card">
                 <Statistic
                   title="Total Threats"
@@ -401,7 +401,7 @@ const ThreatDatabase = () => {
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Card className="stat-card">
                 <Statistic
                   title="Package Managers"
@@ -411,7 +411,7 @@ const ThreatDatabase = () => {
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Card className="stat-card">
                 <Statistic
                   title="Data Sources"
@@ -421,7 +421,7 @@ const ThreatDatabase = () => {
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Card className="stat-card">
                 <Statistic
                   title="Recent Updates"
@@ -436,7 +436,7 @@ const ThreatDatabase = () => {
 
         <Card className="search-card">
           <Row gutter={[16, 16]}>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Input
                 placeholder="Search package name..."
                 value={filters.package_name}
@@ -445,7 +445,7 @@ const ThreatDatabase = () => {
                 allowClear
               />
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Select
                 placeholder="Package Manager"
                 value={filters.package_manager}
@@ -462,7 +462,7 @@ const ThreatDatabase = () => {
                 ))}
               </Select>
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Select
                 placeholder="Data Source"
                 value={filters.data_source}
@@ -477,7 +477,7 @@ const ThreatDatabase = () => {
                 ))}
               </Select>
             </Col>
-            <Col xs={24} sm={12} md={6}>
+            <Col xs={24} sm={12} md={12} lg={6}>
               <Select
                 placeholder="Confidence Level"
                 value={filters.confidence_level}
