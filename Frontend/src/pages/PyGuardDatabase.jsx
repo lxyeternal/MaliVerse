@@ -238,7 +238,7 @@ const PyGuardDatabase = () => {
     <div className="pyguard-database">
       <div className="database-header">
         <Title level={2} style={{ color: 'white', textAlign: 'center', margin: '40px 0' }}>
-          🔍 PyGuard Package Detection
+          🔍 PyPI Release Packages Monitor
         </Title>
       </div>
 

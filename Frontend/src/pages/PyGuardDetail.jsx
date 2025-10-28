@@ -31,7 +31,8 @@ import {
   CloseCircleOutlined,
   CodeOutlined,
   DatabaseOutlined,
-  ThunderboltOutlined
+  ThunderboltOutlined,
+  FileTextOutlined
 } from '@ant-design/icons'
 import { getPyGuardPackageDetail } from '../services/pyguardApi'
 import './PyGuardDetail.css'
@@ -509,18 +510,28 @@ const PyGuardDetail = () => {
                               <div style={{ marginBottom: 12 }}>
                                 <Text strong>Matched Patterns ({slice.matched_patterns.length}):</Text>
                                 <div style={{ marginTop: 8 }}>
-                                  {slice.matched_patterns.slice(0, 3).map((pattern, patternIdx) => (
+                                  {slice.matched_patterns.map((pattern, patternIdx) => (
                                     <div key={patternIdx} style={{ marginBottom: 4 }}>
                                       <Text code style={{ fontSize: '11px' }}>
                                         {pattern.join(' → ')}
                                       </Text>
                                     </div>
                                   ))}
-                                  {slice.matched_patterns.length > 3 && (
-                                    <Text type="secondary" style={{ fontSize: '12px' }}>
-                                      ... and {slice.matched_patterns.length - 3} more patterns
-                                    </Text>
-                                  )}
+                                </div>
+                              </div>
+                            )}
+
+                            {slice.action_sequence && slice.action_sequence.length > 0 && (
+                              <div style={{ marginBottom: 12 }}>
+                                <Text strong>Action Sequence ({slice.action_sequence.length}):</Text>
+                                <div style={{ marginTop: 8 }}>
+                                  {slice.action_sequence.map((action, actionIdx) => (
+                                    <div key={actionIdx} style={{ marginBottom: 4 }}>
+                                      <Text code style={{ fontSize: '11px' }}>
+                                        {action}
+                                      </Text>
+                                    </div>
+                                  ))}
                                 </div>
                               </div>
                             )}
@@ -644,6 +655,46 @@ const PyGuardDetail = () => {
       'guarddog': 'GUARDDOG'
     }
     return nameMap[toolName] || toolName.toUpperCase()
+  }
+
+  // Extract PyGuard statistics from report
+  const getPyGuardStats = () => {
+    const pyguardTool = packageData.tool_details?.find(t => t.tool_name === 'pyguard')
+    if (!pyguardTool || !pyguardTool.report) {
+      return null
+    }
+
+    try {
+      const report = typeof pyguardTool.report === 'string' ? JSON.parse(pyguardTool.report) : pyguardTool.report
+      
+      // Find max confidence from all malicious files
+      let maxConfidence = 0
+      let maxRiskLevel = 'low'
+      let totalMaliciousSlices = 0
+      
+      if (report.malicious_files && report.malicious_files.length > 0) {
+        report.malicious_files.forEach(file => {
+          if (file.max_confidence > maxConfidence) {
+            maxConfidence = file.max_confidence
+          }
+          if (file.max_risk_level === 'high' || (file.max_risk_level === 'medium' && maxRiskLevel === 'low')) {
+            maxRiskLevel = file.max_risk_level
+          }
+          totalMaliciousSlices += file.malicious_slice_count || 0
+        })
+      }
+
+      return {
+        maxConfidence,
+        maxRiskLevel,
+        maliciousFileCount: report.malicious_files?.length || 0,
+        totalMaliciousSlices,
+        totalFilesAnalyzed: report.total_files_analyzed || 0
+      }
+    } catch (e) {
+      console.error('Failed to parse PyGuard stats:', e)
+      return null
+    }
   }
 
   if (loading) {
@@ -772,14 +823,14 @@ const PyGuardDetail = () => {
               </Descriptions>
             </Card>
 
-            {/* PyGuard Detection Results - Main Section */}
+            {/* Primary Detection Results - Main Section */}
             {packageData.tool_details && packageData.tool_details.find(t => t.tool_name === 'pyguard') && (
               <Card
                 className="section-card pyguard-main-card"
                 title={
                   <Space>
                     <BugOutlined style={{ fontSize: '18px' }} />
-                    <Text strong style={{ fontSize: '16px' }}>PyGuard Detection Results</Text>
+                    <Text strong style={{ fontSize: '16px' }}>Our Tool Detection Results</Text>
                     {packageData.detection_results && packageData.detection_results.pyguard !== undefined && (
                       <Tag color={getToolResultColor(packageData.detection_results.pyguard)} style={{ fontSize: '14px' }}>
                         {getToolResultText(packageData.detection_results.pyguard)}
@@ -927,57 +978,71 @@ const PyGuardDetail = () => {
                 </Space>
               }
             >
-              <div style={{ textAlign: 'center', marginBottom: 24 }}>
-                <Progress
-                  type="circle"
-                  percent={packageData.risk_score}
-                  strokeColor={getRiskColor(packageData.risk_score)}
-                  width={120}
-                  format={(percent) => (
-                    <div>
-                      <div style={{ fontSize: '32px', fontWeight: 'bold' }}>{percent}</div>
-                      <div style={{ fontSize: '12px', color: '#8c8c8c' }}>Risk Score</div>
+              {(() => {
+                const pyguardStats = getPyGuardStats()
+                const confidencePercent = pyguardStats ? Math.round(pyguardStats.maxConfidence * 100) : 0
+                const confidenceColor = confidencePercent > 70 ? '#ff4d4f' : confidencePercent > 40 ? '#faad14' : '#52c41a'
+                
+                return (
+                  <>
+                    <div style={{ textAlign: 'center', marginBottom: 24 }}>
+                      <Progress
+                        type="circle"
+                        percent={confidencePercent}
+                        strokeColor={confidenceColor}
+                        width={120}
+                        format={(percent) => (
+                          <div>
+                            <div style={{ fontSize: '32px', fontWeight: 'bold' }}>{percent}%</div>
+                            <div style={{ fontSize: '12px', color: '#8c8c8c' }}>Confidence</div>
+                          </div>
+                        )}
+                      />
                     </div>
-                  )}
-                />
-              </div>
 
-              <Divider />
+                    <Divider />
 
-              <Row gutter={[16, 16]}>
-                <Col span={12}>
-                  <Statistic
-                    title="Malicious"
-                    value={packageData.malicious_tool_count}
-                    prefix={<BugOutlined />}
-                    valueStyle={{ color: '#ff4d4f' }}
-                  />
-                </Col>
-                <Col span={12}>
-                  <Statistic
-                    title="Benign"
-                    value={packageData.benign_tool_count}
-                    prefix={<SafetyCertificateOutlined />}
-                    valueStyle={{ color: '#52c41a' }}
-                  />
-                </Col>
-                <Col span={12}>
-                  <Statistic
-                    title="Timeout"
-                    value={packageData.timeout_tool_count || 0}
-                    prefix={<ClockCircleOutlined />}
-                    valueStyle={{ color: '#faad14' }}
-                  />
-                </Col>
-                <Col span={12}>
-                  <Statistic
-                    title="Error"
-                    value={packageData.error_tool_count || 0}
-                    prefix={<ExclamationCircleOutlined />}
-                    valueStyle={{ color: '#8c8c8c' }}
-                  />
-                </Col>
-              </Row>
+                    <Row gutter={[16, 16]}>
+                      <Col span={12}>
+                        <Statistic
+                          title="Risk Level"
+                          value={pyguardStats.maxRiskLevel.toUpperCase()}
+                          valueStyle={{ 
+                            color: pyguardStats.maxRiskLevel === 'high' ? '#ff4d4f' : 
+                                   pyguardStats.maxRiskLevel === 'medium' ? '#faad14' : '#52c41a',
+                            fontSize: '18px'
+                          }}
+                        />
+                      </Col>
+                      <Col span={12}>
+                        <Statistic
+                          title="Malicious Files"
+                          value={pyguardStats.maliciousFileCount}
+                          suffix={`/ ${pyguardStats.totalFilesAnalyzed}`}
+                          prefix={<BugOutlined />}
+                          valueStyle={{ color: '#ff4d4f' }}
+                        />
+                      </Col>
+                      <Col span={12}>
+                        <Statistic
+                          title="Total Slices"
+                          value={pyguardStats.totalMaliciousSlices}
+                          prefix={<ExclamationCircleOutlined />}
+                          valueStyle={{ color: '#ff4d4f' }}
+                        />
+                      </Col>
+                      <Col span={12}>
+                        <Statistic
+                          title="Analyzed Files"
+                          value={pyguardStats.totalFilesAnalyzed}
+                          prefix={<FileTextOutlined />}
+                          valueStyle={{ color: '#1890ff' }}
+                        />
+                      </Col>
+                    </Row>
+                  </>
+                )
+              })()}
             </Card>
 
             {/* Detection Summary */}

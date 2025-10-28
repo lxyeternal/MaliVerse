@@ -536,7 +536,7 @@ const HomePage = () => {
                 <Title level={3}>Monitor</Title>
                 <Text className="platform-subtitle">Automated Detection Pipeline</Text>
                 <Paragraph className="platform-description">
-                  Continuous monitoring of newly published PyPI packages using PyGuard and advanced detection methods. 
+                  Continuous monitoring of newly published PyPI packages using advanced detection methods. 
                   Automated analysis pipeline ensures comprehensive coverage of emerging threats.
                 </Paragraph>
                 <div className="platform-features">
@@ -544,7 +544,7 @@ const HomePage = () => {
                     <EyeOutlined /> <Text>Continuous Monitoring</Text>
                   </div>
                   <div className="platform-feature-item">
-                    <BugOutlined /> <Text>PyGuard Integration</Text>
+                    <BugOutlined /> <Text>Real-time Analysis</Text>
                   </div>
                   <div className="platform-feature-item">
                     <RocketOutlined /> <Text>Automated Pipeline</Text>
