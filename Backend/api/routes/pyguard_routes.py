@@ -416,7 +416,8 @@ async def search_packages(
                 "benign_tool_count": 1,
                 "total_tool_count": 1,
                 "detection_time": 1,
-                "detection_source": 1
+                "detection_source": 1,
+                "detection_results": 1
             }
         ).sort("detection_time", -1).limit(limit)
         
