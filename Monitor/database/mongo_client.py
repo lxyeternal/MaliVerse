@@ -6,17 +6,15 @@ import hashlib
 
 class PyGuardDBManager:
     
-    def __init__(self, host=None, port=None, database=None):
+    def __init__(self, connection_string=None, database=None):
         # Import config here to avoid circular imports
         import os
-        if host is None:
-            host = os.getenv("MONGODB_HOST", "100.114.174.8")
-        if port is None:
-            port = int(os.getenv("MONGODB_PORT", 27017))
+        if connection_string is None:
+            connection_string = os.getenv("MONGODB_URL", "mongodb://localhost:27017/")
         if database is None:
             database = os.getenv("MONGO_DATABASE", "intelliradar")
         
-        self.client = MongoClient(host, port)
+        self.client = MongoClient(connection_string)
         self.db = self.client[database]
         
         self.tasks = self.db['pyguard_tasks']

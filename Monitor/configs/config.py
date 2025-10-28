@@ -20,8 +20,7 @@ class MonitorConfig:
         LOGS_DIR = MONITOR_ROOT / "logs"
     
     # MongoDB configuration
-    MONGODB_HOST = os.getenv("MONGODB_HOST", "100.114.174.8")
-    MONGODB_PORT = int(os.getenv("MONGODB_PORT", 27017))
+    MONGODB_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017/")
     DATABASE_NAME = os.getenv("MONGO_DATABASE", "intelliradar")
     
     # Package storage paths

@@ -125,8 +125,7 @@ services:
       - ./Packages/Monitor:/app/monitor/packages
     environment:
       - PYTHONPATH=/app/monitor
-      - MONGODB_HOST=mongodb
-      - MONGODB_PORT=${MONGODB_PORT:-27017}
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
       - PYGUARD_API_URL=${PYGUARD_API_URL:-http://pyguard:8001}
       - DOCKER_ENV=${DOCKER_ENV:-true}
