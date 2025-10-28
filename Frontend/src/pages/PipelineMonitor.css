@@ -438,14 +438,34 @@
   font-weight: 600;
   color: #2d3748;
   font-size: 13px;
+  padding: 14px 16px;
 }
 
 .pipeline-monitor .ant-table-tbody > tr > td {
   border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  padding: 14px 16px;
+  vertical-align: middle;
 }
 
 .pipeline-monitor .ant-table-tbody > tr:hover > td {
   background: rgba(102, 126, 234, 0.03);
+}
+
+/* Package Detection Results Table Specific Styles */
+.pipeline-monitor .ant-table-tbody .ant-typography {
+  margin-bottom: 0;
+}
+
+.pipeline-monitor .ant-table-cell .ant-tag {
+  margin: 0;
+}
+
+/* Version column text style */
+.pipeline-monitor .ant-table-tbody code {
+  background: rgba(102, 126, 234, 0.08);
+  border: 1px solid rgba(102, 126, 234, 0.15);
+  border-radius: 4px;
+  padding: 2px 6px;
 }
 
 /* Tag Styles */

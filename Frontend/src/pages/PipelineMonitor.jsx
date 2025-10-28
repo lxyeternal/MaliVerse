@@ -16,7 +16,8 @@ import {
   Modal,
   Descriptions,
   Steps,
-  Tabs
+  Tabs,
+  Tooltip
 } from 'antd'
 import {
   PlayCircleOutlined,
@@ -952,27 +953,54 @@ const PipelineMonitor = () => {
                 dataSource={metadata.package_results}
                 rowKey={(record) => `${record.package}-${record.version}`}
                 pagination={{ pageSize: 10 }}
-                size="small"
-                scroll={{ x: 800 }}
+                size="middle"
+                scroll={{ x: 1000 }}
                 columns={[
                   {
                     title: 'Package',
                     dataIndex: 'package',
                     key: 'package',
-                    width: 200,
-                    render: (pkg) => <Text strong>{pkg}</Text>
+                    width: 220,
+                    ellipsis: {
+                      showTitle: false,
+                    },
+                    render: (pkg) => (
+                      <Tooltip placement="topLeft" title={pkg}>
+                        <Text strong style={{ display: 'block' }}>{pkg}</Text>
+                      </Tooltip>
+                    )
                   },
                   {
                     title: 'Version',
                     dataIndex: 'version',
                     key: 'version',
-                    width: 150
+                    width: 200,
+                    ellipsis: {
+                      showTitle: false,
+                    },
+                    render: (version) => (
+                      <Tooltip placement="topLeft" title={version}>
+                        <Text 
+                          code 
+                          style={{ 
+                            fontSize: '12px',
+                            display: 'block',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            maxWidth: '180px'
+                          }}
+                        >
+                          {version}
+                        </Text>
+                      </Tooltip>
+                    )
                   },
                   {
                     title: 'Status',
                     dataIndex: 'status',
                     key: 'status',
-                    width: 100,
+                    width: 140,
                     align: 'center',
                     render: (status) => getStatusTag(status)
                   },
@@ -980,21 +1008,45 @@ const PipelineMonitor = () => {
                     title: 'Duration',
                     dataIndex: 'duration',
                     key: 'duration',
-                    width: 100,
+                    width: 110,
                     align: 'center',
-                    render: (dur) => formatDuration(dur)
+                    render: (dur) => (
+                      <Text type="secondary">
+                        {formatDuration(dur)}
+                      </Text>
+                    )
                   },
                   {
                     title: 'Detection',
                     dataIndex: 'detection_results',
                     key: 'detection',
+                    width: 160,
+                    align: 'center',
                     render: (results) => {
-                      if (!results) return '-'
+                      if (!results) return <Text type="secondary">-</Text>
                       const maliciousCount = Object.values(results).filter(r => r === 1).length
                       return maliciousCount > 0 ? (
-                        <Tag color="error">{maliciousCount} tools flagged</Tag>
+                        <Tag 
+                          color="error" 
+                          style={{ 
+                            padding: '4px 12px',
+                            fontSize: '13px',
+                            fontWeight: 500
+                          }}
+                        >
+                          {maliciousCount} tools flagged
+                        </Tag>
                       ) : (
-                        <Tag color="success">Clean</Tag>
+                        <Tag 
+                          color="success"
+                          style={{ 
+                            padding: '4px 12px',
+                            fontSize: '13px',
+                            fontWeight: 500
+                          }}
+                        >
+                          Clean
+                        </Tag>
                       )
                     }
                   }
