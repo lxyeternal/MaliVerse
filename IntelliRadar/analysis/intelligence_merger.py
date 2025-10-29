@@ -711,7 +711,7 @@ class IntelligenceMerger:
         
         try:
             collection_name = "intelliradar_threat"
-            collection = self.db.db[collection_name]
+            collection = self.db[collection_name]
             
             inserted_count = 0
             updated_count = 0
