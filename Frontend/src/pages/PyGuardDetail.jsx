@@ -510,13 +510,13 @@ const PyGuardDetail = () => {
                           style={{ marginBottom: 12 }}
                         />
                         {maliciousFiles.map((file, fileIdx) => (
-                          <Card 
+                <Card 
                             key={`mal-${fileIdx}`}
-                            size="small" 
+                  size="small" 
                             style={{ marginBottom: 12, borderColor: '#ff4d4f' }}
-                            title={
-                              <Space>
-                                <WarningOutlined style={{ color: '#ff4d4f' }} />
+                  title={
+                    <Space>
+                      <WarningOutlined style={{ color: '#ff4d4f' }} />
                                 <Text code style={{ fontSize: '12px', color: '#ff4d4f' }}>
                                   {file.file_path}
                                 </Text>
@@ -524,27 +524,27 @@ const PyGuardDetail = () => {
                                 <Tag color={file.max_risk_level === 'high' ? 'red' : file.max_risk_level === 'medium' ? 'orange' : 'blue'}>
                                   {file.max_risk_level?.toUpperCase()}
                                 </Tag>
-                              </Space>
-                            }
-                          >
+                    </Space>
+                  }
+                >
                             <Descriptions size="small" column={2} bordered style={{ marginBottom: 12 }}>
                               <Descriptions.Item label="File Type">
-                                <Tag>{file.file_type}</Tag>
-                              </Descriptions.Item>
+                      <Tag>{file.file_type}</Tag>
+                    </Descriptions.Item>
                               <Descriptions.Item label="Confidence">
-                                <Progress 
-                                  percent={Math.round((file.max_confidence || 0) * 100)} 
-                                  size="small" 
+                      <Progress 
+                        percent={Math.round((file.max_confidence || 0) * 100)} 
+                        size="small" 
                                   status="exception"
-                                />
-                              </Descriptions.Item>
+                      />
+                    </Descriptions.Item>
                               <Descriptions.Item label="Slices">
                                 {file.malicious_slice_count} malicious / {file.slice_count} total
                               </Descriptions.Item>
                               <Descriptions.Item label="Analysis Time">
                                 {file.analysis_time?.toFixed(2)}s
-                              </Descriptions.Item>
-                            </Descriptions>
+                    </Descriptions.Item>
+                  </Descriptions>
 
                             {/* All Slice Analyses (with LLM reasoning and code) */}
                             {file.slice_analyses && file.slice_analyses.length > 0 && (
@@ -552,13 +552,13 @@ const PyGuardDetail = () => {
                                 <Text strong style={{ fontSize: '13px' }}>
                                   🔬 Slice Analyses ({file.slice_analyses.length} slices):
                                 </Text>
-                                <Collapse 
-                                  size="small" 
+                    <Collapse 
+                      size="small" 
                                   style={{ marginTop: 8 }}
                                   items={file.slice_analyses.map((analysis, sliceIdx) => ({
-                                    key: sliceIdx,
-                                    label: (
-                                      <Space>
+                        key: sliceIdx,
+                        label: (
+                          <Space>
                                         <Text strong>Slice #{sliceIdx + 1}</Text>
                                         <Tag color={
                                           analysis.risk_level === 'high' ? 'red' : 
@@ -566,16 +566,16 @@ const PyGuardDetail = () => {
                                           analysis.risk_level === 'low' ? 'blue' : 'default'
                                         }>
                                           {analysis.risk_level?.toUpperCase() || 'BENIGN'}
-                                        </Tag>
+                            </Tag>
                                         {analysis.confidence !== undefined && (
-                                          <Text type="secondary" style={{ fontSize: '12px' }}>
+                            <Text type="secondary" style={{ fontSize: '12px' }}>
                                             Confidence: {Math.round(analysis.confidence * 100)}%
-                                          </Text>
+                            </Text>
                                         )}
-                                      </Space>
-                                    ),
-                                    children: (
-                                      <div>
+                          </Space>
+                        ),
+                        children: (
+                          <div>
                                         {/* LLM Reasoning - Most Important! */}
                                         {analysis.llm_reasoning && (
                                           <div style={{ 
@@ -591,7 +591,7 @@ const PyGuardDetail = () => {
                                               </Text>
                                               <Paragraph style={{ marginBottom: 0, whiteSpace: 'pre-wrap' }}>
                                                 {analysis.llm_reasoning}
-                                              </Paragraph>
+                            </Paragraph>
                                             </Space>
                                           </div>
                                         )}
@@ -620,7 +620,7 @@ const PyGuardDetail = () => {
 
                                         {/* Explanation */}
                                         {analysis.explanation && (
-                                          <div style={{ marginBottom: 12 }}>
+                              <div style={{ marginBottom: 12 }}>
                                             <Text strong>💡 Explanation:</Text>
                                             <Paragraph style={{ marginTop: 4, marginBottom: 0, paddingLeft: 12 }}>
                                               {analysis.explanation}
@@ -659,11 +659,11 @@ const PyGuardDetail = () => {
                                             <div style={{ marginTop: 8, paddingLeft: 12 }}>
                                               {analysis.action_sequence.map((action, idx) => (
                                                 <div key={idx} style={{ marginBottom: 4 }}>
-                                                  <Text code style={{ fontSize: '11px' }}>
+                                      <Text code style={{ fontSize: '11px' }}>
                                                     {idx + 1}. {action}
-                                                  </Text>
-                                                </div>
-                                              ))}
+                                      </Text>
+                                    </div>
+                                  ))}
                                             </div>
                                           </div>
                                         )}
@@ -691,7 +691,7 @@ const PyGuardDetail = () => {
                                                 <div key={idx} style={{ marginBottom: 6 }}>
                                                   <Text code style={{ fontSize: '11px', color: '#cf1322' }}>
                                                     {Array.isArray(pattern) ? pattern.join(' → ') : pattern}
-                                                  </Text>
+                                    </Text>
                                                 </div>
                                               ))}
                                             </div>
@@ -708,19 +708,19 @@ const PyGuardDetail = () => {
                                                   {intention}
                                                 </Tag>
                                               ))}
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                    )
-                                  }))}
-                                />
+                                </div>
                               </div>
                             )}
-                          </Card>
-                        ))}
-                      </div>
-                    )}
+                          </div>
+                        )
+                      }))}
+                    />
+                              </div>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
 
                     {/* Benign Files Section */}
                     {benignFiles.length > 0 && (
@@ -1105,81 +1105,81 @@ const PyGuardDetail = () => {
 
             {/* Other Tool Detection Results - Only show malicious ones, collapsible */}
             {packageData.tool_details && packageData.tool_details.filter(t => t.tool_name !== 'pyguard' && t.result === 1).length > 0 && (
-              <Card
-                className="section-card"
-                title={
-                  <Space>
-                    <ThunderboltOutlined />
+            <Card
+              className="section-card"
+              title={
+                <Space>
+                  <ThunderboltOutlined />
                     <Text>Other Detection Tools</Text>
                     <Tag color="orange">{packageData.tool_details.filter(t => t.tool_name !== 'pyguard' && t.result === 1).length} Malicious Detection(s)</Tag>
-                  </Space>
-                }
-              >
+                </Space>
+              }
+            >
                 <Collapse accordion>
                   {packageData.tool_details
                     .filter(t => t.tool_name !== 'pyguard' && t.result === 1)
                     .map((tool, index) => (
-                      <Panel
-                        key={index}
-                        header={
-                          <Space>
-                            {getToolResultIcon(tool.result)}
+                    <Panel
+                      key={index}
+                      header={
+                        <Space>
+                          {getToolResultIcon(tool.result)}
                             <Text strong>{formatToolName(tool.tool_name)}</Text>
-                            <Tag color={getToolResultColor(tool.result)}>
-                              {getToolResultText(tool.result)}
-                            </Tag>
-                            {packageData.execution_times && packageData.execution_times[tool.tool_name] && (
-                              <Text type="secondary" style={{ fontSize: '12px' }}>
-                                ({packageData.execution_times[tool.tool_name].toFixed(2)}s)
-                              </Text>
-                            )}
-                          </Space>
-                        }
-                      >
+                          <Tag color={getToolResultColor(tool.result)}>
+                            {getToolResultText(tool.result)}
+                          </Tag>
+                          {packageData.execution_times && packageData.execution_times[tool.tool_name] && (
+                            <Text type="secondary" style={{ fontSize: '12px' }}>
+                              ({packageData.execution_times[tool.tool_name].toFixed(2)}s)
+                            </Text>
+                          )}
+                        </Space>
+                      }
+                    >
                         <Descriptions column={1} size="small" bordered style={{ marginBottom: 12 }}>
-                          <Descriptions.Item label="Tool Name">
-                            <Text code>{tool.tool_name}</Text>
-                          </Descriptions.Item>
-                          <Descriptions.Item label="Result">
-                            <Tag color={getToolResultColor(tool.result)}>
-                              {getToolResultText(tool.result)}
-                            </Tag>
-                          </Descriptions.Item>
-                          <Descriptions.Item label="Detection Time">
-                            {new Date(tool.detection_time).toLocaleString()}
-                          </Descriptions.Item>
-                        </Descriptions>
-                        
-                        {tool.report && (
-                          <>
+                        <Descriptions.Item label="Tool Name">
+                          <Text code>{tool.tool_name}</Text>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Result">
+                          <Tag color={getToolResultColor(tool.result)}>
+                            {getToolResultText(tool.result)}
+                          </Tag>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Detection Time">
+                          {new Date(tool.detection_time).toLocaleString()}
+                        </Descriptions.Item>
+                      </Descriptions>
+                      
+                      {tool.report && (
+                        <>
                             <Divider orientation="left">Detection Report</Divider>
-                            <div className="tool-report">
+                          <div className="tool-report">
                               {tool.tool_name === 'guarddog' && renderGuarddogReport(tool.report)}
                               {tool.tool_name === 'bandit4mal' && renderBanditReport(tool.report)}
                               {tool.tool_name === 'ossgadget' && renderOSSGadgetReport(tool.report)}
                               {tool.tool_name === 'pypiwarehouse' && renderPyPIWarehouseReport(tool.report)}
                               {!['guarddog', 'bandit4mal', 'ossgadget', 'pypiwarehouse'].includes(tool.tool_name) && (
-                                <pre style={{ 
-                                  background: '#f5f5f5', 
-                                  padding: '12px', 
-                                  borderRadius: '4px',
-                                  overflow: 'auto',
-                                  maxHeight: '400px',
-                                  fontSize: '12px',
-                                  lineHeight: '1.5',
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word'
-                                }}>
-                                  {tool.report}
-                                </pre>
-                              )}
-                            </div>
-                          </>
-                        )}
-                      </Panel>
-                    ))}
+                              <pre style={{ 
+                                background: '#f5f5f5', 
+                                padding: '12px', 
+                                borderRadius: '4px',
+                                overflow: 'auto',
+                                maxHeight: '400px',
+                                fontSize: '12px',
+                                lineHeight: '1.5',
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word'
+                              }}>
+                                {tool.report}
+                              </pre>
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </Panel>
+                  ))}
                 </Collapse>
-              </Card>
+            </Card>
             )}
           </Col>
 
@@ -1202,26 +1202,26 @@ const PyGuardDetail = () => {
                 
                 return (
                   <>
-                    <div style={{ textAlign: 'center', marginBottom: 24 }}>
-                      <Progress
-                        type="circle"
+              <div style={{ textAlign: 'center', marginBottom: 24 }}>
+                <Progress
+                  type="circle"
                         percent={confidencePercent}
                         strokeColor={confidenceColor}
-                        width={120}
-                        format={(percent) => (
-                          <div>
+                  width={120}
+                  format={(percent) => (
+                    <div>
                             <div style={{ fontSize: '32px', fontWeight: 'bold' }}>{percent}%</div>
                             <div style={{ fontSize: '12px', color: '#8c8c8c' }}>Confidence</div>
-                          </div>
-                        )}
-                      />
                     </div>
+                  )}
+                />
+              </div>
 
-                    <Divider />
+              <Divider />
 
-                    <Row gutter={[16, 16]}>
-                      <Col span={12}>
-                        <Statistic
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Statistic
                           title="Risk Level"
                           value={pyguardStats.maxRiskLevel.toUpperCase()}
                           valueStyle={{ 
@@ -1229,34 +1229,34 @@ const PyGuardDetail = () => {
                                    pyguardStats.maxRiskLevel === 'medium' ? '#faad14' : '#52c41a',
                             fontSize: '18px'
                           }}
-                        />
-                      </Col>
-                      <Col span={12}>
-                        <Statistic
+                  />
+                </Col>
+                <Col span={12}>
+                  <Statistic
                           title="Malicious Files"
                           value={pyguardStats.maliciousFileCount}
                           suffix={`/ ${pyguardStats.totalFilesAnalyzed}`}
                           prefix={<BugOutlined />}
                           valueStyle={{ color: '#ff4d4f' }}
-                        />
-                      </Col>
-                      <Col span={12}>
-                        <Statistic
+                  />
+                </Col>
+                <Col span={12}>
+                  <Statistic
                           title="Total Slices"
                           value={pyguardStats.totalMaliciousSlices}
                           prefix={<ExclamationCircleOutlined />}
                           valueStyle={{ color: '#ff4d4f' }}
-                        />
-                      </Col>
-                      <Col span={12}>
-                        <Statistic
+                  />
+                </Col>
+                <Col span={12}>
+                  <Statistic
                           title="Analyzed Files"
                           value={pyguardStats.totalFilesAnalyzed}
                           prefix={<FileTextOutlined />}
                           valueStyle={{ color: '#1890ff' }}
-                        />
-                      </Col>
-                    </Row>
+                  />
+                </Col>
+              </Row>
                   </>
                 )
               })()}
