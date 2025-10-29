@@ -81,11 +81,12 @@ export const getPyGuardPackageVersions = async (packageName, packageManager = 'p
 }
 
 // Search packages
-export const searchPyGuardPackages = async (query) => {
+export const searchPyGuardPackages = async (query, params = {}) => {
   if (!query) {
     throw new Error('Search query is required')
   }
-  return pyguardApiCall(`/search?q=${encodeURIComponent(query)}`)
+  const queryString = buildQueryString({ q: query, ...params })
+  return pyguardApiCall(`/search?${queryString}`)
 }
 
 // Get malicious packages sorted by risk score

@@ -45,6 +45,7 @@ const PyGuardDatabase = () => {
   const [filters, setFilters] = useState({
     pyguard_result: null,
     package_manager: '',
+    selected_tool: null, // 默认不选择任何工具
   })
 
   // Fetch statistics
@@ -62,9 +63,15 @@ const PyGuardDatabase = () => {
     setLoading(true)
     try {
       const params = {
-        limit: 100,
+        limit: 500,
         ...filters,
       }
+      
+      // 将 selected_tool 转换为后端的 tool_filter 参数
+      if (filters.selected_tool) {
+        params.tool_filter = filters.selected_tool
+      }
+      delete params.selected_tool
       
       // Remove empty filters
       Object.keys(params).forEach(key => {
@@ -73,6 +80,7 @@ const PyGuardDatabase = () => {
         }
       })
 
+      // 后端会直接返回过滤后的数据，前端不需要再过滤
       const data = await getPyGuardPackages(params)
       setPackages(data)
     } catch (error) {
@@ -92,9 +100,25 @@ const PyGuardDatabase = () => {
 
     setLoading(true)
     try {
-      const result = await searchPyGuardPackages(searchQuery)
-      setPackages(result.packages || [])
-      message.success(`Found ${result.total_results} package(s)`)
+      // 构建搜索参数，包含 tool_filter
+      const searchParams = {}
+      if (filters.selected_tool) {
+        searchParams.tool_filter = filters.selected_tool
+      }
+      if (filters.package_manager) {
+        searchParams.package_manager = filters.package_manager
+      }
+      
+      // 后端会直接返回过滤后的数据，前端不需要再过滤
+      const result = await searchPyGuardPackages(searchQuery, searchParams)
+      const packages = result.packages || []
+      
+      setPackages(packages)
+      if (filters.selected_tool) {
+        message.success(`Found ${packages.length} package(s) detected as malicious by ${filters.selected_tool}`)
+      } else {
+        message.success(`Found ${result.total_results || packages.length} package(s)`)
+      }
     } catch (error) {
       console.error('Search failed:', error)
       message.error('Search failed')
@@ -109,6 +133,7 @@ const PyGuardDatabase = () => {
     setFilters({
       pyguard_result: null,
       package_manager: '',
+      selected_tool: null, // 重置为不选择任何工具
     })
     fetchPackages()
   }
@@ -194,13 +219,15 @@ const PyGuardDatabase = () => {
     },
     {
       title: 'Detection',
-      key: 'pyguard_detection',
+      key: 'tool_detection',
       width: 120,
       render: (_, record) => {
-        const pyguardResult = record.detection_results?.pyguard
+        // 如果选择了工具，显示该工具的结果；否则默认显示 PyGuard 的结果
+        const selectedTool = filters.selected_tool || 'pyguard'
+        const toolResult = record.detection_results?.[selectedTool]
         return (
-          <Tag color={getPyGuardResultColor(pyguardResult)}>
-            {getPyGuardResultText(pyguardResult)}
+          <Tag color={getPyGuardResultColor(toolResult)}>
+            {getPyGuardResultText(toolResult)}
           </Tag>
         )
       },
@@ -292,7 +319,7 @@ const PyGuardDatabase = () => {
         {/* Search and Filters */}
         <Card className="search-card" style={{ marginBottom: 16 }}>
           <Row gutter={[16, 16]}>
-            <Col xs={24} md={12} lg={8}>
+            <Col xs={24} md={12} lg={7}>
               <Input
                 size="large"
                 placeholder="Search by package name..."
@@ -303,7 +330,23 @@ const PyGuardDatabase = () => {
                 allowClear
               />
             </Col>
-            <Col xs={24} sm={12} md={4}>
+            <Col xs={24} sm={12} md={6} lg={4}>
+              <Select
+                size="large"
+                placeholder="Select Detection Tool"
+                value={filters.selected_tool}
+                onChange={(value) => setFilters({ ...filters, selected_tool: value })}
+                allowClear
+                style={{ width: '100%' }}
+              >
+                <Option value="pyguard">PyGuard</Option>
+                <Option value="bandit4mal">Bandit4Mal</Option>
+                <Option value="guarddog">GuardDog</Option>
+                <Option value="ossgadget">OSSGadget</Option>
+                <Option value="pypiwarehouse">PyPI Warehouse</Option>
+              </Select>
+            </Col>
+            <Col xs={24} sm={12} md={6} lg={3}>
               <Select
                 size="large"
                 placeholder="Detection Result"
@@ -318,7 +361,7 @@ const PyGuardDatabase = () => {
                 <Option value={3}>Error</Option>
               </Select>
             </Col>
-            <Col xs={24} sm={12} md={4}>
+            <Col xs={24} sm={12} md={6} lg={3}>
               <Select
                 size="large"
                 placeholder="Package Manager"
@@ -332,7 +375,7 @@ const PyGuardDatabase = () => {
                 <Option value="maven">Maven</Option>
               </Select>
             </Col>
-            <Col xs={24} md={12} lg={8}>
+            <Col xs={24} md={12} lg={7}>
               <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
                 <Button
                   size="large"

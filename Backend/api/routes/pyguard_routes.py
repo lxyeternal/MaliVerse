@@ -151,7 +151,8 @@ async def list_packages(
     pyguard_result: Optional[int] = Query(None, ge=0, le=3, description="Filter by PyGuard result: 0=benign, 1=malicious, 2=timeout, 3=error"),
     package_manager: Optional[str] = Query(None, description="Filter by package manager: pypi/npm/maven"),
     min_risk_score: Optional[int] = Query(None, ge=0, le=100, description="Minimum risk score"),
-    limit: int = Query(100, ge=1, le=1000, description="Maximum number of results"),
+    tool_filter: Optional[str] = Query(None, description="Filter by specific tool (pyguard/bandit4mal/guarddog/ossgadget/pypiwarehouse), shows only malicious results"),
+    limit: int = Query(500, ge=1, le=1000, description="Maximum number of results"),
     skip: int = Query(0, ge=0, description="Number of results to skip (pagination)")
 ):
     """
@@ -161,6 +162,7 @@ async def list_packages(
     - pyguard_result: Filter by PyGuard detection result (0=benign, 1=malicious, 2=timeout, 3=error)
     - package_manager: Filter by package manager
     - min_risk_score: Filter packages with risk score >= this value
+    - tool_filter: Filter by specific tool, shows only packages detected as malicious by that tool
     - limit: Maximum results to return
     - skip: Skip N results (for pagination)
     """
@@ -178,6 +180,14 @@ async def list_packages(
             query["package_manager"] = package_manager
         if min_risk_score is not None:
             query["risk_score"] = {"$gte": min_risk_score}
+        
+        # Tool filter: only show packages detected as malicious by the specified tool
+        if tool_filter:
+            valid_tools = ["pyguard", "bandit4mal", "guarddog", "ossgadget", "pypiwarehouse"]
+            if tool_filter in valid_tools:
+                query[f"detection_results.{tool_filter}"] = 1  # 1 = malicious
+            else:
+                raise HTTPException(status_code=400, detail=f"Invalid tool_filter. Must be one of: {', '.join(valid_tools)}")
         
         # Query database
         cursor = db.pyguard_threats.find(
@@ -381,6 +391,7 @@ async def get_malicious_packages(
 async def search_packages(
     q: str = Query(..., min_length=1, description="Search query (package name)"),
     package_manager: Optional[str] = Query(None, description="Filter by package manager"),
+    tool_filter: Optional[str] = Query(None, description="Filter by specific tool (pyguard/bandit4mal/guarddog/ossgadget/pypiwarehouse), shows only malicious results"),
     limit: int = Query(50, ge=1, le=500)
 ):
     """
@@ -401,6 +412,14 @@ async def search_packages(
         
         if package_manager:
             query["package_manager"] = package_manager
+        
+        # Tool filter: only show packages detected as malicious by the specified tool
+        if tool_filter:
+            valid_tools = ["pyguard", "bandit4mal", "guarddog", "ossgadget", "pypiwarehouse"]
+            if tool_filter in valid_tools:
+                query[f"detection_results.{tool_filter}"] = 1  # 1 = malicious
+            else:
+                raise HTTPException(status_code=400, detail=f"Invalid tool_filter. Must be one of: {', '.join(valid_tools)}")
         
         cursor = db.pyguard_threats.find(
             query,
