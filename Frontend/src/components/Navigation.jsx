@@ -3,6 +3,7 @@ import { Layout, Menu, Button, Dropdown, Space } from 'antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { HomeOutlined, DatabaseOutlined, RocketOutlined, UserOutlined, LogoutOutlined, LoginOutlined, BugOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
+import logoImg from '../imgs/digidations.png'
 
 const { Header } = Layout
 
@@ -56,23 +57,36 @@ const Navigation = () => {
       <Link to="/" style={{ 
         display: 'flex', 
         alignItems: 'center',
-        fontSize: '20px',
-        fontWeight: 'bold',
-        background: 'linear-gradient(45deg, #667eea, #764ba2)',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
+        gap: '10px',
         textDecoration: 'none',
         cursor: 'pointer',
         transition: 'all 0.3s ease',
       }}
       onMouseEnter={(e) => {
-        e.target.style.transform = 'scale(1.05)';
+        e.currentTarget.style.transform = 'scale(1.05)';
       }}
       onMouseLeave={(e) => {
-        e.target.style.transform = 'scale(1)';
+        e.currentTarget.style.transform = 'scale(1)';
       }}>
-        🛡️ MaliVerse
+        <img 
+          src={logoImg} 
+          alt="MaliVerse Logo" 
+          style={{ 
+            height: '32px', 
+            width: 'auto',
+            objectFit: 'contain'
+          }} 
+        />
+        <span style={{
+          fontSize: '20px',
+          fontWeight: 'bold',
+          background: 'linear-gradient(45deg, #667eea, #764ba2)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+        }}>
+          MaliVerse
+        </span>
       </Link>
       
       <Menu
