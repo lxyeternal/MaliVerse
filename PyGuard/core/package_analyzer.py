@@ -328,7 +328,7 @@ class PackageAnalyzer:
                 slice_analyses.append({
                     "slice_id": slice_item.get("slice_id"),
                     "slice_purpose": slice_item.get("purpose", ""),
-                    "code_snippet": code_context[:200] + "..." if len(code_context) > 200 else code_context,
+                    "code_snippet": code_context,  # Keep full code context for detailed analysis
                     "api_sequence": api_output.api_sequence,
                     "action_sequence": api_output.action_sequence,
                     "object_sequence": api_output.object_sequence,

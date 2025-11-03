@@ -611,7 +611,8 @@ const PyGuardDetail = () => {
                                               fontSize: '12px',
                                               lineHeight: '1.6',
                                               overflow: 'auto',
-                                              maxHeight: '300px'
+                                              overflowY: 'scroll',
+                                              maxHeight: '600px'
                                             }}>
                                               {analysis.code_snippet}
                                             </pre>
