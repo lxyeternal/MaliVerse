@@ -13,6 +13,7 @@
 html {
   height: 100%;
   font-size: 14px;
+  overflow-y: scroll; /* 强制显示滚动条，避免宽度跳动 */
 }
 
 body {

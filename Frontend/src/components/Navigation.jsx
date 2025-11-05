@@ -28,7 +28,7 @@ const Navigation = () => {
       icon: <BugOutlined />,
       label: <Link to="/pyguard">Release Packages Monitor</Link>,
     },
-    { 
+    {
       key: '/pipeline-monitor',
       icon: <RocketOutlined />,
       label: <Link to="/pipeline-monitor">Pipeline Monitor</Link>,

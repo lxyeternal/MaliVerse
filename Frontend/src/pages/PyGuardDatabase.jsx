@@ -228,9 +228,9 @@ const PyGuardDatabase = () => {
         return (
           <Tag color={getPyGuardResultColor(toolResult)}>
             {getPyGuardResultText(toolResult)}
-          </Tag>
+        </Tag>
         )
-      },
+    },
     },
     {
       title: 'Detection Time',
