@@ -20,6 +20,7 @@ from loguru import logger
 from concurrent.futures import ProcessPoolExecutor, TimeoutError as FuturesTimeoutError
 import multiprocessing
 import signal
+import asyncio
 
 # Add parent directory to Python path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -176,6 +177,7 @@ async def detect_package(request: DetectionRequest):
         timeout_per_tool = PyGuardConfig.TOOL_TIMEOUT
         
         # Use ProcessPoolExecutor for parallel execution
+        loop = asyncio.get_running_loop()
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
             # Submit all tool tasks
             future_to_tool = {}
@@ -189,41 +191,54 @@ async def detect_package(request: DetectionRequest):
                 future_to_tool[future] = tool_name
                 logger.info(f"Submitted {tool_name} to process pool")
             
-            # Collect results with timeout for each tool
-            for future in future_to_tool:
-                tool_name = future_to_tool[future]
+            # Helper function to wait for a future result asynchronously
+            async def wait_for_result(future, tool_name, timeout):
                 try:
-                    # Wait for result with timeout
-                    tool_name_result, flag, report, exec_time = future.result(timeout=timeout_per_tool)
-                    
+                    # Run the blocking future.result() in a thread pool to avoid blocking the event loop
+                    result = await asyncio.wait_for(
+                        loop.run_in_executor(None, future.result),
+                        timeout=timeout
+                    )
+                    return tool_name, result, None
+                except asyncio.TimeoutError:
+                    logger.warning(f"{tool_name} exceeded timeout of {timeout}s")
+                    future.cancel()
+                    return tool_name, None, "timeout"
+                except Exception as e:
+                    logger.error(f"Error executing {tool_name}: {e}")
+                    import traceback
+                    logger.error(traceback.format_exc())
+                    return tool_name, None, str(e)
+            
+            # Wait for all results concurrently
+            tasks = [
+                wait_for_result(future, tool_name, timeout_per_tool)
+                for future, tool_name in future_to_tool.items()
+            ]
+            completed_results = await asyncio.gather(*tasks)
+            
+            # Process completed results
+            for tool_name, result, error in completed_results:
+                if error == "timeout":
+                    results[tool_name] = ToolResult(
+                        flag=2,
+                        report=f"Tool execution exceeded timeout of {timeout_per_tool} seconds",
+                        execution_time=timeout_per_tool
+                    )
+                elif error is not None:
+                    results[tool_name] = ToolResult(
+                        flag=3,
+                        report=f"Process execution error: {error}",
+                        execution_time=0.0
+                    )
+                else:
+                    tool_name_result, flag, report, exec_time = result
                     results[tool_name] = ToolResult(
                         flag=flag,
                         report=report,
                         execution_time=exec_time
                     )
                     logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
-                    
-                except FuturesTimeoutError:
-                    # Tool exceeded timeout
-                    logger.warning(f"{tool_name} exceeded timeout of {timeout_per_tool}s")
-                    results[tool_name] = ToolResult(
-                        flag=2,
-                        report=f"Tool execution exceeded timeout of {timeout_per_tool} seconds",
-                        execution_time=timeout_per_tool
-                    )
-                    # Cancel the future to trigger process cleanup
-                    future.cancel()
-                    
-                except Exception as e:
-                    # Tool encountered an error
-                    logger.error(f"Error executing {tool_name}: {e}")
-                    import traceback
-                    logger.error(traceback.format_exc())
-                    results[tool_name] = ToolResult(
-                        flag=3,
-                        report=f"Process execution error: {str(e)}",
-                        execution_time=0.0
-                    )
         
         # Process pool is automatically cleaned up after 'with' block
         logger.info(f"All processes completed and cleaned up")

@@ -367,16 +367,16 @@ const HomePage = () => {
       </div>
 
       <div className="detailed-stats-section">
-        <Row gutter={[16, 16]} className="detail-row">
+        <Row gutter={[24, 24]} className="detail-row">
           {/* Confidence Distribution */}
-          <Col xs={24} md={24} lg={8} className="detail-col">
+          <Col xs={24} md={12} lg={8} className="detail-col">
             <Card 
               title={<><SafetyCertificateOutlined /> Confidence Distribution</>} 
               className="detail-card"
               loading={loading}
             >
               <div className="detail-card-body confidence-card">
-                <div>
+                <div className="confidence-item">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                     <Text strong style={{ color: '#52c41a' }}>High Confidence</Text>
                     <Text>{getHighConfidenceCount()}</Text>
@@ -387,7 +387,7 @@ const HomePage = () => {
                     showInfo={false}
                   />
                 </div>
-                <div>
+                <div className="confidence-item">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                     <Text strong style={{ color: '#faad14' }}>Medium Confidence</Text>
                     <Text>{getMediumConfidenceCount()}</Text>
@@ -398,7 +398,7 @@ const HomePage = () => {
                     showInfo={false}
                   />
                 </div>
-                <div>
+                <div className="confidence-item">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                     <Text strong style={{ color: '#ff4d4f' }}>Low Confidence</Text>
                     <Text>{getLowConfidenceCount()}</Text>
