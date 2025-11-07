@@ -16,7 +16,8 @@ import {
   Alert,
   Statistic
 } from 'antd'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import dayjs from 'dayjs'
 import { 
   SearchOutlined, 
   ReloadOutlined, 
@@ -40,24 +41,35 @@ const ThreatDatabase = () => {
   const [threats, setThreats] = useState([])
   const [statistics, setStatistics] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [pagination, setPagination] = useState({
-    current: 1,
-    pageSize: 20,
-    total: 0,
-  })
   const [restriction, setRestriction] = useState(null)
 
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+  
+  // Initialize state from URL parameters
+  const getInitialFilters = () => {
+    const dateFrom = searchParams.get('date_from')
+    const dateTo = searchParams.get('date_to')
+    
+    return {
+      package_name: searchParams.get('package_name') || '',
+      package_manager: searchParams.get('package_manager') || '',
+      data_source: searchParams.get('data_source') || '',
+      confidence_level: searchParams.get('confidence_level') || '',
+      date_range: (dateFrom && dateTo) ? [dayjs(dateFrom), dayjs(dateTo)] : null,
+    }
+  }
+
+  const getInitialPagination = () => ({
+    current: parseInt(searchParams.get('page')) || 1,
+    pageSize: parseInt(searchParams.get('page_size')) || 20,
+    total: 0,
+  })
   
   // Search filter state
-  const [filters, setFilters] = useState({
-    package_name: '',
-    package_manager: '',
-    data_source: '',
-    confidence_level: '',
-    date_range: null,
-  })
+  const [filters, setFilters] = useState(getInitialFilters())
+  const [pagination, setPagination] = useState(getInitialPagination())
 
   const packageManagerOptions = [
     { value: 'pypi', label: 'PyPI', color: '#3776ab' },
@@ -98,6 +110,29 @@ const ThreatDatabase = () => {
     { value: 'securityweek', label: 'SecurityWeek' },
     { value: 'xmirror', label: 'XMirror' },
   ]
+
+  // Update URL with current search parameters
+  const updateURLParams = (newFilters, newPagination) => {
+    const params = new URLSearchParams()
+    
+    // Add filters to URL
+    if (newFilters.package_name) params.set('package_name', newFilters.package_name)
+    if (newFilters.package_manager) params.set('package_manager', newFilters.package_manager)
+    if (newFilters.data_source) params.set('data_source', newFilters.data_source)
+    if (newFilters.confidence_level) params.set('confidence_level', newFilters.confidence_level)
+    
+    // Add date range to URL
+    if (newFilters.date_range && newFilters.date_range.length === 2) {
+      params.set('date_from', newFilters.date_range[0].toISOString())
+      params.set('date_to', newFilters.date_range[1].toISOString())
+    }
+    
+    // Add pagination to URL
+    if (newPagination.current) params.set('page', newPagination.current.toString())
+    if (newPagination.pageSize) params.set('page_size', newPagination.pageSize.toString())
+    
+    setSearchParams(params, { replace: true })
+  }
 
   const parseErrorDetail = (error) => {
     if (error?.body) {
@@ -199,7 +234,7 @@ const ThreatDatabase = () => {
   }
 
   // Fetch threat data
-  const fetchThreats = async (page = 1, pageSize = 20) => {
+  const fetchThreats = async (page = 1, pageSize = 20, filtersToUse = filters) => {
     setLoading(true)
     setRestriction(null)
     try {
@@ -207,22 +242,26 @@ const ThreatDatabase = () => {
       const params = {
         page,
         page_size: safePageSize,
-        ...filters,
+        ...filtersToUse,
       }
 
       // Handle date range
-      if (filters.date_range && filters.date_range.length === 2) {
-        params.date_from = filters.date_range[0].toISOString()
-        params.date_to = filters.date_range[1].toISOString()
+      if (filtersToUse.date_range && filtersToUse.date_range.length === 2) {
+        params.date_from = filtersToUse.date_range[0].toISOString()
+        params.date_to = filtersToUse.date_range[1].toISOString()
       }
 
       const response = await getThreats(params)
       setThreats(response.threats)
-      setPagination({
+      const newPagination = {
         current: response.page,
         pageSize: response.page_size,
         total: response.total,
-      })
+      }
+      setPagination(newPagination)
+      
+      // Update URL parameters
+      updateURLParams(filtersToUse, newPagination)
     } catch (error) {
       console.error('Failed to fetch threats:', error)
       const detail = parseErrorDetail(error)
@@ -248,7 +287,11 @@ const ThreatDatabase = () => {
 
   useEffect(() => {
     fetchStatistics()
-    fetchThreats(1, 20)
+    // Use current filters and pagination from URL on initial load
+    const initialFilters = getInitialFilters()
+    const initialPagination = getInitialPagination()
+    setFilters(initialFilters)
+    fetchThreats(initialPagination.current, initialPagination.pageSize, initialFilters)
   }, [isAuthenticated])
 
   // Handle search
@@ -268,7 +311,8 @@ const ThreatDatabase = () => {
     }
     setFilters(resetFilters)
     setPagination(prev => ({ ...prev, current: 1 }))
-    fetchThreats(1, 20)
+    setSearchParams({}, { replace: true }) // Clear URL parameters
+    fetchThreats(1, 20, resetFilters)
   }
 
   // Handle pagination change

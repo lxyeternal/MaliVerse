@@ -938,7 +938,7 @@ const PyGuardDetail = () => {
             />
             <Button
               type="primary"
-              onClick={() => navigate('/pyguard')}
+              onClick={() => navigate(-1)}
               style={{ marginTop: 16 }}
             >
               Back to Package List
@@ -957,7 +957,7 @@ const PyGuardDetail = () => {
           <Button
             type="text"
             icon={<ArrowLeftOutlined />}
-            onClick={() => navigate('/pyguard')}
+            onClick={() => navigate(-1)}
             style={{ color: 'white' }}
           >
             Back to Packages

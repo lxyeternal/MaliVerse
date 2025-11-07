@@ -670,8 +670,16 @@
 .confidence-item {
   border-radius: 12px;
   padding: 10px 14px;
-  background: rgba(248, 250, 255, 0.6);
-  border: 1px solid rgba(102, 126, 234, 0.08);
+  background: rgba(248, 250, 255, 0.9);
+  border: 1px solid rgba(102, 126, 234, 0.15);
+  transition: all 0.3s ease;
+}
+
+.confidence-item:hover {
+  background: rgba(240, 245, 255, 1);
+  border-color: rgba(102, 126, 234, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
 }
 
 .detail-card-list {

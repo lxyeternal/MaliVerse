@@ -208,7 +208,7 @@ const ThreatDetail = () => {
               type="error"
               showIcon
               action={
-                <Button type="primary" onClick={() => navigate('/database')}>
+                <Button type="primary" onClick={() => navigate(-1)}>
                   Back to Database
                 </Button>
               }
@@ -227,7 +227,7 @@ const ThreatDetail = () => {
           <Button
             type="text"
             icon={<ArrowLeftOutlined />}
-            onClick={() => navigate('/database')}
+            onClick={() => navigate(-1)}
             style={{ color: 'white' }}
           >
             Back to Database

@@ -14,7 +14,7 @@ import {
   Tooltip,
   Statistic
 } from 'antd'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { 
   SearchOutlined, 
   ReloadOutlined, 
@@ -36,18 +36,46 @@ const { Title, Text } = Typography
 const { Option } = Select
 
 const PyGuardDatabase = () => {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [packages, setPackages] = useState([])
   const [statistics, setStatistics] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+  
+  // Initialize from URL parameters
+  const getInitialSearchQuery = () => searchParams.get('search') || ''
+  const getInitialFilters = () => ({
+    pyguard_result: searchParams.get('result') ? parseInt(searchParams.get('result')) : null,
+    package_manager: searchParams.get('pm') || '',
+    selected_tool: searchParams.get('tool') || null,
+  })
+  const getInitialPage = () => parseInt(searchParams.get('page')) || 1
+  const getInitialPageSize = () => parseInt(searchParams.get('page_size')) || 20
+  
+  const [searchQuery, setSearchQuery] = useState(getInitialSearchQuery())
   
   // Filters
-  const [filters, setFilters] = useState({
-    pyguard_result: null,
-    package_manager: '',
-    selected_tool: null, // 默认不选择任何工具
-  })
+  const [filters, setFilters] = useState(getInitialFilters())
+  
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(getInitialPage())
+  const [pageSize, setPageSize] = useState(getInitialPageSize())
 
+  // Update URL parameters
+  const updateURLParams = (query = searchQuery, currentFilters = filters, page = currentPage, size = pageSize) => {
+    const params = {}
+    
+    if (query) params.search = query
+    if (currentFilters.pyguard_result !== null && currentFilters.pyguard_result !== undefined) {
+      params.result = currentFilters.pyguard_result.toString()
+    }
+    if (currentFilters.package_manager) params.pm = currentFilters.package_manager
+    if (currentFilters.selected_tool) params.tool = currentFilters.selected_tool
+    if (page !== 1) params.page = page.toString()
+    if (size !== 20) params.page_size = size.toString()
+    
+    setSearchParams(params)
+  }
+  
   // Fetch statistics
   const fetchStatistics = async () => {
     try {
@@ -93,6 +121,10 @@ const PyGuardDatabase = () => {
 
   // Handle search
   const handleSearch = async () => {
+    // Reset to page 1 when searching
+    setCurrentPage(1)
+    updateURLParams(searchQuery, filters, 1, pageSize)
+    
     if (!searchQuery.trim()) {
       fetchPackages()
       return
@@ -130,21 +162,31 @@ const PyGuardDatabase = () => {
   // Reset filters
   const handleReset = () => {
     setSearchQuery('')
-    setFilters({
+    const resetFilters = {
       pyguard_result: null,
       package_manager: '',
       selected_tool: null, // 重置为不选择任何工具
-    })
+    }
+    setFilters(resetFilters)
+    setCurrentPage(1)
+    setPageSize(20)
+    setSearchParams({}) // Clear URL parameters
     fetchPackages()
   }
 
   useEffect(() => {
     fetchStatistics()
-    fetchPackages()
+    // Load from URL parameters on initial mount
+    if (searchQuery) {
+      handleSearch()
+    } else {
+      fetchPackages()
+    }
   }, [])
 
   useEffect(() => {
     if (!searchQuery) {
+      updateURLParams('', filters, currentPage, pageSize)
       fetchPackages()
     }
   }, [filters])
@@ -406,12 +448,18 @@ const PyGuardDatabase = () => {
             rowKey={(record) => record.id}
             loading={loading}
             pagination={{
-              pageSize: 20,
+              current: currentPage,
+              pageSize: pageSize,
               showSizeChanger: true,
               showQuickJumper: true,
               pageSizeOptions: ['10', '20', '50', '100'],
               showTotal: (total, range) =>
                 `${range[0]}-${range[1]} of ${total} packages`,
+              onChange: (page, size) => {
+                setCurrentPage(page)
+                setPageSize(size)
+                updateURLParams(searchQuery, filters, page, size)
+              },
             }}
             scroll={{ x: 1200 }}
           />
