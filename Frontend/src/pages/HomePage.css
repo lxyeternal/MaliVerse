@@ -663,7 +663,7 @@
 
 /* Confidence card specific styling to match List items */
 .confidence-card {
-  justify-content: space-evenly;
+  justify-content: flex-start;
   gap: 8px;
 }
 
@@ -673,6 +673,7 @@
   background: rgba(248, 250, 255, 0.9);
   border: 1px solid rgba(102, 126, 234, 0.15);
   transition: all 0.3s ease;
+  flex: 1;
 }
 
 .confidence-item:hover {
@@ -686,12 +687,13 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
+  justify-content: flex-start;
   gap: 8px;
   width: 100%;
 }
 
 .detail-card-list .ant-list-item {
+  flex: 1;
   border: none !important;
   border-radius: 12px;
   padding: 10px 14px !important;
