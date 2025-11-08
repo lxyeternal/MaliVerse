@@ -20,7 +20,7 @@ class PyGuardClient:
             api_url: Base URL of PyGuard API service
         """
         self.api_url = api_url.rstrip('/')
-        self.timeout = 600  # 10 minutes timeout for detection
+        self.timeout = 900  # 15 minutes timeout for detection
         
     def check_health(self) -> bool:
         """Check if PyGuard API is available"""
@@ -100,14 +100,22 @@ class PyGuardClient:
             
             data = response.json()
             
-            if not data.get("success", False):
-                logger.error(f"PyGuard API detection failed: {data.get('error', 'Unknown error')}")
-                return False, {}
-            
-            # Extract results
+            # Extract results first (even if success=False, API may return partial results)
             results = data.get("results", {})
-            logger.info(f"PyGuard API detection completed in {api_time:.2f}s")
             
+            if not data.get("success", False):
+                error_msg = data.get('error', 'Unknown error')
+                logger.warning(f"PyGuard API returned success=False: {error_msg}")
+                # If we have results (even partial), return them with success=False
+                # Monitor will handle partial results appropriately
+                if results:
+                    logger.info(f"PyGuard API returned partial results, using available data")
+                    return False, results
+                else:
+                    logger.error(f"PyGuard API detection failed with no results: {error_msg}")
+                    return False, {}
+            
+            logger.info(f"PyGuard API detection completed in {api_time:.2f}s")
             return True, results
             
         except requests.Timeout:

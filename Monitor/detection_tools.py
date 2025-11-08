@@ -68,12 +68,14 @@ class DetectionTools:
         logger.info(f"Unzipped: {unzip_path}")
         
         # Check PyGuard API health
-        if not self.client.check_health():
-            logger.error("PyGuard API is not available, detection failed")
+        api_available = self.client.check_health()
+        if not api_available:
+            logger.error("PyGuard API is not available, saving error results")
             self._save_error_results(type, package_metadata)
             return
         
         # Call PyGuard API for detection
+        # Note: Each tool has 600s timeout, so API will always return results (even if timeout/error)
         success, results = self.client.detect_package(
             package_path=unzip_path,
             compressed_path=fullpath,
@@ -81,30 +83,50 @@ class DetectionTools:
             version=version
         )
         
-        if not success:
-            logger.error("PyGuard API detection failed")
+        # Even if API returns success=False, check if we have results
+        # If results dict is empty or None, use error results
+        # If results dict has data (even partial), use those results
+        if not results:
+            logger.error("PyGuard API detection failed or returned no results")
             self._save_error_results(type, package_metadata)
             return
         
+        # Log if API returned success=False but we have results (partial results case)
+        if not success:
+            logger.warning("PyGuard API returned success=False but provided results, using available results")
+        
+        # Ensure all 5 tools have results (default to error if missing)
+        # This ensures every tool always has a result, even if API didn't return it
+        required_tools = ["bandit4mal", "pypiwarehouse", "ossgadget", "guarddog", "pyguard"]
+        for tool_name in required_tools:
+            if tool_name not in results:
+                logger.warning(f"Missing result for {tool_name}, defaulting to error (flag=3)")
+                results[tool_name] = {
+                    "flag": 3,
+                    "report": f"Tool result not returned from PyGuard API",
+                    "execution_time": 0
+                }
+        
         # Extract tool results (same format as original)
+        # Each tool result is a dict with: flag, report, execution_time
         bandit_result = results.get("bandit4mal", {}).get("flag", 3)
-        bandit_report = results.get("bandit4mal", {}).get("report", "")
+        bandit_report = results.get("bandit4mal", {}).get("report", "Tool result not available")
         bandit_time = results.get("bandit4mal", {}).get("execution_time", 0)
         
         warehouse_result = results.get("pypiwarehouse", {}).get("flag", 3)
-        warehouse_report = results.get("pypiwarehouse", {}).get("report", "")
+        warehouse_report = results.get("pypiwarehouse", {}).get("report", "Tool result not available")
         warehouse_time = results.get("pypiwarehouse", {}).get("execution_time", 0)
         
         ossgadget_result = results.get("ossgadget", {}).get("flag", 3)
-        ossgadget_report = results.get("ossgadget", {}).get("report", "")
+        ossgadget_report = results.get("ossgadget", {}).get("report", "Tool result not available")
         ossgadget_time = results.get("ossgadget", {}).get("execution_time", 0)
         
         guarddog_result = results.get("guarddog", {}).get("flag", 3)
-        guarddog_report = results.get("guarddog", {}).get("report", "")
+        guarddog_report = results.get("guarddog", {}).get("report", "Tool result not available")
         guarddog_time = results.get("guarddog", {}).get("execution_time", 0)
         
         pyguard_result = results.get("pyguard", {}).get("flag", 3)
-        pyguard_report = results.get("pyguard", {}).get("report", "")
+        pyguard_report = results.get("pyguard", {}).get("report", "Tool result not available")
         pyguard_time = results.get("pyguard", {}).get("execution_time", 0)
         
         # Build execution time metadata for each tool

@@ -245,12 +245,25 @@ async def detect_package(request: DetectionRequest):
                     else:
                         logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
         
+        # Ensure all requested tools have results (even if they failed to execute)
+        # This guarantees that every tool always returns a result
+        for tool_name in request.detect_tools:
+            if tool_name not in results:
+                logger.warning(f"Tool {tool_name} did not return a result, defaulting to error")
+                results[tool_name] = ToolResult(
+                    flag=3,
+                    report=f"Tool {tool_name} failed to execute or return a result",
+                    execution_time=0.0
+                )
+        
         # Process pool is automatically cleaned up after 'with' block
         logger.info(f"All processes completed and cleaned up")
         logger.info(f"Detection completed for {request.package_name} {request.version}")
         result_summary = {tool: res.flag for tool, res in results.items()}
         logger.info(f"Results summary: {result_summary}")
         
+        # Always return success=True if we have results for all tools
+        # This ensures Monitor can always process the results
         return DetectionResponse(
             success=True,
             package_name=request.package_name,
@@ -265,11 +278,21 @@ async def detect_package(request: DetectionRequest):
         import traceback
         logger.error(traceback.format_exc())
         
+        # Even in error case, try to return error results for all requested tools
+        # This ensures Monitor always gets results for all tools
+        error_results = {}
+        for tool_name in request.detect_tools:
+            error_results[tool_name] = ToolResult(
+                flag=3,
+                report=f"API error: {str(e)}",
+                execution_time=0.0
+            )
+        
         return DetectionResponse(
             success=False,
             package_name=request.package_name,
             version=request.version,
-            results={},
+            results=error_results,  # Return error results instead of empty dict
             error=str(e)
         )
 
