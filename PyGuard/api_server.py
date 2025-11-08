@@ -238,7 +238,12 @@ async def detect_package(request: DetectionRequest):
                         report=report,
                         execution_time=exec_time
                     )
-                    logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
+                    if flag == 3:
+                        # Log error details for debugging
+                        error_preview = report[:500] if len(report) > 500 else report
+                        logger.error(f"{tool_name} failed: flag={flag}, time={exec_time:.2f}s, error_preview={error_preview}")
+                    else:
+                        logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
         
         # Process pool is automatically cleaned up after 'with' block
         logger.info(f"All processes completed and cleaned up")

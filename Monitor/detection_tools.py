@@ -261,5 +261,34 @@ class DetectionTools:
             execution_times=execution_times
         )
         
+        # Save detection details for each tool with error status
+        # This ensures the detail page can display all tools even when API fails
+        error_report = "PyGuard API is unavailable or detection failed"
+        self.db.insert_detection_detail(
+            self.filename, self.version, "bandit4mal", 3, error_report,
+            id=package_id,
+            metadata={"execution_time": 0}
+        )
+        self.db.insert_detection_detail(
+            self.filename, self.version, "pypiwarehouse", 3, error_report,
+            id=package_id,
+            metadata={"execution_time": 0}
+        )
+        self.db.insert_detection_detail(
+            self.filename, self.version, "ossgadget", 3, error_report,
+            id=package_id,
+            metadata={"execution_time": 0}
+        )
+        self.db.insert_detection_detail(
+            self.filename, self.version, "guarddog", 3, error_report,
+            id=package_id,
+            metadata={"execution_time": 0}
+        )
+        self.db.insert_detection_detail(
+            self.filename, self.version, "pyguard", 3, error_report,
+            id=package_id,
+            metadata={"execution_time": 0}
+        )
+        
         logger.error(f"Saved error results for {self.filename} {self.version}, package_id={package_id}")
 
