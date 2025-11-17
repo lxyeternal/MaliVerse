@@ -31,19 +31,29 @@ async def get_dashboard_summary():
         cursor = collection.find({"start_time": {"$gte": week_start}})
         week_tasks = await cursor.to_list(length=None)
         
+        def get_task_timestamp(task):
+            return (
+                task.get('end_time') or
+                task.get('start_time') or
+                datetime.min
+            )
+        
         def calculate_summary(tasks):
             total = len(tasks)
             completed = len([t for t in tasks if t['status'] == 'completed'])
             failed = len([t for t in tasks if t['status'] == 'failed'])
             running = len([t for t in tasks if t['status'] == 'running'])
             
-            total_sources = sum(t.get('total_sources', 0) for t in tasks)
-            success_sources = sum(t.get('success_sources', 0) for t in tasks)
+            latest_task = max(tasks, key=get_task_timestamp) if tasks else None
             
-            total_intelligence = sum(
-                t.get('merger_result', {}).get('merged_count', 0) 
-                for t in tasks if t.get('merger_result')
-            )
+            if latest_task:
+                total_sources = latest_task.get('total_sources', 0)
+                success_sources = latest_task.get('success_sources', 0)
+                total_intelligence = latest_task.get('merger_result', {}).get('merged_count', 0)
+            else:
+                total_sources = 0
+                success_sources = 0
+                total_intelligence = 0
             
             total_links = 0
             total_content = 0
