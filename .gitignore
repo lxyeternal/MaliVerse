@@ -55,6 +55,10 @@ Packages/Monitor/unzip/*
 !Packages/Monitor/unzip/.gitkeep
 Packages/Monitor/updatepkgs/*
 !Packages/Monitor/updatepkgs/.gitkeep
+Packages/Monitor/pypi/*
+!Packages/Monitor/pypi/.gitkeep
+Packages/Monitor/npm/*
+!Packages/Monitor/npm/.gitkeep
 Packages/PyGuard/*
 !Packages/PyGuard/.gitkeep
 
