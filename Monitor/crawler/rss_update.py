@@ -7,7 +7,6 @@ from datetime import datetime
 from configs.config import MonitorConfig
 from database import get_db_manager, PyGuardTaskLogger
 from crawler.utils import download_pkg, depresspkg
-from crawler.extract_link import PyPIPageParser
 from crawler.cascade_tools import CascadeToos
 
 
@@ -53,6 +52,40 @@ class UpdateCollector:
         self.sascadetoos.detect_main("update", pkgname, version, fullpath, unzip_path, package_metadata)
 
 
+    def get_download_links_from_json(self, pkgname, version):
+        """
+        Fetch download links for a specific package/version directly from PyPI JSON API.
+        """
+        api_url = f"https://pypi.org/pypi/{pkgname}/{version}/json"
+        try:
+            response = requests.get(api_url, timeout=15)
+            if response.status_code != 200:
+                print(f"Failed to fetch PyPI JSON for {pkgname} {version}: HTTP {response.status_code}")
+                return {}
+            
+            data = response.json()
+            download_links = {}
+            
+            # Prefer release-specific files list
+            files = data.get("releases", {}).get(version, [])
+            if not files:
+                # Fallback to top-level urls list if releases entry missing
+                files = data.get("urls", [])
+            
+            for file_info in files:
+                filename = file_info.get("filename")
+                url = file_info.get("url")
+                if filename and url:
+                    download_links[filename] = url
+            
+            if not download_links:
+                print(f"No files listed in PyPI JSON for {pkgname} {version}")
+            return download_links
+        except Exception as e:
+            print(f"Error fetching PyPI JSON for {pkgname} {version}: {e}")
+            return {}
+
+
     def parse_data(self, data):
         try:
             db = get_db_manager()
@@ -70,7 +103,13 @@ class UpdateCollector:
                 if title in self.processed_packages:
                     continue
                     
-                link = item.link
+                title_parts = title.split()
+                if len(title_parts) < 2:
+                    print(f"Unable to parse package name/version from title: {title}")
+                    self.processed_packages.add(title)
+                    continue
+                
+                pkgname, version = title_parts[0], title_parts[1]
                 
                 # Extract metadata from RSS
                 description_elem = item.find("description")
@@ -85,14 +124,10 @@ class UpdateCollector:
                 print(f"Processing new update: {title}")
                 
                 # Extract download links
-                parser = PyPIPageParser(link + "#files")
-                download_links = parser.get_download_link()
+                download_links = self.get_download_links_from_json(pkgname, version)
                 
                 if download_links:
                     try:
-                        version = title.split(" ")[1]
-                        pkgname = title.split(" ")[0]
-                        
                         print(f"New package update detected: {pkgname} {version}")
                         
                         # Select the best download link based on priority: .tar.gz > .zip > .whl
