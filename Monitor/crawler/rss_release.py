@@ -18,8 +18,8 @@ class ReleaseCollector:
         
         if data_dir is None:
             MonitorConfig.ensure_monitor_dirs()
-            self.download_dir = MonitorConfig.MONITOR_RELEASE_DIR
-            self.unzip_dir = MonitorConfig.MONITOR_UNZIP_DIR
+            self.download_dir = MonitorConfig.PYPI_RELEASE_DIR
+            self.unzip_dir = MonitorConfig.PYPI_UNZIP_DIR
         else:
             self.data_dir = Path(data_dir)
             self.download_dir = self.data_dir / "releasepkgs"

@@ -38,7 +38,7 @@ class MonitoringService:
         logger.info("=" * 80)
         logger.info("MaliVerse Monitoring Service Started")
         logger.info(f"Check Interval: {self.check_interval} seconds ({self.check_interval/3600:.1f} hours)")
-        logger.info(f"Release packages dir: {MonitorConfig.MONITOR_RELEASE_DIR}")
+        logger.info(f"Release packages dir: {MonitorConfig.PYPI_RELEASE_DIR}")
         logger.info("=" * 80)
         
         try:
