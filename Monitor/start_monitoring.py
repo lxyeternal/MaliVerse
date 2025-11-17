@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from loguru import logger
 
-from crawler.rss_release import ReleaseCollector
+from crawler.pypi_release import ReleaseCollector
 from configs.config import MonitorConfig
 from database import PyGuardTaskLogger
 
