@@ -264,7 +264,7 @@ const PyGuardDatabase = () => {
       key: 'tool_detection',
       width: 120,
       render: (_, record) => {
-        // 如果选择了工具，显示该工具的结果；否则默认显示 PyGuard 的结果
+        // 如果选择了工具，显示该工具的结果；否则默认显示 Our Method 的结果
         const selectedTool = filters.selected_tool || 'pyguard'
         const toolResult = record.detection_results?.[selectedTool]
         return (
@@ -381,7 +381,7 @@ const PyGuardDatabase = () => {
                 allowClear
                 style={{ width: '100%' }}
               >
-                <Option value="pyguard">PyGuard</Option>
+                <Option value="pyguard">Our Method</Option>
                 <Option value="bandit4mal">Bandit4Mal</Option>
                 <Option value="guarddog">GuardDog</Option>
                 <Option value="ossgadget">OSSGadget</Option>

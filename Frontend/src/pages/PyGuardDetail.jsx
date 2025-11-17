@@ -880,7 +880,7 @@ const PyGuardDetail = () => {
   // Format tool name for display
   const formatToolName = (toolName) => {
     const nameMap = {
-      'pyguard': 'PYGUARD',
+      'pyguard': 'Our Method',
       'bandit4mal': 'BANDIT4MAL',
       'pypiwarehouse': 'PyPI WAREHOUSE',
       'ossgadget': 'OSSGADGET',
@@ -1277,7 +1277,7 @@ const PyGuardDetail = () => {
                 <Timeline>
                   {Object.entries(packageData.detection_results)
                     .sort(([toolA], [toolB]) => {
-                      // PYGUARD always comes first
+                      // Our Method (pyguard) always comes first
                       if (toolA.toUpperCase() === 'PYGUARD') return -1;
                       if (toolB.toUpperCase() === 'PYGUARD') return 1;
                       // Others sorted alphabetically
