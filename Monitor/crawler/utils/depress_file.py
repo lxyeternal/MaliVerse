@@ -47,6 +47,7 @@ def unzip_whl_file(raw_filepath, new_filepath, pkgname, version):
 
 def depresspkg(filepath, pkgname, version, new_filepath):
     tar_suffix = ".tar.gz"
+    tgz_suffix = ".tgz"
     zip_suffix = ".zip"
     whl_suffix = ".whl"
 
@@ -57,7 +58,7 @@ def depresspkg(filepath, pkgname, version, new_filepath):
         return version_path
     
     output_path = filepath
-    if filepath.endswith(tar_suffix):
+    if filepath.endswith(tar_suffix) or filepath.endswith(tgz_suffix):
         output_path = untar_file(filepath, new_filepath, pkgname, version)
     elif filepath.endswith(zip_suffix) or filepath.endswith(whl_suffix):
         output_path = unzip_file(filepath, new_filepath, pkgname, version)
