@@ -82,6 +82,17 @@ MaliVerse/
 │   ├── Dockerfile
 │   └── requirements.txt
 │
+├── LLMService/            # 🆕 Unified LLM API Service
+│   ├── app/
+│   │   ├── main.py        # FastAPI service (Port 8002)
+│   │   └── llm_agent.py   # LLM agent implementation
+│   ├── configs/
+│   │   └── llm_config.json # Centralized LLM configuration
+│   ├── utils/
+│   │   └── llm_client.py  # Client library for other services
+│   ├── Dockerfile
+│   └── requirements.txt
+│
 ├── Monitor/               # Real-time package monitoring service
 │   ├── crawler/           # RSS feed crawlers
 │   │   ├── rss_release.py # New release monitoring
@@ -141,6 +152,7 @@ MaliVerse/
 | **Backend** | 20001 | API Gateway & Authentication | FastAPI + JWT |
 | **IntelliRadar** | Internal | Threat Intelligence Collection | Python + Selenium |
 | **PyGuard** | 8001 | Python Package Analysis | FastAPI + LLM + RAG |
+| **LLMService** | 8002 | 🆕 Unified LLM API Service | FastAPI + OpenAI/Azure/Ollama |
 | **Monitor** | Internal | Real-time Package Monitoring | Python + RSS |
 | **Frontend** | 443 | Web UI | React + Ant Design + Nginx |
 | **Database** | 27017 | Data Storage | MongoDB 7.0 |
@@ -157,6 +169,7 @@ MaliVerse/
 4. **Containerized**: Docker containers for consistent deployment
 5. **Health Checks**: Built-in health monitoring for all services
 6. **Centralized Logging**: Unified logging directory for all services
+7. **🆕 Centralized LLM**: All LLM access through unified LLM Service (easy model switching)
 
 ## 🌐 Network Configuration
 
@@ -174,6 +187,7 @@ Internal Container Network (maliverse-network):
 ├── Frontend Container: nginx:80 → External:443
 ├── Backend Container: fastapi:8000 → External:20001
 ├── PyGuard Container: fastapi:8001 → External:8001
+├── LLMService Container: fastapi:8002 → External:8002 (🆕 Unified LLM API)
 ├── IntelliRadar Container: python (Internal only)
 ├── Monitor Container: python (Internal only)
 └── MongoDB Container: mongo:27017 (Internal + External:27017)
@@ -231,23 +245,31 @@ cd MaliVerse
 
 **Step 2: Configure LLM API Keys**
 
-Edit the following two configuration files with your OpenAI API credentials:
+> **🎯 新架构说明**：现在所有 LLM 配置都集中在 `LLMService` 中，只需配置一次即可！
+
+Edit the LLM Service configuration file:
 
 ```bash
-# 1. PyGuard LLM Config
-nano PyGuard/configs/llm_config.json
-
-# 2. IntelliRadar LLM Config
-nano IntelliRadar/configs/llm_config.json
+# LLM Service Config (统一配置，IntelliRadar 和 PyGuard 都使用这个)
+nano LLMService/configs/llm_config.json
 ```
 
-Update these fields in both files:
+Update these fields:
 ```json
 {
+  "query_type": "openai",
   "openai_api_key": "your-api-key-here",
-  "openai_api_model": "gpt-4o-mini"
+  "openai_api_model": "gpt-4.1-mini"
 }
 ```
+
+**支持的 LLM 后端**：
+- `openai` - OpenAI API
+- `azure` - Azure OpenAI
+- `ollama` - Ollama (本地模型)
+- `xinference` - Xinference
+
+**切换模型**：只需修改 `LLMService/configs/llm_config.json` 并重启 LLM Service 容器即可，无需修改 IntelliRadar 或 PyGuard 的代码！
 
 **Step 3: Deploy Everything with One Command**
 

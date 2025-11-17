@@ -78,13 +78,39 @@ services:
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - PYTHONPATH=/app/intelliradar
+      - LLM_SERVICE_URL=${LLM_SERVICE_URL:-http://llm-service:8002}
     depends_on:
       mongodb:
+        condition: service_healthy
+      llm-service:
         condition: service_healthy
     networks:
       - app-network
     restart: unless-stopped
     command: ["python3", "main.py", "schedule"]
+
+  llm-service:
+    build:
+      context: ./LLMService
+      dockerfile: Dockerfile
+    container_name: ${LLM_SERVICE_CONTAINER_NAME:-MaliVerse-LLMService}
+    ports:
+      - "${LLM_SERVICE_PORT:-8002}:8002"
+    volumes:
+      - ./LLMService/configs:/app/configs:ro
+      - ./Logs/LLMService:/app/logs
+    environment:
+      - PYTHONPATH=/app
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   pyguard:
     build:
@@ -101,8 +127,11 @@ services:
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
+      - LLM_SERVICE_URL=${LLM_SERVICE_URL:-http://llm-service:8002}
     depends_on:
       mongodb:
+        condition: service_healthy
+      llm-service:
         condition: service_healthy
     networks:
       - app-network
