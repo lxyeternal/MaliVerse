@@ -1,0 +1,28 @@
+# GymEnv 默认配置
+# 这是一个示例配置文件，展示了如何使用 YAML 文件配置环境
+
+physics:
+  time_step: 0.01  # 物理模拟时间步长（秒）
+  gravity: [0.0, 0.0, -9.8]  # 重力加速度向量 (x, y, z)，单位：m/s²
+  frame_skip: 1  # 每个动作执行多少个物理步骤
+
+robot:
+  urdf_path: "examples/just_pendulum/urdfs/simple_arm.urdf"  # 机械臂模型的 URDF 文件路径
+  anchor_position: [0.0, 0.0, 1.05]  # 机械臂固定的锚点位置
+  use_fixed_base: false  # 是否使用固定基座
+  joint_indices: [0, 1]  # 要控制的关节索引
+
+control:
+  max_torque: 50.0  # 关节允许的最大扭矩（N·m）
+  action_low: -1.0  # 动作空间下限
+  action_high: 1.0  # 动作空间上限
+
+episode:
+  max_episode_steps: 2500  # 一个 episode 的最大步数
+  initial_joint_noise: 1.5  # 重置时关节初始角度的随机噪声范围（弧度）
+  q0_termination_threshold: null  # 关节0角度超出此阈值时终止（弧度），设为 null 表示不限制
+  q1_termination_threshold: null  # 关节1角度超出此阈值时终止（弧度），设为 null 表示不限制
+
+render:
+  render_modes: []  # 支持的渲染模式列表
+  render_fps: 100  # 渲染帧率

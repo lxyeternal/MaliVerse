@@ -1,287 +1,240 @@
 import feedparser
 import requests
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from pathlib import Path
+from typing import Dict, Optional
+
+from configs.config import MonitorConfig
+from database import get_db_manager, PyGuardTaskLogger
+from crawler.utils import download_pkg, depresspkg
+from crawler.cascade_tools import CascadeToos
+
 
 class NPMCollector:
-    def __init__(self, data_dir=None, task_logger=None):
-        # ... 初始化代码保持不变
-        self.rss_url = "https://registry.npmjs.org/-/rss"
+    def __init__(self, rss_url: str = "https://registry.npmjs.org/-/rss", data_dir: Optional[str] = None,
+                 task_logger: Optional[PyGuardTaskLogger] = None):
+        self.rss_url = rss_url
         self.registry_url = "https://registry.npmjs.org"
-        self.last_check_time = None
-        self.known_packages = {}  # {package_name: latest_version}
+        self.extension_tgz = ".tgz"
+        
+        if data_dir is None:
+            MonitorConfig.ensure_monitor_dirs()
+            self.download_dir = MonitorConfig.NPM_UPDATE_DIR
+            self.unzip_dir = MonitorConfig.NPM_UNZIP_DIR
+        else:
+            self.data_dir = Path(data_dir)
+            self.download_dir = self.data_dir / "updatepkgs"
+            self.unzip_dir = self.data_dir / "unzip"
+        
+        self.sascadetoos = CascadeToos()
+        self.processed_packages = set()
+        self.task_logger = task_logger
+        self.current_task_id = None
     
     def fetch_data(self):
-        """获取RSS feed"""
         try:
             feed = feedparser.parse(self.rss_url)
             if feed.bozo == 0:
                 return feed
-            else:
-                print("[NPM] Failed to parse RSS feed")
-                return None
+            print("[NPM] Failed to parse RSS feed")
+            return None
         except Exception as e:
             print(f"[NPM] Error fetching RSS: {e}")
             return None
     
-    def get_package_info(self, package_name):
-        """获取包的完整信息"""
+    def detectpkg(self, fullpath: str, pkgname: str, version: str, package_metadata: Optional[Dict] = None):
+        unzip_path = depresspkg(fullpath, pkgname, version, str(self.unzip_dir))
+        self.sascadetoos.detect_main("update", pkgname, version, fullpath, unzip_path, package_metadata)
+    
+    def get_package_info(self, package_name: str) -> Optional[Dict]:
         try:
-            # URL encode for scoped packages
-            encoded_name = requests.utils.quote(package_name, safe='')
-            url = f"{self.registry_url}/{encoded_name}"
-            
-            response = requests.get(url, timeout=10)
+            encoded_name = requests.utils.quote(package_name, safe='/')
+            response = requests.get(f"{self.registry_url}/{encoded_name}", timeout=15)
             if response.status_code == 200:
                 return response.json()
+            print(f"[NPM] Failed to fetch registry data for {package_name}: HTTP {response.status_code}")
             return None
         except Exception as e:
             print(f"[NPM] Error getting info for {package_name}: {e}")
             return None
     
+    def _select_tarball(self, package_name: str, package_info: Dict) -> Optional[Dict]:
+        dist_tags = package_info.get("dist-tags", {})
+        versions = package_info.get("versions", {})
+        latest_version = dist_tags.get("latest")
+        
+        if not latest_version or latest_version not in versions:
+            return None
+        
+        version_data = versions.get(latest_version, {})
+        tarball_url = version_data.get("dist", {}).get("tarball")
+        if not tarball_url:
+            return None
+        
+        filename = tarball_url.split("/")[-1] or self._build_filename(package_name, latest_version)
+        
+        return {
+            "version": latest_version,
+            "filename": filename,
+            "url": tarball_url,
+            "author": (version_data.get("author") or {}).get("name") or package_info.get("author", ""),
+            "description": version_data.get("description") or package_info.get("description", "")
+        }
+    
+    def _build_filename(self, package_name: str, version: str) -> str:
+        safe_name = package_name.replace("/", "-").replace("@", "")
+        return f"{safe_name}-{version}{self.extension_tgz}"
+    
     def parse_data(self, feed):
-        """解析RSS并找出新包和新版本"""
         try:
             db = get_db_manager()
-            items = feed.entries
+            items = feed.entries if feed else []
             
-            # 设置时间过滤器
-            if self.last_check_time is None:
-                # 首次运行,只看最近1小时
-                cutoff_time = datetime.now(timezone.utc) - timedelta(hours=1)
-            else:
-                # 使用上次检查时间
-                cutoff_time = self.last_check_time
-            
-            print(f"[NPM] Checking packages published after: {cutoff_time}")
-            
-            new_packages = []
-            updated_packages = []
+            if self.task_logger:
+                self.current_task_id = self.task_logger.create_task(
+                    task_type="scheduled",
+                    trigger_source="cron"
+                )
+                self.task_logger.update_total_packages(self.current_task_id, len(items))
             
             for item in items:
-                package_name = item.title
-                publish_time_str = item.get('published', '')
-                
-                # 解析发布时间
-                try:
-                    pub_date = datetime.strptime(
-                        publish_time_str, 
-                        '%a, %d %b %Y %H:%M:%S %Z'
-                    ).replace(tzinfo=timezone.utc)
-                except:
+                package_name = (item.get("title") or "").strip()
+                if not package_name:
                     continue
                 
-                # 只处理最近的包
-                if pub_date < cutoff_time:
+                if package_name in self.processed_packages:
                     continue
                 
-                print(f"[NPM] Checking: {package_name} (published: {publish_time_str})")
+                description = item.get("description", "")
+                author = item.get("author", "") or item.get("dc_creator", "")
+                publish_time = item.get("published", "") or item.get("updated", "")
                 
-                # 获取包的完整信息
+                print(f"[NPM] Processing package: {package_name}")
+                
                 package_info = self.get_package_info(package_name)
                 if not package_info:
                     continue
                 
-                # 检查是否是新包 vs 版本更新
-                if package_name not in self.known_packages:
-                    # 这是一个我们之前没见过的包
-                    # 检查包的创建时间来判断是否真的是新包
-                    time_info = package_info.get('time', {})
-                    created_time_str = time_info.get('created', '')
-                    
-                    if created_time_str:
-                        try:
-                            created_time = datetime.fromisoformat(
-                                created_time_str.replace('Z', '+00:00')
-                            )
-                            
-                            # 如果创建时间在cutoff之后,这是新包
-                            if created_time >= cutoff_time:
-                                new_packages.append({
-                                    'name': package_name,
-                                    'info': package_info,
-                                    'created_time': created_time_str,
-                                    'publish_time': publish_time_str
-                                })
-                                print(f"  ✨ NEW PACKAGE: {package_name}")
-                            else:
-                                # 旧包,可能是版本更新
-                                updated_packages.append({
-                                    'name': package_name,
-                                    'info': package_info,
-                                    'publish_time': publish_time_str
-                                })
-                                print(f"  🔄 UPDATED PACKAGE: {package_name}")
-                        except:
-                            pass
-                    
-                    # 记录这个包
-                    dist_tags = package_info.get('dist-tags', {})
-                    latest_version = dist_tags.get('latest', '')
-                    if latest_version:
-                        self.known_packages[package_name] = latest_version
+                tarball_info = self._select_tarball(package_name, package_info)
+                if not tarball_info:
+                    print(f"[NPM] No downloadable versions discovered for {package_name}")
+                    if self.task_logger and self.current_task_id:
+                        self.task_logger.add_package_result(
+                            self.current_task_id,
+                            package_name=package_name,
+                            version="unknown",
+                            status="failed",
+                            error="No downloadable versions discovered"
+                        )
+                        self.task_logger.add_error(
+                            self.current_task_id,
+                            error_type="download",
+                            message="No downloadable versions discovered",
+                            package_name=package_name
+                        )
+                    continue
                 
-                else:
-                    # 这是已知的包,检查是否有新版本
-                    dist_tags = package_info.get('dist-tags', {})
-                    latest_version = dist_tags.get('latest', '')
+                version = tarball_info["version"]
+                process_key = f"{package_name}@{version}"
+                if process_key in self.processed_packages:
+                    continue
+                
+                download_link = tarball_info["url"]
+                selected_filename = tarball_info["filename"]
+                
+                try:
+                    existing_record = db.get_package_record(package_name, version, "npm")
+                    if existing_record:
+                        print(f"[NPM] Package {package_name} {version} already analyzed, skipping...")
+                        if self.task_logger and self.current_task_id:
+                            self.task_logger.add_package_result(
+                                self.current_task_id,
+                                package_name=package_name,
+                                version=version,
+                                status="skipped",
+                                download_link=download_link,
+                                error="Already analyzed in database"
+                            )
+                        self.processed_packages.add(process_key)
+                        continue
                     
-                    if latest_version and latest_version != self.known_packages[package_name]:
-                        updated_packages.append({
-                            'name': package_name,
-                            'info': package_info,
-                            'old_version': self.known_packages[package_name],
-                            'new_version': latest_version,
-                            'publish_time': publish_time_str
-                        })
-                        print(f"  🔄 VERSION UPDATE: {package_name} " +
-                              f"{self.known_packages[package_name]} -> {latest_version}")
+                    pkg_start_time = datetime.now()
+                    download_time = pkg_start_time.isoformat()
+                    
+                    save_path = download_pkg(
+                        str(self.download_dir),
+                        package_name,
+                        version,
+                        selected_filename,
+                        download_link
+                    )
+                    print(f"[NPM] Downloaded to: {save_path}")
+                    
+                    package_metadata = {
+                        "download_link": download_link,
+                        "author": author or tarball_info.get("author", ""),
+                        "description": description or tarball_info.get("description", ""),
+                        "publish_time": publish_time,
+                        "download_time": download_time,
+                        "package_manager": "npm",
+                        "registry_link": item.get("link")
+                    }
+                    
+                    self.detectpkg(save_path, package_name, version, package_metadata)
+                    print(f"[NPM] Detection completed: {package_name}@{version}")
+                    
+                    pkg_end_time = datetime.now()
+                    pkg_duration = (pkg_end_time - pkg_start_time).total_seconds()
+                    
+                    if self.task_logger and self.current_task_id:
+                        detection_record = db.get_package_record(package_name, version, "npm")
+                        detection_results = detection_record.get("detection_results", {}) if detection_record else {}
                         
-                        # 更新已知版本
-                        self.known_packages[package_name] = latest_version
+                        self.task_logger.add_package_result(
+                            self.current_task_id,
+                            package_name=package_name,
+                            version=version,
+                            status="success",
+                            download_link=download_link,
+                            detection_results=detection_results,
+                            start_time=pkg_start_time,
+                            end_time=pkg_end_time,
+                            duration=pkg_duration
+                        )
+                    
+                    self.processed_packages.add(process_key)
+                
+                except Exception as e:
+                    print(f"[NPM] Error processing {package_name}@{version}: {e}")
+                    if self.task_logger and self.current_task_id:
+                        self.task_logger.add_package_result(
+                            self.current_task_id,
+                            package_name=package_name,
+                            version=version,
+                            status="failed",
+                            download_link=download_link,
+                            error=str(e)
+                        )
+                        self.task_logger.add_error(
+                            self.current_task_id,
+                            error_type="detection",
+                            message=str(e),
+                            package_name=package_name
+                        )
             
-            # 处理新包
-            print(f"\n[NPM] Found {len(new_packages)} new packages")
-            for pkg in new_packages:
-                self.process_new_package(pkg)
-            
-            # 处理更新包
-            print(f"[NPM] Found {len(updated_packages)} updated packages")
-            for pkg in updated_packages:
-                self.process_updated_package(pkg)
-            
-            # 更新最后检查时间
-            self.last_check_time = datetime.now(timezone.utc)
-            
+            if self.task_logger and self.current_task_id:
+                self.task_logger.complete_task(self.current_task_id, status="completed")
+        
         except Exception as e:
             print(f"[NPM] Error in parse_data: {e}")
-    
-    def process_new_package(self, pkg_data):
-        """处理新发布的包"""
-        package_name = pkg_data['name']
-        package_info = pkg_data['info']
-        
-        # 获取第一个版本(通常就是当前最新版本)
-        dist_tags = package_info.get('dist-tags', {})
-        version = dist_tags.get('latest', '')
-        
-        if not version:
-            return
-        
-        print(f"[NPM] Processing NEW package: {package_name}@{version}")
-        
-        # 下载并检测
-        self._download_and_detect(package_name, version, package_info, pkg_data)
-    
-    def process_updated_package(self, pkg_data):
-        """处理包的版本更新"""
-        package_name = pkg_data['name']
-        package_info = pkg_data['info']
-        
-        # 获取所有新版本
-        versions = package_info.get('versions', {})
-        time_info = package_info.get('time', {})
-        
-        # 找出所有在cutoff之后发布的版本
-        if self.last_check_time:
-            cutoff = self.last_check_time
-        else:
-            cutoff = datetime.now(timezone.utc) - timedelta(hours=1)
-        
-        new_versions = []
-        for version, version_data in versions.items():
-            version_time_str = time_info.get(version, '')
-            if version_time_str:
-                try:
-                    version_time = datetime.fromisoformat(
-                        version_time_str.replace('Z', '+00:00')
-                    )
-                    if version_time >= cutoff:
-                        new_versions.append((version, version_time))
-                except:
-                    pass
-        
-        # 按时间排序
-        new_versions.sort(key=lambda x: x[1])
-        
-        print(f"[NPM] Processing {len(new_versions)} new versions of {package_name}")
-        
-        for version, version_time in new_versions:
-            print(f"  - {package_name}@{version} (published: {version_time})")
-            self._download_and_detect(package_name, version, package_info, pkg_data)
-    
-    def _download_and_detect(self, package_name, version, package_info, pkg_data):
-        """下载并检测包"""
-        db = get_db_manager()
-        
-        # 检查数据库中是否已分析
-        existing_record = db.get_package_record(package_name, version, "npm")
-        if existing_record:
-            print(f"[NPM] Already analyzed: {package_name}@{version}")
-            return
-        
-        # 获取下载链接
-        filename, download_link = self.get_download_link(package_info, version)
-        
-        if not filename or not download_link:
-            print(f"[NPM] No download link for {package_name}@{version}")
-            return
-        
-        try:
-            # 下载包
-            download_time = datetime.now().isoformat()
-            
-            save_path = download_pkg(
-                str(self.download_dir),
-                package_name,
-                version,
-                filename,
-                download_link
-            )
-            print(f"[NPM] Downloaded: {save_path}")
-            
-            # 构建元数据
-            package_metadata = {
-                "download_link": download_link,
-                "author": pkg_data.get('creator', ''),
-                "description": package_info.get('description', ''),
-                "publish_time": pkg_data.get('publish_time', ''),
-                "download_time": download_time,
-                "platform": "npm"
-            }
-            
-            # 检测
-            pkg_start_time = datetime.now()
-            self.detectpkg(save_path, package_name, version, package_metadata)
-            pkg_end_time = datetime.now()
-            
-            print(f"[NPM] ✅ Detected: {package_name}@{version}")
-            
-        except Exception as e:
-            print(f"[NPM] ❌ Error processing {package_name}@{version}: {e}")
-    
-    def get_download_link(self, package_info, version):
-        """提取下载链接"""
-        try:
-            if 'versions' not in package_info or version not in package_info['versions']:
-                return None, None
-            
-            version_data = package_info['versions'][version]
-            
-            if 'dist' in version_data and 'tarball' in version_data['dist']:
-                tarball_url = version_data['dist']['tarball']
-                package_name = package_info.get('name', '')
-                
-                # 处理scoped packages
-                if package_name.startswith('@'):
-                    safe_name = package_name.replace('@', '').replace('/', '-')
-                else:
-                    safe_name = package_name
-                
-                filename = f"{safe_name}-{version}.tgz"
-                return filename, tarball_url
-            
-            return None, None
-        except Exception as e:
-            print(f"[NPM] Error getting download link: {e}")
-            return None, None
+            if self.task_logger and self.current_task_id:
+                self.task_logger.fail_task(self.current_task_id, f"Error in parse_data: {str(e)}")
+
+
+if __name__ == '__main__':
+    while True:
+        collector = NPMCollector()
+        data = collector.fetch_data()
+        if data:
+            collector.parse_data(data)
+

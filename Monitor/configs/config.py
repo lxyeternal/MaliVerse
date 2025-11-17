@@ -23,11 +23,15 @@ class MonitorConfig:
     MONGODB_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017/")
     DATABASE_NAME = os.getenv("MONGO_DATABASE", "intelliradar")
     
-    # Package storage paths (namespaced for PyPI)
+    # Package storage paths (namespaced per ecosystem)
     PYPI_PACKAGES_DIR = PACKAGES_DIR / "pypi"
     PYPI_RELEASE_DIR = PYPI_PACKAGES_DIR / "releasepkgs"
     PYPI_UPDATE_DIR = PYPI_PACKAGES_DIR / "updatepkgs"
     PYPI_UNZIP_DIR = PYPI_PACKAGES_DIR / "unzip"
+
+    NPM_PACKAGES_DIR = PACKAGES_DIR / "npm"
+    NPM_UPDATE_DIR = NPM_PACKAGES_DIR / "updatepkgs"
+    NPM_UNZIP_DIR = NPM_PACKAGES_DIR / "unzip"
 
     # RSS feed configuration
     PYPI_RSS_RELEASES_URL = "https://pypi.org/rss/packages.xml"
@@ -53,6 +57,9 @@ class MonitorConfig:
             cls.PYPI_RELEASE_DIR,
             cls.PYPI_UPDATE_DIR,
             cls.PYPI_UNZIP_DIR,
+            cls.NPM_PACKAGES_DIR,
+            cls.NPM_UPDATE_DIR,
+            cls.NPM_UNZIP_DIR,
             cls.LOGS_DIR
         ]
         for dir_path in dirs:
