@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass, asdict
 from datetime import datetime
+from concurrent.futures import ProcessPoolExecutor, as_completed
 
 from rag.knowledge_builder import PatternKnowledge, CaseKnowledge, PromptManager
 from .code_slicer import CodeSlicer, SliceOutput
@@ -80,6 +81,206 @@ class PackageAnalysisResult:
     configuration: Dict[str, Any] = None
 
 
+def _analyze_file_core(
+    file_path: Path,
+    priority: str,
+    slicer: CodeSlicer,
+    extractor: APISequenceExtractor,
+    detector: MaliceDetector,
+    package_name: Optional[str] = None,
+    package_purpose: Optional[str] = None,
+    package_features: Optional[str] = None
+) -> FileAnalysisResult:
+    """
+    Core implementation that performs slice -> model -> detect for a single file.
+    Separated from PackageAnalyzer instance to enable multiprocessing execution.
+    """
+    start_time = datetime.now()
+    file_path = Path(file_path)
+
+    try:
+        logger.info(f"Analyzing [{priority}] {file_path.name}")
+
+        # Check if file is empty - skip analysis if so
+        try:
+            file_content = file_path.read_text(encoding='utf-8', errors='ignore')
+            if not file_content.strip():
+                logger.info(f"Skipping empty file: {file_path.name}")
+                return FileAnalysisResult(
+                    file_path=str(file_path),
+                    file_type=file_path.suffix,
+                    priority=priority,
+                    slices=[],
+                    slice_count=0,
+                    slice_analyses=[],
+                    is_malicious=False,
+                    max_confidence=0.0,
+                    max_risk_level="benign",
+                    malicious_slice_count=0,
+                    analysis_time=(datetime.now() - start_time).total_seconds()
+                )
+        except Exception as e:
+            logger.warning(f"Failed to read file {file_path.name}: {e}")
+            # Continue with analysis anyway
+
+        # Step 1: Code Slicing
+        slice_output: SliceOutput = slicer.slice(str(file_path))
+        slices = slice_output.slices
+
+        if not slices:
+            logger.warning(f"No slices extracted from {file_path.name}")
+            return FileAnalysisResult(
+                file_path=str(file_path),
+                file_type=file_path.suffix,
+                priority=priority,
+                slices=[],
+                slice_count=0,
+                slice_analyses=[],
+                is_malicious=False,
+                max_confidence=0.0,
+                max_risk_level="benign",
+                malicious_slice_count=0,
+                analysis_time=(datetime.now() - start_time).total_seconds()
+            )
+
+        # Step 2 & 3: For each slice, Model API + Detect
+        slice_analyses = []
+        malicious_count = 0
+        max_confidence = 0.0
+        max_risk = "benign"
+
+        risk_order = {"benign": 0, "low": 1, "medium": 2, "high": 3, "unknown": 0}
+
+        for i, slice_item in enumerate(slices):
+            code_context = slice_item.get("code", "")
+
+            if not code_context.strip():
+                continue
+
+            # API Modeling
+            api_output: APIModelOutput = extractor.extract(code_context)
+
+            # Malice Detection - build additional context
+            context_dict = {
+                "file_path": str(file_path),
+                "slice_id": slice_item.get("slice_id", f"slice_{i}"),
+                "api_sequence": api_output.api_sequence,
+                "object_sequence": api_output.object_sequence,
+                "intention_sequence": api_output.intention_sequence
+            }
+
+            # Add package-level understanding if available
+            if package_name:
+                context_dict["package_name"] = package_name
+            if (
+                package_purpose
+                and package_purpose != "This package does not provide any readme or documentation files"
+            ):
+                context_dict["package_purpose"] = package_purpose
+                context_dict["package_features"] = package_features
+
+            detection_output: DetectionOutput = detector.detect(
+                code_context=code_context,
+                action_sequence=api_output.action_sequence,
+                additional_context=context_dict
+            )
+
+            # Aggregate results
+            if detection_output.is_malicious:
+                malicious_count += 1
+
+            if detection_output.confidence > max_confidence:
+                max_confidence = detection_output.confidence
+
+            if risk_order.get(detection_output.risk_level, 0) > risk_order.get(max_risk, 0):
+                max_risk = detection_output.risk_level
+
+            # Store slice analysis
+            slice_analyses.append({
+                "slice_id": slice_item.get("slice_id"),
+                "slice_purpose": slice_item.get("purpose", ""),
+                "code_snippet": code_context,
+                "api_sequence": api_output.api_sequence,
+                "action_sequence": api_output.action_sequence,
+                "object_sequence": api_output.object_sequence,
+                "intention_sequence": api_output.intention_sequence,
+                "is_malicious": detection_output.is_malicious,
+                "confidence": detection_output.confidence,
+                "risk_level": detection_output.risk_level,
+                "matched_patterns": detection_output.matched_patterns,
+                "llm_reasoning": detection_output.llm_reasoning,
+                "explanation": detection_output.explanation,
+                "recommendation": detection_output.recommendation
+            })
+
+        analysis_time = (datetime.now() - start_time).total_seconds()
+
+        return FileAnalysisResult(
+            file_path=str(file_path),
+            file_type=file_path.suffix,
+            priority=priority,
+            slices=[asdict(s) if hasattr(s, '__dict__') else s for s in slices],
+            slice_count=len(slices),
+            slice_analyses=slice_analyses,
+            is_malicious=malicious_count > 0,
+            max_confidence=max_confidence,
+            max_risk_level=max_risk,
+            malicious_slice_count=malicious_count,
+            analysis_time=analysis_time
+        )
+
+    except Exception as e:
+        logger.error(f"Error analyzing {file_path.name}: {e}")
+        return FileAnalysisResult(
+            file_path=str(file_path),
+            file_type=file_path.suffix,
+            priority=priority,
+            slices=[],
+            slice_count=0,
+            slice_analyses=[],
+            is_malicious=False,
+            max_confidence=0.0,
+            max_risk_level="unknown",
+            malicious_slice_count=0,
+            analysis_time=(datetime.now() - start_time).total_seconds(),
+            error=str(e)
+        )
+
+
+def _multiprocess_file_runner(task: Dict[str, Any]) -> FileAnalysisResult:
+    """Entry point for multiprocessing pool."""
+    slicer = CodeSlicer()
+    extractor = APISequenceExtractor()
+    detector = MaliceDetector()
+    return _analyze_file_core(
+        file_path=Path(task["file_path"]),
+        priority=task["priority"],
+        slicer=slicer,
+        extractor=extractor,
+        detector=detector,
+        package_name=task.get("package_name"),
+        package_purpose=task.get("package_purpose"),
+        package_features=task.get("package_features")
+    )
+
+
+def _build_error_result(file_path: str, priority: str, error: str) -> FileAnalysisResult:
+    return FileAnalysisResult(
+        file_path=file_path,
+        file_type=Path(file_path).suffix,
+        priority=priority,
+        slices=[],
+        slice_count=0,
+        slice_analyses=[],
+        is_malicious=False,
+        max_confidence=0.0,
+        max_risk_level="unknown",
+        malicious_slice_count=0,
+        analysis_time=0.0,
+        error=error
+    )
+
+
 class PackageAnalyzer:
     """Unified package analysis interface"""
     
@@ -107,8 +308,9 @@ class PackageAnalyzer:
             detector: Custom malice detector (optional)
             understanding_engine: Custom package understanding engine (optional)
         """
-        # Load max_files from config
+        # Load configuration
         self.max_files = PyGuardConfig.MAX_ANALYSIS_FILES
+        self.file_analysis_workers = PyGuardConfig.get_file_analysis_workers()
         
         # Initialize analysis engines
         self.slicer = slicer or CodeSlicer()
@@ -116,7 +318,11 @@ class PackageAnalyzer:
         self.detector = detector or MaliceDetector()
         self.understanding_manager = PackageUnderstandingManager(understanding_engine)
         
-        logger.info(f"PackageAnalyzer initialized with max_files={self.max_files}")
+        logger.info(
+            "PackageAnalyzer initialized with max_files=%s, file_analysis_workers=%s",
+            self.max_files,
+            self.file_analysis_workers
+        )
     
     def _find_shallowest_readme(self, package_path: Path) -> Optional[Path]:
         """
@@ -208,6 +414,49 @@ class PackageAnalyzer:
         
         return high_priority_files, normal_files
     
+    def _execute_file_tasks(self, tasks: List[Dict[str, Any]]) -> List[FileAnalysisResult]:
+        """Run file analysis tasks sequentially or in parallel based on configuration."""
+        if not tasks:
+            return []
+        
+        # Fallback to sequential execution when workers <= 1
+        if self.file_analysis_workers <= 1 or len(tasks) == 1:
+            results = []
+            for task in tasks:
+                results.append(self._analyze_file(
+                    file_path=Path(task["file_path"]),
+                    priority=task["priority"],
+                    package_name=task.get("package_name"),
+                    package_purpose=task.get("package_purpose"),
+                    package_features=task.get("package_features")
+                ))
+            return results
+        
+        results: List[Optional[FileAnalysisResult]] = [None] * len(tasks)
+        logger.info("Running file analysis with %s parallel workers", self.file_analysis_workers)
+        
+        with ProcessPoolExecutor(max_workers=self.file_analysis_workers) as executor:
+            future_to_index = {}
+            for idx, task in enumerate(tasks):
+                future = executor.submit(_multiprocess_file_runner, task)
+                future_to_index[future] = idx
+            
+            for future in as_completed(future_to_index):
+                idx = future_to_index[future]
+                task = tasks[idx]
+                try:
+                    results[idx] = future.result()
+                except Exception as exc:
+                    logger.error(
+                        "Parallel analysis failed for %s: %s",
+                        task.get("file_path"),
+                        exc
+                    )
+                    results[idx] = _build_error_result(task.get("file_path", ""), task.get("priority", "normal"), str(exc))
+        
+        # Filter out any None slots just in case
+        return [res for res in results if res is not None]
+    
     def _analyze_file(
         self, 
         file_path: Path, 
@@ -216,164 +465,16 @@ class PackageAnalyzer:
         package_purpose: Optional[str] = None,
         package_features: Optional[str] = None
     ) -> FileAnalysisResult:
-        """
-        Analyze a single file through complete pipeline
-        
-        Pipeline: Slice -> Model -> Detect (for each slice)
-        
-        Args:
-            file_path: Path to file to analyze
-            priority: "high" or "normal"
-            package_purpose: Optional package-level purpose understanding
-            package_features: Optional package-level features understanding
-        """
-        start_time = datetime.now()
-        
-        try:
-            logger.info(f"Analyzing [{priority}] {file_path.name}")
-            
-            # Check if file is empty - skip analysis if so
-            try:
-                file_content = file_path.read_text(encoding='utf-8', errors='ignore')
-                if not file_content.strip():
-                    logger.info(f"Skipping empty file: {file_path.name}")
-                    return FileAnalysisResult(
-                        file_path=str(file_path),
-                        file_type=file_path.suffix,
-                        priority=priority,
-                        slices=[],
-                        slice_count=0,
-                        slice_analyses=[],
-                        is_malicious=False,
-                        max_confidence=0.0,
-                        max_risk_level="benign",
-                        malicious_slice_count=0,
-                        analysis_time=(datetime.now() - start_time).total_seconds()
-                    )
-            except Exception as e:
-                logger.warning(f"Failed to read file {file_path.name}: {e}")
-                # Continue with analysis anyway
-            
-            # Step 1: Code Slicing
-            slice_output: SliceOutput = self.slicer.slice(str(file_path))
-            slices = slice_output.slices
-            
-            if not slices:
-                logger.warning(f"No slices extracted from {file_path.name}")
-                return FileAnalysisResult(
-                    file_path=str(file_path),
-                    file_type=file_path.suffix,
-                    priority=priority,
-                    slices=[],
-                    slice_count=0,
-                    slice_analyses=[],
-                    is_malicious=False,
-                    max_confidence=0.0,
-                    max_risk_level="benign",
-                    malicious_slice_count=0,
-                    analysis_time=(datetime.now() - start_time).total_seconds()
-                )
-            
-            # Step 2 & 3: For each slice, Model API + Detect
-            slice_analyses = []
-            malicious_count = 0
-            max_confidence = 0.0
-            max_risk = "benign"
-            
-            risk_order = {"benign": 0, "low": 1, "medium": 2, "high": 3, "unknown": 0}
-            
-            for i, slice_item in enumerate(slices):
-                code_context = slice_item.get("code", "")
-                
-                if not code_context.strip():
-                    continue
-                
-                # API Modeling
-                api_output: APIModelOutput = self.extractor.extract(code_context)
-                
-                # Malice Detection - build additional context
-                context_dict = {
-                    "file_path": str(file_path),
-                    "slice_id": slice_item.get("slice_id", f"slice_{i}"),
-                    "api_sequence": api_output.api_sequence,
-                    "object_sequence": api_output.object_sequence,
-                    "intention_sequence": api_output.intention_sequence
-                }
-                
-                # Add package-level understanding if available
-                if package_name:
-                    context_dict["package_name"] = package_name
-                # Only add purpose and features if valid (not the default "no readme" message)
-                if package_purpose and package_purpose != "This package does not provide any readme or documentation files":
-                    context_dict["package_purpose"] = package_purpose
-                    context_dict["package_features"] = package_features
-                
-                detection_output: DetectionOutput = self.detector.detect(
-                    code_context=code_context,
-                    action_sequence=api_output.action_sequence,
-                    additional_context=context_dict
-                )
-                
-                # Aggregate results
-                if detection_output.is_malicious:
-                    malicious_count += 1
-                
-                if detection_output.confidence > max_confidence:
-                    max_confidence = detection_output.confidence
-                
-                if risk_order.get(detection_output.risk_level, 0) > risk_order.get(max_risk, 0):
-                    max_risk = detection_output.risk_level
-                
-                # Store slice analysis
-                slice_analyses.append({
-                    "slice_id": slice_item.get("slice_id"),
-                    "slice_purpose": slice_item.get("purpose", ""),
-                    "code_snippet": code_context,  # Keep full code context for detailed analysis
-                    "api_sequence": api_output.api_sequence,
-                    "action_sequence": api_output.action_sequence,
-                    "object_sequence": api_output.object_sequence,
-                    "intention_sequence": api_output.intention_sequence,
-                    "is_malicious": detection_output.is_malicious,
-                    "confidence": detection_output.confidence,
-                    "risk_level": detection_output.risk_level,
-                    "matched_patterns": detection_output.matched_patterns,
-                    "llm_reasoning": detection_output.llm_reasoning,
-                    "explanation": detection_output.explanation,
-                    "recommendation": detection_output.recommendation
-                })
-            
-            analysis_time = (datetime.now() - start_time).total_seconds()
-            
-            return FileAnalysisResult(
-                file_path=str(file_path),
-                file_type=file_path.suffix,
-                priority=priority,
-                slices=[asdict(s) if hasattr(s, '__dict__') else s for s in slices],
-                slice_count=len(slices),
-                slice_analyses=slice_analyses,
-                is_malicious=malicious_count > 0,
-                max_confidence=max_confidence,
-                max_risk_level=max_risk,
-                malicious_slice_count=malicious_count,
-                analysis_time=analysis_time
-            )
-            
-        except Exception as e:
-            logger.error(f"Error analyzing {file_path.name}: {e}")
-            return FileAnalysisResult(
-                file_path=str(file_path),
-                file_type=file_path.suffix,
-                priority=priority,
-                slices=[],
-                slice_count=0,
-                slice_analyses=[],
-                is_malicious=False,
-                max_confidence=0.0,
-                max_risk_level="unknown",
-                malicious_slice_count=0,
-                analysis_time=(datetime.now() - start_time).total_seconds(),
-                error=str(e)
-            )
+        return _analyze_file_core(
+            file_path=file_path,
+            priority=priority,
+            slicer=self.slicer,
+            extractor=self.extractor,
+            detector=self.detector,
+            package_name=package_name,
+            package_purpose=package_purpose,
+            package_features=package_features
+        )
     
     def analyze_package(
         self,
@@ -459,29 +560,27 @@ class PackageAnalyzer:
             logger.info(f"Limited normal files to {len(normal_files)} (max_files={self.max_files})")
         
         # Step 3: Analyze all files (pass package understanding to each)
-        file_results = []
+        file_tasks: List[Dict[str, Any]] = []
         
-        # High priority first
         for file_path in high_priority_files:
-            result = self._analyze_file(
-                file_path, 
-                priority="high",
-                package_name=package_path.name,
-                package_purpose=package_purpose,
-                package_features=package_features
-            )
-            file_results.append(result)
+            file_tasks.append({
+                "file_path": str(file_path),
+                "priority": "high",
+                "package_name": package_path.name,
+                "package_purpose": package_purpose,
+                "package_features": package_features
+            })
         
-        # Then normal files
         for file_path in normal_files:
-            result = self._analyze_file(
-                file_path, 
-                priority="normal",
-                package_name=package_path.name,
-                package_purpose=package_purpose,
-                package_features=package_features
-            )
-            file_results.append(result)
+            file_tasks.append({
+                "file_path": str(file_path),
+                "priority": "normal",
+                "package_name": package_path.name,
+                "package_purpose": package_purpose,
+                "package_features": package_features
+            })
+        
+        file_results = self._execute_file_tasks(file_tasks)
         
         # Aggregate package-level results
         malicious_file_count = sum(1 for r in file_results if r.is_malicious)

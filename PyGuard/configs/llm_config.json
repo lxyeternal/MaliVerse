@@ -42,5 +42,7 @@
     "token_counting_model": "gpt-3.5-turbo-16k-0613",
     "token_slice_limit": 14000,
     
-    "embedding_max_tokens": 8191
+    "embedding_max_tokens": 8191,
+    
+    "file_analysis_workers": 10
 }

@@ -1,5 +1,6 @@
 import os
 import requests
+import feedparser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from datetime import datetime
@@ -9,11 +10,7 @@ from crawler.utils import download_pkg, depresspkg
 from crawler.extract_link import PyPIPageParser
 from crawler.cascade_tools import CascadeToos
 
-from rag.knowledge_builder import PatternKnowledge, CaseKnowledge, PromptManager
 
-# Expose classes at module level for pickle compatibility
-# This allows old pickle files to find these classes when they look for them in this module
-__all__ = ['UpdateCollector', 'PatternKnowledge', 'CaseKnowledge', 'PromptManager']
 
 class UpdateCollector:
     def __init__(self, url, data_dir=None, task_logger=None):
@@ -40,13 +37,15 @@ class UpdateCollector:
 
     def fetch_data(self):
         try:
-            response = requests.get(self.url)
-            if response.status_code == 200:
-                return response.content
+            feed = feedparser.parse(self.url)
+            if feed.bozo == 0:
+                return feed
             else:
-                print("Failed to fetch data from the URL.")
-        except requests.exceptions.RequestException as e:
+                print("Failed to parse feed from the URL.")
+                return None
+        except Exception as e:
             print("Error: ", str(e))
+            return None
 
 
     def detectpkg(self, fullpath, pkgname, version, package_metadata=None):
@@ -57,8 +56,7 @@ class UpdateCollector:
     def parse_data(self, data):
         try:
             db = get_db_manager()
-            root = ET.fromstring(data)
-            items = root.findall(".//item")
+            items = data.entries
             
             if self.task_logger:
                 self.current_task_id = self.task_logger.create_task(
@@ -68,11 +66,11 @@ class UpdateCollector:
                 self.task_logger.update_total_packages(self.current_task_id, len(items))
             
             for item in items:
-                title = item.find("title").text
+                title = item.title
                 if title in self.processed_packages:
                     continue
                     
-                link = item.find("link").text
+                link = item.link
                 
                 # Extract metadata from RSS
                 description_elem = item.find("description")
@@ -234,10 +232,6 @@ class UpdateCollector:
             if self.task_logger and self.current_task_id:
                 self.task_logger.complete_task(self.current_task_id, status="completed")
                         
-        except ET.ParseError as e:
-            print("Error parsing XML data: ", str(e))
-            if self.task_logger and self.current_task_id:
-                self.task_logger.fail_task(self.current_task_id, f"Error parsing XML data: {str(e)}")
         except Exception as e:
             print(f"Error in parse_data: {str(e)}")
             if self.task_logger and self.current_task_id:

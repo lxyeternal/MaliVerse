@@ -51,7 +51,9 @@ class PyGuardConfig:
     TOOL_TIMEOUT = 600
     
     # Parallel execution configuration
-    MAX_WORKERS = 5  # Maximum number of parallel processes for tool execution
+    MAX_WORKERS = 5  # Default maximum number of parallel processes for tool execution
+    
+    _LLM_CONFIG_CACHE = None
     
     PROMPTS = {
         "code_slicing": ("code_prompts", "code_slicing_prompt.txt"),
@@ -85,6 +87,25 @@ class PyGuardConfig:
             )
         with open(cls.LLM_CONFIG_PATH, 'r', encoding='utf-8') as f:
             return json.load(f)
+    
+    @classmethod
+    def _get_llm_config_cache(cls) -> dict:
+        if cls._LLM_CONFIG_CACHE is None:
+            cls._LLM_CONFIG_CACHE = cls.load_llm_config()
+        return cls._LLM_CONFIG_CACHE
+    
+    @classmethod
+    def get_llm_setting(cls, key: str, default=None):
+        return cls._get_llm_config_cache().get(key, default)
+    
+    @classmethod
+    def get_file_analysis_workers(cls) -> int:
+        value = cls.get_llm_setting("file_analysis_workers", cls.MAX_WORKERS)
+        try:
+            workers = int(value)
+            return workers if workers > 0 else 1
+        except (TypeError, ValueError):
+            return cls.MAX_WORKERS
     
     @classmethod
     def ensure_tool_dirs(cls):
