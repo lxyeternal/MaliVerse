@@ -96,8 +96,7 @@ MaliVerse/
 ├── Monitor/               # Real-time package monitoring service
 │   ├── crawler/           # RSS feed crawlers
 │   │   ├── rss_release.py # New release monitoring
-│   │   ├── rss_update.py  # Update monitoring
-│   │   └── extract_link.py # Link extraction
+│   │   └── rss_update.py  # Update monitoring
 │   ├── database/          # Database operations
 │   │   ├── mongo_client.py
 │   │   ├── models.py

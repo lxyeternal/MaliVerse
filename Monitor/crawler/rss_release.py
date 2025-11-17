@@ -1,12 +1,11 @@
-import os
 import requests
-import xml.etree.ElementTree as ET
+import feedparser
 from pathlib import Path
 from datetime import datetime
+from typing import Dict, Optional, Tuple
 from configs.config import MonitorConfig
 from database import get_db_manager, PyGuardTaskLogger
 from crawler.utils import download_pkg, depresspkg
-from crawler.extract_link import PyPIPageParserWebDriver
 from crawler.cascade_tools import CascadeToos
 
 
@@ -34,13 +33,14 @@ class ReleaseCollector:
 
     def fetch_data(self):
         try:
-            response = requests.get(self.url)
-            if response.status_code == 200:
-                return response.content
-            else:
-                print("Failed to fetch data from the URL.")
-        except requests.exceptions.RequestException as e:
+            feed = feedparser.parse(self.url)
+            if feed.bozo == 0:
+                return feed
+            print("Failed to parse feed from the URL.")
+            return None
+        except Exception as e:
             print("Error: ", str(e))
+            return None
 
 
     def detectpkg(self, fullpath, pkgname, version, unzip_dir, package_metadata=None):
@@ -51,8 +51,7 @@ class ReleaseCollector:
     def parse_data(self, data):
         try:
             db = get_db_manager()
-            root = ET.fromstring(data)
-            items = root.findall(".//item")
+            items = data.entries if data else []
             
             if self.task_logger:
                 self.current_task_id = self.task_logger.create_task(
@@ -62,46 +61,34 @@ class ReleaseCollector:
                 self.task_logger.update_total_packages(self.current_task_id, len(items))
             
             for item in items:
-                title = item.find("title").text
+                title = item.get("title", "")
                 if title in self.processed_packages:
                     continue
                 
-                pkgname = title.replace(" added to PyPI", "")
-                link = item.find("link").text
+                pkgname = title.replace(" added to PyPI", "").strip()
+                if not pkgname:
+                    print(f"Unable to determine package name from title: {title}")
+                    self.processed_packages.add(title)
+                    continue
                 
-                description_elem = item.find("description")
-                description = description_elem.text if description_elem is not None else ""
-                author_elem = item.find("author")
-                author = author_elem.text if author_elem is not None else ""
-                pubdate_elem = item.find("pubDate")
-                publish_time = pubdate_elem.text if pubdate_elem is not None else ""
+                link = item.get("link", "")
+                description = item.get("summary", "") or item.get("description", "")
+                author = item.get("author", "")
+                publish_time = item.get("published", "") or item.get("updated", "")
                 
                 print(f"Processing new release: {title}")
                 
-                parser = PyPIPageParserWebDriver(link + "#files")
-                download_links = parser.get_download_link()
-                print(f"Download links: {download_links}")
-                
-                if download_links:
+                version, selected_file, package_info = self.get_latest_release_from_json(pkgname)
+                if selected_file and selected_file.get("filename") and selected_file.get("url"):
                     try:
-                        selected_filename = None
-                        selected_link = None
+                        selected_filename = selected_file.get("filename")
+                        selected_link = selected_file.get("url")
                         
-                        for ext in [self.extension_tar, self.extension_zip, self.extension_whl]:
-                            for filename, download_link in download_links.items():
-                                if filename.endswith(ext):
-                                    selected_filename = filename
-                                    selected_link = download_link
-                                    break
-                            if selected_filename:
-                                break
+                        if not version:
+                            version = self._infer_version_from_filename(pkgname, selected_filename)
                         
-                        if not selected_filename and download_links:
-                            selected_filename, selected_link = next(iter(download_links.items()))
-                        
-                        if selected_filename and selected_link:
+                        if selected_filename and selected_link and version:
                             try:
-                                version = selected_filename.replace(pkgname+"-", "").replace(self.extension_tar, "").replace(self.extension_whl, "").replace(self.extension_zip, "")
                                 
                                 existing_record = db.get_package_record(pkgname, version, "pypi")
                                 if existing_record:
@@ -118,7 +105,7 @@ class ReleaseCollector:
                                     self.processed_packages.add(title)
                                     continue
                                 
-                                print(f"Selected package format: {selected_filename} (from {len(download_links)} available formats)")
+                                print(f"Selected package format: {selected_filename}")
                                 
                                 pkg_start_time = datetime.now()
                                 download_time = pkg_start_time.isoformat()
@@ -128,8 +115,8 @@ class ReleaseCollector:
                                 
                                 package_metadata = {
                                     "download_link": selected_link,
-                                    "author": author,
-                                    "description": description,
+                                    "author": author or package_info.get("author", "") if package_info else author,
+                                    "description": description or package_info.get("summary", "") if package_info else description,
                                     "publish_time": publish_time,
                                     "download_time": download_time
                                 }
@@ -209,14 +196,93 @@ class ReleaseCollector:
                                 message=str(e),
                                 package_name=pkgname
                             )
+                else:
+                    print(f"No downloadable files discovered for {pkgname}")
+                    if self.task_logger and self.current_task_id:
+                        self.task_logger.add_package_result(
+                            self.current_task_id,
+                            package_name=pkgname,
+                            version="unknown",
+                            status="failed",
+                            error="No downloadable files discovered"
+                        )
+                        self.task_logger.add_error(
+                            self.current_task_id,
+                            error_type="download",
+                            message="No downloadable files discovered",
+                            package_name=pkgname
+                        )
             
             if self.task_logger and self.current_task_id:
                 self.task_logger.complete_task(self.current_task_id, status="completed")
-        except ET.ParseError as e:
-            print("Error parsing XML data: ", str(e))
-            if self.task_logger and self.current_task_id:
-                self.task_logger.fail_task(self.current_task_id, f"Error parsing XML data: {str(e)}")
         except Exception as e:
             print(f"Unexpected error in parse_data: {e}")
             if self.task_logger and self.current_task_id:
                 self.task_logger.fail_task(self.current_task_id, f"Unexpected error: {str(e)}")
+
+    def get_latest_release_from_json(self, pkgname: str) -> Tuple[Optional[str], Optional[Dict], Dict]:
+        """
+        Fetch the latest release file information for a package directly from the PyPI JSON API.
+        Returns (version, selected_file_dict, package_info_dict)
+        """
+        api_url = f"https://pypi.org/pypi/{pkgname}/json"
+        try:
+            response = requests.get(api_url, timeout=15)
+            if response.status_code != 200:
+                print(f"Failed to fetch PyPI JSON for {pkgname}: HTTP {response.status_code}")
+                return None, None, {}
+            
+            data = response.json()
+            package_info = data.get("info", {}) or {}
+            releases = data.get("releases", {}) or {}
+            version = package_info.get("version")
+            
+            files = releases.get(version, []) if version else []
+            if not files:
+                for candidate_version in sorted(releases.keys(), reverse=True):
+                    candidate_files = releases.get(candidate_version, [])
+                    if candidate_files:
+                        version = candidate_version
+                        files = candidate_files
+                        break
+            
+            if not files:
+                files = data.get("urls", [])
+            
+            selected_file = self._select_release_file(files)
+            return version, selected_file, package_info
+        except Exception as e:
+            print(f"Error fetching PyPI JSON for {pkgname}: {e}")
+            return None, None, {}
+
+    def _select_release_file(self, files):
+        if not files:
+            return None
+        priority_exts = [self.extension_tar, self.extension_zip, self.extension_whl]
+        for ext in priority_exts:
+            for file_info in files:
+                filename = file_info.get("filename", "")
+                url = file_info.get("url")
+                if filename and filename.endswith(ext) and url:
+                    return file_info
+        for file_info in files:
+            if file_info.get("filename") and file_info.get("url"):
+                return file_info
+        return None
+
+    def _infer_version_from_filename(self, pkgname: str, filename: Optional[str]) -> Optional[str]:
+        if not filename:
+            return None
+        prefix = f"{pkgname}-"
+        if filename.startswith(prefix):
+            trimmed = filename[len(prefix):]
+            if trimmed.endswith(self.extension_tar):
+                return trimmed[:-len(self.extension_tar)]
+            if trimmed.endswith(self.extension_whl):
+                return trimmed[:-len(self.extension_whl)]
+            if trimmed.endswith(self.extension_zip):
+                return trimmed[:-len(self.extension_zip)]
+            if "." in trimmed:
+                return trimmed.rsplit(".", 1)[0]
+            return trimmed
+        return None
