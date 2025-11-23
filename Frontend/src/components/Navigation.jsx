@@ -3,7 +3,7 @@ import { Layout, Menu, Button, Dropdown, Space } from 'antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { HomeOutlined, DatabaseOutlined, RocketOutlined, UserOutlined, LogoutOutlined, LoginOutlined, BugOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
-import logoImg from '../imgs/digidations.png'
+// import logoImg from '../imgs/digidations.png'
 
 const { Header } = Layout
 
@@ -68,7 +68,7 @@ const Navigation = () => {
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'scale(1)';
       }}>
-        <img 
+        {/* <img 
           src={logoImg} 
           alt="MaliVerse Logo" 
           style={{ 
@@ -76,7 +76,7 @@ const Navigation = () => {
             width: 'auto',
             objectFit: 'contain'
           }} 
-        />
+        /> */}
         <span style={{
           fontSize: '20px',
           fontWeight: 'bold',

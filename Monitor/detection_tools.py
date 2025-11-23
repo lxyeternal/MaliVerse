@@ -67,14 +67,8 @@ class DetectionTools:
         logger.info(f"Compressed: {fullpath}")
         logger.info(f"Unzipped: {unzip_path}")
         
-        # Check PyGuard API health
-        api_available = self.client.check_health()
-        if not api_available:
-            logger.error("PyGuard API is not available, saving error results")
-            self._save_error_results(type, package_metadata)
-            return
-        
         # Call PyGuard API for detection
+        # Note: No health check needed - detect_package will handle failures appropriately
         # Note: Each tool has 600s timeout, so API will always return results (even if timeout/error)
         success, results = self.client.detect_package(
             package_path=unzip_path,
