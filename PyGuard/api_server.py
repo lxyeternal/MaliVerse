@@ -59,6 +59,7 @@ class DetectionRequest(BaseModel):
     compressed_path: str  # Path to compressed package file
     package_name: str
     version: str
+    package_manager: str = "pypi"  # Package manager: "pypi" or "npm"
     detect_tools: list[str] = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]  # Tools to run
     max_workers: Optional[int] = None  # Maximum number of parallel processes (None = use config default)
 
@@ -79,10 +80,16 @@ class DetectionResponse(BaseModel):
     error: Optional[str] = None
 
 
-def run_tool_in_process(tool_name: str, package_path: str, compressed_path: str):
+def run_tool_in_process(tool_name: str, package_path: str, compressed_path: str, package_manager: str = "pypi"):
     """
     Wrapper function to run a tool in a separate process
     This function must be picklable (top-level function)
+    
+    Args:
+        tool_name: Name of the tool to run
+        package_path: Path to unzipped package directory
+        compressed_path: Path to compressed package file
+        package_manager: Package manager type ("pypi" or "npm")
     
     Returns: (tool_name, flag, report, execution_time)
     """
@@ -92,8 +99,8 @@ def run_tool_in_process(tool_name: str, package_path: str, compressed_path: str)
             "bandit4mal": lambda: bandit_tool(package_path),
             "pypiwarehouse": lambda: warehouse_tool(package_path),
             "ossgadget": lambda: ossgadget_tool(package_path),
-            "guarddog": lambda: guarddog_tool(compressed_path),
-            "pyguard": lambda: pyguard_tool(package_path)
+            "guarddog": lambda: guarddog_tool(compressed_path, package_manager),
+            "pyguard": lambda: pyguard_tool(package_path, package_manager)
         }
         
         if tool_name not in tool_functions:
@@ -146,9 +153,37 @@ async def detect_package(request: DetectionRequest):
         DetectionResponse with all tool results
     """
     logger.info(f"Received detection request for {request.package_name} {request.version}")
+    logger.info(f"Package manager: {request.package_manager}")
     logger.info(f"Package path: {request.package_path}")
     logger.info(f"Compressed path: {request.compressed_path}")
     logger.info(f"Tools to run: {request.detect_tools}")
+    
+    # Validate package_manager
+    package_manager = request.package_manager.lower()
+    if package_manager not in ["pypi", "npm"]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported package manager: {request.package_manager}. Must be 'pypi' or 'npm'"
+        )
+    
+    # Filter tools based on package_manager support
+    # bandit4mal and pypiwarehouse only support pypi
+    tools_to_run = list(request.detect_tools)
+    if package_manager == "npm":
+        pypi_only_tools = ["bandit4mal", "pypiwarehouse"]
+        filtered_tools = [tool for tool in tools_to_run if tool not in pypi_only_tools]
+        if filtered_tools != tools_to_run:
+            removed = set(tools_to_run) - set(filtered_tools)
+            logger.info(f"Filtered out PyPI-only tools for npm package: {removed}")
+            tools_to_run = filtered_tools
+    
+    if not tools_to_run:
+        raise HTTPException(
+            status_code=400,
+            detail=f"No valid tools to run for package_manager '{package_manager}'"
+        )
+    
+    logger.info(f"Final tools to run: {tools_to_run}")
     
     # Use config default if max_workers not specified
     max_workers = request.max_workers if request.max_workers is not None else PyGuardConfig.MAX_WORKERS
@@ -172,7 +207,7 @@ async def detect_package(request: DetectionRequest):
             )
         
         # Run detection tools in parallel using ProcessPoolExecutor
-        logger.info(f"Starting parallel execution of {len(request.detect_tools)} tools with {max_workers} workers")
+        logger.info(f"Starting parallel execution of {len(tools_to_run)} tools with {max_workers} workers")
         results = {}
         timeout_per_tool = PyGuardConfig.TOOL_TIMEOUT
         
@@ -181,12 +216,13 @@ async def detect_package(request: DetectionRequest):
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
             # Submit all tool tasks
             future_to_tool = {}
-            for tool_name in request.detect_tools:
+            for tool_name in tools_to_run:
                 future = executor.submit(
                     run_tool_in_process,
                     tool_name,
                     str(package_path),
-                    str(compressed_path)
+                    str(compressed_path),
+                    package_manager
                 )
                 future_to_tool[future] = tool_name
                 logger.info(f"Submitted {tool_name} to process pool")
@@ -247,7 +283,7 @@ async def detect_package(request: DetectionRequest):
         
         # Ensure all requested tools have results (even if they failed to execute)
         # This guarantees that every tool always returns a result
-        for tool_name in request.detect_tools:
+        for tool_name in tools_to_run:
             if tool_name not in results:
                 logger.warning(f"Tool {tool_name} did not return a result, defaulting to error")
                 results[tool_name] = ToolResult(
@@ -281,7 +317,7 @@ async def detect_package(request: DetectionRequest):
         # Even in error case, try to return error results for all requested tools
         # This ensures Monitor always gets results for all tools
         error_results = {}
-        for tool_name in request.detect_tools:
+        for tool_name in tools_to_run:
             error_results[tool_name] = ToolResult(
                 flag=3,
                 report=f"API error: {str(e)}",

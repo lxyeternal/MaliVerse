@@ -169,18 +169,23 @@ def ossgadget_tool(unzip_path: str):
     return flag, report, execution_time
 
 
-def guarddog_tool(zip_filepath: str):
+def guarddog_tool(zip_filepath: str, package_manager: str = "pypi"):
     """
     Run Guarddog tool
     
     Args:
         zip_filepath: Path to compressed package file (.tar.gz, .whl, etc.)
+        package_manager: Package manager type ("pypi" or "npm")
     
     Returns:
         (flag, report, execution_time)
         flag: 0=benign, 1=malicious, 2=timeout, 3=error
     """
-    cmd = ["guarddog", "pypi", "scan", zip_filepath]
+    # Validate package_manager
+    if package_manager.lower() not in ["pypi", "npm"]:
+        return 3, f"Unsupported package manager for guarddog: {package_manager}. Must be 'pypi' or 'npm'", 0.0
+    
+    cmd = ["guarddog", package_manager.lower(), "scan", zip_filepath]
     result, execution_time = run_with_timeout(cmd)
     flag = 1
     if result.returncode == -1:
@@ -192,12 +197,13 @@ def guarddog_tool(zip_filepath: str):
     return flag, report, execution_time
 
 
-def pyguard_tool(unzip_path: str):
+def pyguard_tool(unzip_path: str, package_manager: str = "pypi"):
     """
     Run PyGuard package-level analysis tool
     
     Args:
         unzip_path: Path to unzipped package directory
+        package_manager: Package manager type ("pypi" or "npm")
     
     Returns:
         (flag, report, execution_time)
@@ -207,29 +213,23 @@ def pyguard_tool(unzip_path: str):
     try:
         from core.package_analyzer import PackageAnalyzer
         
-        print(f"PyGuard tool analyzing package: {unzip_path}")
+        # Validate package_manager
+        if package_manager.lower() not in ["pypi", "npm"]:
+            return 3, f"Unsupported package manager for pyguard: {package_manager}. Must be 'pypi' or 'npm'", 0.0
+        
+        print(f"PyGuard tool analyzing package: {unzip_path} (package_manager: {package_manager})")
         
         analyzer = PackageAnalyzer()
         result = analyzer.analyze_package(
             package_path=Path(unzip_path),
-            package_manager="pypi",
+            package_manager=package_manager.lower(),
             output_path=None
         )
         
         flag = 1 if result.is_package_malicious else 0
         
-        # Convert complete PackageAnalysisResult to dict (保存完整数据)
         from dataclasses import asdict
         report_data = asdict(result)
-        
-        # The report now contains ALL information:
-        # - package_purpose, package_features (包级别理解)
-        # - All file_results (including benign files, 所有文件)
-        # - All slice_analyses with complete details:
-        #   - code_snippet (代码片段)
-        #   - llm_reasoning (LLM推理，最重要！)
-        #   - api_sequence, action_sequence, object_sequence, intention_sequence
-        #   - matched_patterns, explanation, recommendation
         
         report = json.dumps(report_data, indent=2, ensure_ascii=False)
         execution_time = time.time() - start_time
