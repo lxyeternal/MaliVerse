@@ -631,16 +631,21 @@ class LLMAgent:
         )
         def get_single_embedding(tokens_list):
             try:
+                # Check if model supports matryoshka (dynamic dimensions)
+                use_dimensions = self.config.get("embedding_use_dimensions", False)
+                
                 if backend == "azure":
                     if not hasattr(self, 'embedding_client') or self.embedding_client is None:
                         raise ValueError("Azure embedding client not initialized")
                     endpoint = f"{self.config.get('azure_api_base', '').rstrip('/')}/embeddings"
                     self._log_http_request("embedding", "POST", endpoint, self.embedding_model)
-                    response = self.embedding_client.embeddings.create(
-                        input=tokens_list,
-                        model=self.embedding_model,
-                        dimensions=self.dimension
-                    )
+                    params = {
+                        "input": tokens_list,
+                        "model": self.embedding_model
+                    }
+                    if use_dimensions:
+                        params["dimensions"] = self.dimension
+                    response = self.embedding_client.embeddings.create(**params)
                 elif backend == "openai":
                     if not hasattr(self, 'embedding_client') or self.embedding_client is None:
                         raise ValueError("OpenAI embedding client not initialized")
@@ -650,22 +655,26 @@ class LLMAgent:
                     else:
                         endpoint = "https://api.openai.com/v1/embeddings"
                     self._log_http_request("embedding", "POST", endpoint, self.embedding_model)
-                    response = self.embedding_client.embeddings.create(
-                        input=tokens_list,
-                        model=self.embedding_model,
-                        dimensions=self.dimension
-                    )
+                    params = {
+                        "input": tokens_list,
+                        "model": self.embedding_model
+                    }
+                    if use_dimensions:
+                        params["dimensions"] = self.dimension
+                    response = self.embedding_client.embeddings.create(**params)
                 elif backend == "custom_openai":
                     if not hasattr(self, 'embedding_client') or self.embedding_client is None:
                         raise ValueError("Custom OpenAI embedding client not initialized")
                     endpoint = self.config.get("embedding_custom_api_base", self.config.get("custom_openai_api_base", "")).rstrip('/')
                     endpoint = f"{endpoint}/embeddings" if endpoint else "unknown-endpoint"
                     self._log_http_request("embedding", "POST", endpoint, self.embedding_model)
-                    response = self.embedding_client.embeddings.create(
-                        input=tokens_list,
-                        model=self.embedding_model,
-                        dimensions=self.dimension
-                    )
+                    params = {
+                        "input": tokens_list,
+                        "model": self.embedding_model
+                    }
+                    if use_dimensions:
+                        params["dimensions"] = self.dimension
+                    response = self.embedding_client.embeddings.create(**params)
                 else:
                     raise ValueError(f"Unsupported backend: {backend}")
                 

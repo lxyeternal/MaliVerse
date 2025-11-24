@@ -21,11 +21,12 @@
   "custom_openai_api_key": "sk-ws2BO8bIOwR5YQRG26696e8028A541Eb9a596f981bD0BaE5",
   "custom_openai_api_base": "http://5.5.0.100:8010/v1",
   
-  "embedding_backend": "openai",
-  "embedding_model": "text-embedding-3-large",
-  "embedding_dimension": 3072,
+  "embedding_backend": "custom_openai",
+  "embedding_model": "/Qwen3-Embedding-8B",
+  "embedding_dimension": 4096,
   "embedding_openai_api_base": "https://api.openai.com/v1",
-  "embedding_custom_api_base": "http://5.5.0.100:8010/v1",
+  "embedding_custom_api_key": "sk-ws2BO8bIOwR5YQRG26696e8028A541Eb9a596f981bD0BaE5",
+  "embedding_custom_api_base": "http://5.5.0.100:8011/v1",
   
   "max_attempts": 5,
   "max_token_length": 8000,
