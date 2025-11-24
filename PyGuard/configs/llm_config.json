@@ -1,12 +1,12 @@
 {
-    "query_type": "openai",
+    "query_type": "azure",
     "reasoning_mode": false,
     
     "azure_api_type": "azure",
     "azure_api_base": "https://malicious-intelligence.openai.azure.com/",
-    "azure_api_model": "gpt-4.1",
+    "azure_api_model": "gpt-4.1-nano",
     "azure_api_version": "2025-01-01-preview",
-    "azure_api_key": "6mGBoCQqU4bVMKehRuSP25ltTJ3w3AAABACOG0VFv",
+    "azure_api_key": "6mGBoCQqU4bVMKehRuSP25ltTIXVHWWepOoOv1ra719f260F0TkaJQQJ99BDACfhMk5XJ3w3AAABACOG0VFv",
     
     "openai_api_model": "gpt-4.1-mini",
     "openai_api_key": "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",
@@ -19,10 +19,15 @@
     "xinference_model": "llama3",
     "xinference_api_base": "http://localhost:9997/v1",
     "xinference_api_key": "dummy-key",
-    
-    "embedding_backend": "openai",
+
+
+    "embedding_backend": "azure",
     "embedding_model": "text-embedding-3-large",
     "embedding_dimension": 3072,
+    
+    "custom_openai_api_model": "/Qwen3-32B-AWQ",
+    "custom_openai_api_key": "sk-ws2BO8bIOwR5YQRG26696e8028A541Eb9a596f981bD0BaE5",
+    "custom_openai_api_base": "http://5.5.0.100:8010/v1",
     
     "max_attempts": 5,
     "max_token_length": 16000,

@@ -76,6 +76,15 @@ class LLMAgent:
             )
         elif embedding_backend == "openai" and 'openai_api_key' in self.config:
             self.embedding_client = openai.OpenAI(api_key=self.config['openai_api_key'])
+        elif embedding_backend == "custom_openai":
+            custom_embedding_key = self.config.get("embedding_custom_api_key", self.config.get("custom_openai_api_key"))
+            custom_embedding_base = self.config.get("embedding_custom_api_base", self.config.get("custom_openai_api_base"))
+            if not custom_embedding_key or not custom_embedding_base:
+                raise ValueError("Custom OpenAI embedding backend requires both api key and base url")
+            self.embedding_client = openai.OpenAI(
+                api_key=custom_embedding_key,
+                base_url=custom_embedding_base
+            )
         
         if self.query_type == 'azure':
             if 'azure_api_key' not in self.config:
@@ -92,6 +101,17 @@ class LLMAgent:
                 raise ValueError("OpenAI API key not found in config")
             self.openai_model = self.config.get('openai_api_model', 'gpt-4')
             self.openai_client = openai.OpenAI(api_key=self.config['openai_api_key'])
+        
+        elif self.query_type == 'custom_openai':
+            if 'custom_openai_api_key' not in self.config:
+                raise ValueError("Custom OpenAI API key not found in config")
+            if 'custom_openai_api_base' not in self.config:
+                raise ValueError("Custom OpenAI API base not found in config")
+            self.custom_openai_model = self.config.get('custom_openai_api_model', 'gpt-4')
+            self.custom_openai_client = openai.OpenAI(
+                api_key=self.config['custom_openai_api_key'],
+                base_url=self.config['custom_openai_api_base']
+            )
             
         elif self.query_type == 'ollama':
             self.ollama_model = self.config.get('ollama_model', 'llama3')
@@ -298,7 +318,7 @@ class LLMAgent:
         
         if not is_reasoning and response_format is None:
             auto_json_response = self.config.get("auto_json_response", True)
-            if auto_json_response and self.query_type in ['openai', 'azure']:
+            if auto_json_response and self.query_type in ['openai', 'azure', 'custom_openai']:
                 response_format = {"type": "json_object"}
 
         if self.query_type == "azure":
@@ -310,6 +330,9 @@ class LLMAgent:
         elif self.query_type == "openai":
             result = self._openai_query(messages, max_tokens, temperature, top_p, 
                                       frequency_penalty, presence_penalty, response_format, seed, reasoning_effort)
+        elif self.query_type == "custom_openai":
+            result = self._custom_openai_query(messages, max_tokens, temperature, top_p, 
+                                             frequency_penalty, presence_penalty, response_format, seed, reasoning_effort)
         elif self.query_type == "xinference":
             result = self._xinference_query(messages, max_tokens, temperature, top_p, 
                                           frequency_penalty, presence_penalty, response_format, seed, reasoning_effort)
@@ -326,6 +349,8 @@ class LLMAgent:
             return self.azure_model
         elif self.query_type == "openai":
             return self.openai_model
+        elif self.query_type == "custom_openai":
+            return self.custom_openai_model
         elif self.query_type == "ollama":
             return self.ollama_model
         elif self.query_type == "xinference":
@@ -431,6 +456,49 @@ class LLMAgent:
                         completion_params["response_format"] = response_format
                 
                 response = self.openai_client.chat.completions.create(**completion_params)
+                return response.choices[0].message.content
+                    
+            except Exception as e:
+                logging.warning(f"Attempt {attempt + 1}: An error occurred: {e}")
+                attempt += 1
+                time.sleep(wait_time)
+                wait_time += wait_increment
+        
+        return ""
+
+    def _custom_openai_query(self, messages, max_tokens, temperature, top_p, frequency_penalty, 
+                     presence_penalty, response_format, seed, reasoning_effort="medium"):
+        wait_time = self.config.get("retry_wait_time", 10)
+        wait_increment = self.config.get("retry_wait_increment", 5)
+        attempt = 0
+        
+        while attempt < self.max_attempts:
+            try:
+                completion_params = {
+                    "model": self.custom_openai_model,
+                    "messages": messages,
+                    "stream": False
+                }
+                
+                if self.reasoning_mode:
+                    completion_params.update({
+                        "max_completion_tokens": max_tokens,
+                        "reasoning_effort": reasoning_effort
+                    })
+                else:
+                    completion_params.update({
+                        "temperature": temperature,
+                        "top_p": top_p,
+                        "frequency_penalty": frequency_penalty,
+                        "presence_penalty": presence_penalty,
+                        "max_tokens": max_tokens,
+                        "seed": seed,
+                        "stop": None
+                    })
+                    if response_format:
+                        completion_params["response_format"] = response_format
+                
+                response = self.custom_openai_client.chat.completions.create(**completion_params)
                 return response.choices[0].message.content
                     
             except Exception as e:
@@ -562,6 +630,14 @@ class LLMAgent:
                 elif backend == "openai":
                     if not hasattr(self, 'embedding_client') or self.embedding_client is None:
                         raise ValueError("OpenAI embedding client not initialized")
+                    response = self.embedding_client.embeddings.create(
+                        input=tokens_list,
+                        model=self.embedding_model,
+                        dimensions=self.dimension
+                    )
+                elif backend == "custom_openai":
+                    if not hasattr(self, 'embedding_client') or self.embedding_client is None:
+                        raise ValueError("Custom OpenAI embedding client not initialized")
                     response = self.embedding_client.embeddings.create(
                         input=tokens_list,
                         model=self.embedding_model,
