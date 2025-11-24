@@ -276,9 +276,26 @@ Update these fields:
 # Make the deployment script executable
    chmod +x deploy.sh
 
-# only deploy special docker
-   cd /home/dev/MaliVerse && docker compose build frontend backend
-   cd /home/dev/MaliVerse && docker compose up -d frontend backend
+# only deploy special docker (per service)
+   cd /home/dev/MaliVerse && docker compose up -d mongodb
+
+   cd /home/dev/MaliVerse && docker compose build backend
+   cd /home/dev/MaliVerse && docker compose up -d backend
+
+   cd /home/dev/MaliVerse && docker compose build frontend
+   cd /home/dev/MaliVerse && docker compose up -d frontend
+
+   cd /home/dev/MaliVerse && docker compose build pyguard
+   cd /home/dev/MaliVerse && docker compose up -d pyguard
+
+   cd /home/dev/MaliVerse && docker compose build intelliradar
+   cd /home/dev/MaliVerse && docker compose up -d intelliradar
+
+   cd /home/dev/MaliVerse && docker compose build llm-service
+   cd /home/dev/MaliVerse && docker compose up -d llm-service
+
+   cd /home/dev/MaliVerse && docker compose build monitor
+   cd /home/dev/MaliVerse && docker compose up -d monitor
 
 
 # Run the deployment - that's it!

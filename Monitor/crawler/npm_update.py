@@ -3,6 +3,8 @@ import requests
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, Optional
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Lock
 
 from configs.config import MonitorConfig
 from database import get_db_manager, PyGuardTaskLogger
@@ -28,8 +30,10 @@ class NPMCollector:
         
         self.sascadetoos = CascadeToos()
         self.processed_packages = set()
+        self.processed_lock = Lock()  # Lock for thread-safe access to processed_packages
         self.task_logger = task_logger
         self.current_task_id = None
+        self.parallel_workers = MonitorConfig.PARALLEL_WORKERS
     
     def fetch_data(self):
         try:
@@ -85,6 +89,165 @@ class NPMCollector:
         safe_name = package_name.replace("/", "-").replace("@", "")
         return f"{safe_name}-{version}{self.extension_tgz}"
     
+    def _process_single_package(self, item):
+        """Process a single package (extracted for parallel execution)"""
+        db = get_db_manager()
+        package_name = (item.get("title") or "").strip()
+        
+        if not package_name:
+            return
+        
+        # Thread-safe check and mark
+        with self.processed_lock:
+            if package_name in self.processed_packages:
+                return
+            # Don't add here yet - wait until we have version info
+        
+        try:
+            description = item.get("description", "")
+            author = item.get("author", "") or item.get("dc_creator", "")
+            publish_time = item.get("published", "") or item.get("updated", "")
+            
+            print(f"[NPM] Processing package: {package_name}")
+            
+            package_info = self.get_package_info(package_name)
+            if not package_info:
+                if self.task_logger and self.current_task_id:
+                    self.task_logger.add_package_result(
+                        self.current_task_id,
+                        package_name=package_name,
+                        version="unknown",
+                        status="failed",
+                        error="Failed to fetch package info from registry"
+                    )
+                return
+            
+            tarball_info = self._select_tarball(package_name, package_info)
+            if not tarball_info:
+                print(f"[NPM] No downloadable versions discovered for {package_name}")
+                if self.task_logger and self.current_task_id:
+                    self.task_logger.add_package_result(
+                        self.current_task_id,
+                        package_name=package_name,
+                        version="unknown",
+                        status="failed",
+                        error="No downloadable versions discovered"
+                    )
+                    self.task_logger.add_error(
+                        self.current_task_id,
+                        error_type="download",
+                        message="No downloadable versions discovered",
+                        package_name=package_name
+                    )
+                return
+            
+            version = tarball_info["version"]
+            process_key = f"{package_name}@{version}"
+            
+            # Thread-safe check for version-specific key
+            with self.processed_lock:
+                if process_key in self.processed_packages:
+                    return
+                self.processed_packages.add(process_key)
+            
+            download_link = tarball_info["url"]
+            selected_filename = tarball_info["filename"]
+            
+            try:
+                existing_record = db.get_package_record(package_name, version, "npm")
+                if existing_record:
+                    print(f"[NPM] Package {package_name} {version} already analyzed, skipping...")
+                    if self.task_logger and self.current_task_id:
+                        self.task_logger.add_package_result(
+                            self.current_task_id,
+                            package_name=package_name,
+                            version=version,
+                            status="skipped",
+                            download_link=download_link,
+                            error="Already analyzed in database"
+                        )
+                    return
+                
+                download_time = datetime.now().isoformat()
+                
+                save_path = download_pkg(
+                    str(self.download_dir),
+                    package_name,
+                    version,
+                    selected_filename,
+                    download_link
+                )
+                print(f"[NPM] Downloaded to: {save_path}")
+                
+                package_metadata = {
+                    "download_link": download_link,
+                    "author": author or tarball_info.get("author", ""),
+                    "description": description or tarball_info.get("description", ""),
+                    "publish_time": publish_time,
+                    "download_time": download_time,
+                    "package_manager": "npm",
+                    "registry_link": item.get("link")
+                }
+                
+                pkg_start_time = datetime.now()
+                
+                self.detectpkg(save_path, package_name, version, package_metadata)
+                print(f"[NPM] Detection completed: {package_name}@{version}")
+                
+                pkg_end_time = datetime.now()
+                pkg_duration = (pkg_end_time - pkg_start_time).total_seconds()
+                
+                if self.task_logger and self.current_task_id:
+                    detection_record = db.get_package_record(package_name, version, "npm")
+                    detection_results = detection_record.get("detection_results", {}) if detection_record else {}
+                    
+                    self.task_logger.add_package_result(
+                        self.current_task_id,
+                        package_name=package_name,
+                        version=version,
+                        status="success",
+                        download_link=download_link,
+                        detection_results=detection_results,
+                        start_time=pkg_start_time,
+                        end_time=pkg_end_time,
+                        duration=pkg_duration
+                    )
+                
+            except Exception as e:
+                print(f"[NPM] Error processing {package_name}@{version}: {e}")
+                if self.task_logger and self.current_task_id:
+                    self.task_logger.add_package_result(
+                        self.current_task_id,
+                        package_name=package_name,
+                        version=version,
+                        status="failed",
+                        download_link=download_link,
+                        error=str(e)
+                    )
+                    self.task_logger.add_error(
+                        self.current_task_id,
+                        error_type="detection",
+                        message=str(e),
+                        package_name=package_name
+                    )
+        
+        except Exception as e:
+            print(f"[NPM] Error processing package {package_name}: {e}")
+            if self.task_logger and self.current_task_id:
+                self.task_logger.add_package_result(
+                    self.current_task_id,
+                    package_name=package_name,
+                    version="unknown",
+                    status="failed",
+                    error=str(e)
+                )
+                self.task_logger.add_error(
+                    self.current_task_id,
+                    error_type="system",
+                    message=str(e),
+                    package_name=package_name
+                )
+
     def parse_data(self, feed):
         try:
             db = get_db_manager()
@@ -97,130 +260,37 @@ class NPMCollector:
                 )
                 self.task_logger.update_total_packages(self.current_task_id, len(items))
             
+            # Filter out already processed packages first (thread-safe)
+            items_to_process = []
             for item in items:
                 package_name = (item.get("title") or "").strip()
                 if not package_name:
                     continue
+                with self.processed_lock:
+                    if package_name not in self.processed_packages:
+                        items_to_process.append(item)
+            
+            print(f"[NPM] Processing {len(items_to_process)} packages with {self.parallel_workers} parallel workers...")
+            
+            # Process packages in parallel
+            with ThreadPoolExecutor(max_workers=self.parallel_workers) as executor:
+                futures = {executor.submit(self._process_single_package, item): item for item in items_to_process}
                 
-                if package_name in self.processed_packages:
-                    continue
-                
-                description = item.get("description", "")
-                author = item.get("author", "") or item.get("dc_creator", "")
-                publish_time = item.get("published", "") or item.get("updated", "")
-                
-                print(f"[NPM] Processing package: {package_name}")
-                
-                package_info = self.get_package_info(package_name)
-                if not package_info:
-                    continue
-                
-                tarball_info = self._select_tarball(package_name, package_info)
-                if not tarball_info:
-                    print(f"[NPM] No downloadable versions discovered for {package_name}")
-                    if self.task_logger and self.current_task_id:
-                        self.task_logger.add_package_result(
-                            self.current_task_id,
-                            package_name=package_name,
-                            version="unknown",
-                            status="failed",
-                            error="No downloadable versions discovered"
-                        )
-                        self.task_logger.add_error(
-                            self.current_task_id,
-                            error_type="download",
-                            message="No downloadable versions discovered",
-                            package_name=package_name
-                        )
-                    continue
-                
-                version = tarball_info["version"]
-                process_key = f"{package_name}@{version}"
-                if process_key in self.processed_packages:
-                    continue
-                
-                download_link = tarball_info["url"]
-                selected_filename = tarball_info["filename"]
-                
-                try:
-                    existing_record = db.get_package_record(package_name, version, "npm")
-                    if existing_record:
-                        print(f"[NPM] Package {package_name} {version} already analyzed, skipping...")
+                # Wait for all tasks to complete and handle any exceptions
+                for future in as_completed(futures):
+                    item = futures[future]
+                    try:
+                        future.result()  # This will raise any exception that occurred
+                    except Exception as e:
+                        package_name = (item.get("title") or "").strip() if item else "unknown"
+                        print(f"[NPM] Unexpected error processing {package_name}: {e}")
                         if self.task_logger and self.current_task_id:
-                            self.task_logger.add_package_result(
+                            self.task_logger.add_error(
                                 self.current_task_id,
-                                package_name=package_name,
-                                version=version,
-                                status="skipped",
-                                download_link=download_link,
-                                error="Already analyzed in database"
+                                error_type="system",
+                                message=str(e),
+                                package_name=package_name
                             )
-                        self.processed_packages.add(process_key)
-                        continue
-                    
-                    pkg_start_time = datetime.now()
-                    download_time = pkg_start_time.isoformat()
-                    
-                    save_path = download_pkg(
-                        str(self.download_dir),
-                        package_name,
-                        version,
-                        selected_filename,
-                        download_link
-                    )
-                    print(f"[NPM] Downloaded to: {save_path}")
-                    
-                    package_metadata = {
-                        "download_link": download_link,
-                        "author": author or tarball_info.get("author", ""),
-                        "description": description or tarball_info.get("description", ""),
-                        "publish_time": publish_time,
-                        "download_time": download_time,
-                        "package_manager": "npm",
-                        "registry_link": item.get("link")
-                    }
-                    
-                    self.detectpkg(save_path, package_name, version, package_metadata)
-                    print(f"[NPM] Detection completed: {package_name}@{version}")
-                    
-                    pkg_end_time = datetime.now()
-                    pkg_duration = (pkg_end_time - pkg_start_time).total_seconds()
-                    
-                    if self.task_logger and self.current_task_id:
-                        detection_record = db.get_package_record(package_name, version, "npm")
-                        detection_results = detection_record.get("detection_results", {}) if detection_record else {}
-                        
-                        self.task_logger.add_package_result(
-                            self.current_task_id,
-                            package_name=package_name,
-                            version=version,
-                            status="success",
-                            download_link=download_link,
-                            detection_results=detection_results,
-                            start_time=pkg_start_time,
-                            end_time=pkg_end_time,
-                            duration=pkg_duration
-                        )
-                    
-                    self.processed_packages.add(process_key)
-                
-                except Exception as e:
-                    print(f"[NPM] Error processing {package_name}@{version}: {e}")
-                    if self.task_logger and self.current_task_id:
-                        self.task_logger.add_package_result(
-                            self.current_task_id,
-                            package_name=package_name,
-                            version=version,
-                            status="failed",
-                            download_link=download_link,
-                            error=str(e)
-                        )
-                        self.task_logger.add_error(
-                            self.current_task_id,
-                            error_type="detection",
-                            message=str(e),
-                            package_name=package_name
-                        )
             
             if self.task_logger and self.current_task_id:
                 self.task_logger.complete_task(self.current_task_id, status="completed")

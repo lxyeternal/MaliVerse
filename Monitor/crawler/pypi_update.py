@@ -4,6 +4,8 @@ import feedparser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Lock
 from configs.config import MonitorConfig
 from database import get_db_manager, PyGuardTaskLogger
 from crawler.utils import download_pkg, depresspkg
@@ -30,8 +32,10 @@ class UpdateCollector:
         
         self.sascadetoos = CascadeToos()
         self.processed_packages = set()  # Track processed packages in memory
+        self.processed_lock = Lock()  # Lock for thread-safe access to processed_packages
         self.task_logger = task_logger
         self.current_task_id = None
+        self.parallel_workers = MonitorConfig.PARALLEL_WORKERS
 
 
     def fetch_data(self):
@@ -86,6 +90,181 @@ class UpdateCollector:
             return {}
 
 
+    def _process_single_package(self, item):
+        """Process a single package (extracted for parallel execution)"""
+        db = get_db_manager()
+        title = item.title
+        
+        # Thread-safe check and mark
+        with self.processed_lock:
+            if title in self.processed_packages:
+                return
+            self.processed_packages.add(title)
+        
+        try:
+            title_parts = title.split()
+            if len(title_parts) < 2:
+                print(f"Unable to parse package name/version from title: {title}")
+                return
+            
+            pkgname, version = title_parts[0], title_parts[1]
+            
+            # Extract metadata from RSS
+            description = item.get("description", "")
+            author = item.get("author", "")
+            publish_time = item.get("pubDate", "")
+            
+            print(f"Processing new update: {title}")
+            
+            # Extract download links
+            download_links = self.get_download_links_from_json(pkgname, version)
+            
+            if not download_links:
+                if self.task_logger and self.current_task_id:
+                    self.task_logger.add_package_result(
+                        self.current_task_id,
+                        package_name=pkgname,
+                        version="unknown",
+                        status="failed",
+                        error="No valid download link found"
+                    )
+                return
+            
+            try:
+                print(f"New package update detected: {pkgname} {version}")
+                
+                # Select the best download link based on priority: .tar.gz > .zip > .whl
+                selected_filename = None
+                selected_link = None
+                
+                # Priority order
+                for ext in [self.extension_tar, self.extension_zip, self.extension_whl]:
+                    for filename, download_link in download_links.items():
+                        if filename.endswith(ext):
+                            selected_filename = filename
+                            selected_link = download_link
+                            break
+                    if selected_filename:
+                        break
+                
+                # If no preferred format found, use the first available
+                if not selected_filename and download_links:
+                    selected_filename, selected_link = next(iter(download_links.items()))
+                
+                if not selected_filename or not selected_link:
+                    print(f"No valid download link found for {pkgname} {version}")
+                    if self.task_logger and self.current_task_id:
+                        self.task_logger.add_package_result(
+                            self.current_task_id,
+                            package_name=pkgname,
+                            version="unknown",
+                            status="failed",
+                            error="No valid download link found"
+                        )
+                        self.task_logger.add_error(
+                            self.current_task_id,
+                            error_type="download",
+                            message="No valid download link found",
+                            package_name=pkgname
+                        )
+                    return
+                
+                # Check if this package version has already been analyzed
+                existing_record = db.get_package_record(pkgname, version, "pypi")
+                if existing_record:
+                    print(f"Package {pkgname} {version} has already been analyzed, skipping...")
+                    if self.task_logger and self.current_task_id:
+                        self.task_logger.add_package_result(
+                            self.current_task_id,
+                            package_name=pkgname,
+                            version=version,
+                            status="skipped",
+                            download_link=selected_link,
+                            error="Already analyzed in database"
+                        )
+                    return
+                
+                print(f"Selected package format: {selected_filename} (from {len(download_links)} available formats)")
+                
+                # Record download time
+                download_time = datetime.now().isoformat()
+                
+                # Download package
+                save_path = download_pkg(str(self.download_dir), pkgname, version, selected_filename, selected_link)
+                print(f"Package saved to: {save_path}")
+                
+                # Build package metadata
+                package_metadata = {
+                    "download_link": selected_link,
+                    "author": author,
+                    "description": description,
+                    "publish_time": publish_time,
+                    "download_time": download_time,
+                    "package_manager": "pypi"
+                }
+                
+                pkg_start_time = datetime.now()
+                
+                # Detect package
+                self.detectpkg(save_path, pkgname, version, package_metadata)
+                print("Detection done")
+                
+                pkg_end_time = datetime.now()
+                pkg_duration = (pkg_end_time - pkg_start_time).total_seconds()
+                
+                if self.task_logger and self.current_task_id:
+                    detection_record = db.get_package_record(pkgname, version, "pypi")
+                    detection_results = {}
+                    if detection_record:
+                        detection_results = detection_record.get('detection_results', {})
+                    
+                    self.task_logger.add_package_result(
+                        self.current_task_id,
+                        package_name=pkgname,
+                        version=version,
+                        status="success",
+                        download_link=selected_link,
+                        detection_results=detection_results,
+                        start_time=pkg_start_time,
+                        end_time=pkg_end_time,
+                        duration=pkg_duration
+                    )
+                
+            except Exception as e:
+                print(f"Error processing {selected_filename if 'selected_filename' in locals() else 'package'}: {e}")
+                if self.task_logger and self.current_task_id:
+                    self.task_logger.add_package_result(
+                        self.current_task_id,
+                        package_name=pkgname,
+                        version=version if 'version' in locals() else "unknown",
+                        status="failed",
+                        download_link=selected_link if 'selected_link' in locals() else None,
+                        error=str(e)
+                    )
+                    self.task_logger.add_error(
+                        self.current_task_id,
+                        error_type="detection",
+                        message=str(e),
+                        package_name=pkgname
+                    )
+        
+        except Exception as e:
+            print(f"Error processing package {title}: {e}")
+            if self.task_logger and self.current_task_id:
+                self.task_logger.add_package_result(
+                    self.current_task_id,
+                    package_name=title.split()[0] if title.split() else "unknown",
+                    version="unknown",
+                    status="failed",
+                    error=f"Error processing download links: {str(e)}"
+                )
+                self.task_logger.add_error(
+                    self.current_task_id,
+                    error_type="download",
+                    message=str(e),
+                    package_name=title.split()[0] if title.split() else "unknown"
+                )
+
     def parse_data(self, data):
         try:
             db = get_db_manager()
@@ -98,170 +277,33 @@ class UpdateCollector:
                 )
                 self.task_logger.update_total_packages(self.current_task_id, len(items))
             
+            # Filter out already processed packages first (thread-safe)
+            items_to_process = []
             for item in items:
                 title = item.title
-                if title in self.processed_packages:
-                    continue
-                    
-                title_parts = title.split()
-                if len(title_parts) < 2:
-                    print(f"Unable to parse package name/version from title: {title}")
-                    self.processed_packages.add(title)
-                    continue
+                with self.processed_lock:
+                    if title not in self.processed_packages:
+                        items_to_process.append(item)
+            
+            print(f"Processing {len(items_to_process)} packages with {self.parallel_workers} parallel workers...")
+            
+            # Process packages in parallel
+            with ThreadPoolExecutor(max_workers=self.parallel_workers) as executor:
+                futures = {executor.submit(self._process_single_package, item): item for item in items_to_process}
                 
-                pkgname, version = title_parts[0], title_parts[1]
-                
-                # Extract metadata from RSS
-                description_elem = item.find("description")
-                description = description_elem.text if description_elem is not None else ""
-                
-                author_elem = item.find("author")
-                author = author_elem.text if author_elem is not None else ""
-                
-                pubdate_elem = item.find("pubDate")
-                publish_time = pubdate_elem.text if pubdate_elem is not None else ""
-                
-                print(f"Processing new update: {title}")
-                
-                # Extract download links
-                download_links = self.get_download_links_from_json(pkgname, version)
-                
-                if download_links:
+                # Wait for all tasks to complete and handle any exceptions
+                for future in as_completed(futures):
+                    item = futures[future]
                     try:
-                        print(f"New package update detected: {pkgname} {version}")
-                        
-                        # Select the best download link based on priority: .tar.gz > .zip > .whl
-                        selected_filename = None
-                        selected_link = None
-                        
-                        # Priority order
-                        for ext in [self.extension_tar, self.extension_zip, self.extension_whl]:
-                            for filename, download_link in download_links.items():
-                                if filename.endswith(ext):
-                                    selected_filename = filename
-                                    selected_link = download_link
-                                    break
-                            if selected_filename:
-                                break
-                        
-                        # If no preferred format found, use the first available
-                        if not selected_filename and download_links:
-                            selected_filename, selected_link = next(iter(download_links.items()))
-                        
-                        if selected_filename and selected_link:
-                            try:
-                                # Check if this package version has already been analyzed
-                                existing_record = db.get_package_record(pkgname, version, "pypi")
-                                if existing_record:
-                                    print(f"Package {pkgname} {version} has already been analyzed, skipping...")
-                                    if self.task_logger and self.current_task_id:
-                                        self.task_logger.add_package_result(
-                                            self.current_task_id,
-                                            package_name=pkgname,
-                                            version=version,
-                                            status="skipped",
-                                            download_link=selected_link,
-                                            error="Already analyzed in database"
-                                        )
-                                    self.processed_packages.add(title)
-                                    continue
-                                
-                                print(f"Selected package format: {selected_filename} (from {len(download_links)} available formats)")
-                                
-                                # Record download time
-                                download_time = datetime.now().isoformat()
-                                
-                                # Download package
-                                save_path = download_pkg(str(self.download_dir), pkgname, version, selected_filename, selected_link)
-                                print(f"Package saved to: {save_path}")
-                                
-                                # Build package metadata
-                                package_metadata = {
-                                    "download_link": selected_link,
-                                    "author": author,
-                                    "description": description,
-                                    "publish_time": publish_time,
-                                    "download_time": download_time
-                                }
-                                
-                                pkg_start_time = datetime.now()
-                                
-                                # Detect package
-                                self.detectpkg(save_path, pkgname, version, package_metadata)
-                                print("Detection done")
-                                
-                                pkg_end_time = datetime.now()
-                                pkg_duration = (pkg_end_time - pkg_start_time).total_seconds()
-                                
-                                if self.task_logger and self.current_task_id:
-                                    detection_record = db.get_package_record(pkgname, version, "pypi")
-                                    detection_results = {}
-                                    if detection_record:
-                                        detection_results = detection_record.get('detection_results', {})
-                                    
-                                    self.task_logger.add_package_result(
-                                        self.current_task_id,
-                                        package_name=pkgname,
-                                        version=version,
-                                        status="success",
-                                        download_link=selected_link,
-                                        detection_results=detection_results,
-                                        start_time=pkg_start_time,
-                                        end_time=pkg_end_time,
-                                        duration=pkg_duration
-                                    )
-                                
-                                self.processed_packages.add(title)
-                                
-                            except Exception as e:
-                                print(f"Error processing {selected_filename}: {e}")
-                                if self.task_logger and self.current_task_id:
-                                    self.task_logger.add_package_result(
-                                        self.current_task_id,
-                                        package_name=pkgname,
-                                        version=version if 'version' in locals() else "unknown",
-                                        status="failed",
-                                        download_link=selected_link if 'selected_link' in locals() else None,
-                                        error=str(e)
-                                    )
-                                    self.task_logger.add_error(
-                                        self.current_task_id,
-                                        error_type="detection",
-                                        message=str(e),
-                                        package_name=pkgname
-                                    )
-                        else:
-                            print(f"No valid download link found for {pkgname} {version}")
-                            if self.task_logger and self.current_task_id:
-                                self.task_logger.add_package_result(
-                                    self.current_task_id,
-                                    package_name=pkgname,
-                                    version="unknown",
-                                    status="failed",
-                                    error="No valid download link found"
-                                )
-                                self.task_logger.add_error(
-                                    self.current_task_id,
-                                    error_type="download",
-                                    message="No valid download link found",
-                                    package_name=pkgname
-                                )
-                            
+                        future.result()  # This will raise any exception that occurred
                     except Exception as e:
-                        print(f"Error processing download links: {e}")
+                        print(f"Unexpected error processing {item.title}: {e}")
                         if self.task_logger and self.current_task_id:
-                            self.task_logger.add_package_result(
-                                self.current_task_id,
-                                package_name=pkgname,
-                                version="unknown",
-                                status="failed",
-                                error=f"Error processing download links: {str(e)}"
-                            )
                             self.task_logger.add_error(
                                 self.current_task_id,
-                                error_type="download",
+                                error_type="system",
                                 message=str(e),
-                                package_name=pkgname
+                                package_name=item.title.split()[0] if item.title.split() else "unknown"
                             )
             
             if self.task_logger and self.current_task_id:

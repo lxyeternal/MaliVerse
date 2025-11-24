@@ -330,7 +330,8 @@ class PyGuardDBManager:
     def insert_detection_detail(self, package_name: str, version: str,
                                 tool_name: str, result: int,
                                 report: str, id: Optional[str] = None,
-                                metadata: Optional[Dict] = None) -> str:
+                                metadata: Optional[Dict] = None,
+                                package_manager: str = "pypi") -> str:
         """
         Insert detailed detection result from a specific tool
         
@@ -342,6 +343,7 @@ class PyGuardDBManager:
             report: Detailed output/report from the tool
             id: PyGuard ID (PG-YYYYMMDD-pm-hash8) for linking to pyguard_threats, same as in threats table
             metadata: Optional additional metadata
+            package_manager: Package ecosystem for the package (pypi or npm)
             
         Returns:
             Inserted document ID as string
@@ -349,6 +351,7 @@ class PyGuardDBManager:
         doc = {
             "package_name": package_name,
             "version": version,
+            "package_manager": package_manager,
             "tool_name": tool_name,
             "result": result,
             "report": report,
@@ -416,7 +419,8 @@ class PyGuardDBManager:
     def process_detection_results(self, package_name: str, version: str,
                                  tool_results: Dict[str, tuple],
                                  package_metadata: Optional[Dict] = None,
-                                 id: Optional[str] = None) -> None:
+                                 id: Optional[str] = None,
+                                 package_manager: str = "pypi") -> None:
         """
         Process detection results from cascade detection
         
@@ -426,10 +430,19 @@ class PyGuardDBManager:
             tool_results: Dict mapping tool name to (result, report) tuple
             package_metadata: Package metadata (download_link, author, description, etc.)
             id: PyGuard package ID for linking details to threats
+            package_manager: Package ecosystem (pypi or npm)
         """
         # Insert all detection details with the same package ID
         for tool_name, (result, report) in tool_results.items():
-            self.insert_detection_detail(package_name, version, tool_name, result, report, id=id)
+            self.insert_detection_detail(
+                package_name,
+                version,
+                tool_name,
+                result,
+                report,
+                id=id,
+                package_manager=package_manager
+            )
         
         # If any tool detected malicious, add to threats
         if any(result == 1 for result, _ in tool_results.values()):
@@ -440,7 +453,7 @@ class PyGuardDBManager:
             self.insert_threat(
                 package_name=package_name,
                 version=version,
-                package_manager="pypi",
+                package_manager=package_manager,
                 download_link=meta.get("download_link"),
                 author=meta.get("author"),
                 description=meta.get("description"),

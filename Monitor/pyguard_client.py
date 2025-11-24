@@ -50,7 +50,9 @@ class PyGuardClient:
         package_path: str,
         compressed_path: str,
         package_name: str,
-        version: str
+        version: str,
+        package_manager: str = None,
+        detect_tools: list = None
     ) -> Tuple[bool, Dict[str, Any]]:
         """
         Call PyGuard API to detect package
@@ -60,6 +62,8 @@ class PyGuardClient:
             compressed_path: Path to compressed package file
             package_name: Name of the package
             version: Version string
+            package_manager: Package manager type ("pypi" or "npm"). If None, inferred from path.
+            detect_tools: List of tools to use. If None, uses default (all tools for pypi, pyguard/ossgadget/guarddog for npm).
             
         Returns:
             Tuple of (success, results_dict)
@@ -79,11 +83,32 @@ class PyGuardClient:
             
             logger.debug(f"Path conversion: {package_path} -> {pyguard_package_path}")
             
+            # Infer package_manager from path if not provided
+            if package_manager is None:
+                if "/npm/" in package_path or "/npm/" in compressed_path:
+                    package_manager = "npm"
+                elif "/pypi/" in package_path or "/pypi/" in compressed_path:
+                    package_manager = "pypi"
+                else:
+                    package_manager = "pypi"
+                    logger.warning(f"Could not infer package_manager from path, defaulting to 'pypi'")
+            
+            # Set default tools if not provided
+            if detect_tools is None:
+                if package_manager == "npm":
+                    detect_tools = ["pyguard", "ossgadget", "guarddog"]
+                else:
+                    detect_tools = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
+            
+            logger.info(f"Using detection tools: {detect_tools}")
+            
             request_data = {
                 "package_path": pyguard_package_path,
                 "compressed_path": pyguard_compressed_path,
                 "package_name": package_name,
-                "version": version
+                "version": version,
+                "package_manager": package_manager,
+                "detect_tools": detect_tools
             }
             
             start_time = time.time()
