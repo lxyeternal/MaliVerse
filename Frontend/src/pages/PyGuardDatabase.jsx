@@ -270,9 +270,9 @@ const PyGuardDatabase = () => {
         return (
           <Tag color={getPyGuardResultColor(toolResult)}>
             {getPyGuardResultText(toolResult)}
-        </Tag>
+          </Tag>
         )
-    },
+      },
     },
     {
       title: 'Detection Time',
@@ -294,9 +294,11 @@ const PyGuardDatabase = () => {
       width: 120,
       fixed: 'right',
       render: (_, record) => {
-        const detailPath = `/pyguard/${encodeURIComponent(record.package_name)}/${encodeURIComponent(record.version)}?pm=${record.package_manager}`
+        const encodedName = encodeURIComponent(record.package_name)
+        const encodedVersion = encodeURIComponent(record.version)
+        const encodedManager = encodeURIComponent(record.package_manager)
         return (
-        <Link to={detailPath}>
+        <Link to={`/pyguard/${encodedName}/${encodedVersion}?pm=${encodedManager}`}>
           <Button type="primary" size="small" icon={<EyeOutlined />}>
             Details
           </Button>

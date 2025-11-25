@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Card,
@@ -40,23 +40,11 @@ import './PyGuardDetail.css'
 const { Title, Text, Paragraph } = Typography
 const { Panel } = Collapse
 
-const decodePathParam = (value) => {
-  if (!value) return value
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
-
 const PyGuardDetail = () => {
-  const { packageName: packageNameParam, version: versionParam } = useParams()
+  const { packageName, version } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   
-  const packageName = useMemo(() => decodePathParam(packageNameParam), [packageNameParam])
-  const version = useMemo(() => decodePathParam(versionParam), [versionParam])
-
   const packageManager = searchParams.get('pm') || 'pypi'
   
   const [packageData, setPackageData] = useState(null)
