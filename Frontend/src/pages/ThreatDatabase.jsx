@@ -73,7 +73,7 @@ const ThreatDatabase = () => {
 
   const packageManagerOptions = [
     { value: 'pypi', label: 'PyPI', color: '#3776ab' },
-    { value: 'npm', label: 'npm', color: '#cb3837' },
+    { value: 'npm', label: 'NPM', color: '#cb3837' },
     { value: 'maven', label: 'Maven', color: '#f89820' },
     { value: 'nuget', label: 'NuGet', color: '#004880' },
     { value: 'gem', label: 'RubyGems', color: '#701516' },

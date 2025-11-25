@@ -40,7 +40,7 @@ class MonitorConfig:
     # Monitoring configuration
     MAX_PACKAGES_PER_CYCLE = int(os.getenv("MAX_PACKAGES_PER_CYCLE", 50))
     DOWNLOAD_TIMEOUT = int(os.getenv("DOWNLOAD_TIMEOUT", 300))
-    PARALLEL_WORKERS = int(os.getenv("PARALLEL_WORKERS", 6))  # Number of parallel workers for package processing
+    PARALLEL_WORKERS = int(os.getenv("PARALLEL_WORKERS", 1))  # Number of parallel workers for package processing
     
     # PyGuard API configuration
     PYGUARD_API_URL = os.getenv("PYGUARD_API_URL", "http://pyguard:8001")

@@ -2,6 +2,7 @@
 PyGuard API Routes - Query detection results from database
 """
 
+import re
 from fastapi import APIRouter, Query, HTTPException
 from typing import List, Optional, Dict, Any
 from datetime import datetime
@@ -9,6 +10,11 @@ from ..database import db_manager
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/pyguard", tags=["PyGuard Detection"])
+
+
+def build_package_manager_filter(value: str) -> Dict[str, Any]:
+    """Create a case-insensitive exact match filter for package_manager."""
+    return {"$regex": f"^{re.escape(value)}$", "$options": "i"}
 
 
 # ==================== Response Models ====================
@@ -177,7 +183,7 @@ async def list_packages(
         if pyguard_result is not None:
             query["detection_results.pyguard"] = pyguard_result
         if package_manager:
-            query["package_manager"] = package_manager
+            query["package_manager"] = build_package_manager_filter(package_manager)
         if min_risk_score is not None:
             query["risk_score"] = {"$gte": min_risk_score}
         
@@ -216,7 +222,7 @@ async def list_packages(
         raise HTTPException(status_code=500, detail=f"Failed to list packages: {str(e)}")
 
 
-@router.get("/packages/{package_name}/{version}", response_model=PackageFullReport)
+@router.get("/packages/{package_name:path}/{version}", response_model=PackageFullReport)
 async def get_package_report(
     package_name: str,
     version: str,
@@ -241,7 +247,7 @@ async def get_package_report(
             {
                 "package_name": package_name,
                 "version": version,
-                "package_manager": package_manager
+                "package_manager": build_package_manager_filter(package_manager)
             },
             {"_id": 0}
         )
@@ -286,7 +292,7 @@ async def get_package_report(
         raise HTTPException(status_code=500, detail=f"Failed to get package report: {str(e)}")
 
 
-@router.get("/packages/{package_name}", response_model=List[PackageDetectionSummary])
+@router.get("/packages/{package_name:path}", response_model=List[PackageDetectionSummary])
 async def get_package_versions(
     package_name: str,
     package_manager: str = Query("pypi", description="Package manager")
@@ -305,7 +311,7 @@ async def get_package_versions(
         cursor = db.pyguard_threats.find(
             {
                 "package_name": package_name,
-                "package_manager": package_manager
+                "package_manager": build_package_manager_filter(package_manager)
             },
             {
                 "_id": 0,
@@ -411,7 +417,7 @@ async def search_packages(
         }
         
         if package_manager:
-            query["package_manager"] = package_manager
+            query["package_manager"] = build_package_manager_filter(package_manager)
         
         # Tool filter: only show packages detected as malicious by the specified tool
         if tool_filter:

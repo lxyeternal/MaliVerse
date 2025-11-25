@@ -73,11 +73,8 @@ class MonitoringService:
                     import traceback
                     logger.error(traceback.format_exc())
                 
-                if self.check_interval > 0:
-                    logger.info(f"Waiting {self.check_interval} seconds ({self.check_interval/3600:.1f} hours) until next cycle...")
-                    time.sleep(self.check_interval)
-                else:
-                    logger.info("Immediate rerun requested (check_interval <= 0); starting next cycle without delay.")
+                logger.info(f"Waiting {self.check_interval} seconds ({self.check_interval/3600:.1f} hours) until next cycle...")
+                time.sleep(self.check_interval)
         except KeyboardInterrupt:
             logger.info("Received shutdown signal, stopping monitoring...")
             self.running = False

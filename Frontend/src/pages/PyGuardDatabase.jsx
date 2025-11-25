@@ -293,13 +293,16 @@ const PyGuardDatabase = () => {
       key: 'actions',
       width: 120,
       fixed: 'right',
-      render: (_, record) => (
-        <Link to={`/pyguard/${record.package_name}/${record.version}?pm=${record.package_manager}`}>
+      render: (_, record) => {
+        const detailPath = `/pyguard/${encodeURIComponent(record.package_name)}/${encodeURIComponent(record.version)}?pm=${record.package_manager}`
+        return (
+        <Link to={detailPath}>
           <Button type="primary" size="small" icon={<EyeOutlined />}>
             Details
           </Button>
         </Link>
-      ),
+        )
+      },
     },
   ]
 
@@ -413,7 +416,7 @@ const PyGuardDatabase = () => {
                 style={{ width: '100%' }}
               >
                 <Option value="pypi">PyPI</Option>
-                <Option value="npm">npm</Option>
+                <Option value="npm">NPM</Option>
                 <Option value="maven">Maven</Option>
               </Select>
             </Col>
