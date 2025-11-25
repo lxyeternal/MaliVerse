@@ -495,10 +495,14 @@ const PipelineMonitor = () => {
       title: 'Task ID',
       dataIndex: 'task_id',
       key: 'task_id',
-      width: 200,
+      width: 220,
       render: (id) => (
-        <Text code copyable style={{ fontSize: '12px' }}>
-          {id.slice(0, 25)}...
+        <Text
+          code
+          copyable={{ text: id }}
+          style={{ fontSize: '12px', whiteSpace: 'nowrap' }}
+        >
+          {id}
         </Text>
       )
     },

@@ -1,7 +1,7 @@
 # IntelliRadar Docker - Crawler and intelligence collection
 FROM python:3.11-slim
 
-# Install system dependencies including Chrome
+# Install system dependencies and Chrome runtime deps
 RUN apt-get update && apt-get install -y \
     curl \
     git \
@@ -9,6 +9,21 @@ RUN apt-get update && apt-get install -y \
     gnupg \
     lsb-release \
     ca-certificates \
+    unzip \
+    libnss3 \
+    libatk-bridge2.0-0 \
+    libxss1 \
+    libgtk-3-0 \
+    libasound2 \
+    libdrm2 \
+    libxdamage1 \
+    libxrandr2 \
+    libgl1 \
+    fonts-liberation \
+    libu2f-udev \
+    libvulkan1 \
+    libcups2 \
+    libgbm1 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -22,13 +37,14 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Install Google Chrome
-RUN wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/googlechrome-linux-keyring.gpg \
-    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/googlechrome-linux-keyring.gpg] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list \
-    && apt-get update \
-    && apt-get install -y google-chrome-stable \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+# Copy pinned Chrome build
+COPY drivers/chrome-linux64.zip /tmp/chrome-linux64.zip
+
+# Install pinned Google Chrome (v142)
+RUN mkdir -p /opt/google \
+    && unzip -q /tmp/chrome-linux64.zip -d /opt/google \
+    && ln -sf /opt/google/chrome-linux64/chrome /usr/bin/google-chrome \
+    && rm -f /tmp/chrome-linux64.zip
 
 # Copy application code
 COPY . /app/intelliradar

@@ -35,15 +35,38 @@ fi
 
 echo "✅ Docker 环境检查完成"
 
-# 停止并删除所有容器
-echo "🧹 停止并删除旧容器..."
+# 获取项目名称（从环境变量或目录名）
+PROJECT_NAME=${PROJECT_NAME:-$(basename "$(pwd)" | tr '[:upper:]' '[:lower:]')}
+PROJECT_NAME=${PROJECT_NAME:-maliverse}
+
+# 停止并删除所有项目相关的容器
+echo "🧹 停止并删除项目相关容器..."
 $DOCKER_COMPOSE_CMD down --remove-orphans 2>/dev/null || true
 
-# 删除旧镜像（强制重新构建）
-echo "🗑️  删除旧镜像..."
-docker rmi -f maliVerse-pyguard 2>/dev/null || echo "   - maliverse-pyguard 镜像不存在，跳过"
-docker rmi -f maliverse-frontend 2>/dev/null || echo "   - maliverse-frontend 镜像不存在，跳过"
-docker rmi -f maliverse-intelliradar 2>/dev/null || echo "   - maliverse-intelliradar 镜像不存在，跳过"
+# 删除所有项目相关的容器（所有以 MaliVerse- 开头的容器）
+echo "🧹 清理残留的项目容器..."
+docker ps -a --format "{{.Names}}" | grep "^MaliVerse-" | while read -r container; do
+    if [ -n "$container" ]; then
+        echo "   - 删除容器: $container"
+        docker rm -f "$container" 2>/dev/null || true
+    fi
+done
+# 也处理带前缀的容器名（如 5aa457972b1c_MaliVerse-xxx）
+docker ps -a --format "{{.Names}}" | grep "_MaliVerse-" | while read -r container; do
+    if [ -n "$container" ]; then
+        echo "   - 删除容器: $container"
+        docker rm -f "$container" 2>/dev/null || true
+    fi
+done
+
+# 删除所有项目相关的镜像（所有以 maliverse- 开头的镜像）
+echo "🗑️  删除项目相关的镜像..."
+docker images --format "{{.Repository}}:{{.Tag}}" | grep "^maliverse-" | while read -r image; do
+    if [ -n "$image" ]; then
+        echo "   - 删除镜像: $image"
+        docker rmi -f "$image" 2>/dev/null || true
+    fi
+done
 
 # 清理悬空镜像
 echo "🧹 清理悬空镜像..."

@@ -41,6 +41,7 @@ services:
     build:
       context: .
       dockerfile: Backend/Dockerfile
+    image: maliverse_backend:latest
     container_name: ${BACKEND_CONTAINER_NAME:-MaliVerse-Backend}
     ports:
       - "${BACKEND_PORT:-20001}:8000"
@@ -69,6 +70,7 @@ services:
     build:
       context: ./IntelliRadar
       dockerfile: Dockerfile
+    image: maliverse_intelliradar:latest
     container_name: ${INTELLIRADAR_CONTAINER_NAME:-MaliVerse-IntelliRadar}
     volumes:
       - ./Logs/IntelliRadar:/app/logs
@@ -91,6 +93,7 @@ services:
     build:
       context: ./LLMService
       dockerfile: Dockerfile
+    image: maliverse_llm_service:latest
     container_name: ${LLM_SERVICE_CONTAINER_NAME:-MaliVerse-LLMService}
     ports:
       - "${LLM_SERVICE_PORT:-8002}:8002"
@@ -114,6 +117,7 @@ services:
     build:
       context: ./PyGuard
       dockerfile: Dockerfile
+    image: maliverse_pyguard:latest
     container_name: ${PYGUARD_CONTAINER_NAME:-MaliVerse-PyGuard}
     ports:
       - "${PYGUARD_PORT:-8001}:8001"
@@ -144,6 +148,7 @@ services:
     build:
       context: ./Monitor
       dockerfile: Dockerfile
+    image: maliverse_monitor:latest
     container_name: ${MONITOR_CONTAINER_NAME:-MaliVerse-Monitor}
     volumes:
       - ./Logs/Monitor:/app/monitor/logs
@@ -170,6 +175,7 @@ services:
       dockerfile: Dockerfile
       args:
         - REACT_APP_API_URL=/api
+    image: maliverse_frontend:latest
     container_name: ${FRONTEND_CONTAINER_NAME:-MaliVerse-Frontend}
     ports:
       - "${FRONTEND_PORT:-443}:80"
