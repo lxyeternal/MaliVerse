@@ -1,0 +1,190 @@
+.admin-verify {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+
+.admin-header {
+  padding: 20px 0;
+}
+
+.admin-content {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 48px 40px;
+}
+
+.auth-required-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  margin: 40px auto;
+  padding: 24px;
+}
+
+.filter-card,
+.pending-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.filter-card .ant-card-body {
+  padding: 16px 24px;
+}
+
+.pending-card .ant-card-head {
+  background: #fafafa;
+  border-bottom: 2px solid #e8e8e8;
+}
+
+.pending-card .ant-card-head-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pending-card .ant-card-body {
+  padding: 0;
+}
+
+.admin-verify .ant-table {
+  font-size: 14px;
+}
+
+.admin-verify .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.admin-verify .ant-table-tbody > tr:hover > td {
+  background: #f0f7ff;
+}
+
+.admin-verify .ant-statistic {
+  text-align: center;
+}
+
+.admin-verify .ant-statistic-title {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.admin-verify .ant-statistic-content {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Statistics cards */
+.admin-verify .ant-card {
+  border-radius: 8px;
+}
+
+.admin-verify .ant-row > .ant-col > .ant-card {
+  height: 100%;
+}
+
+/* Modal styles */
+.admin-verify .ant-modal-header {
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.admin-verify .ant-modal-body {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* Radio group in modal */
+.admin-verify .ant-radio-group {
+  width: 100%;
+}
+
+.admin-verify .ant-radio-wrapper {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+}
+
+/* Filter select */
+.filter-card .ant-select {
+  margin-bottom: 8px;
+}
+
+@media (min-width: 576px) {
+  .filter-card .ant-select {
+    margin-bottom: 0;
+  }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .admin-header h2 {
+    font-size: 2.2rem;
+  }
+
+  .admin-verify .ant-statistic-content {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-content {
+    padding: 0 16px 24px;
+  }
+
+  .admin-header h2 {
+    font-size: 1.8rem;
+  }
+
+  .admin-verify .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-verify .ant-table {
+    min-width: 900px;
+  }
+
+  .admin-verify .ant-statistic-content {
+    font-size: 20px;
+  }
+
+  .filter-card .ant-col {
+    margin-bottom: 12px;
+  }
+
+  .filter-card .ant-col:last-child {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .admin-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .admin-verify .ant-statistic-content {
+    font-size: 18px;
+  }
+
+  .admin-verify .ant-statistic-title {
+    font-size: 12px;
+  }
+
+  .filter-card .ant-space {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .admin-content {
+    padding: 0 12px 20px;
+  }
+
+  .admin-verify .ant-statistic-content {
+    font-size: 16px;
+  }
+}

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Layout, Menu, Button, Dropdown, Space } from 'antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { HomeOutlined, DatabaseOutlined, RocketOutlined, UserOutlined, LogoutOutlined, LoginOutlined, BugOutlined, InfoCircleOutlined, CloudUploadOutlined } from '@ant-design/icons'
+import { HomeOutlined, DatabaseOutlined, RocketOutlined, UserOutlined, LogoutOutlined, LoginOutlined, BugOutlined, InfoCircleOutlined, CloudUploadOutlined, AuditOutlined } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
 import logoImg from '../imgs/digidations.png'
 
@@ -12,7 +12,7 @@ const Navigation = () => {
   const navigate = useNavigate()
   const { isAuthenticated, user, logout } = useAuth()
   
-  const menuItems = [
+  const baseMenuItems = [
     {
       key: '/',
       icon: <HomeOutlined />,
@@ -44,6 +44,19 @@ const Navigation = () => {
       label: <Link to="/about">About</Link>,
     },
   ]
+
+  // Add admin menu item only for admin users
+  const menuItems = user?.role === 'admin'
+    ? [
+        ...baseMenuItems.slice(0, 5),
+        {
+          key: '/admin',
+          icon: <AuditOutlined />,
+          label: <Link to="/admin">Admin Verify</Link>,
+        },
+        ...baseMenuItems.slice(5)
+      ]
+    : baseMenuItems
 
   return (
     <Header style={{

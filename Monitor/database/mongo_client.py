@@ -334,7 +334,7 @@ class PyGuardDBManager:
                                 package_manager: str = "pypi") -> str:
         """
         Insert detailed detection result from a specific tool
-        
+
         Args:
             package_name: Package name
             version: Package version
@@ -344,7 +344,7 @@ class PyGuardDBManager:
             id: PyGuard ID (PG-YYYYMMDD-pm-hash8) for linking to pyguard_threats, same as in threats table
             metadata: Optional additional metadata
             package_manager: Package ecosystem for the package (pypi or npm)
-            
+
         Returns:
             Inserted document ID as string
         """
@@ -358,9 +358,15 @@ class PyGuardDBManager:
             "id": id,
             "detection_time": datetime.utcnow().isoformat(),
             "metadata": metadata or {},
-            "created_at": datetime.utcnow().isoformat()
+            "created_at": datetime.utcnow().isoformat(),
+            # Verification fields (for admin review)
+            "verification_status": "pending",  # pending / confirmed / false_positive / false_negative
+            "verified_by": None,               # User ID or username of the verifier
+            "verified_at": None,               # Verification timestamp
+            "verification_note": "",           # Reason/comment for the verification
+            "actual_label": None               # Human-confirmed label: malicious / benign
         }
-        
+
         result_obj = self.details.insert_one(doc)
         return str(result_obj.inserted_id)
     

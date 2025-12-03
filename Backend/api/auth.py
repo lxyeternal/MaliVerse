@@ -114,3 +114,13 @@ async def get_optional_current_user(credentials: Optional[HTTPAuthorizationCrede
         return await get_current_user(credentials)
     except HTTPException:
         return None
+
+
+async def get_current_admin_user(current_user: UserInDB = Depends(get_current_active_user)) -> UserInDB:
+    """Get current admin user - requires admin role"""
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin privileges required"
+        )
+    return current_user

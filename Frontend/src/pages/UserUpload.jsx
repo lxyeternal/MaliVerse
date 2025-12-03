@@ -402,10 +402,10 @@ const UserUpload = () => {
             />
             <div style={{ textAlign: 'center', marginTop: 24 }}>
               <Space>
-                <Button type="primary" size="large" onClick={() => navigate('/login')}>
+                <Button type="primary" size="large" onClick={() => navigate('/login', { state: { from: '/userdetect' } })}>
                   Sign In
                 </Button>
-                <Button size="large" onClick={() => navigate('/register')}>
+                <Button size="large" onClick={() => navigate('/login', { state: { from: '/userdetect' } })}>
                   Register
                 </Button>
               </Space>

@@ -81,6 +81,7 @@ class UserBase(BaseModel):
     full_name: Optional[str] = None
     is_active: bool = True
     view_limit: int = Field(default=500, ge=1, le=100000)
+    role: str = Field(default="user")  # user / admin
 
 
 class UserCreate(UserBase):

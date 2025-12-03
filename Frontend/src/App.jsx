@@ -12,6 +12,7 @@ import PyGuardDatabase from './pages/PyGuardDatabase'
 import PyGuardDetail from './pages/PyGuardDetail'
 import UserUpload from './pages/UserUpload'
 import UserUploadDetail from './pages/UserUploadDetail'
+import AdminVerify from './pages/AdminVerify'
 import AuthPage from './pages/Auth'
 import About from './pages/About'
 import './App.css'
@@ -36,6 +37,7 @@ function App() {
               <Route path="/pyguard/:packageName/:version" element={<PyGuardDetail />} />
               <Route path="/userdetect" element={<UserUpload />} />
               <Route path="/userdetect/:uploadId" element={<UserUploadDetail />} />
+              <Route path="/admin" element={<AdminVerify />} />
               <Route path="/about" element={<About />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/register" element={<AuthPage />} />
