@@ -10,6 +10,8 @@ import Statistics from './pages/Statistics'
 import PipelineMonitor from './pages/PipelineMonitor'
 import PyGuardDatabase from './pages/PyGuardDatabase'
 import PyGuardDetail from './pages/PyGuardDetail'
+import UserUpload from './pages/UserUpload'
+import UserUploadDetail from './pages/UserUploadDetail'
 import AuthPage from './pages/Auth'
 import About from './pages/About'
 import './App.css'
@@ -32,6 +34,8 @@ function App() {
               <Route path="/threats/:id" element={<ThreatDetail />} />
               <Route path="/pyguard" element={<PyGuardDatabase />} />
               <Route path="/pyguard/:packageName/:version" element={<PyGuardDetail />} />
+              <Route path="/userdetect" element={<UserUpload />} />
+              <Route path="/userdetect/:uploadId" element={<UserUploadDetail />} />
               <Route path="/about" element={<About />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/register" element={<AuthPage />} />

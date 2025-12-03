@@ -18,6 +18,9 @@ ENV/
 *.swo
 *~
 
+# Claude Code
+.claude/
+
 # Logs
 *.log
 logs/
@@ -44,6 +47,9 @@ node_modules/
 .env
 .env.local
 
+# Large binary files
+IntelliRadar/drivers/chrome-linux64.zip
+
 # Large package directories - keep folders but ignore contents
 Packages/IntelliRadar/npm/*
 !Packages/IntelliRadar/npm/.gitkeep
@@ -61,4 +67,6 @@ Packages/Monitor/npm/*
 !Packages/Monitor/npm/.gitkeep
 Packages/PyGuard/*
 !Packages/PyGuard/.gitkeep
+Packages/UserDetect/*
+!Packages/UserDetect/.gitkeep
 

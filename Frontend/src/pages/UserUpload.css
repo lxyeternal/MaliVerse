@@ -1,0 +1,207 @@
+.user-upload {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.upload-header {
+  padding: 20px 0;
+}
+
+.upload-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 48px 40px;
+}
+
+.auth-required-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  margin: 40px auto;
+  padding: 24px;
+}
+
+.upload-form-card,
+.history-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+}
+
+.upload-form-card .ant-card-head,
+.history-card .ant-card-head {
+  background: #fafafa;
+  border-bottom: 2px solid #e8e8e8;
+}
+
+.upload-form-card .ant-card-head-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.upload-form-card .ant-upload-drag {
+  border: 2px dashed #d9d9d9;
+  border-radius: 8px;
+  background: #fafafa;
+  transition: all 0.3s ease;
+}
+
+.upload-form-card .ant-upload-drag:hover {
+  border-color: #667eea;
+  background: #f0f5ff;
+}
+
+.upload-form-card .ant-upload-drag-icon {
+  color: #667eea;
+}
+
+.upload-form-card .ant-upload-drag-icon .anticon {
+  font-size: 48px;
+  color: #667eea;
+}
+
+.upload-form-card .ant-upload-text {
+  font-size: 16px;
+  color: #333;
+  font-weight: 500;
+}
+
+.upload-form-card .ant-upload-hint {
+  font-size: 14px;
+  color: #8c8c8c;
+}
+
+.history-card .ant-card-body {
+  padding: 0;
+}
+
+.user-upload .ant-table {
+  font-size: 14px;
+}
+
+.user-upload .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.user-upload .ant-table-tbody > tr:hover > td {
+  background: #f0f7ff;
+}
+
+.user-upload .ant-statistic {
+  text-align: center;
+}
+
+.user-upload .ant-statistic-title {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.user-upload .ant-statistic-content {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* Form input styles */
+.upload-form-card .ant-input,
+.upload-form-card .ant-select-selector {
+  border-radius: 6px;
+}
+
+.upload-form-card .ant-btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.upload-form-card .ant-btn-primary:hover {
+  background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);
+}
+
+/* Progress bar in table */
+.user-upload .ant-progress-line {
+  margin: 0;
+}
+
+.user-upload .ant-progress-text {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  .upload-header h2 {
+    font-size: 2.2rem;
+  }
+
+  .user-upload .ant-statistic-content {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 768px) {
+  .upload-content {
+    padding: 0 16px 24px;
+  }
+
+  .upload-header h2 {
+    font-size: 2rem;
+  }
+
+  .user-upload .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .user-upload .ant-table {
+    min-width: 900px;
+  }
+
+  .user-upload .ant-statistic-content {
+    font-size: 24px;
+  }
+
+  .upload-form-card .ant-upload-drag-icon .anticon {
+    font-size: 36px;
+  }
+
+  .upload-form-card .ant-upload-text {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 576px) {
+  .upload-header h2 {
+    font-size: 1.7rem;
+  }
+
+  .user-upload .ant-statistic-content {
+    font-size: 22px;
+  }
+
+  .upload-form-card .ant-btn-primary {
+    height: 44px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .upload-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .upload-content {
+    padding: 0 12px 20px;
+  }
+
+  .user-upload .ant-statistic-content {
+    font-size: 20px;
+  }
+
+  .user-upload .ant-statistic-title {
+    font-size: 12px;
+  }
+}

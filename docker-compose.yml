@@ -53,6 +53,7 @@ services:
       - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - PYTHONPATH=/app
+      - USERDETECT_API_URL=${USERDETECT_API_URL:-http://userdetect:8003}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -168,6 +169,40 @@ services:
     networks:
       - app-network
     restart: unless-stopped
+
+  userdetect:
+    build:
+      context: ./UserDetect
+      dockerfile: Dockerfile
+    image: maliverse_userdetect:latest
+    container_name: ${USERDETECT_CONTAINER_NAME:-MaliVerse-UserDetect}
+    ports:
+      - "${USERDETECT_PORT:-8003}:8003"
+    volumes:
+      - ./Logs/UserDetect:/app/userdetect/logs
+      - ./Packages/UserDetect:/app/userdetect/packages
+    environment:
+      - PYTHONPATH=/app/UserDetect
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
+      - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
+      - PYGUARD_API_URL=${PYGUARD_API_URL:-http://pyguard:8001}
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+      - API_HOST=0.0.0.0
+      - API_PORT=8003
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      pyguard:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   frontend:
     build:
