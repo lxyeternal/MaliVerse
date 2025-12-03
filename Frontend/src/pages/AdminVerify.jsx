@@ -18,9 +18,7 @@ import {
   Tooltip,
   Alert,
   Spin,
-  Descriptions,
-  Divider,
-  Progress
+  Divider
 } from 'antd'
 import {
   SafetyCertificateOutlined,
@@ -41,14 +39,13 @@ import {
 import { useAuth } from '../context/AuthContext.jsx'
 import {
   getPendingVerifications,
-  getPackageDetails,
   verifyPackage,
   getVerificationStats,
   exportVerifiedData
 } from '../services/adminApi'
 import './AdminVerify.css'
 
-const { Title, Text, Paragraph } = Typography
+const { Title, Text } = Typography
 const { Option } = Select
 const { TextArea } = Input
 
@@ -98,11 +95,8 @@ const AdminVerify = () => {
   const [toolFilter, setToolFilter] = useState(getInitialToolFilter)
   const [statusFilter, setStatusFilter] = useState(getInitialStatusFilter)
 
-  // Detail modal
-  const [detailModalVisible, setDetailModalVisible] = useState(false)
+  // Selected package for verify modal
   const [selectedPackage, setSelectedPackage] = useState(null)
-  const [packageDetails, setPackageDetails] = useState(null)
-  const [detailLoading, setDetailLoading] = useState(false)
 
   // Verify modal
   const [verifyModalVisible, setVerifyModalVisible] = useState(false)
@@ -203,23 +197,6 @@ const AdminVerify = () => {
     }
   }, [isAuthenticated, token, currentPage, pageSize, detectionFilter, pmFilter, toolFilter, statusFilter])
 
-  // View package details
-  const handleViewDetails = async (record) => {
-    setSelectedPackage(record)
-    setDetailModalVisible(true)
-    setDetailLoading(true)
-
-    try {
-      const details = await getPackageDetails(record.id)
-      setPackageDetails(details)
-    } catch (error) {
-      console.error('Failed to fetch package details:', error)
-      message.error('Failed to load package details')
-    } finally {
-      setDetailLoading(false)
-    }
-  }
-
   // Open verify modal
   const handleOpenVerifyModal = (record) => {
     setSelectedPackage(record)
@@ -242,7 +219,6 @@ const AdminVerify = () => {
       })
       message.success('Verification submitted successfully')
       setVerifyModalVisible(false)
-      setDetailModalVisible(false)
       fetchPendingList()
       fetchStatistics()
     } catch (error) {
@@ -280,29 +256,6 @@ const AdminVerify = () => {
       return <Tag icon={<WarningOutlined />} color="red">MALICIOUS</Tag>
     }
     return <Tag icon={<SafetyCertificateOutlined />} color="green">BENIGN</Tag>
-  }
-
-  // Get verification status tag
-  const getVerificationStatusTag = (status) => {
-    const statusOption = VERIFICATION_STATUS_OPTIONS.find(s => s.value === status)
-    if (!statusOption) return <Tag>{status}</Tag>
-    return <Tag color={statusOption.color}>{statusOption.label}</Tag>
-  }
-
-  // Get result tag based on numeric result
-  const getResultTag = (result) => {
-    switch (result) {
-      case 1:
-        return <Tag color="red">Malicious</Tag>
-      case 0:
-        return <Tag color="green">Benign</Tag>
-      case 2:
-        return <Tag color="orange">Error</Tag>
-      case 3:
-        return <Tag color="default">Timeout</Tag>
-      default:
-        return <Tag color="default">Unknown</Tag>
-    }
   }
 
   // Table columns
@@ -371,28 +324,43 @@ const AdminVerify = () => {
     {
       title: 'Actions',
       key: 'actions',
-      width: 180,
+      width: 200,
       fixed: 'right',
-      render: (_, record) => (
-        <Space>
-          <Button
-            type="default"
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => handleViewDetails(record)}
-          >
-            Details
-          </Button>
-          <Button
-            type="primary"
-            size="small"
-            icon={<CheckCircleOutlined />}
-            onClick={() => handleOpenVerifyModal(record)}
-          >
-            Verify
-          </Button>
-        </Space>
-      )
+      render: (_, record) => {
+        const encodedName = encodeURIComponent(record.package_name)
+        const encodedVersion = encodeURIComponent(record.version)
+        const encodedManager = encodeURIComponent(record.package_manager || 'pypi')
+        return (
+          <Space size="small">
+            <Button
+              size="small"
+              icon={<EyeOutlined />}
+              onClick={() => navigate(`/pyguard/${encodedName}/${encodedVersion}?pm=${encodedManager}`)}
+              style={{
+                backgroundColor: '#1890ff',
+                borderColor: '#1890ff',
+                color: 'white',
+                minWidth: 80
+              }}
+            >
+              Details
+            </Button>
+            <Button
+              size="small"
+              icon={<CheckCircleOutlined />}
+              onClick={() => handleOpenVerifyModal(record)}
+              style={{
+                backgroundColor: '#52c41a',
+                borderColor: '#52c41a',
+                color: 'white',
+                minWidth: 80
+              }}
+            >
+              Verify
+            </Button>
+          </Space>
+        )
+      }
     }
   ]
 
@@ -655,93 +623,6 @@ const AdminVerify = () => {
           />
         </Card>
       </div>
-
-      {/* Detail Modal */}
-      <Modal
-        title={
-          <Space>
-            <FileSearchOutlined />
-            <span>Package Detection Details</span>
-          </Space>
-        }
-        open={detailModalVisible}
-        onCancel={() => setDetailModalVisible(false)}
-        width={800}
-        footer={[
-          <Button key="close" onClick={() => setDetailModalVisible(false)}>
-            Close
-          </Button>,
-          <Button
-            key="verify"
-            type="primary"
-            icon={<CheckCircleOutlined />}
-            onClick={() => {
-              setDetailModalVisible(false)
-              handleOpenVerifyModal(selectedPackage)
-            }}
-          >
-            Verify This Package
-          </Button>
-        ]}
-      >
-        {detailLoading ? (
-          <div style={{ textAlign: 'center', padding: 40 }}>
-            <Spin size="large" />
-          </div>
-        ) : packageDetails ? (
-          <div>
-            <Descriptions bordered column={2} size="small">
-              <Descriptions.Item label="Package Name" span={1}>
-                <Text strong>{selectedPackage?.package_name}</Text>
-              </Descriptions.Item>
-              <Descriptions.Item label="Version" span={1}>
-                <Tag>{selectedPackage?.version}</Tag>
-              </Descriptions.Item>
-              <Descriptions.Item label="Package Manager" span={1}>
-                <Tag color="blue">{selectedPackage?.package_manager?.toUpperCase()}</Tag>
-              </Descriptions.Item>
-              <Descriptions.Item label="Detection Result" span={1}>
-                {getDetectionTag(selectedPackage?.detection_flag)}
-              </Descriptions.Item>
-            </Descriptions>
-
-            <Divider>Tool Detection Results</Divider>
-
-            <Table
-              dataSource={packageDetails.detection_details || []}
-              rowKey={(r) => `${r.tool_name}-${r.id}`}
-              size="small"
-              pagination={false}
-              columns={[
-                {
-                  title: 'Tool',
-                  dataIndex: 'tool_name',
-                  key: 'tool_name',
-                  render: (name) => <Text strong>{name}</Text>
-                },
-                {
-                  title: 'Result',
-                  dataIndex: 'result',
-                  key: 'result',
-                  render: (result) => getResultTag(result)
-                },
-                {
-                  title: 'Report',
-                  dataIndex: 'report',
-                  key: 'report',
-                  render: (report) => (
-                    <Tooltip title={report}>
-                      <Text ellipsis style={{ maxWidth: 300 }}>{report || '-'}</Text>
-                    </Tooltip>
-                  )
-                }
-              ]}
-            />
-          </div>
-        ) : (
-          <Alert message="No details available" type="info" />
-        )}
-      </Modal>
 
       {/* Verify Modal */}
       <Modal
