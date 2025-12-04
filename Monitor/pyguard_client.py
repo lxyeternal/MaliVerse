@@ -20,7 +20,7 @@ class PyGuardClient:
             api_url: Base URL of PyGuard API service
         """
         self.api_url = api_url.rstrip('/')
-        self.timeout = 900  # 15 minutes timeout for detection
+        self.timeout = 1800  # 30 minutes timeout for detection (must be longer than PyGuard's TOOL_TIMEOUT)
         
     def check_health(self) -> bool:
         """Check if PyGuard API is available"""
