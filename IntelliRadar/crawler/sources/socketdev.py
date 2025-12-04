@@ -213,11 +213,11 @@ class SocketCrawler(RequestsCrawler, ContentExtractor):
             
             # Wait for Socket.dev content container to load
             WebDriverWait(driver, 10).until(
-                EC.presence_of_element_located((By.CSS_SELECTOR, ".prose.css-0"))
+                EC.presence_of_element_located((By.CSS_SELECTOR, ".prose"))
             )
-            
+
             # Find the main content container for Socket.dev
-            article_content = driver.find_element(By.CSS_SELECTOR, ".prose.css-0")
+            article_content = driver.find_element(By.CSS_SELECTOR, ".prose")
             
             # Use ContentExtractor to parse elements
             webpage_content = self.parse_elements(driver, article_content)

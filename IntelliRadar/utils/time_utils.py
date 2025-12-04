@@ -23,8 +23,10 @@ def normalize_datetime(date_input: Union[str, None], timezone_offset: int = 0) -
     
     if not date_input or str(date_input).strip() == "" or str(date_input).lower() == "none":
         return None
-    
+
     date_input = str(date_input).strip()
+    # Normalize whitespace: replace multiple spaces, nbsp, and other whitespace with single space
+    date_input = re.sub(r'[\s\xa0]+', ' ', date_input).strip()
     
     try:
         if re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$', date_input):
