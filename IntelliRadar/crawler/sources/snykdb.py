@@ -101,67 +101,65 @@ class SnykDBCrawler(RequestsCrawler, ContentExtractor):
                     
                     # Wait for vulnerability table to load
                     WebDriverWait(driver, 10).until(
-                        EC.presence_of_element_located((By.CLASS_NAME, "vulns-table"))
+                        EC.presence_of_element_located((By.CLASS_NAME, "vuln-package-manager"))
                     )
                     
-                    vulns_table = driver.find_element(By.CLASS_NAME, "vulns-table")
-                    table_tbody = vulns_table.find_element(By.CLASS_NAME, "vulns-table__table")
-                    vue_table_rows = table_tbody.find_elements(By.TAG_NAME, "tr")
-                    
+                    vulns_table = driver.find_element(By.CLASS_NAME, "vuln-package-manager")
+                    table_tbody = vulns_table.find_element(By.CLASS_NAME, "vulnerability-list")
+                    vue_table_rows = table_tbody.find_elements(By.CLASS_NAME, "vuln-item")
+
                     if not vue_table_rows:
                         self.logger.info(f"No vulnerabilities found on page {page_index} for {package_manager}")
                         break
-                    
+
                     page_links = 0
-                    for row in vue_table_rows:
+                    for vuln_item in vue_table_rows:
+                        vuln_item_title_group = vuln_item.find_element(By.CLASS_NAME, "vuln-item__title-group")
+                        vuln_type = vuln_item_title_group.find_element(By.CLASS_NAME, "vuln-item__title").text.strip()
+
+                        if "malicious" not in vuln_type.lower():
+                            continue
+
+                        vuln_item_details = vuln_item.find_element(By.CLASS_NAME, "vuln-item__details")
+                        vuln_item_affects = vuln_item_details.find_element(By.CLASS_NAME, "vuln-item__affects")
+
                         try:
-                            row_tds = row.find_elements(By.TAG_NAME, "td")
+                            package_name = vuln_item_affects.find_element(By.TAG_NAME, "a").text.strip()
+                        except:
+                            package_name = vuln_item_affects.text.strip()  # fallback to text content
+
+                        vuln_link_postfix = vuln_item_title_group.find_element(By.TAG_NAME, "a").get_attribute('href')
+                        vuln_link = "https://security.snyk.io" + vuln_link_postfix
+
+                        vuln_item_footer = vuln_item.find_element(By.CLASS_NAME, "vuln-item__footer")
+                        vuln_item_metadata = vuln_item_footer.find_element(By.CLASS_NAME, "vuln-item__metadata")
+                        vuln_date = vuln_item_metadata.find_element(By.CLASS_NAME, "vuln-item__published").text.replace("Published ", "").strip()
+                        formatted_date = self.convert_date_format(vuln_date)
                             
-                            if len(row_tds) < 3:
-                                continue
+                        # Process the discovered vulnerability link
+                        if not self.process_discovered_link_with_structured_data(formatted_date, vuln_link, package_manager, package_name):
+                            # Found duplicate, stop this package manager and move to next
+                            self.logger.info(f"Stopping {package_manager} collection - found duplicate, later entries will also be duplicates")
+                            package_manager_stopped = True
+                            break
+                        
+                        page_links += 1
+                        
+                        self.logger.info(f"Processed {package_manager} vulnerability: {vuln_link}")
                             
-                            # Extract vulnerability type and link from first column
-                            vuln_link_td = row_tds[0]
-                            vuln_link_type = vuln_link_td.text.split("\n")[1].strip()
-                            vuln_link = vuln_link_td.find_element(By.TAG_NAME, "a").get_attribute('href')
-                            if "malicious" not in vuln_link_type.lower():
-                                continue
-                            
-                            # Extract package name from the first 'a' element in the second column
-                            try:
-                                package_name = row_tds[1].find_element(By.TAG_NAME, "a").text.strip()
-                            except:
-                                package_name = row_tds[1].text.strip()  # fallback to text content
-                            
-                            # Extract publish date from third column
-                            date_td = row_tds[-1]
-                            date_text = date_td.text.strip()
-                            formatted_date = self.convert_date_format(date_text)
-                            
-                            # Process the discovered vulnerability link
-                            if not self.process_discovered_link_with_structured_data(formatted_date, vuln_link, package_manager, package_name):
-                                # Found duplicate, stop this package manager and move to next
-                                self.logger.info(f"Stopping {package_manager} collection - found duplicate, later entries will also be duplicates")
-                                package_manager_stopped = True
-                                break
-                            
-                            page_links += 1
-                            
-                            self.logger.info(f"Processed {package_manager} vulnerability: {vuln_link}")
-                            
-                        except Exception as e:
-                            self.logger.warning(f"Error parsing Snyk vulnerability row: {e}")
-                    
-                    self.logger.info(f"Page {page_index}/{package_manager}: {page_links} vulnerabilities processed")
-                    
-                    # Add delay between pages
-                    self.delay()
-                    
-                except Exception as e:
-                    self.logger.error(f"Error processing Snyk {package_manager} page {page_index}: {e}")
-                    break
-            
-            self.logger.info(f"✅ {package_manager} package manager completed")
+                    except Exception as e:
+                        self.logger.warning(f"Error parsing Snyk vulnerability row: {e}")
+                
+                self.logger.info(f"Page {page_index}/{package_manager}: {page_links} vulnerabilities processed")
+                
+                # Add delay between pages
+                self.delay()
+                
+            except Exception as e:
+                self.logger.error(f"Error processing Snyk {package_manager} page {page_index}: {e}")
+                break
+        
+        self.logger.info(f"✅ {package_manager} package manager completed")
     
     def process_discovered_link_with_structured_data(self, post_date: str, url: str, manager: str, package_name: str) -> bool:
         """
