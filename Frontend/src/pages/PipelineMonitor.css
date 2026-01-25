@@ -320,15 +320,62 @@
 }
 
 .running-alert-card {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(6, 182, 212, 0.05) 100%) !important;
-  border: 2px solid rgba(59, 130, 246, 0.3) !important;
-  border-radius: var(--rounded-xl) !important;
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-md) !important;
+  background: linear-gradient(135deg,
+    rgba(102, 126, 234, 0.15) 0%,
+    rgba(118, 75, 162, 0.08) 50%,
+    rgba(59, 130, 246, 0.1) 100%) !important;
+  border: 1px solid rgba(165, 180, 252, 0.3) !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 4px 24px rgba(102, 126, 234, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.running-alert-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+  background-size: 200% 100%;
+  animation: gradientShift 3s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .running-alert-card .ant-card-body {
-  padding: var(--space-5) !important;
+  padding: var(--space-5) var(--space-6) !important;
+}
+
+/* Refresh Button in Running Alert */
+.running-alert-card .ant-btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  height: 40px !important;
+  padding: 0 24px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.running-alert-card .ant-btn-primary:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
+  filter: brightness(1.1);
+}
+
+.running-alert-card .ant-btn-primary:active {
+  transform: translateY(0) !important;
 }
 
 /* Dashboard Stats */
@@ -562,46 +609,107 @@
 }
 
 .pipeline-tabs .ant-tabs-nav {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: var(--rounded-xl) var(--rounded-xl) 0 0;
-  padding: var(--space-2) var(--space-4) 0;
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border-radius: 20px 20px 0 0;
+  padding: var(--space-3) var(--space-4) 0;
   margin-bottom: 0;
+  border: 1px solid rgba(165, 180, 252, 0.15);
+  border-bottom: none;
+}
+
+.pipeline-tabs .ant-tabs-nav::before {
+  display: none;
 }
 
 .pipeline-tabs .ant-tabs-tab {
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(199, 210, 254, 0.9);
   font-weight: var(--font-medium);
   font-size: var(--text-base);
-  padding: var(--space-3) var(--space-6);
-  transition: all var(--transition-fast) var(--ease-in-out);
+  padding: 12px 28px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(165, 180, 252, 0.25);
+  border-radius: 14px 14px 0 0;
+  margin: 0 6px;
+  background: linear-gradient(180deg, rgba(165, 180, 252, 0.12) 0%, rgba(165, 180, 252, 0.06) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.pipeline-tabs .ant-tabs-tab::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.5), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .pipeline-tabs .ant-tabs-tab:hover {
-  color: white;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(165, 180, 252, 0.2) 0%, rgba(165, 180, 252, 0.1) 100%);
+  border-color: rgba(165, 180, 252, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.pipeline-tabs .ant-tabs-tab:hover::before {
+  opacity: 1;
+}
+
+.pipeline-tabs .ant-tabs-tab .anticon {
+  margin-right: 8px;
+  font-size: 16px;
 }
 
 .pipeline-tabs .ant-tabs-tab-active {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: var(--rounded-lg) var(--rounded-lg) 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1px solid rgba(165, 180, 252, 0.4) !important;
+  border-bottom: 1px solid #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 -4px 20px rgba(102, 126, 234, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.pipeline-tabs .ant-tabs-tab-active::before {
+  opacity: 0 !important;
+}
+
+.pipeline-tabs .ant-tabs-tab-active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 0 0 4px 4px;
 }
 
 .pipeline-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: white !important;
+  color: #4f46e5 !important;
   font-weight: var(--font-semibold);
 }
 
+.pipeline-tabs .ant-tabs-tab-active .anticon {
+  color: #667eea;
+}
+
 .pipeline-tabs .ant-tabs-ink-bar {
-  background: white;
-  height: 3px;
-  border-radius: var(--rounded-full) var(--rounded-full) 0 0;
+  display: none;
 }
 
 .pipeline-tabs .ant-tabs-content {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 0 0 var(--rounded-xl) var(--rounded-xl);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  backdrop-filter: blur(8px);
+  border-radius: 0 0 20px 20px;
   min-height: 400px;
   padding-top: var(--space-6);
+  border: 1px solid rgba(165, 180, 252, 0.15);
+  border-top: none;
 }
 
 .pipeline-content {
