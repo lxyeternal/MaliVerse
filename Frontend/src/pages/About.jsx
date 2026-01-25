@@ -54,14 +54,22 @@ const About = () => {
       {/* Hero Section */}
       <div className="about-hero">
         <div className="about-hero-content">
-          <Tag color="#722ed1" className="about-hero-tag">
-            <TrophyOutlined /> ICSE 2026 - Research Paper
-          </Tag>
+          <Space size={[8, 8]} wrap className="about-hero-tags">
+            <Tag color="#722ed1" className="about-hero-tag">
+              <TrophyOutlined /> ICSE 2026
+            </Tag>
+            <Tag color="#eb2f96" className="about-hero-tag">
+              <TrophyOutlined /> USENIX Security 2026
+            </Tag>
+            <Tag color="#1890ff" className="about-hero-tag">
+              <TrophyOutlined /> WWW 2026
+            </Tag>
+          </Space>
           <Title level={1} className="about-hero-title">
             About MaliVerse
           </Title>
           <Paragraph className="about-hero-description">
-            A comprehensive platform powered by cutting-edge research and real-world impact in malicious package detection
+            A comprehensive platform powered by cutting-edge research published at top-tier venues (ICSE, USENIX Security, WWW) with real-world impact in malicious package detection
           </Paragraph>
         </div>
       </div>
@@ -183,6 +191,100 @@ const About = () => {
             </Row>
           </div>
         </Card>
+      </div>
+
+      {/* Related Research Section */}
+      <div className="about-section related-research-section">
+        <div className="section-header">
+          <Title level={2} className="section-title">
+            <FileTextOutlined /> Related Research Publications
+          </Title>
+          <Paragraph className="section-description">
+            Our platform is supported by multiple research publications at top-tier security and software engineering venues
+          </Paragraph>
+        </div>
+
+        <Row gutter={[24, 24]}>
+          {/* PyGuard - USENIX Security 2026 */}
+          <Col xs={24} lg={12}>
+            <Card className="related-paper-card" bordered={false}>
+              <div className="paper-header">
+                <Tag color="#eb2f96" className="paper-venue-tag">
+                  <TrophyOutlined /> USENIX Security 2026
+                </Tag>
+              </div>
+              <Title level={4} className="paper-title">
+                Cutting the Gordian Knot: Detecting Malicious PyPI Packages via a Knowledge-Mining Framework
+              </Title>
+              <Paragraph className="paper-authors" type="secondary">
+                Chengwei Liu, Jiahui Wu, Ming Kang, Vinay Sachidananda, Wenbo Guo, Yang Liu, Yiran Zhang, Zhengzi Xu
+              </Paragraph>
+              <Paragraph className="paper-abstract">
+                This paper presents <Text strong>PyGuard</Text>, a knowledge-mining framework that systematically detects malicious packages in PyPI.
+                By leveraging domain knowledge and intelligent analysis, PyGuard achieves high precision in identifying previously unknown threats
+                in the Python ecosystem.
+              </Paragraph>
+              <div className="paper-citation">
+                <Text strong style={{ fontSize: '12px', color: '#722ed1' }}>
+                  <FileTextOutlined /> BibTeX Citation
+                </Text>
+                <pre className="bibtex-code-small">
+{`@inproceedings{liu2026pyguard,
+  title={Cutting the Gordian Knot: Detecting Malicious
+         PyPI Packages via a Knowledge-Mining Framework},
+  author={Liu, Chengwei and Wu, Jiahui and Kang, Ming
+          and Sachidananda, Vinay and Guo, Wenbo
+          and Liu, Yang and Zhang, Yiran and Xu, Zhengzi},
+  booktitle={Proceedings of the 35th USENIX Security
+             Symposium (USENIX Security)},
+  year={2026},
+  organization={USENIX Association}
+}`}
+                </pre>
+              </div>
+            </Card>
+          </Col>
+
+          {/* IntelGuard - WWW 2026 */}
+          <Col xs={24} lg={12}>
+            <Card className="related-paper-card" bordered={false}>
+              <div className="paper-header">
+                <Tag color="#1890ff" className="paper-venue-tag">
+                  <TrophyOutlined /> WWW 2026
+                </Tag>
+              </div>
+              <Title level={4} className="paper-title">
+                Bridging Expert Reasoning and LLM Detection: A Knowledge-Driven Framework for Malicious Packages
+              </Title>
+              <Paragraph className="paper-authors" type="secondary">
+                Wenbo Guo, Shiwen Song, Jiaxun Guo, Zhengzi Xu, Chengwei Liu, Haoran Ou, Mengmeng Ge, Yang Liu
+              </Paragraph>
+              <Paragraph className="paper-abstract">
+                This paper introduces <Text strong>IntelGuard</Text>, a novel framework that bridges expert security reasoning with Large Language Model (LLM)
+                capabilities for malicious package detection. The knowledge-driven approach enhances detection accuracy while maintaining interpretability.
+              </Paragraph>
+              <div className="paper-citation">
+                <Text strong style={{ fontSize: '12px', color: '#722ed1' }}>
+                  <FileTextOutlined /> BibTeX Citation
+                </Text>
+                <pre className="bibtex-code-small">
+{`@inproceedings{guo2026intelguard,
+  title={Bridging Expert Reasoning and LLM Detection:
+         A Knowledge-Driven Framework for
+         Malicious Packages},
+  author={Guo, Wenbo and Song, Shiwen and Guo, Jiaxun
+          and Xu, Zhengzi and Liu, Chengwei
+          and Ou, Haoran and Ge, Mengmeng and Liu, Yang},
+  booktitle={Proceedings of the ACM Web
+             Conference 2026 (WWW)},
+  year={2026},
+  organization={ACM}
+}`}
+                </pre>
+              </div>
+            </Card>
+          </Col>
+        </Row>
       </div>
 
       {/* Detection Platform Achievements */}
