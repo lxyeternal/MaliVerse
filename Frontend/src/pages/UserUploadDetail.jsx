@@ -669,8 +669,27 @@ const UserUploadDetail = () => {
   if (authLoading) {
     return (
       <div className="user-upload-detail">
-        <div className="loading-container">
-          <Spin size="large" tip="Loading..." />
+        <div className="detail-hero">
+          <div className="detail-hero-content">
+            <div className="detail-hero-left">
+              <Button
+                className="detail-back-btn"
+                icon={<ArrowLeftOutlined />}
+                onClick={() => navigate('/userdetect')}
+              >
+                Back
+              </Button>
+              <Title level={2} className="detail-hero-title">
+                <FileTextOutlined /> Detection Report
+              </Title>
+            </div>
+          </div>
+        </div>
+        <div className="detail-content">
+          <div className="loading-container">
+            <Spin size="large" />
+            <Text style={{ marginTop: 16, color: 'var(--color-primary-500)' }}>Loading...</Text>
+          </div>
         </div>
       </div>
     )
@@ -680,23 +699,24 @@ const UserUploadDetail = () => {
   if (!isAuthenticated && !token) {
     return (
       <div className="user-upload-detail">
-        <div className="detail-header">
-          <Space align="center">
-            <Button
-              type="text"
-              icon={<ArrowLeftOutlined />}
-              onClick={() => navigate('/userdetect')}
-              style={{ color: 'white' }}
-            >
-              Back
-            </Button>
-            <Title level={2} style={{ color: 'white', margin: 0 }}>
-              Detection Report
-            </Title>
-          </Space>
+        <div className="detail-hero">
+          <div className="detail-hero-content">
+            <div className="detail-hero-left">
+              <Button
+                className="detail-back-btn"
+                icon={<ArrowLeftOutlined />}
+                onClick={() => navigate('/userdetect')}
+              >
+                Back
+              </Button>
+              <Title level={2} className="detail-hero-title">
+                <FileTextOutlined /> Detection Report
+              </Title>
+            </div>
+          </div>
         </div>
         <div className="detail-content">
-          <Card>
+          <Card className="detail-auth-card">
             <Alert
               message="Authentication Required"
               description="You need to sign in to view detection results."
@@ -704,6 +724,13 @@ const UserUploadDetail = () => {
               showIcon
               icon={<UserOutlined />}
             />
+            <Button
+              type="primary"
+              size="large"
+              onClick={() => navigate('/login', { state: { from: `/userdetect/${uploadId}` } })}
+            >
+              Sign In to View Results
+            </Button>
           </Card>
         </div>
       </div>
@@ -713,8 +740,27 @@ const UserUploadDetail = () => {
   if (loading) {
     return (
       <div className="user-upload-detail">
-        <div className="loading-container">
-          <Spin size="large" tip="Loading detection details..." />
+        <div className="detail-hero">
+          <div className="detail-hero-content">
+            <div className="detail-hero-left">
+              <Button
+                className="detail-back-btn"
+                icon={<ArrowLeftOutlined />}
+                onClick={() => navigate('/userdetect')}
+              >
+                Back
+              </Button>
+              <Title level={2} className="detail-hero-title">
+                <FileTextOutlined /> Detection Report
+              </Title>
+            </div>
+          </div>
+        </div>
+        <div className="detail-content">
+          <div className="loading-container">
+            <Spin size="large" />
+            <Text style={{ marginTop: 16, color: 'var(--color-primary-500)' }}>Loading detection details...</Text>
+          </div>
         </div>
       </div>
     )
@@ -723,22 +769,41 @@ const UserUploadDetail = () => {
   if (error) {
     return (
       <div className="user-upload-detail">
-        <div className="error-container">
-          <Card>
-            <Alert
-              message="Error"
-              description={error}
-              type="error"
-              showIcon
-            />
-            <Button
-              type="primary"
-              onClick={() => navigate('/userdetect')}
-              style={{ marginTop: 16 }}
-            >
-              Back to Uploads
-            </Button>
-          </Card>
+        <div className="detail-hero">
+          <div className="detail-hero-content">
+            <div className="detail-hero-left">
+              <Button
+                className="detail-back-btn"
+                icon={<ArrowLeftOutlined />}
+                onClick={() => navigate('/userdetect')}
+              >
+                Back
+              </Button>
+              <Title level={2} className="detail-hero-title">
+                <FileTextOutlined /> Detection Report
+              </Title>
+            </div>
+          </div>
+        </div>
+        <div className="detail-content">
+          <div className="error-container">
+            <Card className="detail-auth-card">
+              <Alert
+                message="Error Loading Report"
+                description={error}
+                type="error"
+                showIcon
+              />
+              <Button
+                type="primary"
+                size="large"
+                onClick={() => navigate('/userdetect')}
+                style={{ marginTop: 16 }}
+              >
+                Back to Uploads
+              </Button>
+            </Card>
+          </div>
         </div>
       </div>
     )
@@ -746,22 +811,40 @@ const UserUploadDetail = () => {
 
   return (
     <div className="user-upload-detail">
-      {/* Header */}
-      <div className="detail-header">
-        <Space align="center">
-          <Button
-            type="text"
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate('/userdetect')}
-            style={{ color: 'white' }}
-          >
-            Back to Uploads
-          </Button>
-          <Title level={2} style={{ color: 'white', margin: 0 }}>
-            Detection Report
-          </Title>
-          {refreshing && <SyncOutlined spin style={{ color: 'white', marginLeft: 16 }} />}
-        </Space>
+      {/* Hero Header */}
+      <div className="detail-hero">
+        <div className="detail-hero-content">
+          <div className="detail-hero-left">
+            <Button
+              className="detail-back-btn"
+              icon={<ArrowLeftOutlined />}
+              onClick={() => navigate('/userdetect')}
+            >
+              Back to Uploads
+            </Button>
+            <Title level={2} className="detail-hero-title">
+              <FileTextOutlined /> Detection Report
+            </Title>
+          </div>
+          <div className="detail-hero-right">
+            {refreshing && (
+              <Tag color="processing" icon={<SyncOutlined spin />}>
+                Refreshing...
+              </Tag>
+            )}
+            {uploadData?.status === 'completed' && (
+              uploadData.is_malicious ? (
+                <Tag color="error" style={{ fontSize: '14px', padding: '4px 12px' }}>
+                  <WarningOutlined /> MALICIOUS
+                </Tag>
+              ) : (
+                <Tag color="success" style={{ fontSize: '14px', padding: '4px 12px' }}>
+                  <SafetyCertificateOutlined /> BENIGN
+                </Tag>
+              )
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="detail-content">

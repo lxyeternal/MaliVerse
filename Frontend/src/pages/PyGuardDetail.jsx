@@ -953,19 +953,21 @@ const PyGuardDetail = () => {
     <div className="pyguard-detail">
       {/* Header */}
       <div className="detail-header">
-        <Space align="center">
-          <Button
-            type="text"
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate(-1)}
-            style={{ color: 'white' }}
-          >
-            Back to Packages
-          </Button>
-          <Title level={2} style={{ color: 'white', margin: 0 }}>
-            🔍 Package Detection Report
-          </Title>
-        </Space>
+        <div className="detail-header-inner">
+          <Space align="center">
+            <Button
+              type="text"
+              icon={<ArrowLeftOutlined />}
+              onClick={() => navigate(-1)}
+              style={{ color: 'white' }}
+            >
+              Back to Packages
+            </Button>
+            <Title level={2} style={{ color: 'white', margin: 0 }}>
+              🔍 Package Detection Report
+            </Title>
+          </Space>
+        </div>
       </div>
 
       <div className="detail-content">

@@ -36,7 +36,8 @@ import {
   SyncOutlined,
   ExclamationCircleOutlined,
   UserOutlined,
-  DatabaseOutlined
+  DatabaseOutlined,
+  BugOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
@@ -370,13 +371,21 @@ const UserUpload = () => {
   if (authLoading) {
     return (
       <div className="user-upload">
-        <div className="upload-header">
-          <Title level={2} style={{ color: 'white', textAlign: 'center', margin: '40px 0' }}>
-            <CloudUploadOutlined /> User Upload Detection
-          </Title>
+        <div className="upload-hero">
+          <div className="upload-hero-content">
+            <Title level={2} className="upload-hero-title">
+              <CloudUploadOutlined /> User Upload Detection
+            </Title>
+            <Text className="upload-hero-subtitle">
+              Upload your packages for malware detection analysis
+            </Text>
+          </div>
         </div>
-        <div className="upload-content" style={{ display: 'flex', justifyContent: 'center', paddingTop: 100 }}>
-          <Spin size="large" tip="Loading..." />
+        <div className="upload-content">
+          <div className="upload-loading">
+            <Spin size="large" />
+            <Text style={{ marginTop: 16, color: 'var(--color-primary-500)' }}>Loading...</Text>
+          </div>
         </div>
       </div>
     )
@@ -386,29 +395,56 @@ const UserUpload = () => {
   if (!isAuthenticated && !token) {
     return (
       <div className="user-upload">
-        <div className="upload-header">
-          <Title level={2} style={{ color: 'white', textAlign: 'center', margin: '40px 0' }}>
-            <CloudUploadOutlined /> User Upload Detection
-          </Title>
+        <div className="upload-hero">
+          <div className="upload-hero-content">
+            <Title level={2} className="upload-hero-title">
+              <CloudUploadOutlined /> User Upload Detection
+            </Title>
+            <Text className="upload-hero-subtitle">
+              Upload your packages for malware detection analysis
+            </Text>
+          </div>
         </div>
         <div className="upload-content">
           <Card className="auth-required-card">
-            <Alert
-              message="Authentication Required"
-              description="You need to sign in to use the upload detection feature."
-              type="warning"
-              showIcon
-              icon={<UserOutlined />}
-            />
-            <div style={{ textAlign: 'center', marginTop: 24 }}>
-              <Space>
+            <div className="auth-card-header">
+              <div className="auth-card-icon">
+                <UserOutlined />
+              </div>
+              <Title level={3} className="auth-card-title">
+                Sign In Required
+              </Title>
+              <Text className="auth-card-subtitle">
+                Create an account to start detecting malware
+              </Text>
+            </div>
+            <div className="auth-card-body">
+              <div className="auth-card-features">
+                <div className="auth-feature-item">
+                  <CloudUploadOutlined />
+                  <span>Upload packages for instant malware analysis</span>
+                </div>
+                <div className="auth-feature-item">
+                  <SafetyCertificateOutlined />
+                  <span>Multi-tool cascade detection for accuracy</span>
+                </div>
+                <div className="auth-feature-item">
+                  <DatabaseOutlined />
+                  <span>Track your detection history and results</span>
+                </div>
+                <div className="auth-feature-item">
+                  <BugOutlined />
+                  <span>Detailed analysis reports with LLM insights</span>
+                </div>
+              </div>
+              <div className="auth-card-actions">
                 <Button type="primary" size="large" onClick={() => navigate('/login', { state: { from: '/userdetect' } })}>
                   Sign In
                 </Button>
-                <Button size="large" onClick={() => navigate('/login', { state: { from: '/userdetect' } })}>
-                  Register
+                <Button size="large" onClick={() => navigate('/register', { state: { from: '/userdetect' } })}>
+                  Create Account
                 </Button>
-              </Space>
+              </div>
             </div>
           </Card>
         </div>
@@ -418,53 +454,58 @@ const UserUpload = () => {
 
   return (
     <div className="user-upload">
-      <div className="upload-header">
-        <Title level={2} style={{ color: 'white', textAlign: 'center', margin: '40px 0' }}>
-          <CloudUploadOutlined /> User Upload Detection
-        </Title>
+      <div className="upload-hero">
+        <div className="upload-hero-content">
+          <Title level={2} className="upload-hero-title">
+            <CloudUploadOutlined /> User Upload Detection
+          </Title>
+          <Text className="upload-hero-subtitle">
+            Upload your packages for multi-tool malware detection analysis
+          </Text>
+        </div>
       </div>
 
       <div className="upload-content">
         {/* Statistics Cards */}
         {statistics && (
-          <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+          <Row gutter={[16, 16]} className="stats-row">
             <Col xs={24} sm={12} md={6}>
-              <Card>
+              <Card className="stat-card">
                 <Statistic
                   title="My Uploads"
                   value={statistics.total_uploads}
                   prefix={<DatabaseOutlined />}
-                  valueStyle={{ color: '#1890ff' }}
+                  valueStyle={{ color: '#3b82f6' }}
                 />
               </Card>
             </Col>
             <Col xs={24} sm={12} md={6}>
-              <Card>
+              <Card className="stat-card">
                 <Statistic
                   title="Malicious Found"
                   value={statistics.malicious_count}
                   prefix={<WarningOutlined />}
-                  valueStyle={{ color: '#ff4d4f' }}
+                  valueStyle={{ color: '#ef4444' }}
                 />
               </Card>
             </Col>
             <Col xs={24} sm={12} md={6}>
-              <Card>
+              <Card className="stat-card">
                 <Statistic
                   title="Benign"
                   value={statistics.benign_count}
                   prefix={<SafetyCertificateOutlined />}
-                  valueStyle={{ color: '#52c41a' }}
+                  valueStyle={{ color: '#22c55e' }}
                 />
               </Card>
             </Col>
             <Col xs={24} sm={12} md={6}>
-              <Card>
+              <Card className="stat-card">
                 <Statistic
                   title="Pending"
                   value={statistics.pending_count}
                   prefix={<ClockCircleOutlined />}
-                  valueStyle={{ color: '#faad14' }}
+                  valueStyle={{ color: '#f59e0b' }}
                 />
               </Card>
             </Col>

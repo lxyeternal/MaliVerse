@@ -1,96 +1,239 @@
+/* UserUploadDetail.css - Detection Result Detail Page */
+
 .user-upload-detail {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: calc(100vh - var(--header-height));
+  background: var(--color-bg-primary);
 }
 
-.detail-header {
-  padding: 24px;
-  background: rgba(0, 0, 0, 0.2);
+/* Hero Header */
+.detail-hero {
+  background: var(--gradient-hero);
+  padding: var(--space-6) var(--page-padding-x);
+  position: relative;
+  overflow: hidden;
 }
 
-.detail-content {
-  max-width: 1400px;
+.detail-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.detail-hero-content {
+  position: relative;
+  max-width: var(--container-7xl);
   margin: 0 auto;
-  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
+.detail-hero-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.detail-back-btn {
+  color: rgba(255, 255, 255, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: var(--rounded-lg) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  transition: all var(--transition-fast) var(--ease-in-out) !important;
+}
+
+.detail-back-btn:hover {
+  color: white !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.detail-hero-title {
+  color: white !important;
+  font-size: var(--text-2xl) !important;
+  font-weight: var(--font-bold) !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.detail-hero-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Content Section */
+.detail-content {
+  max-width: var(--container-7xl);
+  margin: 0 auto;
+  padding: var(--space-8) var(--page-padding-x);
+}
+
+/* Loading & Error States */
 .loading-container,
 .error-container {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  min-height: 60vh;
-  padding: 24px;
+  justify-content: center;
+  min-height: 400px;
+  padding: var(--space-10);
 }
 
+.loading-container .ant-spin-text {
+  color: var(--color-primary-500) !important;
+  margin-top: var(--space-4) !important;
+}
+
+/* Cards Base Styles */
 .overview-card,
 .section-card,
 .risk-card,
 .summary-card {
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  margin-bottom: 24px;
+  background: white !important;
+  border-radius: var(--rounded-2xl) !important;
+  box-shadow: var(--shadow-card) !important;
+  border: none !important;
+  margin-bottom: var(--space-6);
+  overflow: hidden;
 }
 
 .overview-card .ant-card-head,
 .section-card .ant-card-head,
 .risk-card .ant-card-head,
 .summary-card .ant-card-head {
-  background: #fafafa;
-  border-bottom: 2px solid #e8e8e8;
+  background: var(--color-primary-50) !important;
+  border-bottom: 2px solid var(--color-primary-100) !important;
+  padding: var(--space-4) var(--space-6) !important;
 }
 
+.overview-card .ant-card-head-title,
+.section-card .ant-card-head-title,
+.risk-card .ant-card-head-title,
+.summary-card .ant-card-head-title {
+  font-size: var(--text-lg) !important;
+  font-weight: var(--font-semibold) !important;
+  color: var(--color-primary-900) !important;
+}
+
+.overview-card .ant-card-body,
+.section-card .ant-card-body,
+.risk-card .ant-card-body,
+.summary-card .ant-card-body {
+  padding: var(--space-6) !important;
+}
+
+/* PyGuard Main Card - Highlight */
 .pyguard-main-card {
-  border: 2px solid #1890ff;
-  background: linear-gradient(to bottom, #ffffff, #f0f5ff);
+  border: 2px solid var(--color-blue-300) !important;
 }
 
 .pyguard-main-card .ant-card-head {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border: none;
+  background: var(--gradient-hero) !important;
+  border-bottom: none !important;
 }
 
 .pyguard-main-card .ant-card-head-title {
+  color: white !important;
+}
+
+.pyguard-main-card .ant-card-head-title .ant-space {
   color: white;
 }
 
-.pyguard-report {
-  margin-top: 16px;
+.pyguard-main-card .ant-card-head-title .anticon {
+  color: var(--color-cyan-400);
 }
 
+.pyguard-main-card .ant-card-head-title .ant-tag {
+  border: none;
+}
+
+.pyguard-report {
+  margin-top: var(--space-4);
+}
+
+/* Package Header */
 .package-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
-.tool-report pre {
-  margin: 0;
-  white-space: pre-wrap;
-  word-wrap: break-word;
+.package-header h3 {
+  color: var(--color-blue-600) !important;
 }
 
+/* Descriptions */
 .user-upload-detail .ant-descriptions-item-label {
-  font-weight: 600;
-  background: #fafafa;
+  font-weight: var(--font-semibold) !important;
+  background: var(--color-primary-50) !important;
+  color: var(--color-primary-700) !important;
+}
+
+.user-upload-detail .ant-descriptions-item-content {
+  color: var(--color-primary-900);
+}
+
+/* Tags */
+.user-upload-detail .ant-tag {
+  border-radius: var(--rounded-md) !important;
+  font-weight: var(--font-medium) !important;
+}
+
+/* Collapse */
+.user-upload-detail .ant-collapse {
+  border-radius: var(--rounded-xl) !important;
+  overflow: hidden;
+  border: 1px solid var(--color-primary-200) !important;
+}
+
+.user-upload-detail .ant-collapse-item {
+  border-bottom: 1px solid var(--color-primary-100) !important;
+}
+
+.user-upload-detail .ant-collapse-item:last-child {
+  border-bottom: none !important;
 }
 
 .user-upload-detail .ant-collapse-header {
-  font-weight: 500;
+  font-weight: var(--font-medium) !important;
+  padding: var(--space-4) var(--space-5) !important;
+  background: var(--color-primary-50) !important;
 }
 
-.user-upload-detail .ant-collapse-header .ant-collapse-header-text {
-  flex: 1;
-  min-width: 0;
+.user-upload-detail .ant-collapse-header:hover {
+  background: var(--color-blue-50) !important;
 }
 
-.user-upload-detail .ant-collapse-header .ant-space {
-  flex-wrap: nowrap;
-  white-space: nowrap;
+.user-upload-detail .ant-collapse-content-box {
+  padding: var(--space-5) !important;
 }
 
+/* Timeline */
 .user-upload-detail .ant-timeline-item-content {
-  margin-left: 18px;
+  margin-left: var(--space-5);
+}
+
+.user-upload-detail .ant-timeline-item-tail {
+  border-color: var(--color-primary-200);
+}
+
+/* Risk Card Specific */
+.risk-card .ant-progress-circle .ant-progress-text {
+  font-size: var(--text-2xl) !important;
+  font-weight: var(--font-bold) !important;
 }
 
 .risk-card .ant-statistic {
@@ -98,24 +241,113 @@
 }
 
 .risk-card .ant-statistic-title {
-  font-size: 12px;
-  color: #8c8c8c;
-  margin-bottom: 4px;
+  font-size: var(--text-xs) !important;
+  color: var(--color-primary-500) !important;
+  font-weight: var(--font-medium) !important;
+  margin-bottom: var(--space-1) !important;
 }
 
 .risk-card .ant-statistic-content {
-  font-size: 24px;
-  font-weight: 600;
+  font-size: var(--text-lg) !important;
+  font-weight: var(--font-bold) !important;
 }
 
-/* Prevent Divider text from breaking */
+/* Summary Card Specific */
+.summary-card .ant-timeline {
+  padding-top: var(--space-2);
+}
+
+/* Tool Report Pre */
+.tool-report pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  background: var(--color-primary-50) !important;
+  border: 1px solid var(--color-primary-200) !important;
+  border-radius: var(--rounded-lg) !important;
+}
+
+/* Divider */
 .user-upload-detail .ant-divider-inner-text {
   white-space: nowrap;
+  font-weight: var(--font-medium);
+  color: var(--color-primary-600);
 }
 
-@media (max-width: 768px) {
+/* Alert Styling */
+.user-upload-detail .ant-alert {
+  border-radius: var(--rounded-lg) !important;
+}
+
+/* Statistic in Cards */
+.user-upload-detail .ant-statistic-title {
+  font-size: var(--text-sm) !important;
+  color: var(--color-primary-500) !important;
+}
+
+.user-upload-detail .ant-statistic-content {
+  font-size: var(--text-xl) !important;
+}
+
+/* Button Styles */
+.user-upload-detail .ant-btn-primary {
+  background: var(--gradient-blue) !important;
+  border: none !important;
+  border-radius: var(--rounded-lg) !important;
+}
+
+.user-upload-detail .ant-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow-blue) !important;
+}
+
+/* Auth Required Card */
+.detail-auth-card {
+  background: white !important;
+  border-radius: var(--rounded-2xl) !important;
+  box-shadow: var(--shadow-xl) !important;
+  border: none !important;
+  max-width: 500px;
+  margin: var(--space-10) auto;
+  text-align: center;
+}
+
+.detail-auth-card .ant-card-body {
+  padding: var(--space-8) !important;
+}
+
+.detail-auth-card .ant-alert {
+  margin-bottom: var(--space-6);
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .detail-hero {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .detail-hero-title {
+    font-size: var(--text-xl) !important;
+  }
+
   .detail-content {
-    padding: 16px;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .detail-hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .detail-hero-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  .detail-hero-title {
+    font-size: var(--text-lg) !important;
   }
 
   .package-header {
@@ -123,6 +355,32 @@
   }
 
   .risk-card .ant-statistic-content {
-    font-size: 20px;
+    font-size: var(--text-base) !important;
+  }
+
+  .overview-card .ant-card-body,
+  .section-card .ant-card-body,
+  .risk-card .ant-card-body,
+  .summary-card .ant-card-body {
+    padding: var(--space-4) !important;
+  }
+}
+
+@media (max-width: 575px) {
+  .detail-hero {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .detail-hero-title {
+    font-size: var(--text-base) !important;
+  }
+
+  .detail-content {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .risk-card .ant-progress-circle {
+    width: 100px !important;
+    height: 100px !important;
   }
 }

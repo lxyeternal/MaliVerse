@@ -96,9 +96,14 @@ export const searchThreats = async (searchQuery) => {
   })
 }
 
-// Get statistics
+// Get IntelliRadar statistics
 export const getStatistics = async () => {
   return apiCall('/api/statistics')
+}
+
+// Get PyGuard statistics
+export const getPyGuardStatistics = async () => {
+  return apiCall('/api/pyguard/statistics')
 }
 
 // Get latest threats for homepage
@@ -210,6 +215,7 @@ export default {
   getThreatDetail,
   searchThreats,
   getStatistics,
+  getPyGuardStatistics,
   getLatestThreats,
   healthCheck,
   getTaskDashboardSummary,

@@ -223,19 +223,21 @@ const ThreatDetail = () => {
     <div className="threat-detail">
       {/* Header */}
       <div className="detail-header">
-        <Space align="center">
-          <Button
-            type="text"
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate(-1)}
-            style={{ color: 'white' }}
-          >
-            Back to Database
-          </Button>
-          <Title level={2} style={{ color: 'white', margin: 0 }}>
-            🛡️ Threat Intelligence Details
-          </Title>
-        </Space>
+        <div className="detail-header-inner">
+          <Space align="center">
+            <Button
+              type="text"
+              icon={<ArrowLeftOutlined />}
+              onClick={() => navigate(-1)}
+              style={{ color: 'white' }}
+            >
+              Back to Database
+            </Button>
+            <Title level={2} style={{ color: 'white', margin: 0 }}>
+              🛡️ Threat Intelligence Details
+            </Title>
+          </Space>
+        </div>
       </div>
 
       <div className="detail-content">

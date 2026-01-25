@@ -1,5 +1,6 @@
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from 'react-query'
 import { Layout } from 'antd'
 import Navigation from './components/Navigation'
 import Footer from './components/Footer'
@@ -21,10 +22,21 @@ import './App.css'
 
 const { Content } = Layout
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+      staleTime: 5 * 60 * 1000,
+    },
+  },
+})
+
 function App() {
   return (
-    <div className="App">
-      <Router>
+    <QueryClientProvider client={queryClient}>
+      <div className="App">
+        <Router>
         <ScrollToTop />
         <Layout className="app-layout">
           <Navigation />
@@ -49,7 +61,8 @@ function App() {
           <Footer />
         </Layout>
       </Router>
-    </div>
+      </div>
+    </QueryClientProvider>
   )
 }
 

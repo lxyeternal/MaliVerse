@@ -11,7 +11,9 @@ const AuthPage = () => {
   const { login, register, isAuthenticated, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [activeKey, setActiveKey] = useState('login')
+  // Set initial tab based on URL path
+  const initialTab = location.pathname === '/register' ? 'register' : 'login'
+  const [activeKey, setActiveKey] = useState(initialTab)
   const [submitting, setSubmitting] = useState(false)
   const redirectPath = location.state?.from || '/database'
 

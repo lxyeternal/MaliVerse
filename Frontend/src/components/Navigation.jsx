@@ -1,9 +1,22 @@
-import React from 'react'
-import { Layout, Menu, Button, Dropdown, Space } from 'antd'
+import React, { useState, useEffect } from 'react'
+import { Layout, Button, Dropdown, Space } from 'antd'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { HomeOutlined, DatabaseOutlined, RocketOutlined, UserOutlined, LogoutOutlined, LoginOutlined, BugOutlined, InfoCircleOutlined, CloudUploadOutlined, AuditOutlined } from '@ant-design/icons'
+import {
+  UserOutlined,
+  LogoutOutlined,
+  LoginOutlined,
+  DownOutlined,
+  DatabaseOutlined,
+  BugOutlined,
+  CloudUploadOutlined,
+  RocketOutlined,
+  BarChartOutlined,
+  TeamOutlined,
+  MenuOutlined,
+  CloseOutlined
+} from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
-import logoImg from '../imgs/digidations.png'
+import './Navigation.css'
 
 const { Header } = Layout
 
@@ -11,183 +24,224 @@ const Navigation = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const { isAuthenticated, user, logout } = useAuth()
-  
-  const baseMenuItems = [
+  const [scrolled, setScrolled] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  // Handle scroll effect
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20)
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  // Close mobile menu on navigation
+  useEffect(() => {
+    setMobileMenuOpen(false)
+  }, [location.pathname])
+
+  const isActive = (path) => location.pathname === path
+
+  // User dropdown items
+  const userMenuItems = [
     {
-      key: '/',
-      icon: <HomeOutlined />,
-      label: <Link to="/">Home</Link>,
+      key: 'profile',
+      disabled: true,
+      label: (
+        <div className="user-profile-info">
+          <div className="user-name">{user?.full_name || 'Signed in user'}</div>
+          <div className="user-email">{user?.email}</div>
+        </div>
+      ),
     },
+    { type: 'divider' },
     {
-      key: '/database',
-      icon: <DatabaseOutlined />,
-      label: <Link to="/database">Threat Intelligence</Link>,
-    },
-    {
-      key: '/pyguard',
-      icon: <BugOutlined />,
-      label: <Link to="/pyguard">Release Packages Monitor</Link>,
-    },
-    {
-      key: '/pipeline-monitor',
-      icon: <RocketOutlined />,
-      label: <Link to="/pipeline-monitor">Pipeline Monitor</Link>,
-    },
-    {
-      key: '/userdetect',
-      icon: <CloudUploadOutlined />,
-      label: <Link to="/userdetect">Upload Detection</Link>,
-    },
-    {
-      key: '/about',
-      icon: <InfoCircleOutlined />,
-      label: <Link to="/about">About</Link>,
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: 'Log out',
+      onClick: () => {
+        logout()
+        navigate('/')
+      },
     },
   ]
 
-  // Add admin menu item only for admin users
-  const menuItems = user?.role === 'admin'
-    ? [
-        ...baseMenuItems.slice(0, 5),
-        {
-          key: '/admin',
-          icon: <AuditOutlined />,
-          label: <Link to="/admin">Admin Verify</Link>,
-        },
-        ...baseMenuItems.slice(5)
-      ]
-    : baseMenuItems
+  // Add admin link if admin user
+  if (user?.role === 'admin') {
+    userMenuItems.splice(1, 0, {
+      key: 'admin',
+      label: <Link to="/admin">Admin Panel</Link>,
+    })
+  }
 
   return (
-    <Header style={{
-      background: 'rgba(255, 255, 255, 0.95)',
-      backdropFilter: 'blur(10px)',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.2)',
-      padding: '0 24px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      position: 'sticky',
-      top: 0,
-      zIndex: 1000,
-      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-    }}>
-      <Link to="/" style={{ 
-        display: 'flex', 
-        alignItems: 'center',
-        gap: '10px',
-        textDecoration: 'none',
-        cursor: 'pointer',
-        transition: 'all 0.3s ease',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'scale(1.05)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'scale(1)';
-      }}>
-        <img 
-          src={logoImg} 
-          alt="MaliVerse Logo" 
-          style={{ 
-            height: '32px', 
-            width: 'auto',
-            objectFit: 'contain'
-          }} 
-        />
-        <span style={{
-          fontSize: '20px',
-          fontWeight: 'bold',
-          background: 'linear-gradient(45deg, #667eea, #764ba2)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text',
-        }}>
-          MaliVerse
-        </span>
-      </Link>
-      
-      <Menu
-        mode="horizontal"
-        selectedKeys={[location.pathname]}
-        items={menuItems}
-        style={{
-          background: 'transparent',
-          border: 'none',
-          flex: 1,
-          justifyContent: 'center',
-          fontSize: '16px',
-        }}
-      />
-      
-      <div style={{ width: '220px', display: 'flex', justifyContent: 'flex-end' }}>
-        {isAuthenticated ? (
-          <Dropdown
-            overlayStyle={{ minWidth: 220 }}
-            menu={{
-              items: [
-                {
-                  key: 'profile',
-                  disabled: true,
-                  label: (
-                    <div style={{ padding: '4px 4px' }}>
-                      <div style={{ fontWeight: 600 }}>{user?.full_name || 'Signed in user'}</div>
-                      <div style={{ fontSize: 12, color: '#8c8c8c' }}>{user?.email}</div>
-                    </div>
-                  ),
-                },
-                { type: 'divider' },
-                {
-                  key: 'logout',
-                  icon: <LogoutOutlined />,
-                  label: 'Log out',
-                },
-              ],
-              onClick: ({ key }) => {
-                if (key === 'logout') {
+    <Header className={`nav-header ${scrolled ? 'nav-scrolled' : ''}`}>
+      <div className="nav-container">
+        {/* Logo */}
+        <Link to="/" className="nav-logo">
+          <div className="nav-logo-icon">M</div>
+          <span className="nav-logo-text">MaliVerse</span>
+        </Link>
+
+        {/* Desktop Navigation - Direct links without dropdown */}
+        <nav className="nav-menu">
+          <Link
+            to="/database"
+            className={`nav-link ${isActive('/database') ? 'active' : ''}`}
+          >
+            <DatabaseOutlined className="nav-link-icon" />
+            IntelliRadar
+          </Link>
+
+          <Link
+            to="/pyguard"
+            className={`nav-link ${isActive('/pyguard') ? 'active' : ''}`}
+          >
+            <BugOutlined className="nav-link-icon" />
+            PyGuard
+          </Link>
+
+          <Link
+            to="/pipeline-monitor"
+            className={`nav-link ${isActive('/pipeline-monitor') ? 'active' : ''}`}
+          >
+            <RocketOutlined className="nav-link-icon" />
+            Pipeline
+          </Link>
+
+          <Link
+            to="/userdetect"
+            className={`nav-link ${isActive('/userdetect') ? 'active' : ''}`}
+          >
+            <CloudUploadOutlined className="nav-link-icon" />
+            Detection
+          </Link>
+
+          <Link
+            to="/statistics"
+            className={`nav-link ${isActive('/statistics') ? 'active' : ''}`}
+          >
+            <BarChartOutlined className="nav-link-icon" />
+            Statistics
+          </Link>
+
+          <Link
+            to="/about"
+            className={`nav-link ${isActive('/about') ? 'active' : ''}`}
+          >
+            <TeamOutlined className="nav-link-icon" />
+            Research
+          </Link>
+        </nav>
+
+        {/* Auth Section */}
+        <div className="nav-auth">
+          {isAuthenticated ? (
+            <Dropdown
+              menu={{ items: userMenuItems }}
+              placement="bottomRight"
+              overlayClassName="nav-user-dropdown"
+            >
+              <button className="nav-user-btn">
+                <div className="nav-user-avatar">
+                  <UserOutlined />
+                </div>
+                <span className="nav-user-name">{user?.email?.split('@')[0] || 'Account'}</span>
+                <DownOutlined className="nav-user-arrow" />
+              </button>
+            </Dropdown>
+          ) : (
+            <Space size={12}>
+              <Button
+                className="nav-signin-btn"
+                onClick={() => navigate('/login')}
+              >
+                Sign in
+              </Button>
+              <Button
+                type="primary"
+                className="nav-register-btn"
+                onClick={() => navigate('/register')}
+              >
+                Get Started
+              </Button>
+            </Space>
+          )}
+        </div>
+
+        {/* Mobile Menu Toggle */}
+        <button
+          className="nav-mobile-toggle"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        >
+          {mobileMenuOpen ? <CloseOutlined /> : <MenuOutlined />}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      <div className={`nav-mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
+        <div className="nav-mobile-section">
+          <div className="nav-mobile-label">Products</div>
+          <Link to="/database" className="nav-mobile-link">
+            <DatabaseOutlined /> IntelliRadar
+          </Link>
+          <Link to="/pyguard" className="nav-mobile-link">
+            <BugOutlined /> PyGuard
+          </Link>
+          <Link to="/pipeline-monitor" className="nav-mobile-link">
+            <RocketOutlined /> Pipeline Monitor
+          </Link>
+          <Link to="/userdetect" className="nav-mobile-link">
+            <CloudUploadOutlined /> User Detection
+          </Link>
+        </div>
+
+        <div className="nav-mobile-section">
+          <Link to="/statistics" className="nav-mobile-link">
+            <BarChartOutlined /> Statistics
+          </Link>
+          <Link to="/about" className="nav-mobile-link">
+            <TeamOutlined /> Research
+          </Link>
+        </div>
+
+        <div className="nav-mobile-auth">
+          {isAuthenticated ? (
+            <>
+              <div className="nav-mobile-user">
+                <UserOutlined /> {user?.email}
+              </div>
+              <Button
+                block
+                onClick={() => {
                   logout()
                   navigate('/')
-                }
-              },
-            }}
-            placement="bottomRight"
-          >
-            <Button 
-              type="text" 
-              icon={<UserOutlined />}
-              style={{
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                color: 'white',
-                border: 'none',
-                maxWidth: '200px',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                display: 'inline-flex',
-                alignItems: 'center',
-              }}
-            >
-              <span style={{ 
-                overflow: 'hidden', 
-                textOverflow: 'ellipsis', 
-                whiteSpace: 'nowrap',
-                maxWidth: '150px',
-                display: 'inline-block'
-              }}>
-                {user?.email || 'Account'}
-              </span>
-            </Button>
-          </Dropdown>
-        ) : (
-          <Space>
-            <Button type="primary" ghost icon={<LoginOutlined />} onClick={() => navigate('/login')}>
-              Sign in
-            </Button>
-            <Button type="primary" onClick={() => navigate('/register')}>
-              Register
-            </Button>
-          </Space>
-        )}
+                  setMobileMenuOpen(false)
+                }}
+              >
+                Log out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                block
+                onClick={() => navigate('/login')}
+                style={{ marginBottom: 8 }}
+              >
+                Sign in
+              </Button>
+              <Button
+                type="primary"
+                block
+                onClick={() => navigate('/register')}
+              >
+                Get Started
+              </Button>
+            </>
+          )}
+        </div>
       </div>
     </Header>
   )

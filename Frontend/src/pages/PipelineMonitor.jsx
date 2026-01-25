@@ -324,7 +324,7 @@ const PipelineMonitor = () => {
       return (
         <div className="pipeline-monitor-loading">
           <Spin size="large" />
-          <Text style={{ marginTop: 16, color: 'white' }}>Loading IntelliRadar Data...</Text>
+          <Text style={{ marginTop: 16 }}>Loading IntelliRadar Data...</Text>
         </div>
       )
     }
@@ -495,10 +495,10 @@ const PipelineMonitor = () => {
       title: 'Task ID',
       dataIndex: 'task_id',
       key: 'task_id',
-      width: 220,
+      width: 280,
       render: (id) =>
         id ? (
-          <Text code copyable style={{ fontSize: '12px' }}>
+          <Text code copyable style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>
             {id}
           </Text>
         ) : (
@@ -603,7 +603,7 @@ const PipelineMonitor = () => {
     return (
       <div className="pipeline-monitor-loading">
         <Spin size="large" />
-          <Text style={{ marginTop: 16, color: 'white' }}>Loading Monitor Data...</Text>
+          <Text style={{ marginTop: 16 }}>Loading Monitor Data...</Text>
       </div>
     )
   }
@@ -772,11 +772,11 @@ const PipelineMonitor = () => {
                   title: 'Task ID',
                   dataIndex: ['metadata', 'task_id'],
                   key: 'task_id',
-                  width: 220,
+                  width: 280,
                   render: (id) => (
-                    <Text code copyable style={{ fontSize: '12px' }}>
+                    <Text code copyable style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>
                       {id}
-                  </Text>
+                    </Text>
                   )
                 },
                 {

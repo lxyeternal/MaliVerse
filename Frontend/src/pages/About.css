@@ -9,7 +9,7 @@
 /* Hero Section */
 .about-hero {
   background: var(--gradient-hero);
-  padding: var(--space-16) var(--space-6) var(--space-12);
+  padding: var(--space-12) var(--page-padding-x);
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -22,7 +22,8 @@
   background-image:
     linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
+  background-size: 40px 40px;
+  pointer-events: none;
 }
 
 .about-hero-content {
@@ -422,11 +423,11 @@
 /* Responsive */
 @media (max-width: 991px) {
   .about-hero {
-    padding: var(--space-12) var(--space-4) var(--space-8);
+    padding: var(--space-8) var(--space-4);
   }
 
   .about-hero-title {
-    font-size: var(--text-4xl) !important;
+    font-size: var(--text-3xl) !important;
   }
 
   .about-hero-description {
@@ -459,8 +460,12 @@
 }
 
 @media (max-width: 767px) {
+  .about-hero {
+    padding: var(--space-6) var(--space-4);
+  }
+
   .about-hero-title {
-    font-size: var(--text-3xl) !important;
+    font-size: var(--text-2xl) !important;
   }
 
   .about-hero-description {

@@ -1,98 +1,147 @@
-/* ThreatDetail.css */
+/* ThreatDetail.css - Unified Detail Page Styling */
+
 .threat-detail {
-  min-height: auto;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: calc(100vh - var(--header-height));
+  background: white;
 }
 
 /* Global text overflow prevention */
 .threat-detail * {
   word-wrap: break-word;
   overflow-wrap: break-word;
-  word-break: break-word;
-  hyphens: auto;
   box-sizing: border-box;
 }
 
+/* Detail Header - Unified Style */
 .detail-header {
-  padding: 24px 24px 0;
-  max-width: 1400px;
+  background: linear-gradient(135deg, var(--color-primary-900) 0%, #1E3A5F 100%);
+  padding: var(--space-6) var(--page-padding-x);
+  position: relative;
+  overflow: hidden;
+}
+
+.detail-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.detail-header-inner {
+  position: relative;
+  max-width: var(--container-7xl);
   margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.detail-header-inner .ant-space {
+  width: 100%;
+}
+
+.detail-header-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.detail-header .ant-space {
+  position: relative;
+  max-width: var(--container-7xl);
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .detail-header h2 {
   color: white !important;
-  font-size: 2rem !important;
-  font-weight: 700 !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  animation: fadeInDown 0.8s ease-out;
+  font-size: var(--text-2xl) !important;
+  font-weight: var(--font-bold) !important;
+  margin: 0 !important;
+  letter-spacing: var(--tracking-tight);
 }
 
+/* Detail Content */
 .detail-content {
-  padding: 16px 24px 24px;
-  max-width: 1400px;
+  max-width: var(--container-7xl);
   margin: 0 auto;
+  padding: var(--space-8) var(--page-padding-x);
 }
 
+/* Loading and Error States */
 .loading-container,
 .error-container {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 60vh;
-  padding: 24px;
+  padding: var(--space-6);
 }
 
 .error-card {
   max-width: 500px;
   width: 100%;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  border: none;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
+  border-radius: var(--rounded-2xl) !important;
+  box-shadow: var(--shadow-xl) !important;
+  border: none !important;
+  background: white;
 }
 
-/* Card Styles */
+/* Card Styles - Unified */
 .overview-card,
 .section-card,
 .sidebar-card {
-  margin-bottom: 16px;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  border: none;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  animation: fadeInUp 0.8s ease-out;
-  height: fit-content;
-  min-height: auto;
+  margin-bottom: var(--space-6);
+  border-radius: var(--rounded-2xl) !important;
+  box-shadow: var(--shadow-card) !important;
+  border: none !important;
+  background: white !important;
+  transition: all var(--transition-slow) var(--ease-in-out) !important;
 }
 
-.overview-card {
-  animation-delay: 0.1s;
-  animation-fill-mode: both;
+.overview-card:hover,
+.section-card:hover,
+.sidebar-card:hover {
+  box-shadow: var(--shadow-xl) !important;
 }
 
-.section-card {
-  animation-delay: 0.2s;
-  animation-fill-mode: both;
+.overview-card .ant-card-head,
+.section-card .ant-card-head,
+.sidebar-card .ant-card-head {
+  background: var(--color-primary-50) !important;
+  border-bottom: 1px solid var(--color-primary-100) !important;
+  border-radius: var(--rounded-2xl) var(--rounded-2xl) 0 0 !important;
 }
 
-.sidebar-card {
-  animation-delay: 0.3s;
-  animation-fill-mode: both;
+.overview-card .ant-card-head-title,
+.section-card .ant-card-head-title,
+.sidebar-card .ant-card-head-title {
+  font-size: var(--text-base) !important;
+  font-weight: var(--font-semibold) !important;
+  color: var(--color-primary-900) !important;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .overview-card .ant-card-body {
-  padding: 20px;
+  padding: var(--space-6) !important;
 }
 
 .section-card .ant-card-body,
 .sidebar-card .ant-card-body {
-  padding: 16px;
+  padding: var(--space-5) !important;
 }
 
-/* Threat Header */
-.threat-header {
+/* Threat/Package Header */
+.threat-header,
+.package-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -100,47 +149,31 @@
 
 .threat-icon {
   font-size: 48px;
-  color: #ff4d4f;
+  color: var(--color-danger-500);
   opacity: 0.8;
-  animation: pulse 2s infinite;
-}
-
-/* Card Titles */
-.ant-card-head {
-  border-bottom: 2px solid #f0f2f5;
-  border-radius: 16px 16px 0 0;
-}
-
-.ant-card-head-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #2d3748;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* Versions Grid */
 .versions-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .versions-grid .ant-tag {
   margin: 0;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-family: 'Monaco', 'Menlo', monospace;
-  font-size: 13px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #4a5568;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--rounded-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background: var(--color-primary-50);
+  border: 1px solid var(--color-primary-200);
+  color: var(--color-primary-700);
 }
 
 /* Metadata */
 .metadata-item {
-  margin: 16px 0;
+  margin: var(--space-4) 0;
 }
 
 .metadata-item:first-child {
@@ -153,8 +186,8 @@
 
 /* Lists */
 .ant-list-item {
-  padding: 8px 0;
-  border-bottom: 1px solid #f0f2f5;
+  padding: var(--space-2) 0 !important;
+  border-bottom: 1px solid var(--color-primary-100);
 }
 
 .ant-list-item:last-child {
@@ -163,319 +196,129 @@
 
 /* Timeline */
 .ant-timeline {
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 
 .ant-timeline-item {
-  padding-bottom: 20px;
-}
-
-.ant-timeline-item-content {
-  margin-left: 32px;
-}
-
-/* Tags */
-.ant-tag {
-  border-radius: 6px;
-  font-weight: 500;
-  font-size: 12px;
-  padding: 2px 8px;
-  border: none;
-  margin-right: 8px;
-  margin-bottom: 4px;
-}
-
-/* Buttons */
-.ant-btn {
-  border-radius: 8px;
-  font-weight: 500;
-  transition: all 0.3s ease;
-}
-
-.ant-btn-primary {
-  background: linear-gradient(45deg, #667eea, #764ba2);
-  border: none;
-}
-
-.ant-btn-primary:hover {
-  background: linear-gradient(45deg, #5a6fd8, #6a4190);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-}
-
-.ant-btn-link {
-  color: #667eea;
-  padding: 0;
-  height: auto;
-}
-
-.ant-btn-link:hover {
-  color: #5a6fd8;
-}
-
-.ant-btn-text {
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-}
-
-.ant-btn-text:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.5);
-}
-
-/* Dividers */
-.ant-divider {
-  margin: 16px 0;
-  border-color: #f0f2f5;
-}
-
-/* Alert */
-.ant-alert {
-  border-radius: 8px;
-  margin-bottom: 24px;
-}
-
-/* Typography */
-.ant-typography {
-  color: #2d3748;
-}
-
-.ant-typography code {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #4a5568;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 13px;
-}
-
-/* Animations */
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 1;
-  }
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .detail-header,
-  .detail-content {
-    padding: 16px;
-  }
-  
-  .detail-header h2 {
-    font-size: 1.5rem !important;
-  }
-  
-  .overview-card .ant-card-body {
-    padding: 20px;
-  }
-  
-  .section-card .ant-card-body,
-  .sidebar-card .ant-card-body {
-    padding: 16px;
-  }
-  
-  .threat-header {
-    flex-direction: column;
-    gap: 16px;
-  }
-  
-  .threat-icon {
-    font-size: 36px;
-    align-self: flex-end;
-  }
-  
-  .versions-grid {
-    gap: 6px;
-  }
-  
-  .versions-grid .ant-tag {
-    font-size: 12px;
-    padding: 2px 8px;
-  }
-}
-
-@media (max-width: 480px) {
-  .detail-header h2 {
-    font-size: 1.3rem !important;
-  }
-  
-  .ant-card-head-title {
-    font-size: 14px;
-  }
-  
-  .threat-icon {
-    font-size: 32px;
-  }
-}
-
-/* Repository Links - Fix word wrapping */
-.repository-links {
-  word-break: break-all;
-  overflow-wrap: break-word;
-}
-
-.repository-links .ant-list-item {
-  align-items: flex-start !important;
-}
-
-.repository-links a {
-  word-break: break-all;
-  line-height: 1.5;
-  display: inline-block;
-  max-width: 100%;
-}
-
-/* Enhanced card spacing */
-.ant-descriptions-item-label {
-  font-weight: 600;
-  color: #2d3748;
-}
-
-.ant-descriptions-item-content {
-  color: #4a5568;
-}
-
-/* Statistics card enhancements */
-.ant-statistic-title {
-  font-size: 12px;
-  color: #64748b;
-}
-
-.ant-statistic-content {
-  color: #2d3748;
-}
-
-/* Progress bar styling */
-.ant-progress-text {
-  color: #4a5568 !important;
-  font-size: 12px;
-}
-
-/* Data source cards */
-.data-source-card {
-  transition: all 0.3s ease;
-}
-
-.data-source-card:hover {
-  background: #f0f7ff !important;
-  border-color: #1890ff !important;
-}
-
-/* Enhanced timeline */
-.ant-timeline-item-tail {
-  border-left: 2px solid #e8f4f8;
-}
-
-.ant-timeline-item-head {
-  background: #1890ff;
-  border-color: #1890ff;
-}
-
-/* Improved list items */
-.ant-list-item-meta-title {
-  margin-bottom: 4px;
-  font-weight: 600;
-}
-
-.ant-list-item-meta-description {
-  color: #64748b;
-  font-size: 13px;
-}
-
-/* Enhanced tags */
-.versions-grid .ant-tag {
-  transition: all 0.2s ease;
-}
-
-.versions-grid .ant-tag:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-/* Optimize spacing for better content density */
-.ant-descriptions-item {
-  padding-bottom: 12px !important;
-}
-
-.ant-descriptions-item:last-child {
-  padding-bottom: 0 !important;
-}
-
-/* Compact list items */
-.ant-list-item {
-  padding: 6px 0 !important;
-}
-
-/* Reduce excessive white space in cards */
-.section-card .ant-card-body > *:last-child {
-  margin-bottom: 0 !important;
-}
-
-/* Optimize timeline spacing */
-.ant-timeline-item {
-  padding-bottom: 16px !important;
+  padding-bottom: var(--space-4) !important;
 }
 
 .ant-timeline-item:last-child {
   padding-bottom: 0 !important;
 }
 
-/* Fix List component excessive height */
-.ant-list {
-  min-height: auto !important;
-  height: fit-content !important;
+.ant-timeline-item-content {
+  margin-left: var(--space-6);
 }
 
-.ant-list-empty-text {
-  padding: 8px 0 !important;
+.ant-timeline-item-tail {
+  border-left: 2px solid var(--color-primary-200);
 }
 
-/* Ensure References card fits content */
-.section-card .ant-list {
-  margin: 0 !important;
+.ant-timeline-item-head {
+  background: var(--color-blue-500);
+  border-color: var(--color-blue-500);
 }
 
-.section-card .ant-list-item:first-child {
-  padding-top: 0 !important;
+/* Tags */
+.ant-tag {
+  border-radius: var(--rounded-md) !important;
+  font-weight: var(--font-medium) !important;
+  font-size: var(--text-xs) !important;
+  padding: 2px var(--space-2);
+  border: none !important;
+  margin-right: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
-.section-card .ant-list-item:last-child {
-  padding-bottom: 0 !important;
+/* Buttons */
+.ant-btn {
+  border-radius: var(--rounded-lg) !important;
+  font-weight: var(--font-medium) !important;
+  transition: all var(--transition-fast) var(--ease-in-out) !important;
 }
 
-/* Dynamic height for all card containers */
+.ant-btn-primary {
+  background: var(--gradient-blue) !important;
+  border: none !important;
+}
+
+.ant-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow-blue) !important;
+}
+
+.ant-btn-text {
+  color: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(10px);
+}
+
+.ant-btn-text:hover {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Dividers */
+.ant-divider {
+  margin: var(--space-4) 0;
+  border-color: var(--color-primary-100);
+}
+
+/* Alert */
+.ant-alert {
+  border-radius: var(--rounded-lg) !important;
+  margin-bottom: var(--space-4);
+}
+
+/* Typography */
+.ant-typography {
+  color: var(--color-primary-900);
+}
+
+.ant-typography code {
+  background: var(--color-primary-50);
+  border: 1px solid var(--color-primary-200);
+  color: var(--color-primary-700);
+  padding: 2px var(--space-2);
+  border-radius: var(--rounded-md);
+  font-size: var(--text-sm);
+}
+
+/* Descriptions */
+.ant-descriptions-item-label {
+  font-weight: var(--font-semibold) !important;
+  color: var(--color-primary-900) !important;
+  background: var(--color-primary-50) !important;
+}
+
+.ant-descriptions-item-content {
+  color: var(--color-primary-700) !important;
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Statistics */
+.ant-statistic-title {
+  font-size: var(--text-xs) !important;
+  color: var(--color-primary-500) !important;
+}
+
+.ant-statistic-content {
+  color: var(--color-primary-900) !important;
+}
+
+/* Progress bar */
+.ant-progress-text {
+  color: var(--color-primary-700) !important;
+  font-size: var(--text-xs) !important;
+}
+
+/* Cards height adjustment */
 .ant-card {
   height: fit-content !important;
   min-height: auto !important;
@@ -484,105 +327,63 @@
 .ant-card-body {
   height: fit-content !important;
   min-height: auto !important;
-  padding-bottom: 16px !important;
 }
 
-/* Ensure sidebar cards adapt to content */
-.sidebar-card {
-  height: fit-content !important;
-  min-height: auto !important;
+/* Responsive Design */
+@media (max-width: 991px) {
+  .detail-header {
+    padding: var(--space-6) var(--page-padding-x-sm);
+  }
+
+  .detail-content {
+    padding: var(--space-6) var(--page-padding-x-sm);
+  }
+
+  .detail-header h2 {
+    font-size: var(--text-xl) !important;
+  }
 }
 
-/* Remove fixed heights from containers */
-.metadata-item {
-  height: auto !important;
-  min-height: auto !important;
+@media (max-width: 767px) {
+  .detail-header {
+    padding: var(--space-5) var(--page-padding-x-sm);
+  }
+
+  .detail-header h2 {
+    font-size: var(--text-lg) !important;
+  }
+
+  .threat-header,
+  .package-header {
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .threat-icon {
+    font-size: 36px;
+    align-self: flex-end;
+  }
+
+  .overview-card .ant-card-body {
+    padding: var(--space-4) !important;
+  }
+
+  .section-card .ant-card-body,
+  .sidebar-card .ant-card-body {
+    padding: var(--space-4) !important;
+  }
 }
 
-/* Ensure data source cards fit content */
-.data-source-card {
-  height: fit-content !important;
-  min-height: auto !important;
-}
+@media (max-width: 575px) {
+  .detail-header h2 {
+    font-size: var(--text-base) !important;
+  }
 
-/* Repository links container */
-.repository-links {
-  height: fit-content !important;
-  min-height: auto !important;
-}
+  .ant-card-head-title {
+    font-size: var(--text-sm) !important;
+  }
 
-/* Statistics container */
-.ant-statistic {
-  height: fit-content !important;
-  min-height: auto !important;
-}
-
-/* Timeline adjustments */
-.ant-timeline {
-  height: fit-content !important;
-  min-height: auto !important;
-}
-
-/* Descriptions component */
-.ant-descriptions {
-  height: fit-content !important;
-  min-height: auto !important;
-}
-
-/* Fix text wrapping and overflow issues */
-.ant-descriptions-item-content {
-  word-wrap: break-word !important;
-  word-break: break-all !important;
-  white-space: pre-wrap !important;
-  overflow-wrap: break-word !important;
-  max-width: 100% !important;
-}
-
-/* Ensure threat information cards handle long text properly */
-.section-card .ant-descriptions-item-content {
-  word-wrap: break-word !important;
-  word-break: break-word !important;
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-  hyphens: auto !important;
-}
-
-/* Fix Descriptions.Item content overflow - more specific selectors */
-.section-card .ant-descriptions-item-content > div,
-.section-card .ant-descriptions-item-content > span,
-.section-card .ant-descriptions-item-content .ant-space {
-  word-wrap: break-word !important;
-  word-break: break-word !important;
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-}
-
-/* Ensure Tags within Descriptions wrap properly */
-.section-card .ant-descriptions-item-content .ant-space-vertical {
-  width: 100% !important;
-}
-
-.section-card .ant-descriptions-item-content .ant-tag {
-  word-wrap: break-word !important;
-  word-break: break-word !important;
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-  max-width: 100% !important;
-  display: inline-block !important;
-  margin: 2px 4px 2px 0 !important;
-}
-
-/* Fix References card empty space issue */
-.section-card:has(.ant-list-empty) {
-  height: auto !important;
-}
-
-.section-card .ant-list-empty {
-  height: auto !important;
-}
-
-/* Ensure cards with minimal content don't have excessive height */
-.section-card .ant-card-body:has(.ant-list-empty) {
-  padding: 16px !important;
-  height: auto !important;
+  .threat-icon {
+    font-size: 32px;
+  }
 }
