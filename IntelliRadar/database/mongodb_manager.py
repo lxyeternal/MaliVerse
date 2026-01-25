@@ -346,7 +346,7 @@ class MongoDBStorageManager:
         try:
             # Query all OSV entries and extract IDs from the result field
             cursor = self.analysis.find(
-                {"source": "osv", "step": "information_verification"},
+                {"source": "osv", "step": "verify"},
                 {"result.OSV ID": 1, "_id": 0}
             )
             
@@ -374,7 +374,7 @@ class MongoDBStorageManager:
                 "source": "osv",
                 "url": "",  # OSV doesn't have URL since it's from local git repo
                 "post_date": osv_data.get("published", ""),
-                "step": "information_verification",
+                "step": "verify",
                 "result": {
                     "OSV ID": osv_data.get("id", ""),
                     "Aliases": osv_data.get("aliases", []),
