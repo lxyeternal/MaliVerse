@@ -208,15 +208,7 @@ const ThreatDatabase = () => {
           type="success"
           showIcon
           message="Full Access Enabled"
-          description={
-            <span>
-              Need more access or enterprise features? Contact us at{' '}
-              <a href="mailto:honywenair@163.com" style={{ fontWeight: 600 }}>
-                honywenair@163.com
-              </a>
-              {' '}for business inquiries.
-            </span>
-          }
+          description="Need more access or enterprise features? Contact us for business inquiries."
           style={{ marginBottom: 16 }}
         />
       )
