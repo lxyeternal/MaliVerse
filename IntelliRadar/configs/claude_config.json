@@ -1,0 +1,10 @@
+{
+    "model": "sonnet",
+    "default_extract_json": true,
+
+    "_model_options": {
+        "sonnet": "claude-sonnet (balanced, recommended)",
+        "opus": "claude-opus (most capable)",
+        "haiku": "claude-haiku (fastest, cheapest)"
+    }
+}
