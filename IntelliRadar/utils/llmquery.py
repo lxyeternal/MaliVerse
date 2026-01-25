@@ -10,6 +10,7 @@ import numpy as np
 import faiss
 import re
 from itertools import islice
+from pathlib import Path
 from openai import AzureOpenAI
 from typing import List, Dict, Tuple, Union, Optional
 from tenacity import retry, wait_random_exponential, stop_after_attempt, retry_if_not_exception_type
@@ -63,19 +64,14 @@ class LLMAgent:
         ]
     
     def _load_config(self) -> Dict:
-        print(f"Loading config file: {self.config_path}")
         if os.path.exists(self.config_path):
             try:
-                with open(self.config_path, 'r', encoding='utf-8') as file:
-                    config = json.load(file)
-                    print(f"Successfully loaded config with {len(config)} items")
-                    return config
+                with open(self.config_path, 'r', errors='ignore') as file:
+                    return json.load(file)
             except Exception as e:
-                print(f"Error loading config: {e}")
                 logging.error(f"Error loading config from {self.config_path}: {e}")
                 return {}
         else:
-            print(f"Config file not found: {self.config_path}")
             logging.warning(f"Config file not found at {self.config_path}, using empty config")
             return {}
     
@@ -90,6 +86,15 @@ class LLMAgent:
             )
         elif embedding_backend == "openai" and 'openai_api_key' in self.config:
             self.embedding_client = openai.OpenAI(api_key=self.config['openai_api_key'])
+        elif embedding_backend == "custom_openai":
+            custom_embedding_key = self.config.get("embedding_custom_api_key", self.config.get("custom_openai_api_key"))
+            custom_embedding_base = self.config.get("embedding_custom_api_base", self.config.get("custom_openai_api_base"))
+            if not custom_embedding_key or not custom_embedding_base:
+                raise ValueError("Custom OpenAI embedding backend requires both api key and base url")
+            self.embedding_client = openai.OpenAI(
+                api_key=custom_embedding_key,
+                base_url=custom_embedding_base
+            )
         
         if self.query_type == 'azure':
             if 'azure_api_key' not in self.config:
@@ -106,6 +111,17 @@ class LLMAgent:
                 raise ValueError("OpenAI API key not found in config")
             self.openai_model = self.config.get('openai_api_model', 'gpt-4')
             self.openai_client = openai.OpenAI(api_key=self.config['openai_api_key'])
+        
+        elif self.query_type == 'custom_openai':
+            if 'custom_openai_api_key' not in self.config:
+                raise ValueError("Custom OpenAI API key not found in config")
+            if 'custom_openai_api_base' not in self.config:
+                raise ValueError("Custom OpenAI API base not found in config")
+            self.custom_openai_model = self.config.get('custom_openai_api_model', 'gpt-4')
+            self.custom_openai_client = openai.OpenAI(
+                api_key=self.config['custom_openai_api_key'],
+                base_url=self.config['custom_openai_api_base']
+            )
             
         elif self.query_type == 'ollama':
             self.ollama_model = self.config.get('ollama_model', 'llama3')
@@ -194,18 +210,57 @@ class LLMAgent:
         
         json_instruction = """
 
-IMPORTANT: After your reasoning process, you must provide your final answer in valid JSON format. 
-End your response with:
+            IMPORTANT: After your reasoning process, you must provide your final answer in valid JSON format. 
+            End your response with:
 
-Final Answer: {your_json_here}
+            Final Answer: {your_json_here}
 
-Make sure the JSON is properly formatted and valid."""
+            Make sure the JSON is properly formatted and valid."""
         
         if enhanced_messages and enhanced_messages[-1]["role"] == "user":
             original_content = enhanced_messages[-1]["content"]
             enhanced_messages[-1]["content"] = original_content + json_instruction
         
         return enhanced_messages
+    
+    @staticmethod
+    def num_tokens_from_messages(content, model="gpt-3.5-turbo-16k-0613"):
+        """Return the number of tokens used by content (supports str/list/dict)."""
+        # Convert any type to string
+        if isinstance(content, (list, dict)):
+            content = json.dumps(content, ensure_ascii=False)
+        else:
+            content = str(content)
+        
+        try:
+            encoding = tiktoken.encoding_for_model(model)
+        except KeyError:
+            print("Warning: model not found. Using cl100k_base encoding.")
+            encoding = tiktoken.get_encoding("cl100k_base")
+        
+        if model in {
+            "gpt-3.5-turbo-0613",
+            "gpt-3.5-turbo-16k-0613",
+            "gpt-4-0314",
+            "gpt-4-32k-0314",
+            "gpt-4-0613",
+            "gpt-4-32k-0613",
+        }:
+            pass
+        elif model == "gpt-3.5-turbo-0301":
+            pass
+        elif "gpt-3.5-turbo" in model:
+            print("Warning: gpt-3.5-turbo may update over time. Returning num tokens assuming gpt-3.5-turbo-0613.")
+            return LLMAgent.num_tokens_from_messages(content, model="gpt-3.5-turbo-0613")
+        elif "gpt-4" in model:
+            print("Warning: gpt-4 may update over time. Returning num tokens assuming gpt-4-0613.")
+            return LLMAgent.num_tokens_from_messages(content, model="gpt-4-0613")
+        else:
+            raise NotImplementedError(
+                f"""num_tokens_from_messages() is not implemented for model {model}. See https://github.com/openai/openai-python/blob/main/chatml.md for information on how messages are converted to tokens.""")
+        
+        num_tokens = len(encoding.encode(content))
+        return num_tokens
     
     def count_tokens(self, content: str, model: str = None) -> int:
         if model is None:
@@ -273,7 +328,7 @@ Make sure the JSON is properly formatted and valid."""
         
         if not is_reasoning and response_format is None:
             auto_json_response = self.config.get("auto_json_response", True)
-            if auto_json_response and self.query_type in ['openai', 'azure']:
+            if auto_json_response and self.query_type in ['openai', 'azure', 'custom_openai']:
                 response_format = {"type": "json_object"}
 
         if self.query_type == "azure":
@@ -285,6 +340,9 @@ Make sure the JSON is properly formatted and valid."""
         elif self.query_type == "openai":
             result = self._openai_query(messages, max_tokens, temperature, top_p, 
                                       frequency_penalty, presence_penalty, response_format, seed, reasoning_effort)
+        elif self.query_type == "custom_openai":
+            result = self._custom_openai_query(messages, max_tokens, temperature, top_p, 
+                                             frequency_penalty, presence_penalty, response_format, seed, reasoning_effort)
         elif self.query_type == "xinference":
             result = self._xinference_query(messages, max_tokens, temperature, top_p, 
                                           frequency_penalty, presence_penalty, response_format, seed, reasoning_effort)
@@ -301,6 +359,8 @@ Make sure the JSON is properly formatted and valid."""
             return self.azure_model
         elif self.query_type == "openai":
             return self.openai_model
+        elif self.query_type == "custom_openai":
+            return self.custom_openai_model
         elif self.query_type == "ollama":
             return self.ollama_model
         elif self.query_type == "xinference":
@@ -406,6 +466,49 @@ Make sure the JSON is properly formatted and valid."""
                         completion_params["response_format"] = response_format
                 
                 response = self.openai_client.chat.completions.create(**completion_params)
+                return response.choices[0].message.content
+                    
+            except Exception as e:
+                logging.warning(f"Attempt {attempt + 1}: An error occurred: {e}")
+                attempt += 1
+                time.sleep(wait_time)
+                wait_time += wait_increment
+        
+        return ""
+
+    def _custom_openai_query(self, messages, max_tokens, temperature, top_p, frequency_penalty, 
+                     presence_penalty, response_format, seed, reasoning_effort="medium"):
+        wait_time = self.config.get("retry_wait_time", 10)
+        wait_increment = self.config.get("retry_wait_increment", 5)
+        attempt = 0
+        
+        while attempt < self.max_attempts:
+            try:
+                completion_params = {
+                    "model": self.custom_openai_model,
+                    "messages": messages,
+                    "stream": False
+                }
+                
+                if self.reasoning_mode:
+                    completion_params.update({
+                        "max_completion_tokens": max_tokens,
+                        "reasoning_effort": reasoning_effort
+                    })
+                else:
+                    completion_params.update({
+                        "temperature": temperature,
+                        "top_p": top_p,
+                        "frequency_penalty": frequency_penalty,
+                        "presence_penalty": presence_penalty,
+                        "max_tokens": max_tokens,
+                        "seed": seed,
+                        "stop": None
+                    })
+                    if response_format:
+                        completion_params["response_format"] = response_format
+                
+                response = self.custom_openai_client.chat.completions.create(**completion_params)
                 return response.choices[0].message.content
                     
             except Exception as e:
@@ -542,6 +645,14 @@ Make sure the JSON is properly formatted and valid."""
                         model=self.embedding_model,
                         dimensions=self.dimension
                     )
+                elif backend == "custom_openai":
+                    if not hasattr(self, 'embedding_client') or self.embedding_client is None:
+                        raise ValueError("Custom OpenAI embedding client not initialized")
+                    response = self.embedding_client.embeddings.create(
+                        input=tokens_list,
+                        model=self.embedding_model,
+                        dimensions=self.dimension
+                    )
                 else:
                     raise ValueError(f"Unsupported backend: {backend}")
                 
@@ -583,6 +694,7 @@ Make sure the JSON is properly formatted and valid."""
             logging.error(f"Failed to generate embedding: {e}")
             return np.zeros(self.dimension)
 
+
 if __name__ == "__main__":
     
     agent = LLMAgent()
@@ -592,8 +704,41 @@ if __name__ == "__main__":
     print(f"Reasoning Mode: {agent.reasoning_mode}")
     print(f"Current Model: {agent._get_current_model()}")
     
-    print(f"\n=== Embedding Test ===")
+    print(f"\n=== Token Count Test ===")
+    
+    # Test with empty string
+    empty_text = ""
+    empty_count = agent.count_tokens(empty_text)
+    empty_count_static = LLMAgent.num_tokens_from_messages(empty_text)
+    print(f"Empty string token count (instance): {empty_count}")
+    print(f"Empty string token count (static): {empty_count_static}")
+    
+    # Test with normal text
     test_text = "Python is a high-level, interpreted programming language with dynamic semantics."
+    token_count_str = agent.count_tokens(test_text)
+    token_count_static = LLMAgent.num_tokens_from_messages(test_text)
+    print(f"\nText: {test_text}")
+    print(f"Token count (instance method): {token_count_str}")
+    print(f"Token count (static method): {token_count_static}")
+    
+    # Test with larger text
+    large_text = test_text * 100
+    large_token_count = agent.count_tokens(large_text)
+    print(f"\nLarge text token count: {large_token_count}")
+    
+    # Test with dict
+    test_dict = {"message": "Hello", "data": [1, 2, 3]}
+    dict_token_count = LLMAgent.num_tokens_from_messages(test_dict)
+    print(f"\nDict token count: {dict_token_count}")
+    print(f"Dict content: {test_dict}")
+    
+    # Test with list
+    test_list = ["Python", "is", "a", "programming", "language"]
+    list_token_count = LLMAgent.num_tokens_from_messages(test_list)
+    print(f"\nList token count: {list_token_count}")
+    print(f"List content: {test_list}")
+    
+    print(f"\n=== Embedding Test ===")
     embedding = agent.generate_embedding(test_text)
     print(f"Text: {test_text}")
     print(f"Embedding shape: {embedding.shape}")

@@ -85,11 +85,11 @@ class TuxCareCrawler(RequestsCrawler, ContentExtractor):
                     self.logger.info(f"📖 Processing page {page_num}/{max_pages}: {page_url}")
                     
                     driver.get(page_url)
-                    time.sleep(3)  # Reduced wait time
+                    time.sleep(5)  # Reduced wait time
                     
                     # Wait for blog posts container to load
                     try:
-                        WebDriverWait(driver, 15).until(
+                        WebDriverWait(driver, 20).until(
                             EC.presence_of_element_located((By.CLASS_NAME, "blog__posts"))
                         )
                     except Exception as e:
@@ -212,14 +212,14 @@ class TuxCareCrawler(RequestsCrawler, ContentExtractor):
             
             driver = self.get_content_driver()
             driver.get(url)
-            time.sleep(3)
+            time.sleep(10)
             
             # Scroll to ensure all content is loaded
             driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
             
             # Wait for the main content area to load
             try:
-                WebDriverWait(driver, 10).until(
+                WebDriverWait(driver, 30).until(
                     EC.presence_of_element_located((By.CLASS_NAME, "tcl-m-content"))
                 )
             except Exception as e:
