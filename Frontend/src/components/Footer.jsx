@@ -74,12 +74,7 @@ const Footer = () => {
                 <Link to="/about">Research</Link>
               </li>
               <li>
-                <a href="https://arxiv.org/pdf/2409.15049" target="_blank" rel="noopener noreferrer">
-                  IntelliRadar Paper
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/lxyeternal" target="_blank" rel="noopener noreferrer">
                   GitHub
                 </a>
               </li>
@@ -109,7 +104,7 @@ const Footer = () => {
             </div>
             <div className="footer-social">
               <a
-                href="https://github.com"
+                href="https://github.com/lxyeternal"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-link"
@@ -128,7 +123,7 @@ const Footer = () => {
               &copy; {currentYear} MaliVerse. Built by NTU SPRL Research Team.
             </p>
             <p className="footer-research">
-              Powered by research published at ICSE, USENIX Security, and WWW.
+              Powered by Honywen
             </p>
           </div>
         </div>
