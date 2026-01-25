@@ -189,7 +189,7 @@ const Statistics = () => {
           </Row>
 
           {/* IntelliRadar Charts */}
-          <Row gutter={[20, 20]}>
+          <Row gutter={[20, 20]} className="charts-row">
             <Col xs={24} lg={8}>
               <Card className="chart-card" title={<><SafetyCertificateOutlined /> Confidence Distribution</>}>
                 <div className="progress-list">
@@ -319,7 +319,7 @@ const Statistics = () => {
           </Row>
 
           {/* PyGuard Charts */}
-          <Row gutter={[20, 20]}>
+          <Row gutter={[20, 20]} className="charts-row">
             <Col xs={24} lg={12}>
               <Card className="chart-card" title={<><SecurityScanOutlined /> Detection Results Distribution</>}>
                 <div className="progress-list">
@@ -376,10 +376,10 @@ const Statistics = () => {
           </Row>
 
           {/* PyGuard Tool Statistics */}
-          <Row gutter={[20, 20]}>
+          <Row gutter={[20, 20]} style={{ marginTop: 20 }}>
             <Col xs={24}>
               <Card className="chart-card" title={<><ExperimentOutlined /> Detection Tool Performance</>}>
-                <Row gutter={[16, 16]}>
+                <div className="tool-stats-grid">
                   {[
                     { name: 'PyGuard LLM', icon: <ExperimentOutlined />, color: COLORS.purple },
                     { name: 'Bandit4Mal', icon: <SecurityScanOutlined />, color: COLORS.primary },
@@ -387,19 +387,17 @@ const Statistics = () => {
                     { name: 'OSSGadget', icon: <DatabaseOutlined />, color: COLORS.warning },
                     { name: 'PyPIWarehouse', icon: <BugOutlined />, color: COLORS.error }
                   ].map((tool, index) => (
-                    <Col xs={24} sm={12} md={8} lg={4} key={index}>
-                      <div className="tool-stat-card" style={{ borderColor: tool.color }}>
-                        <div className="tool-icon" style={{ color: tool.color }}>
-                          {tool.icon}
-                        </div>
-                        <Text strong className="tool-name">{tool.name}</Text>
-                        <Text type="secondary" className="tool-count">
-                          ~{Math.floor((pyguardStats?.total_detections || 0) / 5).toLocaleString()} detections
-                        </Text>
+                    <div key={index} className="tool-stat-card" style={{ borderColor: tool.color }}>
+                      <div className="tool-icon" style={{ color: tool.color }}>
+                        {tool.icon}
                       </div>
-                    </Col>
+                      <Text strong className="tool-name">{tool.name}</Text>
+                      <Text type="secondary" className="tool-count">
+                        ~{Math.floor((pyguardStats?.total_detections || 0) / 5).toLocaleString()} detections
+                      </Text>
+                    </div>
                   ))}
-                </Row>
+                </div>
               </Card>
             </Col>
           </Row>
