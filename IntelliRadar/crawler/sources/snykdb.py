@@ -114,50 +114,51 @@ class SnykDBCrawler(RequestsCrawler, ContentExtractor):
 
                     page_links = 0
                     for vuln_item in vue_table_rows:
-                        vuln_item_title_group = vuln_item.find_element(By.CLASS_NAME, "vuln-item__title-group")
-                        vuln_type = vuln_item_title_group.find_element(By.CLASS_NAME, "vuln-item__title").text.strip()
-
-                        if "malicious" not in vuln_type.lower():
-                            continue
-
-                        vuln_item_details = vuln_item.find_element(By.CLASS_NAME, "vuln-item__details")
-                        vuln_item_affects = vuln_item_details.find_element(By.CLASS_NAME, "vuln-item__affects")
-
                         try:
-                            package_name = vuln_item_affects.find_element(By.TAG_NAME, "a").text.strip()
-                        except:
-                            package_name = vuln_item_affects.text.strip()  # fallback to text content
+                            vuln_item_title_group = vuln_item.find_element(By.CLASS_NAME, "vuln-item__title-group")
+                            vuln_type = vuln_item_title_group.find_element(By.CLASS_NAME, "vuln-item__title").text.strip()
 
-                        vuln_link_postfix = vuln_item_title_group.find_element(By.TAG_NAME, "a").get_attribute('href')
-                        vuln_link = "https://security.snyk.io" + vuln_link_postfix
+                            if "malicious" not in vuln_type.lower():
+                                continue
 
-                        vuln_item_footer = vuln_item.find_element(By.CLASS_NAME, "vuln-item__footer")
-                        vuln_item_metadata = vuln_item_footer.find_element(By.CLASS_NAME, "vuln-item__metadata")
-                        vuln_date = vuln_item_metadata.find_element(By.CLASS_NAME, "vuln-item__published").text.replace("Published ", "").strip()
-                        formatted_date = self.convert_date_format(vuln_date)
-                            
-                        # Process the discovered vulnerability link
-                        if not self.process_discovered_link_with_structured_data(formatted_date, vuln_link, package_manager, package_name):
-                            # Found duplicate, stop this package manager and move to next
-                            self.logger.info(f"Stopping {package_manager} collection - found duplicate, later entries will also be duplicates")
-                            package_manager_stopped = True
-                            break
-                        
-                        page_links += 1
-                        
-                        self.logger.info(f"Processed {package_manager} vulnerability: {vuln_link}")
-                            
-                    except Exception as e:
-                        self.logger.warning(f"Error parsing Snyk vulnerability row: {e}")
-                
-                self.logger.info(f"Page {page_index}/{package_manager}: {page_links} vulnerabilities processed")
-                
-                # Add delay between pages
-                self.delay()
-                
-            except Exception as e:
-                self.logger.error(f"Error processing Snyk {package_manager} page {page_index}: {e}")
-                break
+                            vuln_item_details = vuln_item.find_element(By.CLASS_NAME, "vuln-item__details")
+                            vuln_item_affects = vuln_item_details.find_element(By.CLASS_NAME, "vuln-item__affects")
+
+                            try:
+                                package_name = vuln_item_affects.find_element(By.TAG_NAME, "a").text.strip()
+                            except:
+                                package_name = vuln_item_affects.text.strip()  # fallback to text content
+
+                            vuln_link_postfix = vuln_item_title_group.find_element(By.TAG_NAME, "a").get_attribute('href')
+                            vuln_link = "https://security.snyk.io" + vuln_link_postfix
+
+                            vuln_item_footer = vuln_item.find_element(By.CLASS_NAME, "vuln-item__footer")
+                            vuln_item_metadata = vuln_item_footer.find_element(By.CLASS_NAME, "vuln-item__metadata")
+                            vuln_date = vuln_item_metadata.find_element(By.CLASS_NAME, "vuln-item__published").text.replace("Published ", "").strip()
+                            formatted_date = self.convert_date_format(vuln_date)
+
+                            # Process the discovered vulnerability link
+                            if not self.process_discovered_link_with_structured_data(formatted_date, vuln_link, package_manager, package_name):
+                                # Found duplicate, stop this package manager and move to next
+                                self.logger.info(f"Stopping {package_manager} collection - found duplicate, later entries will also be duplicates")
+                                package_manager_stopped = True
+                                break
+
+                            page_links += 1
+
+                            self.logger.info(f"Processed {package_manager} vulnerability: {vuln_link}")
+
+                        except Exception as e:
+                            self.logger.warning(f"Error parsing Snyk vulnerability row: {e}")
+
+                    self.logger.info(f"Page {page_index}/{package_manager}: {page_links} vulnerabilities processed")
+
+                    # Add delay between pages
+                    self.delay()
+
+                except Exception as e:
+                    self.logger.error(f"Error processing Snyk {package_manager} page {page_index}: {e}")
+                    break
         
         self.logger.info(f"✅ {package_manager} package manager completed")
     
