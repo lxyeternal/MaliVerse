@@ -306,7 +306,7 @@ class IntelligenceMerger:
         return latest_date or datetime.now().strftime("%Y-%m-%d")
     
     def _generate_package_id(self, package_name: str, package_manager: str, post_date: str) -> str:
-        """生成包的唯一ID: IR-{post_date}-{package_manager}-{package_name_hash[:8]}"""
+        """生成包的唯一ID: IR-{post_date}-{package_manager}-{package_name_hash[:16]}"""
         # 从post_date提取日期部分 (YYYY-MM-DD -> YYYYMMDD)
         if post_date:
             try:
@@ -319,9 +319,9 @@ class IntelligenceMerger:
                 date_formatted = datetime.now().strftime("%Y%m%d")
         else:
             date_formatted = datetime.now().strftime("%Y%m%d")
-        
-        # 使用包名生成hash
-        package_hash = hashlib.md5(package_name.encode()).hexdigest()[:8]
+
+        # 使用包名生成hash（16位避免冲突）
+        package_hash = hashlib.md5(package_name.encode()).hexdigest()[:16]
         return f"IR-{date_formatted}-{package_manager}-{package_hash}"
     
     def _calculate_confidence(self, package_data: List[Dict]) -> Dict:
@@ -433,19 +433,40 @@ class IntelligenceMerger:
                 return ["*"]
     
     def _merge_versions(self, package_data: List[Dict]) -> List[str]:
-        """合并包版本信息"""
-        all_versions = set()
-        
+        """合并包版本信息 - OSV 优先级最高"""
+        # 优先级：OSV > GitHub > SnykDB > 其他
+        source_priority = {'osv': 1, 'github': 2, 'snykdb': 3}
+
+        # 按优先级分组收集版本
+        priority_versions = {}  # {priority: set of versions}
+
         for item in package_data:
+            source = item.get('source', '').lower()
+            priority = source_priority.get(source, 999)
+
+            if priority not in priority_versions:
+                priority_versions[priority] = set()
+
             versions = item['original_result'].get('Package Version', [])
             if isinstance(versions, str) and versions:
-                all_versions.add(versions.strip())
+                priority_versions[priority].add(versions.strip())
             elif isinstance(versions, list):
                 for version in versions:
                     if version and isinstance(version, str):
-                        all_versions.add(version.strip())
-        
-        # 过滤掉空值和None，然后排序
+                        priority_versions[priority].add(version.strip())
+
+        # 如果有高优先级来源（OSV/GitHub/SnykDB），使用最高优先级的版本
+        if priority_versions:
+            min_priority = min(priority_versions.keys())
+            if min_priority <= 3:  # 有 OSV/GitHub/SnykDB 数据
+                filtered_versions = [v for v in priority_versions[min_priority] if v and v.strip()]
+                return sorted(filtered_versions)
+
+        # 否则合并所有版本
+        all_versions = set()
+        for versions_set in priority_versions.values():
+            all_versions.update(versions_set)
+
         filtered_versions = [v for v in all_versions if v and v.strip()]
         return sorted(filtered_versions)
     
@@ -529,14 +550,14 @@ class IntelligenceMerger:
         return date_str
     
     def _merge_references(self, package_data: List[Dict]) -> List[Dict]:
-        """合并引用链接"""
+        """合并引用链接 - 兼容 OSV 对象数组格式"""
         references = []
         seen_urls = set()
-        
+
         for item in package_data:
             result = item['original_result']
             source = item['source']
-            
+
             # 添加源链接
             if item['url'] and item['url'] not in seen_urls:
                 references.append({
@@ -544,25 +565,45 @@ class IntelligenceMerger:
                     "type": source
                 })
                 seen_urls.add(item['url'])
-            
+
             # 添加result中的References
             refs = result.get('References', [])
-            if isinstance(refs, list):
+            if isinstance(refs, str) and refs:
+                # 字符串格式
+                if refs not in seen_urls:
+                    references.append({
+                        "url": refs,
+                        "type": "reference"
+                    })
+                    seen_urls.add(refs)
+            elif isinstance(refs, list):
                 for ref in refs:
-                    if ref and ref not in seen_urls:
-                        references.append({
-                            "url": ref,
-                            "type": "reference"
-                        })
-                        seen_urls.add(ref)
-        
+                    if isinstance(ref, dict):
+                        # OSV 对象数组格式: {"type":"WEB","url":"..."}
+                        url = ref.get('url', '')
+                        ref_type = ref.get('type', 'reference').lower()
+                        if url and url not in seen_urls:
+                            references.append({
+                                "url": url,
+                                "type": ref_type
+                            })
+                            seen_urls.add(url)
+                    elif isinstance(ref, str) and ref:
+                        # 字符串格式
+                        if ref not in seen_urls:
+                            references.append({
+                                "url": ref,
+                                "type": "reference"
+                            })
+                            seen_urls.add(ref)
+
         return references
     
     def _merge_field_values(self, package_data: List[Dict], field_type: str, single_value: bool = False) -> Any:
-        """合并字段值 - 只合并非空值"""
+        """合并字段值 - 只合并非空值，兼容对象数组格式"""
         all_values = set()
         field_names = self.field_mappings.get(field_type, [])
-        
+
         for item in package_data:
             result = item['original_result']
             for field_name in field_names:
@@ -570,14 +611,28 @@ class IntelligenceMerger:
                 # 只处理非空值
                 if value and value != "" and value != []:
                     if isinstance(value, list):
-                        # 过滤空字符串
-                        non_empty_values = [v for v in value if v and v != ""]
-                        all_values.update(non_empty_values)
+                        for v in value:
+                            if not v or v == "":
+                                continue
+                            if isinstance(v, dict):
+                                # 对象格式：提取关键字段或转字符串
+                                extracted = v.get('name') or v.get('url') or v.get('value') or str(v)
+                                if extracted:
+                                    all_values.add(extracted)
+                            elif isinstance(v, str):
+                                all_values.add(v)
+                            else:
+                                all_values.add(str(v))
+                    elif isinstance(value, dict):
+                        # 单个对象
+                        extracted = value.get('name') or value.get('url') or value.get('value') or str(value)
+                        if extracted:
+                            all_values.add(extracted)
                     else:
                         all_values.add(value)
-        
+
         values_list = list(all_values)
-        
+
         if single_value:
             return values_list[0] if values_list else ""
         else:

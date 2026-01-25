@@ -133,7 +133,7 @@ class OSVCrawler(ContentExtractor):
         print(f"🔍 正在处理 {package_manager} 包...")
         
         # 确定路径映射
-        path_map = {'npm': 'npm', 'pypi': 'pypi'}
+        path_map = {'npm': 'npm', 'pypi': 'pypi', 'nuget': 'nuget', 'rubygems': 'rubygems'}
         osv_dir = os.path.join(self.osv_repo_path, "osv", "malicious", path_map[package_manager])
         
         if not os.path.exists(osv_dir):
@@ -226,20 +226,32 @@ class OSVCrawler(ContentExtractor):
             print("\n📦 处理npm包...")
             npm_count = self.process_osv_files('npm')
             total_new_packages += npm_count
-            
-            # 3. 处理pypi包  
+
+            # 3. 处理pypi包
             print("\n🐍 处理PyPI包...")
             pypi_count = self.process_osv_files('pypi')
             total_new_packages += pypi_count
-            
+
+            # 4. 处理nuget包
+            print("\n📦 处理NuGet包...")
+            nuget_count = self.process_osv_files('nuget')
+            total_new_packages += nuget_count
+
+            # 5. 处理rubygems包
+            print("\n💎 处理RubyGems包...")
+            rubygems_count = self.process_osv_files('rubygems')
+            total_new_packages += rubygems_count
+
             elapsed_time = time.time() - start_time
-            
+
             result = {
                 "source": "osv",
                 "status": "success",
                 "total_new_packages": total_new_packages,
                 "npm_packages": npm_count,
                 "pypi_packages": pypi_count,
+                "nuget_packages": nuget_count,
+                "rubygems_packages": rubygems_count,
                 "execution_time": round(elapsed_time, 2),
                 "storage_location": "MongoDB Analysis Collection"
             }
