@@ -2,6 +2,8 @@ import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { Layout } from 'antd'
 import Navigation from './components/Navigation'
+import Footer from './components/Footer'
+import ScrollToTop from './components/ScrollToTop'
 import HomePage from './pages/HomePage'
 import ThreatDatabase from './pages/ThreatDatabase'
 import ThreatDetail from './pages/ThreatDetail'
@@ -23,6 +25,7 @@ function App() {
   return (
     <div className="App">
       <Router>
+        <ScrollToTop />
         <Layout className="app-layout">
           <Navigation />
           <Content className="app-content">
@@ -43,6 +46,7 @@ function App() {
               <Route path="/register" element={<AuthPage />} />
             </Routes>
           </Content>
+          <Footer />
         </Layout>
       </Router>
     </div>

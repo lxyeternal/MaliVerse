@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Card, Row, Col, Typography, Space, Tag, Button, Statistic, Modal, Image } from 'antd'
-import { 
+import {
   TrophyOutlined,
   CheckCircleOutlined,
   SafetyCertificateOutlined,
@@ -9,7 +9,9 @@ import {
   RocketOutlined,
   MailOutlined,
   TeamOutlined,
-  LinkOutlined
+  LinkOutlined,
+  GithubOutlined,
+  DatabaseOutlined
 } from '@ant-design/icons'
 import './About.css'
 
@@ -64,73 +66,83 @@ const About = () => {
             <Tag color="#1890ff" className="about-hero-tag">
               <TrophyOutlined /> WWW 2026
             </Tag>
+            <Tag color="#52c41a" className="about-hero-tag">
+              <TrophyOutlined /> ASE 2023
+            </Tag>
           </Space>
           <Title level={1} className="about-hero-title">
             About MaliVerse
           </Title>
           <Paragraph className="about-hero-description">
-            A comprehensive platform powered by cutting-edge research published at top-tier venues (ICSE, USENIX Security, WWW) with real-world impact in malicious package detection
+            A comprehensive malicious package intelligence platform powered by Honeywen with real-world impact in software supply chain security
           </Paragraph>
         </div>
       </div>
 
-      {/* Research Paper Section */}
-      <div className="about-section research-section">
-        <Card className="research-card" bordered={false}>
-          <div className="research-header">
-            <div className="research-badge">
-              <Tag color="#722ed1" className="research-badge-tag">
-                <FileTextOutlined /> ICSE 2026
-              </Tag>
+      {/* Research Publications Section */}
+      <div className="about-section research-publications-section">
+        <div className="section-header">
+          <Title level={2} className="section-title">
+            <FileTextOutlined /> Research Publications
+          </Title>
+          <Paragraph className="section-description">
+            Our platform is powered by cutting-edge research published at top-tier security and software engineering venues
+          </Paragraph>
+        </div>
+
+        <div className="publications-list">
+          {/* PyGuard - USENIX Security 2026 */}
+          <Card className="publication-card" bordered={false}>
+            <div className="publication-content">
+              <div className="publication-venue">
+                <Tag color="#eb2f96" className="venue-tag">
+                  <TrophyOutlined /> USENIX Security 2026
+                </Tag>
+              </div>
+              <Title level={3} className="publication-title">
+                Cutting the Gordian Knot: Detecting Malicious PyPI Packages via a Knowledge-Mining Framework
+              </Title>
+              <Paragraph className="publication-authors">
+                Wenbo Guo, Chengwei Liu, Ming Kang, Yiran Zhang, Jiahui Wu, Zhengzi Xu, Vinay Sachidananda, Yang Liu
+              </Paragraph>
+              <Paragraph className="publication-abstract">
+                This paper presents <Text strong>PyGuard</Text>, a knowledge-mining framework that systematically detects malicious packages in PyPI.
+                By leveraging domain knowledge and intelligent analysis, PyGuard achieves high precision in identifying previously unknown threats in the Python ecosystem.
+              </Paragraph>
+              <div className="publication-citation">
+                <pre className="citation-code">
+{`@inproceedings{guo2026pyguard,
+  title={Cutting the Gordian Knot: Detecting Malicious PyPI Packages via a Knowledge-Mining Framework},
+  author={Guo, Wenbo and Liu, Chengwei and Kang, Ming and Zhang, Yiran and Wu, Jiahui and Xu, Zhengzi and Sachidananda, Vinay and Liu, Yang},
+  booktitle={Proceedings of the 35th USENIX Security Symposium (USENIX Security)},
+  year={2026},
+  organization={USENIX Association}
+}`}
+                </pre>
+              </div>
             </div>
-            <Title level={2} className="research-title">
-              IntelliRadar: A Comprehensive Platform to Pinpoint Malicious Packages from Cyber Intelligence
-            </Title>
-          </div>
+          </Card>
 
-          <div className="research-content">
-            <Row gutter={[32, 32]}>
-              <Col xs={24} lg={16}>
-                <div className="research-description">
-                  <Paragraph className="research-abstract">
-                    Our platform is based on our research accepted at <Text strong style={{ color: '#722ed1' }}>ICSE 2026</Text>, 
-                    the premier international conference on software engineering. Malicious packages in public registries pose serious 
-                    threats to software supply chain security. While current software component analysis (SCA) tools rely on databases 
-                    like OSV and Snyk to detect these threats, these databases suffer from delayed updates and incomplete coverage, 
-                    missing intelligence from unstructured sources like social media and developer forums where new threats are often first reported.
-                  </Paragraph>
-
-                  <div className="research-highlights">
-                    <Title level={4}>Key Research Contributions</Title>
-                    <div className="highlight-item">
-                      <CheckCircleOutlined className="highlight-icon" />
-                      <div>
-                        <Text strong>Comprehensive Intelligence Collection</Text>
-                        <br />
-                        <Text type="secondary">Exhaustively searching and snowballing public sources, incorporating LLMs with domain-specialized prompts to ensure comprehensive collection from diverse unstructured sources</Text>
-                      </div>
-                    </div>
-                    <div className="highlight-item">
-                      <CheckCircleOutlined className="highlight-icon" />
-                      <div>
-                        <Text strong>Superior Coverage & Timeliness</Text>
-                        <br />
-                        <Text type="secondary">Identifies 7,542 more malicious packages than OSV and 12,684 more than Snyk, with 76.6% of NPM and 70.3% of PyPI components collected earlier than Snyk</Text>
-                      </div>
-                    </div>
-                    <div className="highlight-item">
-                      <CheckCircleOutlined className="highlight-icon" />
-                      <div>
-                        <Text strong>High Performance & Cost-Efficiency</Text>
-                        <br />
-                        <Text type="secondary">Achieves 97.91% precision with only $0.003 per intelligence piece and $7 per month for continuous monitoring</Text>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="research-citation">
-                    <Title level={4}><FileTextOutlined /> Citation</Title>
-                    <pre className="bibtex-code">
+          {/* IntelliRadar - ICSE 2026 */}
+          <Card className="publication-card" bordered={false}>
+            <div className="publication-content">
+              <div className="publication-venue">
+                <Tag color="#722ed1" className="venue-tag">
+                  <TrophyOutlined /> ICSE 2026
+                </Tag>
+              </div>
+              <Title level={3} className="publication-title">
+                IntelliRadar: A Comprehensive Platform to Pinpoint Malicious Packages from Cyber Intelligence
+              </Title>
+              <Paragraph className="publication-authors">
+                Wenbo Guo, Chengwei Liu, Limin Wang, Yiran Zhang, Jiahui Wu, Zhengzi Xu, Yang Liu
+              </Paragraph>
+              <Paragraph className="publication-abstract">
+                This paper introduces <Text strong>IntelliRadar</Text>, a comprehensive threat intelligence platform that monitors 24+ security sources
+                to identify malicious packages. It achieves 97.91% precision while identifying 7,542 more malicious packages than OSV and 12,684 more than Snyk.
+              </Paragraph>
+              <div className="publication-citation">
+                <pre className="citation-code">
 {`@inproceedings{guo2026intelliradar,
   title={IntelliRadar: A Comprehensive Platform to Pinpoint Malicious Packages from Cyber Intelligence},
   author={Guo, Wenbo and Liu, Chengwei and Wang, Limin and Zhang, Yiran and Wu, Jiahui and Xu, Zhengzi and Liu, Yang},
@@ -138,153 +150,76 @@ const About = () => {
   year={2026},
   organization={IEEE/ACM}
 }`}
-                    </pre>
-                  </div>
-                </div>
-              </Col>
-
-              <Col xs={24} lg={8}>
-                <div className="research-stats">
-                  <Card className="stat-highlight-card" bordered={false}>
-                    <Statistic
-                      title="Intelligence Sources Monitored"
-                      value={24}
-                      prefix={<GlobalOutlined />}
-                      suffix="+"
-                      valueStyle={{ color: '#722ed1', fontSize: '36px', fontWeight: 'bold' }}
-                    />
-                  </Card>
-                  <Card className="stat-highlight-card" bordered={false}>
-                    <Statistic
-                      title="Malicious Packages Database"
-                      value={40000}
-                      prefix={<SafetyCertificateOutlined />}
-                      suffix="+"
-                      valueStyle={{ color: '#13c2c2', fontSize: '36px', fontWeight: 'bold' }}
-                    />
-                  </Card>
-                  <Card className="stat-highlight-card" bordered={false}>
-                    <Statistic
-                      title="Detection Precision"
-                      value={97.91}
-                      prefix={<CheckCircleOutlined />}
-                      suffix="%"
-                      valueStyle={{ color: '#52c41a', fontSize: '36px', fontWeight: 'bold' }}
-                    />
-                  </Card>
-                  
-                  <div className="research-actions" style={{ marginTop: '24px' }}>
-                    <Button 
-                      type="primary" 
-                      size="large" 
-                      icon={<FileTextOutlined />}
-                      href="https://arxiv.org/pdf/2409.15049"
-                      target="_blank"
-                      className="research-button"
-                      block
-                    >
-                      Read Full Paper on arXiv
-                    </Button>
-                  </div>
-                </div>
-              </Col>
-            </Row>
-          </div>
-        </Card>
-      </div>
-
-      {/* Related Research Section */}
-      <div className="about-section related-research-section">
-        <div className="section-header">
-          <Title level={2} className="section-title">
-            <FileTextOutlined /> Related Research Publications
-          </Title>
-          <Paragraph className="section-description">
-            Our platform is supported by multiple research publications at top-tier security and software engineering venues
-          </Paragraph>
-        </div>
-
-        <Row gutter={[24, 24]}>
-          {/* PyGuard - USENIX Security 2026 */}
-          <Col xs={24} lg={12}>
-            <Card className="related-paper-card" bordered={false}>
-              <div className="paper-header">
-                <Tag color="#eb2f96" className="paper-venue-tag">
-                  <TrophyOutlined /> USENIX Security 2026
-                </Tag>
-              </div>
-              <Title level={4} className="paper-title">
-                Cutting the Gordian Knot: Detecting Malicious PyPI Packages via a Knowledge-Mining Framework
-              </Title>
-              <Paragraph className="paper-authors" type="secondary">
-                Chengwei Liu, Jiahui Wu, Ming Kang, Vinay Sachidananda, Wenbo Guo, Yang Liu, Yiran Zhang, Zhengzi Xu
-              </Paragraph>
-              <Paragraph className="paper-abstract">
-                This paper presents <Text strong>PyGuard</Text>, a knowledge-mining framework that systematically detects malicious packages in PyPI.
-                By leveraging domain knowledge and intelligent analysis, PyGuard achieves high precision in identifying previously unknown threats
-                in the Python ecosystem.
-              </Paragraph>
-              <div className="paper-citation">
-                <Text strong style={{ fontSize: '12px', color: '#722ed1' }}>
-                  <FileTextOutlined /> BibTeX Citation
-                </Text>
-                <pre className="bibtex-code-small">
-{`@inproceedings{liu2026pyguard,
-  title={Cutting the Gordian Knot: Detecting Malicious
-         PyPI Packages via a Knowledge-Mining Framework},
-  author={Liu, Chengwei and Wu, Jiahui and Kang, Ming
-          and Sachidananda, Vinay and Guo, Wenbo
-          and Liu, Yang and Zhang, Yiran and Xu, Zhengzi},
-  booktitle={Proceedings of the 35th USENIX Security
-             Symposium (USENIX Security)},
-  year={2026},
-  organization={USENIX Association}
-}`}
                 </pre>
               </div>
-            </Card>
-          </Col>
+            </div>
+          </Card>
 
           {/* IntelGuard - WWW 2026 */}
-          <Col xs={24} lg={12}>
-            <Card className="related-paper-card" bordered={false}>
-              <div className="paper-header">
-                <Tag color="#1890ff" className="paper-venue-tag">
+          <Card className="publication-card" bordered={false}>
+            <div className="publication-content">
+              <div className="publication-venue">
+                <Tag color="#1890ff" className="venue-tag">
                   <TrophyOutlined /> WWW 2026
                 </Tag>
               </div>
-              <Title level={4} className="paper-title">
+              <Title level={3} className="publication-title">
                 Bridging Expert Reasoning and LLM Detection: A Knowledge-Driven Framework for Malicious Packages
               </Title>
-              <Paragraph className="paper-authors" type="secondary">
+              <Paragraph className="publication-authors">
                 Wenbo Guo, Shiwen Song, Jiaxun Guo, Zhengzi Xu, Chengwei Liu, Haoran Ou, Mengmeng Ge, Yang Liu
               </Paragraph>
-              <Paragraph className="paper-abstract">
+              <Paragraph className="publication-abstract">
                 This paper introduces <Text strong>IntelGuard</Text>, a novel framework that bridges expert security reasoning with Large Language Model (LLM)
                 capabilities for malicious package detection. The knowledge-driven approach enhances detection accuracy while maintaining interpretability.
               </Paragraph>
-              <div className="paper-citation">
-                <Text strong style={{ fontSize: '12px', color: '#722ed1' }}>
-                  <FileTextOutlined /> BibTeX Citation
-                </Text>
-                <pre className="bibtex-code-small">
+              <div className="publication-citation">
+                <pre className="citation-code">
 {`@inproceedings{guo2026intelguard,
-  title={Bridging Expert Reasoning and LLM Detection:
-         A Knowledge-Driven Framework for
-         Malicious Packages},
-  author={Guo, Wenbo and Song, Shiwen and Guo, Jiaxun
-          and Xu, Zhengzi and Liu, Chengwei
-          and Ou, Haoran and Ge, Mengmeng and Liu, Yang},
-  booktitle={Proceedings of the ACM Web
-             Conference 2026 (WWW)},
+  title={Bridging Expert Reasoning and LLM Detection: A Knowledge-Driven Framework for Malicious Packages},
+  author={Guo, Wenbo and Song, Shiwen and Guo, Jiaxun and Xu, Zhengzi and Liu, Chengwei and Ou, Haoran and Ge, Mengmeng and Liu, Yang},
+  booktitle={Proceedings of the ACM Web Conference 2026 (WWW)},
   year={2026},
   organization={ACM}
 }`}
                 </pre>
               </div>
-            </Card>
-          </Col>
-        </Row>
+            </div>
+          </Card>
+
+          {/* Empirical Study - ASE 2023 */}
+          <Card className="publication-card" bordered={false}>
+            <div className="publication-content">
+              <div className="publication-venue">
+                <Tag color="#52c41a" className="venue-tag">
+                  <TrophyOutlined /> ASE 2023
+                </Tag>
+              </div>
+              <Title level={3} className="publication-title">
+                An Empirical Study of Malicious Code in PyPI Ecosystem
+              </Title>
+              <Paragraph className="publication-authors">
+                Wenbo Guo, Zhengzi Xu, Chengwei Liu, Cheng Huang, Yong Fang, Yang Liu
+              </Paragraph>
+              <Paragraph className="publication-abstract">
+                This paper presents a comprehensive empirical study analyzing malicious code patterns in the PyPI ecosystem.
+                The research provides valuable insights into attack techniques, malware characteristics, and defense strategies for Python package security.
+              </Paragraph>
+              <div className="publication-citation">
+                <pre className="citation-code">
+{`@inproceedings{guo2023empirical,
+  title={An Empirical Study of Malicious Code in PyPI Ecosystem},
+  author={Guo, Wenbo and Xu, Zhengzi and Liu, Chengwei and Huang, Cheng and Fang, Yong and Liu, Yang},
+  booktitle={2023 38th IEEE/ACM International Conference on Automated Software Engineering (ASE)},
+  pages={166--177},
+  year={2023},
+  organization={IEEE}
+}`}
+                </pre>
+              </div>
+            </div>
+          </Card>
+        </div>
       </div>
 
       {/* Detection Platform Achievements */}
@@ -362,6 +297,60 @@ const About = () => {
             </Card>
           </Col>
         </Row>
+      </div>
+
+      {/* Open Source Resources Section */}
+      <div className="about-section opensource-section">
+        <div className="section-header">
+          <Title level={2} className="section-title">
+            <GithubOutlined /> Open Source Resources
+          </Title>
+          <Paragraph className="section-description">
+            Contributing to the security community with open-source datasets and tools
+          </Paragraph>
+        </div>
+
+        <Card className="opensource-card-horizontal" bordered={false}>
+          <Row gutter={[48, 24]} align="middle">
+            <Col xs={24} md={4}>
+              <div className="opensource-icon-wrapper">
+                <div className="opensource-icon">
+                  <DatabaseOutlined />
+                </div>
+              </div>
+            </Col>
+            <Col xs={24} md={12}>
+              <Title level={3} className="opensource-title">
+                PyPI Malicious Package Registry
+              </Title>
+              <Paragraph className="opensource-description">
+                A comprehensive open-source dataset containing over <Text strong style={{ color: '#eb2f96' }}>10,000+</Text> verified
+                malicious PyPI packages. This continuously updated registry serves as a valuable resource for security researchers
+                and organizations seeking to protect their software supply chains.
+              </Paragraph>
+              <Space size="large" className="opensource-tags">
+                <Tag color="#eb2f96">10,000+ Packages</Tag>
+                <Tag color="#52c41a">Actively Maintained</Tag>
+                <Tag color="#1890ff">Continuously Updated</Tag>
+              </Space>
+            </Col>
+            <Col xs={24} md={8}>
+              <div className="opensource-actions-horizontal">
+                <Button
+                  type="primary"
+                  size="large"
+                  icon={<GithubOutlined />}
+                  href="https://github.com/lxyeternal/pypi_malregistry"
+                  target="_blank"
+                  className="opensource-button"
+                  block
+                >
+                  View on GitHub
+                </Button>
+              </div>
+            </Col>
+          </Row>
+        </Card>
       </div>
 
       {/* Confirmation Letters Section */}
