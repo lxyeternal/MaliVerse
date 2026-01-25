@@ -112,13 +112,13 @@ const HomePage = () => {
   }
 
   const ecosystems = [
-    { name: 'PyPI', icon: '🐍', active: true },
-    { name: 'NPM', icon: '📦', active: true },
-    { name: 'Maven', icon: '☕', active: true },
-    { name: 'Go', icon: '🔷', active: true },
+    { name: 'PyPI', logo: '/logos/pypi.svg', active: true },
+    { name: 'NPM', logo: '/logos/npm.svg', active: true },
+    { name: 'Maven', logo: '/logos/maven.svg', active: true },
+    { name: 'Go', logo: '/logos/Golang.svg', active: true },
     { name: 'NuGet', icon: '🔮', active: true },
-    { name: 'RubyGems', icon: '💎', active: true },
-    { name: 'MCP', icon: '🤖', active: true, badge: 'AI' },
+    { name: 'RubyGems', logo: '/logos/rubygems.svg', active: true },
+    { name: 'MCP', logo: '/logos/mcp.svg', active: true, badge: 'AI' },
     { name: 'Skills', icon: '⚡', active: true, badge: 'AI' },
   ]
 
@@ -454,7 +454,11 @@ const HomePage = () => {
           <div className="ecosystem-grid">
             {ecosystems.map((eco, index) => (
               <div key={index} className={`ecosystem-item ${eco.active ? 'active' : ''}`}>
-                <span className="ecosystem-icon">{eco.icon}</span>
+                {eco.logo ? (
+                  <img src={eco.logo} alt={eco.name} className="ecosystem-logo" />
+                ) : (
+                  <span className="ecosystem-icon">{eco.icon}</span>
+                )}
                 <span className="ecosystem-name">{eco.name}</span>
                 {eco.badge && <Tag color="cyan" className="ecosystem-badge">{eco.badge}</Tag>}
               </div>
