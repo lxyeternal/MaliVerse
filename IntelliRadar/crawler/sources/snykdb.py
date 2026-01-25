@@ -130,7 +130,7 @@ class SnykDBCrawler(RequestsCrawler, ContentExtractor):
                                 package_name = vuln_item_affects.text.strip()  # fallback to text content
 
                             vuln_link_postfix = vuln_item_title_group.find_element(By.TAG_NAME, "a").get_attribute('href')
-                            vuln_link = "https://security.snyk.io" + vuln_link_postfix
+                            vuln_link = vuln_link_postfix
 
                             vuln_item_footer = vuln_item.find_element(By.CLASS_NAME, "vuln-item__footer")
                             vuln_item_metadata = vuln_item_footer.find_element(By.CLASS_NAME, "vuln-item__metadata")

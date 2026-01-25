@@ -88,7 +88,10 @@ services:
     networks:
       - app-network
     restart: unless-stopped
-    command: ["python3", "main.py", "schedule"]
+    # Auto start (OpenAI API mode):
+    # command: ["python3", "main.py", "schedule"]
+    # Manual start (Claude Code mode - need login first):
+    command: ["tail", "-f", "/dev/null"]
 
   llm-service:
     build:
