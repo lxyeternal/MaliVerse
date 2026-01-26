@@ -1,7 +1,11 @@
 import os
+import re
 import requests
 from typing import List, Dict, NamedTuple
 from .logger_config import downloader_logger as logger
+
+# Pattern to match security placeholder versions (e.g., 0.0.1-security, 0.0.2-security.1)
+SECURITY_VERSION_PATTERN = re.compile(r'-security(\.\d+)?$')
 
 
 class DownloadTask(NamedTuple):
@@ -85,10 +89,10 @@ class NPMDownloader:
                 if not isinstance(versions_data, dict):
                     continue
                 
-                # Check if ANY version is a security placeholder (ends with -security)
+                # Check if ANY version is a security placeholder (e.g., -security, -security.1)
                 if versions_data:
                     available_versions = [v.get('version', k) for k, v in versions_data.items()]
-                    if any(v.endswith("-security") for v in available_versions):
+                    if any(SECURITY_VERSION_PATTERN.search(v) for v in available_versions):
                         logger.info(f"Package contains security placeholder versions (removed by NPM), skipping entire package: {package_name}")
                         return []  # Return empty list - no downloads needed for this package
                 
@@ -116,7 +120,7 @@ class NPMDownloader:
                     
                     # This should never happen (already filtered at package level)
                     # But keep as safety check
-                    if version.endswith("-security"):
+                    if SECURITY_VERSION_PATTERN.search(version):
                         logger.warning(f"Found security version that wasn't caught earlier: {version}")
                         continue
                     
@@ -209,23 +213,23 @@ class NPMDownloader:
     
     def _all_versions_are_security(self, versions: List[str]) -> bool:
         """
-        Check if any version is a security placeholder (ends with -security)
-        
+        Check if any version is a security placeholder (e.g., -security, -security.1)
+
         Args:
             versions: List of version strings
-            
+
         Returns:
-            True if any non-wildcard version ends with -security, False otherwise
+            True if any non-wildcard version matches security pattern, False otherwise
         """
         # Filter out wildcard markers
         non_wildcard_versions = [v for v in versions if v != "*"]
-        
+
         # If only wildcard, we need to check actual versions from registry
         # So return False here and let the download logic handle it
         if not non_wildcard_versions:
             return False
-        
+
         # Check if ANY non-wildcard version is a security placeholder
-        return any(v.endswith("-security") for v in non_wildcard_versions)
+        return any(SECURITY_VERSION_PATTERN.search(v) for v in non_wildcard_versions)
     
 
