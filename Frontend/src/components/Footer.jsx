@@ -118,7 +118,7 @@ const Footer = () => {
         <div className="footer-bottom">
           <div className="footer-bottom-content">
             <p className="footer-copyright">
-              Copyright 2025, All Rights Reserved by MaliVerse Pte. Ltd.
+              &copy; Copyright 2025, All Rights Reserved by MaliVerse Pte. Ltd.
             </p>
             <p className="footer-research">
               Powered by Honywen
