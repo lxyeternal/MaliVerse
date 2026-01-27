@@ -46,14 +46,8 @@
 .nav-logo-icon {
   width: 36px;
   height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--gradient-blue);
   border-radius: var(--rounded-lg);
-  color: white;
-  font-weight: var(--font-bold);
-  font-size: var(--text-lg);
+  object-fit: contain;
 }
 
 .nav-logo-text {

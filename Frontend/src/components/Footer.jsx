@@ -18,7 +18,7 @@ const Footer = () => {
           {/* Brand Section */}
           <div className="footer-brand">
             <Link to="/" className="footer-logo">
-              <div className="footer-logo-icon">M</div>
+              <img src="/maliverse_logo_light.svg" alt="MaliVerse" className="footer-logo-icon" />
               <span className="footer-logo-text">MaliVerse</span>
             </Link>
             <p className="footer-tagline">

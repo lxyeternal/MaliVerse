@@ -80,7 +80,7 @@ const Navigation = () => {
       <div className="nav-container">
         {/* Logo */}
         <Link to="/" className="nav-logo">
-          <div className="nav-logo-icon">M</div>
+          <img src="/maliverse_logo.svg" alt="MaliVerse" className="nav-logo-icon" />
           <span className="nav-logo-text">MaliVerse</span>
         </Link>
 
