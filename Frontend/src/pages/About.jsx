@@ -57,6 +57,9 @@ const About = () => {
       <div className="about-hero">
         <div className="about-hero-content">
           <Space size={[8, 8]} wrap className="about-hero-tags">
+            <Tag color="#13c2c2" className="about-hero-tag">
+              <TrophyOutlined /> ICECCS 2025
+            </Tag>
             <Tag color="#722ed1" className="about-hero-tag">
               <TrophyOutlined /> ICSE 2026
             </Tag>
@@ -65,6 +68,9 @@ const About = () => {
             </Tag>
             <Tag color="#1890ff" className="about-hero-tag">
               <TrophyOutlined /> WWW 2026
+            </Tag>
+            <Tag color="#f5222d" className="about-hero-tag">
+              <TrophyOutlined /> FSE 2025
             </Tag>
             <Tag color="#52c41a" className="about-hero-tag">
               <TrophyOutlined /> ASE 2023
@@ -91,6 +97,48 @@ const About = () => {
         </div>
 
         <div className="publications-list">
+          {/* Evolaris - ICECCS 2025 */}
+          <Card className="publication-card" bordered={false}>
+            <div className="publication-content">
+              <div className="publication-venue">
+                <Tag color="#13c2c2" className="venue-tag">
+                  <TrophyOutlined /> ICECCS 2025
+                </Tag>
+                <Button
+                  type="link"
+                  icon={<LinkOutlined />}
+                  href="https://www.alphaxiv.org/abs/2510.04689"
+                  target="_blank"
+                  className="publication-link"
+                >
+                  Paper Link
+                </Button>
+              </div>
+              <Title level={3} className="publication-title">
+                Evolaris: A Roadmap to Self-evolving Software Intelligence Management
+              </Title>
+              <Paragraph className="publication-authors">
+                Chengwei Liu, Wenbo Guo, Yuxin Zhang, Limin Wang, Sen Chen, Lei Bu, Yang Liu
+              </Paragraph>
+              <Paragraph className="publication-abstract">
+                This paper presents <Text strong>Evolaris</Text>, a comprehensive roadmap for self-evolving software intelligence management.
+                The framework provides a systematic approach to managing and evolving software intelligence systems for enhanced security and efficiency.
+              </Paragraph>
+              <div className="publication-citation">
+                <pre className="citation-code">
+{`@inproceedings{liu2025evolaris,
+  title={Evolaris: A Roadmap to Self-evolving Software Intelligence Management},
+  author={Liu, Chengwei and Guo, Wenbo and Zhang, Yuxin and Wang, Limin and Chen, Sen and Bu, Lei and Liu, Yang},
+  booktitle={International Conference on Engineering of Complex Computer Systems},
+  pages={515--520},
+  year={2025},
+  organization={Springer}
+}`}
+                </pre>
+              </div>
+            </div>
+          </Card>
+
           {/* PyGuard - USENIX Security 2026 */}
           <Card className="publication-card" bordered={false}>
             <div className="publication-content">
@@ -98,6 +146,15 @@ const About = () => {
                 <Tag color="#eb2f96" className="venue-tag">
                   <TrophyOutlined /> USENIX Security 2026
                 </Tag>
+                <Button
+                  type="link"
+                  icon={<LinkOutlined />}
+                  href="https://www.alphaxiv.org/abs/2601.16463"
+                  target="_blank"
+                  className="publication-link"
+                >
+                  Paper Link
+                </Button>
               </div>
               <Title level={3} className="publication-title">
                 Cutting the Gordian Knot: Detecting Malicious PyPI Packages via a Knowledge-Mining Framework
@@ -130,6 +187,15 @@ const About = () => {
                 <Tag color="#722ed1" className="venue-tag">
                   <TrophyOutlined /> ICSE 2026
                 </Tag>
+                <Button
+                  type="link"
+                  icon={<LinkOutlined />}
+                  href="https://www.alphaxiv.org/abs/2409.15049"
+                  target="_blank"
+                  className="publication-link"
+                >
+                  Paper Link
+                </Button>
               </div>
               <Title level={3} className="publication-title">
                 IntelliRadar: A Comprehensive Platform to Pinpoint Malicious Packages from Cyber Intelligence
@@ -155,6 +221,47 @@ const About = () => {
             </div>
           </Card>
 
+          {/* Automated Environment Extraction - FSE 2025 */}
+          <Card className="publication-card" bordered={false}>
+            <div className="publication-content">
+              <div className="publication-venue">
+                <Tag color="#f5222d" className="venue-tag">
+                  <TrophyOutlined /> FSE 2025
+                </Tag>
+                <Button
+                  type="link"
+                  icon={<LinkOutlined />}
+                  href="https://dl.acm.org/doi/pdf/10.1145/3696630.3730568"
+                  target="_blank"
+                  className="publication-link"
+                >
+                  Paper Link
+                </Button>
+              </div>
+              <Title level={3} className="publication-title">
+                Automated Environment Extraction for Malicious Package Validation: Leveraging Threat Intelligence
+              </Title>
+              <Paragraph className="publication-authors">
+                Wenbo Guo, Limin Wang, Yiran Zhang, Zhengzi Xu, Jiahui Wu
+              </Paragraph>
+              <Paragraph className="publication-abstract">
+                This paper presents an automated approach for extracting execution environments for malicious package validation.
+                By leveraging threat intelligence, the framework enables efficient and accurate validation of suspected malicious packages.
+              </Paragraph>
+              <div className="publication-citation">
+                <pre className="citation-code">
+{`@inproceedings{guo2025automated,
+  title={Automated Environment Extraction for Malicious Package Validation: Leveraging Threat Intelligence},
+  author={Guo, Wenbo and Wang, Limin and Zhang, Yiran and Xu, Zhengzi and Wu, Jiahui},
+  booktitle={Proceedings of the 33rd ACM International Conference on the Foundations of Software Engineering},
+  pages={1756--1759},
+  year={2025}
+}`}
+                </pre>
+              </div>
+            </div>
+          </Card>
+
           {/* IntelGuard - WWW 2026 */}
           <Card className="publication-card" bordered={false}>
             <div className="publication-content">
@@ -162,6 +269,15 @@ const About = () => {
                 <Tag color="#1890ff" className="venue-tag">
                   <TrophyOutlined /> WWW 2026
                 </Tag>
+                <Button
+                  type="link"
+                  icon={<LinkOutlined />}
+                  href="https://www.alphaxiv.org/abs/2601.16458"
+                  target="_blank"
+                  className="publication-link"
+                >
+                  Paper Link
+                </Button>
               </div>
               <Title level={3} className="publication-title">
                 Bridging Expert Reasoning and LLM Detection: A Knowledge-Driven Framework for Malicious Packages
@@ -194,6 +310,15 @@ const About = () => {
                 <Tag color="#52c41a" className="venue-tag">
                   <TrophyOutlined /> ASE 2023
                 </Tag>
+                <Button
+                  type="link"
+                  icon={<LinkOutlined />}
+                  href="https://www.alphaxiv.org/abs/2309.11021"
+                  target="_blank"
+                  className="publication-link"
+                >
+                  Paper Link
+                </Button>
               </div>
               <Title level={3} className="publication-title">
                 An Empirical Study of Malicious Code in PyPI Ecosystem

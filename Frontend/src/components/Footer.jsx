@@ -10,8 +10,6 @@ import {
 import './Footer.css'
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear()
-
   return (
     <footer className="footer">
       <div className="footer-container">
@@ -120,7 +118,7 @@ const Footer = () => {
         <div className="footer-bottom">
           <div className="footer-bottom-content">
             <p className="footer-copyright">
-              &copy; {currentYear} MaliVerse. Built by NTU SPRL Research Team.
+              Copyright 2025, All Rights Reserved by MaliVerse Pte. Ltd.
             </p>
             <p className="footer-research">
               Powered by Honywen
