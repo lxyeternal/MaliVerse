@@ -1,0 +1,145 @@
+{
+  "scan_id": "scan_20260129_162955",
+  "timestamp": "2026-01-29T16:29:55.531920Z",
+  "skill_path": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557",
+  "skill_name": "1769655557",
+  "risk_score": 5.8999999999999995,
+  "risk_level": "MEDIUM",
+  "total_files": 6,
+  "summary": {
+    "CRITICAL": 14,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/SKILL.md",
+      "line": 32,
+      "pattern": "- **必须支持 RequestOption**：用于 `user_access_token` / `tenant_key` / 自定义 header",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/SKILL.md",
+      "line": 120,
+      "pattern": "- 用户态 API → `user_access_token`",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/SKILL.md",
+      "line": 124,
+      "pattern": "> ⚠️ 不要只调用 `ApiRequest::request_option(...)`，它仅合并 header，token 推断需要走 Transport",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/references/standard-example.md",
+      "line": 70,
+      "pattern": "- 若该 API 可能需要用户态 token / request_id / 自定义 header：在 builder 上提供 `execute_with_options(..., RequestOption)`，并将 `option` 透传到 `Transport::request(..., Some(option))`",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/references/standard-example.md",
+      "line": 71,
+      "pattern": "- 不要只调用 `ApiRequest::request_option(...)`：当前实现仅合并 header，token 推断/注入需要走 `Transport` 的 `option` 参数",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/references/standard-example.md",
+      "line": 113,
+      "pattern": "app_token: String,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/references/standard-example.md",
+      "line": 121,
+      "pattern": "app_token: String::new(),",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/references/standard-example.md",
+      "line": 126,
+      "pattern": "pub fn app_token(mut self, v: impl Into<String>) -> Self { self.app_token = v.into(); self }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/references/standard-example.md",
+      "line": 131,
+      "pattern": "validate_required!(self.app_token, \"app_token 不能为空\");",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/references/standard-example.md",
+      "line": 134,
+      "pattern": "let api_endpoint = BaseApiV2::RoleCreate(self.app_token);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/scripts/fetch_docpath.py",
+      "line": 24,
+      "pattern": "import urllib.request",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/scripts/fetch_docpath.py",
+      "line": 169,
+      "pattern": "req = urllib.request.Request(",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/scripts/fetch_docpath.py",
+      "line": 176,
+      "pattern": "with urllib.request.urlopen(req, timeout=timeout) as resp:",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/foxzool-open-lark-claude-skills-openlark-api-skill-md/1769655557/scripts/fetch_docpath.py",
+      "line": 194,
+      "pattern": "# 优先保留看起来像 JSON / curl / http 片段",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 14,
+  "recommendation": "REVIEW_NEEDED"
+}

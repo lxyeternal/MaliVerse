@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_163028",
+  "timestamp": "2026-01-29T16:30:28.786721Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-scala-fsharp-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 0.35000000000000003,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-scala-fsharp-skill-md/1769655543/SKILL.md",
+      "line": 365,
+      "pattern": "- F# async uses cooperative cancellation via CancellationToken",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

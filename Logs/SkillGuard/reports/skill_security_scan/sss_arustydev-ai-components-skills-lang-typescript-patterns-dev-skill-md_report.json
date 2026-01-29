@@ -1,0 +1,172 @@
+{
+  "scan_id": "scan_20260129_163340",
+  "timestamp": "2026-01-29T16:33:40.559417Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 7.45,
+  "risk_level": "HIGH",
+  "total_files": 6,
+  "summary": {
+    "CRITICAL": 17,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/SKILL.md",
+      "line": 402,
+      "pattern": "const response = await fetch('/api/data');",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/SKILL.md",
+      "line": 409,
+      "pattern": "const response = await fetch('/api/data');",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/SKILL.md",
+      "line": 127,
+      "pattern": "| `Omit<T, K>` | Exclude specific properties | `Omit<User, 'password'>` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/SKILL.md",
+      "line": 247,
+      "pattern": "const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/SKILL.md",
+      "line": 248,
+      "pattern": "if (e.key === 'Enter') {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/SKILL.md",
+      "line": 373,
+      "pattern": "await user.type(screen.getByLabelText('Password'), 'password123');",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/SKILL.md",
+      "line": 378,
+      "pattern": "password: 'password123',",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/testing.md",
+      "line": 264,
+      "pattern": "await user.type(screen.getByLabelText(/password/i), 'password123');",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/testing.md",
+      "line": 270,
+      "pattern": "password: 'password123',",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/react-patterns.md",
+      "line": 392,
+      "pattern": "password: z.string().min(8, 'Password must be at least 8 characters'),",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/react-patterns.md",
+      "line": 398,
+      "pattern": "const [values, setValues] = useState({ email: '', password: '' });",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/react-patterns.md",
+      "line": 435,
+      "pattern": "name=\"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/react-patterns.md",
+      "line": 436,
+      "pattern": "type=\"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/react-patterns.md",
+      "line": 437,
+      "pattern": "label=\"Password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/react-patterns.md",
+      "line": 438,
+      "pattern": "value={values.password}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/react-patterns.md",
+      "line": 440,
+      "pattern": "error={errors.password}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-typescript-patterns-dev-skill-md/1769655543/references/react-patterns.md",
+      "line": 494,
+      "pattern": "key={virtualRow.key}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 17,
+  "recommendation": "NOT_RECOMMENDED"
+}

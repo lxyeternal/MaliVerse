@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_163104",
+  "timestamp": "2026-01-29T16:31:04.875890Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-haskell-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 0.24999999999999994,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-haskell-skill-md/1769655543/SKILL.md",
+      "line": 1691,
+      "pattern": "response = requests.get(f\"https://api.example.com/users/{user_id}\")",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.49999999999999994
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

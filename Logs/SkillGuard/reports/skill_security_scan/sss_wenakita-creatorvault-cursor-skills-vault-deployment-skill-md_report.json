@@ -1,0 +1,82 @@
+{
+  "scan_id": "scan_20260129_164229",
+  "timestamp": "2026-01-29T16:42:29.716807Z",
+  "skill_path": "/app/skillguard/packages/wenakita-creatorvault-cursor-skills-vault-deployment-skill-md/1769655471",
+  "skill_name": "1769655471",
+  "risk_score": 3.15,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 7,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/wenakita-creatorvault-cursor-skills-vault-deployment-skill-md/1769655471/SKILL.md",
+      "line": 26,
+      "pattern": "- `CreatorShareOFT` (wrapped shares; tradable token)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/wenakita-creatorvault-cursor-skills-vault-deployment-skill-md/1769655471/SKILL.md",
+      "line": 37,
+      "pattern": "- Creator coin address (the underlying creator token)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/wenakita-creatorvault-cursor-skills-vault-deployment-skill-md/1769655471/SKILL.md",
+      "line": 41,
+      "pattern": "- Required env vars (names only): `PRIVATE_KEY`, `RPC_URL` (or `BASE_RPC_URL` for v2 deployer), `ETHERSCAN_API_KEY`/BaseScan key",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/wenakita-creatorvault-cursor-skills-vault-deployment-skill-md/1769655471/SKILL.md",
+      "line": 87,
+      "pattern": "cast call --rpc-url $RPC_URL $CREATOR_REGISTRY \"getVaultForToken(address)(address)\" $CREATOR_COIN",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/wenakita-creatorvault-cursor-skills-vault-deployment-skill-md/1769655471/SKILL.md",
+      "line": 161,
+      "pattern": "- Creator token approval to `StrategyDeploymentBatcher` (so it can `transferFrom` during batch calls)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/wenakita-creatorvault-cursor-skills-vault-deployment-skill-md/1769655471/SKILL.md",
+      "line": 166,
+      "pattern": "- `CreatorOVaultFactory.registerDeployment` reverts if `deployments[token].exists == true`",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/wenakita-creatorvault-cursor-skills-vault-deployment-skill-md/1769655471/SKILL.md",
+      "line": 172,
+      "pattern": "- user didn’t approve creator token to the batcher; confirm allowance first",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 7,
+  "recommendation": "USE_WITH_CAUTION"
+}

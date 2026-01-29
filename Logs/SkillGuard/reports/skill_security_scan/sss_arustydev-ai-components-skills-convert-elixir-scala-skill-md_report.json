@@ -1,0 +1,73 @@
+{
+  "scan_id": "scan_20260129_163153",
+  "timestamp": "2026-01-29T16:31:53.156966Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-scala-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 2.7,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-scala-skill-md/1769655543/SKILL.md",
+      "line": 893,
+      "pattern": "defp validate_params(%{email: email, password: password})",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-scala-skill-md/1769655543/SKILL.md",
+      "line": 894,
+      "pattern": "when byte_size(password) >= 8 do",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-scala-skill-md/1769655543/SKILL.md",
+      "line": 896,
+      "pattern": "{:ok, %{email: email, password: password}}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-scala-skill-md/1769655543/SKILL.md",
+      "line": 908,
+      "pattern": "case class UserParams(email: String, password: String)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-scala-skill-md/1769655543/SKILL.md",
+      "line": 929,
+      "pattern": "if (params.password.length < 8) {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-scala-skill-md/1769655543/SKILL.md",
+      "line": 930,
+      "pattern": "Left(GeneralError(\"Password too short\"))",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 6,
+  "recommendation": "USE_WITH_CAUTION"
+}

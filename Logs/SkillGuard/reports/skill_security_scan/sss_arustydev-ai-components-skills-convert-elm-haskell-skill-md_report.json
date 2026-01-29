@@ -1,0 +1,73 @@
+{
+  "scan_id": "scan_20260129_163434",
+  "timestamp": "2026-01-29T16:34:34.063401Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-haskell-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 2.7,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-haskell-skill-md/1769655543/SKILL.md",
+      "line": 950,
+      "pattern": "| LoggedIn { user : User, token : String }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-haskell-skill-md/1769655543/SKILL.md",
+      "line": 967,
+      "pattern": "LoginSuccess user token ->",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-haskell-skill-md/1769655543/SKILL.md",
+      "line": 968,
+      "pattern": "( LoggedIn { user = user, token = token }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-haskell-skill-md/1769655543/SKILL.md",
+      "line": 993,
+      "pattern": "Ok { user, token } -> LoginSuccess user token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-haskell-skill-md/1769655543/SKILL.md",
+      "line": 1013,
+      "pattern": "| LoggedIn { user :: User, token :: Text }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-haskell-skill-md/1769655543/SKILL.md",
+      "line": 1032,
+      "pattern": "LoggedIn { user = usr, token = tok }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 6,
+  "recommendation": "USE_WITH_CAUTION"
+}

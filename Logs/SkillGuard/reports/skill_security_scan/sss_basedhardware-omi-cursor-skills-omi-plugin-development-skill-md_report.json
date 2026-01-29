@@ -1,0 +1,73 @@
+{
+  "scan_id": "scan_20260129_164534",
+  "timestamp": "2026-01-29T16:45:34.183703Z",
+  "skill_path": "/app/skillguard/packages/basedhardware-omi-cursor-skills-omi-plugin-development-skill-md/1769655370",
+  "skill_name": "1769655370",
+  "risk_score": 2.5,
+  "risk_level": "LOW",
+  "total_files": 5,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-omi-plugin-development-skill-md/1769655370/SKILL.md",
+      "line": 163,
+      "pattern": "4. Store tokens securely",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-omi-plugin-development-skill-md/1769655370/commands/test-integration.md",
+      "line": 53,
+      "pattern": "curl -X POST http://localhost:3000/webhook/memory-created \\",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-omi-plugin-development-skill-md/1769655370/commands/test-integration.md",
+      "line": 67,
+      "pattern": "curl -X POST http://localhost:3000/webhook/transcript \\",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-omi-plugin-development-skill-md/1769655370/commands/test-integration.md",
+      "line": 86,
+      "pattern": "- Test token storage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-omi-plugin-development-skill-md/1769655370/agents/plugin-developer.md",
+      "line": 51,
+      "pattern": "3. **Token storage**: Store tokens securely",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-omi-plugin-development-skill-md/1769655370/agents/plugin-developer.md",
+      "line": 52,
+      "pattern": "4. **Token refresh**: Implement token refresh logic",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 6,
+  "recommendation": "USE_WITH_CAUTION"
+}

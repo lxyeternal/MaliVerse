@@ -1,0 +1,100 @@
+{
+  "scan_id": "scan_20260129_164809",
+  "timestamp": "2026-01-29T16:48:09.167921Z",
+  "skill_path": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366",
+  "skill_name": "1769655366",
+  "risk_score": 3.95,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 9,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 221,
+      "pattern": "## Token Efficiency",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 86,
+      "pattern": "git fetch origin <baseRefName> >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 87,
+      "pattern": "git rebase -X theirs origin/<baseRefName> >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 105,
+      "pattern": "git push --force-with-lease >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 226,
+      "pattern": "git push --force-with-lease >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 227,
+      "pattern": "git push >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 228,
+      "pattern": "git commit -S -m \"message\" >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 229,
+      "pattern": "git fetch origin <baseRefName> >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-enter-merge-queue-skill-md/1769655366/SKILL.md",
+      "line": 230,
+      "pattern": "git rebase origin/<baseRefName> >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    }
+  ],
+  "total_issues": 9,
+  "recommendation": "USE_WITH_CAUTION"
+}

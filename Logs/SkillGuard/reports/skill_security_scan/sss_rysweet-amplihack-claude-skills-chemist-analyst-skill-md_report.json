@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_163819",
+  "timestamp": "2026-01-29T16:38:19.556554Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-chemist-analyst-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 0.44999999999999996,
+  "risk_level": "SAFE",
+  "total_files": 4,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-chemist-analyst-skill-md/1769655486/SKILL.md",
+      "line": 1603,
+      "pattern": "**Token Count**: ~9,500 words (target 6-10K tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

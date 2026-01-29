@@ -1,0 +1,260 @@
+/* SkillGuardDetail.css - Orange/Amber themed detail page */
+
+.skillguard-detail {
+  min-height: calc(100vh - var(--header-height));
+  background: white;
+}
+
+.skillguard-detail * {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  box-sizing: border-box;
+}
+
+/* Detail Header */
+.skillguard-detail .detail-header {
+  background: linear-gradient(135deg, #78350f 0%, #92400e 50%, #b45309 100%);
+  padding: var(--space-6) var(--page-padding-x);
+  position: relative;
+  overflow: hidden;
+}
+
+.skillguard-detail .detail-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(245, 158, 11, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.skillguard-detail .detail-header-inner {
+  position: relative;
+  max-width: var(--container-7xl);
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.skillguard-detail .detail-header-inner .ant-space {
+  width: 100%;
+}
+
+.skillguard-detail .detail-header h2 {
+  color: white !important;
+  font-size: var(--text-2xl) !important;
+  font-weight: var(--font-bold) !important;
+  margin: 0 !important;
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Detail Content */
+.skillguard-detail .detail-content {
+  max-width: var(--container-7xl);
+  margin: 0 auto;
+  padding: var(--space-8) var(--page-padding-x);
+}
+
+/* Loading and Error States */
+.skillguard-detail .loading-container,
+.skillguard-detail .error-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: var(--space-6);
+}
+
+/* Card Styles */
+.skillguard-detail .overview-card,
+.skillguard-detail .section-card,
+.skillguard-detail .risk-card,
+.skillguard-detail .summary-card {
+  margin-bottom: var(--space-6);
+  border-radius: var(--rounded-2xl) !important;
+  box-shadow: var(--shadow-card) !important;
+  border: none !important;
+  background: white !important;
+  transition: all var(--transition-slow) var(--ease-in-out) !important;
+}
+
+.skillguard-detail .overview-card:hover,
+.skillguard-detail .section-card:hover,
+.skillguard-detail .risk-card:hover,
+.skillguard-detail .summary-card:hover {
+  box-shadow: var(--shadow-xl) !important;
+}
+
+.skillguard-detail .overview-card .ant-card-head,
+.skillguard-detail .section-card .ant-card-head,
+.skillguard-detail .risk-card .ant-card-head,
+.skillguard-detail .summary-card .ant-card-head {
+  background: #fffbeb !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.15) !important;
+  border-radius: var(--rounded-2xl) var(--rounded-2xl) 0 0 !important;
+}
+
+.skillguard-detail .overview-card .ant-card-head-title,
+.skillguard-detail .section-card .ant-card-head-title,
+.skillguard-detail .risk-card .ant-card-head-title,
+.skillguard-detail .summary-card .ant-card-head-title {
+  font-size: var(--text-base) !important;
+  font-weight: var(--font-semibold) !important;
+  color: var(--color-primary-900) !important;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.skillguard-detail .overview-card .ant-card-body {
+  padding: var(--space-6) !important;
+}
+
+.skillguard-detail .section-card .ant-card-body,
+.skillguard-detail .risk-card .ant-card-body,
+.skillguard-detail .summary-card .ant-card-body {
+  padding: var(--space-5) !important;
+}
+
+/* Package Header */
+.skillguard-detail .package-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* Tool Report */
+.skillguard-detail .tool-report pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  background: var(--color-primary-50);
+  padding: var(--space-4);
+  border-radius: var(--rounded-lg);
+  font-size: var(--text-xs);
+  border: 1px solid var(--color-primary-200);
+}
+
+/* Descriptions */
+.skillguard-detail .ant-descriptions-item-label {
+  font-weight: var(--font-semibold) !important;
+  background: #fffbeb !important;
+  color: var(--color-primary-900) !important;
+}
+
+.skillguard-detail .ant-descriptions-item-content {
+  color: var(--color-primary-700) !important;
+}
+
+/* Risk Card Statistics */
+.skillguard-detail .risk-card .ant-statistic {
+  text-align: center;
+}
+
+.skillguard-detail .risk-card .ant-statistic-title {
+  font-size: var(--text-xs) !important;
+  color: var(--color-primary-500) !important;
+  margin-bottom: var(--space-1) !important;
+}
+
+.skillguard-detail .risk-card .ant-statistic-content {
+  font-size: var(--text-xl) !important;
+  font-weight: var(--font-semibold) !important;
+}
+
+/* Buttons */
+.skillguard-detail .ant-btn-primary {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  border: none !important;
+}
+
+.skillguard-detail .ant-btn-text {
+  color: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(10px);
+}
+
+.skillguard-detail .ant-btn-text:hover {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Tags */
+.skillguard-detail .ant-tag {
+  border-radius: var(--rounded-md) !important;
+  font-weight: var(--font-medium) !important;
+  border: none !important;
+}
+
+/* Dividers */
+.skillguard-detail .ant-divider {
+  margin: var(--space-4) 0;
+  border-color: rgba(245, 158, 11, 0.15);
+}
+
+/* Alert */
+.skillguard-detail .ant-alert {
+  border-radius: var(--rounded-lg) !important;
+  margin-bottom: var(--space-4);
+}
+
+/* Cards height adjustment */
+.skillguard-detail .ant-card {
+  height: fit-content !important;
+  min-height: auto !important;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .skillguard-detail .detail-header {
+    padding: var(--space-6) var(--page-padding-x-sm);
+  }
+
+  .skillguard-detail .detail-content {
+    padding: var(--space-6) var(--page-padding-x-sm);
+  }
+
+  .skillguard-detail .detail-header h2 {
+    font-size: var(--text-xl) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .skillguard-detail .detail-header {
+    padding: var(--space-5) var(--page-padding-x-sm);
+  }
+
+  .skillguard-detail .detail-header h2 {
+    font-size: var(--text-lg) !important;
+  }
+
+  .skillguard-detail .package-header {
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .skillguard-detail .risk-card .ant-statistic-content {
+    font-size: var(--text-lg) !important;
+  }
+
+  .skillguard-detail .overview-card .ant-card-body,
+  .skillguard-detail .section-card .ant-card-body,
+  .skillguard-detail .risk-card .ant-card-body,
+  .skillguard-detail .summary-card .ant-card-body {
+    padding: var(--space-4) !important;
+  }
+}
+
+@media (max-width: 575px) {
+  .skillguard-detail .detail-header h2 {
+    font-size: var(--text-base) !important;
+  }
+
+  .skillguard-detail .risk-card .ant-statistic-content {
+    font-size: var(--text-base) !important;
+  }
+}

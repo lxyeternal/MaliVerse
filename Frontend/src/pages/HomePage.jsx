@@ -291,22 +291,22 @@ const HomePage = () => {
               <div className="product-card product-ai">
                 <Tag className="beta-tag">Beta</Tag>
                 <div className="product-icon">
-                  <ExperimentOutlined />
+                  <ThunderboltOutlined />
                 </div>
                 <div className="product-badge">AI Security</div>
-                <h3 className="product-title">AI Supply Chain</h3>
+                <h3 className="product-title">SkillGuard</h3>
                 <p className="product-description">
-                  Next-generation security for AI ecosystems. MCP repository monitoring
-                  and skill marketplace security scanning.
+                  Security scanning for Claude Skills marketplace.
+                  Automated GitHub download and multi-tool detection pipeline.
                 </p>
                 <ul className="product-features">
-                  <li><CheckCircleOutlined /> MCP protocol monitoring</li>
-                  <li><CheckCircleOutlined /> Skill marketplace scan</li>
-                  <li><CheckCircleOutlined /> Agent security analysis</li>
+                  <li><CheckCircleOutlined /> Claude Skills scanning</li>
+                  <li><CheckCircleOutlined /> GitHub repo analysis</li>
+                  <li><CheckCircleOutlined /> Automated detection pipeline</li>
                 </ul>
-                <span className="product-link-disabled">
-                  Coming Soon <ThunderboltOutlined />
-                </span>
+                <Link to="/skillguard" className="product-link">
+                  View Skills <ArrowRightOutlined />
+                </Link>
               </div>
             </Col>
           </Row>

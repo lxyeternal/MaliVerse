@@ -1,0 +1,676 @@
+{
+  "scan_id": "scan_20260129_163634",
+  "timestamp": "2026-01-29T16:36:34.559026Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 19,
+  "summary": {
+    "CRITICAL": 68,
+    "HIGH": 0,
+    "WARNING": 5,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 552,
+      "pattern": "value: \"login admin password123\\n\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 642,
+      "pattern": "selector: \"#password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 643,
+      "pattern": "value: \"password123\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1009,
+      "pattern": "description: \"Verifies user can log in with valid email and password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1141,
+      "pattern": "selector: \"#password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1164,
+      "pattern": "selector: \"#password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1165,
+      "pattern": "value: \"wrongpassword\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1179,
+      "pattern": "name: \"Regression - Issue #123 Password Reset\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1181,
+      "pattern": "description: \"Verifies password reset email is sent (was broken in v1.2)\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1185,
+      "pattern": "url: \"/forgot-password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1535,
+      "pattern": "- \"Environment variable API_KEY is set\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1703,
+      "pattern": "description: \"Verifies user can successfully log in with valid email and password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1708,
+      "pattern": "- \"User test@example.com exists with password 'TestPass123!'\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1729,
+      "pattern": "# Fill in password field",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1731,
+      "pattern": "selector: \"input[name='password']\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1733,
+      "pattern": "description: \"Enter password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "DEP002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/SKILL.md",
+      "line": 1389,
+      "pattern": "# Update with: pip install --upgrade gadugi-agentic-test",
+      "description": "可能破坏依赖环境",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/README.md",
+      "line": 368,
+      "pattern": "- Form filling (email, password)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/README.md",
+      "line": 433,
+      "pattern": "description: \"Verifies successful login with email and password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/README.md",
+      "line": 84,
+      "pattern": "npm install -g github:rysweet/gadugi-agentic-test",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/README.md",
+      "line": 100,
+      "pattern": "npm install -g gadugi-agentic-test",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/README.md",
+      "line": 497,
+      "pattern": "npm install -g github:rysweet/gadugi-agentic-test",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 30,
+      "pattern": "short_password: \"123\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 31,
+      "pattern": "valid_password: \"SecurePass123!\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 57,
+      "pattern": "contains: \"Password:\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 58,
+      "pattern": "description: \"Should show password field\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 61,
+      "pattern": "contains: \"Confirm Password:\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 62,
+      "pattern": "description: \"Should show password confirmation field\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 116,
+      "pattern": "# Move to password field (should succeed now)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 119,
+      "pattern": "description: \"Tab to password field\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 122,
+      "pattern": "contains: \"Password: [      ]\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 123,
+      "pattern": "description: \"Should move to password field\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 131,
+      "pattern": "# Test Case 3: Test password validation (too short)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 133,
+      "pattern": "value: \"${short_password}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 134,
+      "pattern": "description: \"Enter password that's too short\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 141,
+      "pattern": "matches: \"(Password must be|at least \\\\d+ characters)\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 143,
+      "pattern": "description: \"Should show password length error\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 145,
+      "pattern": "# Clear and enter valid password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 148,
+      "pattern": "description: \"Clear password field\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 151,
+      "pattern": "value: \"${valid_password}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 152,
+      "pattern": "description: \"Enter valid password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 154,
+      "pattern": "# Note: Password should be masked",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 156,
+      "pattern": "contains: \"Password: [******]\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 157,
+      "pattern": "description: \"Password should be masked with asterisks\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 162,
+      "pattern": "description: \"Tab to password confirmation\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 164,
+      "pattern": "# Test Case 4: Password mismatch validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 166,
+      "pattern": "value: \"DifferentPassword123!\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 167,
+      "pattern": "description: \"Enter non-matching password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 174,
+      "pattern": "contains: \"Passwords do not match\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 178,
+      "pattern": "# Fix password confirmation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 184,
+      "pattern": "value: \"${valid_password}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 185,
+      "pattern": "description: \"Enter matching password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 193,
+      "pattern": "contains: \"Password: [******]\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 194,
+      "pattern": "description: \"Should return to password field\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 261,
+      "pattern": "# │  Password:          [_____________________________] │",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 263,
+      "pattern": "# │  Confirm Password:  [_____________________________] │",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/tui/tui-form-validation.yaml",
+      "line": 285,
+      "pattern": "# 3. Fields can be masked (passwords)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 23,
+      "pattern": "valid_password: \"TestPass123!\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 25,
+      "pattern": "invalid_password: \"wrongpass\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 47,
+      "pattern": "selector: \"input[name='password']\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 49,
+      "pattern": "description: \"Password field should exist\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 84,
+      "pattern": "selector: \"input[name='password']\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 85,
+      "pattern": "value: \"${invalid_password}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 86,
+      "pattern": "description: \"Enter invalid password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 102,
+      "pattern": "matches: \"(Invalid|incorrect).*(email|password|credentials)\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 121,
+      "pattern": "selector: \"input[name='password']\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 122,
+      "pattern": "value: \"${valid_password}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 124,
+      "pattern": "description: \"Clear and enter valid password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 293,
+      "pattern": "selector: \"input[name='password']\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 294,
+      "pattern": "value: \"${valid_password}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/examples/web/web-authentication-flow.yaml",
+      "line": 341,
+      "pattern": "# - Password strength validation (test in registration)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/scripts/check-freshness.py",
+      "line": 56,
+      "pattern": "response = requests.get(GITHUB_API_URL, timeout=10)",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "DEP002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-outside-in-testing-skill-md/1769655486/scripts/check-freshness.py",
+      "line": 188,
+      "pattern": "print(\"  1. Install latest framework: pip install --upgrade gadugi-agentic-test\")",
+      "description": "可能破坏依赖环境",
+      "confidence": 0.75
+    }
+  ],
+  "total_issues": 73,
+  "recommendation": "DO_NOT_USE"
+}

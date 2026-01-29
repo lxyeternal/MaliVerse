@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_164736",
+  "timestamp": "2026-01-29T16:47:36.856830Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-icons-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 0.35000000000000003,
+  "risk_level": "SAFE",
+  "total_files": 3,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-icons-skill-md/1769655368/templates/x-icon/x-icon.js",
+      "line": 122,
+      "pattern": "const response = await fetch(this.iconPath);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

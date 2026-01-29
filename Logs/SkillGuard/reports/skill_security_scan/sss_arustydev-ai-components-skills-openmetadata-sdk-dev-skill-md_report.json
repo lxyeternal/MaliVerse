@@ -1,0 +1,622 @@
+{
+  "scan_id": "scan_20260129_163010",
+  "timestamp": "2026-01-29T16:30:10.919621Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 66,
+    "HIGH": 0,
+    "WARNING": 1,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 110,
+      "pattern": "securityConfig=OpenMetadataJWTClientConfig(jwtToken=\"<token>\"),",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 148,
+      "pattern": "def get_access_token(self) -> str:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 149,
+      "pattern": "\"\"\"Return valid access token.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 154,
+      "pattern": "self._token = config.jwtToken",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 156,
+      "pattern": "def get_access_token(self) -> str:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 157,
+      "pattern": "return self._token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 165,
+      "pattern": "def get_access_token(self) -> str:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 166,
+      "pattern": "# OAuth2 token exchange",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 173,
+      "pattern": "String getAccessToken();",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 178,
+      "pattern": "public String getAccessToken() {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 187,
+      "pattern": "public String getAccessToken() {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 198,
+      "pattern": "| `openmetadata` | `OpenMetadataJWTClientConfig` | Static JWT token |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 214,
+      "pattern": "### Bot Token Internals",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 216,
+      "pattern": "OpenMetadata Bots are service accounts that provide JWT tokens for SDK authentication. When implementing SDK auth:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 218,
+      "pattern": "#### Bot Token Structure",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 220,
+      "pattern": "Bot tokens are JWTs with specific claims:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 233,
+      "pattern": "#### SDK Token Validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 235,
+      "pattern": "When implementing auth provider, validate bot tokens:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 242,
+      "pattern": "class BotTokenValidator:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 247,
+      "pattern": "def validate(self, token: str) -> Optional[dict]:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 250,
+      "pattern": "token,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 256,
+      "pattern": "raise ValueError(\"Token is not a bot token\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 259,
+      "pattern": "raise AuthenticationError(\"Bot token expired\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 260,
+      "pattern": "except jwt.InvalidTokenError as e:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 261,
+      "pattern": "raise AuthenticationError(f\"Invalid bot token: {e}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 266,
+      "pattern": "use jsonwebtoken::{decode, DecodingKey, Validation, Algorithm};",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 276,
+      "pattern": "impl BotTokenValidator {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 277,
+      "pattern": "pub fn validate(&self, token: &str) -> Result<BotClaims, AuthError> {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 281,
+      "pattern": "let token_data = decode::<BotClaims>(",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 282,
+      "pattern": "token,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 287,
+      "pattern": "if !token_data.claims.is_bot {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 288,
+      "pattern": "return Err(AuthError::NotBotToken);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 291,
+      "pattern": "Ok(token_data.claims)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 296,
+      "pattern": "#### Token Refresh Handling",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 298,
+      "pattern": "Bot tokens have expiration. SDKs should handle refresh:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 304,
+      "pattern": "self._cached_token: Optional[str] = None",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 307,
+      "pattern": "def get_access_token(self) -> str:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 308,
+      "pattern": "if self._is_token_valid():",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 309,
+      "pattern": "return self._cached_token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 311,
+      "pattern": "# Refresh token from OpenMetadata API",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 312,
+      "pattern": "self._cached_token = self._refresh_token()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 313,
+      "pattern": "self._expires_at = self._parse_expiry(self._cached_token)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 314,
+      "pattern": "return self._cached_token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 316,
+      "pattern": "def _is_token_valid(self) -> bool:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 317,
+      "pattern": "if not self._cached_token or not self._expires_at:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 872,
+      "pattern": "GetAccessToken() (string, error)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 876,
+      "pattern": "token string",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 879,
+      "pattern": "func (p *JWTProvider) GetAccessToken() (string, error) {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 880,
+      "pattern": "return p.token, nil",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 888,
+      "pattern": "cachedToken string",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 892,
+      "pattern": "func (p *OktaProvider) GetAccessToken() (string, error) {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 894,
+      "pattern": "return p.cachedToken, nil",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 896,
+      "pattern": "// Refresh token via OAuth2",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 897,
+      "pattern": "token, expiry, err := p.refreshToken()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 901,
+      "pattern": "p.cachedToken = token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 903,
+      "pattern": "return token, nil",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1003,
+      "pattern": "\"apiKey\": { \"type\": \"string\" },",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1013,
+      "pattern": "self._api_key = config.apiKey",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1016,
+      "pattern": "def get_access_token(self) -> str:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1075,
+      "pattern": "jwtToken=os.getenv(\"OM_TOKEN\"),",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1343,
+      "pattern": "\"password\": {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1344,
+      "pattern": "\"description\": \"Password\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1346,
+      "pattern": "\"format\": \"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1425,
+      "pattern": "return f\"{connection.scheme.value}://{connection.username}:{connection.password}@{connection.hostPort}/{connection.database}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1503,
+      "pattern": "password=\"pass\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1161,
+      "pattern": "| Antlr | 4.9.2 | `sudo make install_antlr_cli` |",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-openmetadata-sdk-dev-skill-md/1769655543/SKILL.md",
+      "line": 1160,
+      "pattern": "| Yarn | 1.22+ | `npm install -g yarn` |",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    }
+  ],
+  "total_issues": 67,
+  "recommendation": "DO_NOT_USE"
+}

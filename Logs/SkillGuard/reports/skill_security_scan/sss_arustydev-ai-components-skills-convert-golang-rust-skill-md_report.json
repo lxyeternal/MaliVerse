@@ -1,0 +1,127 @@
+{
+  "scan_id": "scan_20260129_163547",
+  "timestamp": "2026-01-29T16:35:47.132843Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 5.0,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 12,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 838,
+      "pattern": "results <- fetch(u)",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 857,
+      "pattern": ".map(|url| task::spawn(async move { fetch(&url).await }))",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 873,
+      "pattern": "join_all(urls.iter().map(|url| fetch(url))).await",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 577,
+      "pattern": "// Or with explicit cancellation token:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 578,
+      "pattern": "use tokio_util::sync::CancellationToken;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 582,
+      "pattern": "cancel_token: CancellationToken,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 588,
+      "pattern": "_ = cancel_token.cancelled() => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 599,
+      "pattern": "- Rust doesn't have built-in context; use timeout or cancellation tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 1223,
+      "pattern": "func (p *Parser) NextToken() string {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 1225,
+      "pattern": "// GC ensures source outlives the token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 1237,
+      "pattern": "fn next_token(&self) -> &'a str {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-golang-rust-skill-md/1769655543/SKILL.md",
+      "line": 1543,
+      "pattern": "| Context | `context.Context` | Manual (timeout, cancel token) | No built-in equivalent |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 12,
+  "recommendation": "REVIEW_NEEDED"
+}

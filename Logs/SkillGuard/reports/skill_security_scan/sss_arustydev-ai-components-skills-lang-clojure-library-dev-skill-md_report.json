@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_163224",
+  "timestamp": "2026-01-29T16:32:24.786978Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-clojure-library-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 1.35,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-clojure-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 107,
+      "pattern": ":password :env/clojars_password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-clojure-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 272,
+      "pattern": "clojure.lang.Keyword",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-clojure-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 671,
+      "pattern": "export CLOJARS_PASSWORD=your-deploy-token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

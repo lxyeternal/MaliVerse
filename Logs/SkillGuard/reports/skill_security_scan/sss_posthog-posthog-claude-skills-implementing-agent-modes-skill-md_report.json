@@ -1,0 +1,18 @@
+{
+  "scan_id": "scan_20260129_164405",
+  "timestamp": "2026-01-29T16:44:05.678987Z",
+  "skill_path": "/app/skillguard/packages/posthog-posthog-claude-skills-implementing-agent-modes-skill-md/1769655384",
+  "skill_name": "1769655384",
+  "risk_score": 0.0,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [],
+  "total_issues": 0,
+  "recommendation": "SAFE"
+}

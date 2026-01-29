@@ -1,0 +1,73 @@
+{
+  "scan_id": "scan_20260129_163357",
+  "timestamp": "2026-01-29T16:33:57.626890Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-validation-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 2.6,
+  "risk_level": "LOW",
+  "total_files": 6,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-validation-dev-skill-md/1769655543/SKILL.md",
+      "line": 22,
+      "pattern": "| [checklists/structure.md](./checklists/structure.md) | Token budget, progressive disclosure |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-validation-dev-skill-md/1769655543/SKILL.md",
+      "line": 32,
+      "pattern": "| **Standard** | + Token budget, structure, quality | `/refine-skill --check-only` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-validation-dev-skill-md/1769655543/SKILL.md",
+      "line": 53,
+      "pattern": "- Token budget (< 500 lines)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-validation-dev-skill-md/1769655543/checklists/structure.md",
+      "line": 3,
+      "pattern": "Validation criteria for skill file structure and token budget.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-validation-dev-skill-md/1769655543/checklists/structure.md",
+      "line": 5,
+      "pattern": "## Token Budget",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-validation-dev-skill-md/1769655543/checklists/structure.md",
+      "line": 25,
+      "pattern": "- Large skills consume tokens that could be used for responses",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 6,
+  "recommendation": "USE_WITH_CAUTION"
+}

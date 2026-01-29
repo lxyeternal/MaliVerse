@@ -1,0 +1,154 @@
+{
+  "scan_id": "scan_20260129_163537",
+  "timestamp": "2026-01-29T16:35:37.344219Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 6.25,
+  "risk_level": "HIGH",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 15,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 686,
+      "pattern": "let apiKey = \"secret-key\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 691,
+      "pattern": "// Must do: Config.apiKey",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1062,
+      "pattern": "| **Cancellation** | Built-in via CancellationToken | Via CancellationToken |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1147,
+      "pattern": "### CancellationToken Support",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1160,
+      "pattern": "// Create cancellation token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1161,
+      "pattern": "let cts = new CancellationTokenSource()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1164,
+      "pattern": "Async.Start(longRunningTask, cts.Token)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1177,
+      "pattern": "// Timeout with CancellationTokenSource",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1179,
+      "pattern": "use cts = new CancellationTokenSource(milliseconds)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1198,
+      "pattern": "use cts = new CancellationTokenSource()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1199,
+      "pattern": "let delayTask = Task.Delay(timeout, cts.Token)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1209,
+      "pattern": "let fetchWithCancellationAndTimeout url (parentToken: CancellationToken) = async {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1210,
+      "pattern": "use cts = CancellationTokenSource.CreateLinkedTokenSource(parentToken)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 1217,
+      "pattern": "| :? OperationCanceledException when parentToken.IsCancellationRequested ->",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-fsharp-dev-skill-md/1769655543/SKILL.md",
+      "line": 2223,
+      "pattern": "dotnet nuget push bin/Release/MyAwesomeLibrary.1.0.0.nupkg --api-key YOUR_KEY --source https://api.nuget.org/v3/index.json",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 15,
+  "recommendation": "NOT_RECOMMENDED"
+}

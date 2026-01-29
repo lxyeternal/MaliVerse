@@ -1,0 +1,109 @@
+{
+  "scan_id": "scan_20260129_164626",
+  "timestamp": "2026-01-29T16:46:26.399722Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 4.5,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 10,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 61,
+      "pattern": "password_hash VARCHAR(255) NOT NULL,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 338,
+      "pattern": "CREATE INDEX idx_sessions_token ON sessions USING HASH (token);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 358,
+      "pattern": "INSERT INTO users (id, email, name, password_hash, role, email_verified)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 363,
+      "pattern": "'$argon2id$v=19$m=65536,t=3,p=4$...',  -- 'password123'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 374,
+      "pattern": "password_hash: '$argon2id$v=19$m=65536,t=3,p=4$...',",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 381,
+      "pattern": "INSERT INTO users (email, name, password_hash, role, email_verified)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 384,
+      "pattern": "`, [user.email, user.name, user.password_hash, user.role, user.email_verified]);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 439,
+      "pattern": "password_hash VARCHAR(255) NOT NULL,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 494,
+      "pattern": "SELECT id, email, name, role, password_hash, email_verified",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-database-skill-md/1769655368/SKILL.md",
+      "line": 500,
+      "pattern": "INSERT INTO users (email, name, password_hash)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 10,
+  "recommendation": "REVIEW_NEEDED"
+}

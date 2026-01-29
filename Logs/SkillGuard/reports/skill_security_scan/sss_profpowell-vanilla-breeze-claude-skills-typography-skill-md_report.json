@@ -1,0 +1,55 @@
+{
+  "scan_id": "scan_20260129_164625",
+  "timestamp": "2026-01-29T16:46:25.635785Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-typography-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 1.7000000000000002,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 4,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-typography-skill-md/1769655368/SKILL.md",
+      "line": 209,
+      "pattern": "| Content Type | Line Height | Token |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-typography-skill-md/1769655368/SKILL.md",
+      "line": 556,
+      "pattern": "## Complete Typography Token System",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-typography-skill-md/1769655368/SKILL.md",
+      "line": 559,
+      "pattern": "@layer tokens {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-typography-skill-md/1769655368/SKILL.md",
+      "line": 653,
+      "pattern": "- **css-author** - Design tokens, @layer organization",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 4,
+  "recommendation": "SAFE"
+}

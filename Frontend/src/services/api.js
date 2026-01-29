@@ -203,6 +203,32 @@ export const getMonitorToolStatistics = async (days = 7) => {
   return apiCall(`/api/monitor/tasks/statistics/tools${query}`)
 }
 
+// SkillGuard Monitor task endpoints
+export const getSkillGuardDashboardSummary = async () => {
+  return apiCall('/api/skillguard/tasks/dashboard/summary')
+}
+
+export const getLatestSkillGuardTasks = async (limit = 10) => {
+  const query = limit ? `?limit=${encodeURIComponent(limit)}` : ''
+  return apiCall(`/api/skillguard/tasks/latest${query}`)
+}
+
+export const getRunningSkillGuardTasks = async () => {
+  return apiCall('/api/skillguard/tasks/running/current')
+}
+
+export const getSkillGuardTaskDetail = async (taskId) => {
+  if (!taskId) {
+    throw new Error('Task ID is required')
+  }
+  return apiCall(`/api/skillguard/tasks/${encodeURIComponent(taskId)}`)
+}
+
+// SkillGuard statistics (for Statistics page)
+export const getSkillGuardStatistics = async () => {
+  return apiCall('/api/skillguard/statistics')
+}
+
 export const getPackageDetectionLogs = async (taskId) => {
   if (!taskId) {
     throw new Error('Task ID is required')
@@ -229,6 +255,11 @@ export default {
   getMonitorTaskDetail,
   getMonitorToolStatistics,
   getPackageDetectionLogs,
+  getSkillGuardDashboardSummary,
+  getLatestSkillGuardTasks,
+  getRunningSkillGuardTasks,
+  getSkillGuardTaskDetail,
+  getSkillGuardStatistics,
   registerUser,
   loginUser,
   getCurrentUser,

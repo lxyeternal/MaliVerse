@@ -1,0 +1,361 @@
+{
+  "scan_id": "scan_20260129_164050",
+  "timestamp": "2026-01-29T16:40:50.497544Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 5,
+  "summary": {
+    "CRITICAL": 32,
+    "HIGH": 0,
+    "WARNING": 6,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/SKILL.md",
+      "line": 207,
+      "pattern": "# Remove password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/SKILL.md",
+      "line": 208,
+      "pattern": "qpdf --password=mypassword --decrypt encrypted.pdf decrypted.pdf",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/SKILL.md",
+      "line": 275,
+      "pattern": "### Password Protection",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/SKILL.md",
+      "line": 286,
+      "pattern": "# Add password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/SKILL.md",
+      "line": 287,
+      "pattern": "writer.encrypt(\"userpassword\", \"ownerpassword\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/README.md",
+      "line": 17,
+      "pattern": "- Password protection and decryption",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 64,
+      "pattern": "# /bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 475,
+      "pattern": "&& rm -rf /var/lib/apt/lists/*",
+      "description": "执行危险的文件操作",
+      "confidence": 0.95
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 83,
+      "pattern": "sudo apt-get update",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 84,
+      "pattern": "sudo apt-get install -y poppler-utils qpdf pdftk tesseract-ocr",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 87,
+      "pattern": "sudo apt-get install -y tesseract-ocr-eng tesseract-ocr-spa",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 97,
+      "pattern": "sudo dnf install -y poppler-utils qpdf pdftk tesseract",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 100,
+      "pattern": "sudo dnf install -y tesseract-langpack-eng tesseract-langpack-spa",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 386,
+      "pattern": "sudo apt-get install tesseract-ocr",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 401,
+      "pattern": "sudo apt-get install poppler-utils",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 416,
+      "pattern": "sudo apt-get install qpdf",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 475,
+      "pattern": "&& rm -rf /var/lib/apt/lists/*",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.95
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 497,
+      "pattern": "sudo apt-get update",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 498,
+      "pattern": "sudo apt-get install -y poppler-utils qpdf tesseract-ocr",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "DEP002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 509,
+      "pattern": "pip install --upgrade pypdf pdfplumber reportlab pandas pytesseract pdf2image pillow",
+      "description": "可能破坏依赖环境",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "DEP002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 512,
+      "pattern": "pip install --upgrade pypdf",
+      "description": "可能破坏依赖环境",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "DEP002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 513,
+      "pattern": "pip install --upgrade pdfplumber",
+      "description": "可能破坏依赖环境",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/tests/test_pdf_skill.py",
+      "line": 94,
+      "pattern": "__import__(package)",
+      "description": "检测到代码注入模式",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/tests/test_pdf_skill.py",
+      "line": 94,
+      "pattern": "__import__(package)",
+      "description": "动态执行代码片段",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/tests/test_pdf_skill.py",
+      "line": 94,
+      "pattern": "__import__(package)",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/tests/test_pdf_skill.py",
+      "line": 94,
+      "pattern": "__import__(package)",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 380,
+      "pattern": "## Example 8: Add Password Protection",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 384,
+      "pattern": "Protect a confidential document with a password before sharing.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 388,
+      "pattern": "**User**: Add password protection to confidential_report.pdf",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 390,
+      "pattern": "**Claude**: I'll encrypt the PDF with a password.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 402,
+      "pattern": "# Add password protection",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 403,
+      "pattern": "user_password = \"view123\"  # Password to open the PDF",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 404,
+      "pattern": "owner_password = \"admin456\"  # Password for full permissions",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 407,
+      "pattern": "user_password=user_password,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 408,
+      "pattern": "owner_password=owner_password,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 417,
+      "pattern": "print(f\"User password: {user_password}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 418,
+      "pattern": "print(f\"Owner password: {owner_password}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-pdf-skill-md/1769655486/examples/example_usage.md",
+      "line": 425,
+      "pattern": "- Password required to open",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 38,
+  "recommendation": "DO_NOT_USE"
+}

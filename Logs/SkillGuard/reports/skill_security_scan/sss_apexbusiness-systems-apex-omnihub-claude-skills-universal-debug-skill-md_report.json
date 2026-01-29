@@ -1,0 +1,18 @@
+{
+  "scan_id": "scan_20260129_164225",
+  "timestamp": "2026-01-29T16:42:25.045940Z",
+  "skill_path": "/app/skillguard/packages/apexbusiness-systems-apex-omnihub-claude-skills-universal-debug-skill-md/1769655476",
+  "skill_name": "1769655476",
+  "risk_score": 0.0,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [],
+  "total_issues": 0,
+  "recommendation": "SAFE"
+}

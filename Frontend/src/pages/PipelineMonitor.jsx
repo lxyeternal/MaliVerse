@@ -47,7 +47,11 @@ import {
   getMonitorDashboardSummary,
   getLatestMonitorTasks,
   getRunningMonitorTasks,
-  getMonitorTaskDetail
+  getMonitorTaskDetail,
+  getSkillGuardDashboardSummary,
+  getLatestSkillGuardTasks,
+  getRunningSkillGuardTasks,
+  getSkillGuardTaskDetail
 } from '../services/api'
 import './PipelineMonitor.css'
 
@@ -79,6 +83,12 @@ const PipelineMonitor = () => {
   const [monitorRunningTasks, setMonitorRunningTasks] = useState([])
   const [monitorLoading, setMonitorLoading] = useState(true)
   
+  // SkillGuard Monitor state
+  const [skillguardDashboard, setSkillguardDashboard] = useState(null)
+  const [skillguardLatestTasks, setSkillguardLatestTasks] = useState([])
+  const [skillguardRunningTasks, setSkillguardRunningTasks] = useState([])
+  const [skillguardLoading, setSkillguardLoading] = useState(true)
+
   // Common state
   const [detailModalVisible, setDetailModalVisible] = useState(false)
   const [selectedTask, setSelectedTask] = useState(null)
@@ -156,14 +166,17 @@ const PipelineMonitor = () => {
   useEffect(() => {
     fetchIntelliradarData()
     fetchMonitorData()
+    fetchSkillguardData()
   }, [])
 
   useEffect(() => {
     const interval = setInterval(() => {
       if (activeTab === 'intelliradar') {
         fetchIntelliradarRunningTasks()
-      } else {
+      } else if (activeTab === 'monitor') {
         fetchMonitorRunningTasks()
+      } else if (activeTab === 'skillguard') {
+        fetchSkillguardRunningTasks()
       }
     }, 5000)
 
@@ -177,8 +190,11 @@ const PipelineMonitor = () => {
     } else if (activeTab === 'monitor' && monitorRunningTasks.length > 0) {
       fetchMonitorDashboard()
       fetchMonitorLatestTasks()
+    } else if (activeTab === 'skillguard' && skillguardRunningTasks.length > 0) {
+      fetchSkillguardDashboard()
+      fetchSkillguardLatestTasks()
     }
-  }, [intelliradarRunningTasks.length, monitorRunningTasks.length, activeTab])
+  }, [intelliradarRunningTasks.length, monitorRunningTasks.length, skillguardRunningTasks.length, activeTab])
 
   // IntelliRadar data fetching
   const fetchIntelliradarData = async () => {
@@ -247,6 +263,51 @@ const PipelineMonitor = () => {
       setMonitorRunningTasks(response.data)
     } catch (error) {
       console.error('Failed to fetch Monitor running tasks:', error)
+    }
+  }
+
+  // SkillGuard data fetching
+  const fetchSkillguardData = async () => {
+    await fetchSkillguardDashboard()
+    await fetchSkillguardLatestTasks()
+    await fetchSkillguardRunningTasks()
+    setSkillguardLoading(false)
+  }
+
+  const fetchSkillguardDashboard = async () => {
+    try {
+      const response = await getSkillGuardDashboardSummary()
+      setSkillguardDashboard(response.data)
+    } catch (error) {
+      console.error('Failed to fetch SkillGuard dashboard:', error)
+    }
+  }
+
+  const fetchSkillguardLatestTasks = async () => {
+    try {
+      const response = await getLatestSkillGuardTasks(10)
+      setSkillguardLatestTasks(response.data)
+    } catch (error) {
+      console.error('Failed to fetch SkillGuard tasks:', error)
+    }
+  }
+
+  const fetchSkillguardRunningTasks = async () => {
+    try {
+      const response = await getRunningSkillGuardTasks()
+      setSkillguardRunningTasks(response.data)
+    } catch (error) {
+      console.error('Failed to fetch SkillGuard running tasks:', error)
+    }
+  }
+
+  const showSkillguardTaskDetail = async (taskId) => {
+    try {
+      const response = await getSkillGuardTaskDetail(taskId)
+      setSelectedTask({ ...response.data, type: 'skillguard' })
+      setDetailModalVisible(true)
+    } catch (error) {
+      console.error('Failed to fetch task detail:', error)
     }
   }
 
@@ -863,9 +924,373 @@ const PipelineMonitor = () => {
     )
   }
 
+  // Render functions - SkillGuard Monitor
+  const renderSkillguardDashboard = () => {
+    if (skillguardLoading) {
+      return (
+        <div className="pipeline-monitor-loading">
+          <Spin size="large" />
+          <Text style={{ marginTop: 16 }}>Loading SkillGuard Data...</Text>
+        </div>
+      )
+    }
+
+    return (
+      <div className="pipeline-content">
+        {skillguardRunningTasks.length > 0 && (
+          <div className="running-tasks-alert">
+            <Card className="running-alert-card">
+              <Space size="large" align="center" wrap>
+                <ThunderboltOutlined spin style={{ fontSize: 32, color: '#f59e0b' }} />
+                <div>
+                  <Title level={4} style={{ margin: 0 }}>
+                    {skillguardRunningTasks.length} SkillGuard Task{skillguardRunningTasks.length > 1 ? 's' : ''} Running
+                  </Title>
+                  <Text type="secondary">
+                    Skill security scanning is actively running...
+                  </Text>
+                </div>
+                <Button type="primary" icon={<ReloadOutlined />} onClick={fetchSkillguardDashboard}>
+                  Refresh
+                </Button>
+              </Space>
+            </Card>
+          </div>
+        )}
+
+        <div className="dashboard-stats">
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={24} md={12} lg={8}>
+              <Card className="stat-card today-card">
+                <div className="stat-card-header">
+                  <FireOutlined className="stat-icon" />
+                  <Title level={4}>Today</Title>
+                </div>
+                <Row gutter={[8, 16]}>
+                  <Col xs={12} sm={12} span={12}>
+                    <Statistic
+                      title="Tasks"
+                      value={skillguardDashboard?.today?.total_tasks || 0}
+                      valueStyle={{ color: '#667eea', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Success Rate"
+                      value={skillguardDashboard?.today?.success_rate || 0}
+                      suffix="%"
+                      valueStyle={{ color: '#52c41a', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Skills"
+                      value={skillguardDashboard?.today?.total_skills || 0}
+                      valueStyle={{ color: '#f59e0b', fontSize: 24 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Malicious"
+                      value={skillguardDashboard?.today?.total_malicious_detected || 0}
+                      valueStyle={{ color: '#ff4d4f', fontSize: 24 }}
+                    />
+                  </Col>
+                </Row>
+              </Card>
+            </Col>
+
+            <Col xs={24} sm={24} md={12} lg={8}>
+              <Card className="stat-card yesterday-card">
+                <div className="stat-card-header">
+                  <ClockCircleOutlined className="stat-icon" />
+                  <Title level={4}>Yesterday</Title>
+                </div>
+                <Row gutter={[8, 16]}>
+                  <Col xs={12} sm={12} span={12}>
+                    <Statistic
+                      title="Tasks"
+                      value={skillguardDashboard?.yesterday?.total_tasks || 0}
+                      valueStyle={{ color: '#667eea', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Success Rate"
+                      value={skillguardDashboard?.yesterday?.success_rate || 0}
+                      suffix="%"
+                      valueStyle={{ color: '#52c41a', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Skills"
+                      value={skillguardDashboard?.yesterday?.total_skills || 0}
+                      valueStyle={{ color: '#f59e0b', fontSize: 24 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Malicious"
+                      value={skillguardDashboard?.yesterday?.total_malicious_detected || 0}
+                      valueStyle={{ color: '#ff4d4f', fontSize: 24 }}
+                    />
+                  </Col>
+                </Row>
+              </Card>
+            </Col>
+
+            <Col xs={24} sm={24} md={12} lg={8}>
+              <Card className="stat-card week-card">
+                <div className="stat-card-header">
+                  <BarChartOutlined className="stat-icon" />
+                  <Title level={4}>This Week</Title>
+                </div>
+                <Row gutter={[8, 16]}>
+                  <Col xs={12} sm={12} span={12}>
+                    <Statistic
+                      title="Tasks"
+                      value={skillguardDashboard?.week?.total_tasks || 0}
+                      valueStyle={{ color: '#667eea', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Success Rate"
+                      value={skillguardDashboard?.week?.success_rate || 0}
+                      suffix="%"
+                      valueStyle={{ color: '#52c41a', fontSize: 28 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Skills"
+                      value={skillguardDashboard?.week?.total_skills || 0}
+                      valueStyle={{ color: '#f59e0b', fontSize: 24 }}
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Statistic
+                      title="Malicious"
+                      value={skillguardDashboard?.week?.total_malicious_detected || 0}
+                      valueStyle={{ color: '#ff4d4f', fontSize: 24 }}
+                    />
+                  </Col>
+                </Row>
+              </Card>
+            </Col>
+          </Row>
+        </div>
+
+        <div className="monitor-content">
+          <Card
+            title={
+              <Space>
+                <ThunderboltOutlined />
+                <span>Recent SkillGuard Tasks</span>
+              </Space>
+            }
+            className="tasks-card"
+          >
+            <Table
+              dataSource={skillguardLatestTasks}
+              columns={[
+                {
+                  title: 'Task ID',
+                  dataIndex: ['metadata', 'task_id'],
+                  key: 'task_id',
+                  width: 280,
+                  render: (id) => (
+                    <Text code copyable style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>
+                      {id}
+                    </Text>
+                  )
+                },
+                {
+                  title: 'Status',
+                  dataIndex: 'status',
+                  key: 'status',
+                  width: 120,
+                  align: 'center',
+                  render: (status) => getStatusTag(status)
+                },
+                {
+                  title: 'Skills',
+                  key: 'skills',
+                  width: 120,
+                  align: 'center',
+                  render: (record) => (
+                    <Space direction="vertical" size={0}>
+                      <Text strong style={{ color: '#52c41a' }}>
+                        {record.metadata?.success_skills || 0}
+                      </Text>
+                      <Text type="secondary" style={{ fontSize: '12px' }}>
+                        / {record.metadata?.total_skills || 0}
+                      </Text>
+                    </Space>
+                  )
+                },
+                {
+                  title: 'Malicious',
+                  key: 'malicious',
+                  width: 100,
+                  align: 'center',
+                  render: (record) => (
+                    <Text strong style={{ color: '#ff4d4f' }}>
+                      {record.metadata?.total_malicious_detected || 0}
+                    </Text>
+                  )
+                },
+                {
+                  title: 'Duration',
+                  dataIndex: ['metadata', 'total_duration'],
+                  key: 'duration',
+                  width: 100,
+                  align: 'center',
+                  render: (duration) => <Text>{formatDuration(duration)}</Text>
+                },
+                {
+                  title: 'Start Time',
+                  dataIndex: 'timestamp',
+                  key: 'start_time',
+                  width: 160,
+                  render: (time) => <Text type="secondary">{formatDateTime(time)}</Text>
+                },
+                {
+                  title: 'Action',
+                  key: 'action',
+                  width: 100,
+                  align: 'center',
+                  render: (record) => (
+                    <Button
+                      type="link"
+                      size="small"
+                      icon={<EyeOutlined />}
+                      onClick={() => showSkillguardTaskDetail(record.metadata?.task_id)}
+                    >
+                      Detail
+                    </Button>
+                  )
+                }
+              ]}
+              rowKey={(record) => record.metadata?.task_id || record._id}
+              pagination={
+                skillguardLatestTasks.length > 5 ? {
+                  pageSize: 5,
+                  showSizeChanger: false,
+                  showTotal: (total) => `Total ${total} tasks`
+                } : false
+              }
+              size="small"
+              scroll={{ x: 1000 }}
+            />
+          </Card>
+        </div>
+      </div>
+    )
+  }
+
   // Modal for task details
   const renderTaskDetailModal = () => {
     if (!selectedTask) return null
+
+    if (selectedTask.type === 'skillguard') {
+      const metadata = selectedTask.metadata || {}
+
+      return (
+        <Modal
+          title={
+            <Space>
+              <ThunderboltOutlined />
+              <span>SkillGuard Task Details</span>
+            </Space>
+          }
+          open={detailModalVisible}
+          onCancel={() => setDetailModalVisible(false)}
+          footer={null}
+          width={1200}
+          className="task-detail-modal"
+        >
+          <Descriptions bordered column={2} size="small">
+            <Descriptions.Item label="Task ID" span={2}>
+              <Text code copyable>{metadata.task_id}</Text>
+            </Descriptions.Item>
+            <Descriptions.Item label="Task Type">
+              <Tag color="orange">SKILL MONITOR</Tag>
+            </Descriptions.Item>
+            <Descriptions.Item label="Status">
+              {getStatusTag(selectedTask.status)}
+            </Descriptions.Item>
+            <Descriptions.Item label="Start Time">
+              {formatDateTime(metadata.start_time)}
+            </Descriptions.Item>
+            <Descriptions.Item label="End Time">
+              {formatDateTime(metadata.end_time)}
+            </Descriptions.Item>
+            <Descriptions.Item label="Duration">
+              {formatDuration(metadata.total_duration)}
+            </Descriptions.Item>
+            <Descriptions.Item label="Workers">
+              {metadata.workers || 1}
+            </Descriptions.Item>
+            <Descriptions.Item label="Total Skills">
+              {metadata.total_skills || 0}
+            </Descriptions.Item>
+            <Descriptions.Item label="Success Skills">
+              <Text type="success">{metadata.success_skills || 0}</Text>
+            </Descriptions.Item>
+            <Descriptions.Item label="Failed Skills">
+              <Text type="danger">{metadata.failed_skills || 0}</Text>
+            </Descriptions.Item>
+            <Descriptions.Item label="Total Malicious">
+              <Text type="danger" strong>{metadata.total_malicious_detected || 0}</Text>
+            </Descriptions.Item>
+          </Descriptions>
+
+          {metadata.malicious_skills && metadata.malicious_skills.length > 0 && (
+            <>
+              <Title level={5} style={{ marginTop: 24 }}>
+                Malicious Skills Detected
+              </Title>
+              <Table
+                dataSource={metadata.malicious_skills}
+                rowKey={(record) => record.sg_id || record.id}
+                pagination={{ pageSize: 10 }}
+                size="small"
+                columns={[
+                  {
+                    title: 'Skill ID',
+                    dataIndex: 'sg_id',
+                    key: 'sg_id',
+                    width: 200,
+                    render: (id) => <Text code style={{ fontSize: '12px' }}>{id}</Text>
+                  },
+                  {
+                    title: 'Name',
+                    dataIndex: 'name',
+                    key: 'name',
+                    width: 200,
+                    ellipsis: true,
+                    render: (name) => <Text strong>{name}</Text>
+                  },
+                  {
+                    title: 'Status',
+                    key: 'status',
+                    width: 120,
+                    align: 'center',
+                    render: () => (
+                      <Tag color="error" style={{ padding: '4px 12px', fontSize: '13px', fontWeight: 500 }}>
+                        Malicious
+                      </Tag>
+                    )
+                  }
+                ]}
+              />
+            </>
+          )}
+        </Modal>
+      )
+    }
 
     if (selectedTask.type === 'monitor') {
       const metadata = selectedTask.metadata || {}
@@ -1230,6 +1655,15 @@ const PipelineMonitor = () => {
               </span>
             ),
             children: renderMonitorDashboard()
+          },
+          {
+            key: 'skillguard',
+            label: (
+              <span>
+                <ThunderboltOutlined /> SkillGuard Monitor
+              </span>
+            ),
+            children: renderSkillguardDashboard()
           }
         ]}
       />

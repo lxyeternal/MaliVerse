@@ -13,7 +13,8 @@ import {
   ExclamationCircleOutlined,
   ClockCircleOutlined,
   RadarChartOutlined,
-  ExperimentOutlined
+  ExperimentOutlined,
+  ThunderboltOutlined
 } from '@ant-design/icons'
 import {
   BarChart,
@@ -28,7 +29,7 @@ import {
   Cell,
   Legend
 } from 'recharts'
-import { getStatistics, getPyGuardStatistics } from '../services/api'
+import { getStatistics, getPyGuardStatistics, getSkillGuardStatistics } from '../services/api'
 import './Statistics.css'
 
 const { Title, Text } = Typography
@@ -71,7 +72,15 @@ const Statistics = () => {
     refetchInterval: 60000
   })
 
-  const isLoading = intelliRadarLoading || pyguardLoading
+  // Fetch SkillGuard statistics
+  const {
+    data: skillguardStats,
+    isLoading: skillguardLoading
+  } = useQuery('skillguard-statistics', getSkillGuardStatistics, {
+    refetchInterval: 60000
+  })
+
+  const isLoading = intelliRadarLoading || pyguardLoading || skillguardLoading
 
   if (isLoading) {
     return (
@@ -112,8 +121,17 @@ const Statistics = () => {
     { name: 'Error', value: pyguardStats?.error_detections || 0, color: '#64748b' }
   ]
 
+  // Prepare SkillGuard data
+  const skillguardResultData = [
+    { name: 'Benign', value: skillguardStats?.clean_detections || 0, color: COLORS.success },
+    { name: 'Malicious', value: skillguardStats?.malicious_detections || 0, color: COLORS.error },
+    { name: 'Timeout', value: skillguardStats?.timeout_detections || 0, color: COLORS.warning },
+    { name: 'Error', value: skillguardStats?.error_detections || 0, color: '#64748b' }
+  ]
+
   const totalConfidence = confidenceData.reduce((sum, d) => sum + d.value, 0)
   const totalPyguardDetections = pyguardResultData.reduce((sum, d) => sum + d.value, 0)
+  const totalSkillguardDetections = skillguardResultData.reduce((sum, d) => sum + d.value, 0)
 
   return (
     <div className="statistics-page">
@@ -398,6 +416,124 @@ const Statistics = () => {
                     </div>
                   ))}
                 </div>
+              </Card>
+            </Col>
+          </Row>
+        </div>
+
+        {/* Divider */}
+        <div className="section-divider" />
+
+        {/* SkillGuard Section */}
+        <div className="statistics-section">
+          <div className="section-title-row">
+            <div className="section-title-content">
+              <ThunderboltOutlined className="section-icon skillguard-icon" />
+              <div>
+                <Title level={2} className="section-title">SkillGuard</Title>
+                <Text className="section-subtitle">Claude Skills Security Scanner</Text>
+              </div>
+            </div>
+            <Tag color="orange" className="section-tag">AI Security</Tag>
+          </div>
+
+          {/* SkillGuard Core Metrics */}
+          <Row gutter={[20, 20]} className="metrics-row">
+            <Col xs={24} sm={12} lg={6}>
+              <Card className="metric-card skillguard-card">
+                <Statistic
+                  title="Total Skills Scanned"
+                  value={skillguardStats?.total_skills || 0}
+                  prefix={<DatabaseOutlined />}
+                  valueStyle={{ color: COLORS.warning }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Card className="metric-card skillguard-card">
+                <Statistic
+                  title="Malicious Detected"
+                  value={skillguardStats?.malicious_skills || 0}
+                  prefix={<CloseCircleOutlined />}
+                  valueStyle={{ color: COLORS.error }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Card className="metric-card skillguard-card">
+                <Statistic
+                  title="Benign Skills"
+                  value={skillguardStats?.benign_skills || 0}
+                  prefix={<CheckCircleOutlined />}
+                  valueStyle={{ color: COLORS.success }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Card className="metric-card skillguard-card">
+                <Statistic
+                  title="Total Detections"
+                  value={skillguardStats?.total_detections || 0}
+                  prefix={<SecurityScanOutlined />}
+                  valueStyle={{ color: COLORS.purple }}
+                />
+              </Card>
+            </Col>
+          </Row>
+
+          {/* SkillGuard Charts */}
+          <Row gutter={[20, 20]} className="charts-row">
+            <Col xs={24} lg={12}>
+              <Card className="chart-card" title={<><SecurityScanOutlined /> Detection Results Distribution</>}>
+                <div className="progress-list">
+                  {skillguardResultData.map((item, index) => {
+                    const percentage = totalSkillguardDetections > 0 ? ((item.value / totalSkillguardDetections) * 100).toFixed(1) : 0
+                    return (
+                      <div key={index} className="progress-item">
+                        <div className="progress-header">
+                          <div className="progress-label">
+                            <span className="color-dot" style={{ backgroundColor: item.color }} />
+                            <Text strong>{item.name}</Text>
+                          </div>
+                          <Text>{item.value.toLocaleString()} ({percentage}%)</Text>
+                        </div>
+                        <Progress
+                          percent={parseFloat(percentage)}
+                          strokeColor={item.color}
+                          showInfo={false}
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              </Card>
+            </Col>
+
+            <Col xs={24} lg={12}>
+              <Card className="chart-card" title={<><BarChartOutlined /> Detection Overview</>}>
+                <ResponsiveContainer width="100%" height={280}>
+                  <PieChart>
+                    <Pie
+                      data={skillguardResultData.filter(d => d.value > 0)}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      paddingAngle={2}
+                      dataKey="value"
+                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                    >
+                      {skillguardResultData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value) => value.toLocaleString()}
+                      contentStyle={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8 }}
+                    />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
               </Card>
             </Col>
           </Row>

@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_164802",
+  "timestamp": "2026-01-29T16:48:02.734936Z",
+  "skill_path": "/app/skillguard/packages/openai-codex-codex-rs-core-src-skills-assets-samples-skill-creator-skill-md/1769655367",
+  "skill_name": "1769655367",
+  "risk_score": 1.35,
+  "risk_level": "SAFE",
+  "total_files": 5,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/openai-codex-codex-rs-core-src-skills-assets-samples-skill-creator-skill-md/1769655367/SKILL.md",
+      "line": 32,
+      "pattern": "**Default assumption: Codex is already very smart.** Only add context Codex doesn't already have. Challenge each piece of information: \"Does Codex really need this explanation?\" and \"Does this paragraph justify its token cost?\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/openai-codex-codex-rs-core-src-skills-assets-samples-skill-creator-skill-md/1769655367/SKILL.md",
+      "line": 80,
+      "pattern": "- **Benefits**: Token efficient, deterministic, may be executed without loading into context",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/openai-codex-codex-rs-core-src-skills-assets-samples-skill-creator-skill-md/1769655367/scripts/quick_validate.py",
+      "line": 42,
+      "pattern": "unexpected_keys = set(frontmatter.keys()) - allowed_properties",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

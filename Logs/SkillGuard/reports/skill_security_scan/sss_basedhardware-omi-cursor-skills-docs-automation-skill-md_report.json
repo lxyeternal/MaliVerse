@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_164603",
+  "timestamp": "2026-01-29T16:46:03.388123Z",
+  "skill_path": "/app/skillguard/packages/basedhardware-omi-cursor-skills-docs-automation-skill-md/1769655370",
+  "skill_name": "1769655370",
+  "risk_score": 0.44999999999999996,
+  "risk_level": "SAFE",
+  "total_files": 5,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-docs-automation-skill-md/1769655370/commands/update-api-docs.md",
+      "line": 50,
+      "pattern": "curl -H \"Authorization: Bearer token\" \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

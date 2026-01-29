@@ -1,0 +1,163 @@
+{
+  "scan_id": "scan_20260129_163221",
+  "timestamp": "2026-01-29T16:32:21.465397Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 6.8999999999999995,
+  "risk_level": "HIGH",
+  "total_files": 5,
+  "summary": {
+    "CRITICAL": 16,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/SKILL.md",
+      "line": 94,
+      "pattern": "APIKey   types.String `tfsdk:\"api_key\"`",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/SKILL.md",
+      "line": 117,
+      "pattern": "\"api_key\": schema.StringAttribute{",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/SKILL.md",
+      "line": 134,
+      "pattern": "client := NewAPIClient(config.Endpoint.ValueString(), config.APIKey.ValueString())",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/SKILL.md",
+      "line": 353,
+      "pattern": "if v := os.Getenv(\"EXAMPLE_API_KEY\"); v == \"\" {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/SKILL.md",
+      "line": 354,
+      "pattern": "t.Fatal(\"EXAMPLE_API_KEY must be set for acceptance tests\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/SKILL.md",
+      "line": 572,
+      "pattern": "ImportStateVerifyIgnore: []string{\"password\"},  // Skip sensitive fields",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/schema-design.md",
+      "line": 434,
+      "pattern": "// API keys, passwords",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/schema-design.md",
+      "line": 449,
+      "pattern": "\"password\": schema.StringAttribute{",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/release-workflow.md",
+      "line": 193,
+      "pattern": "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/release-workflow.md",
+      "line": 308,
+      "pattern": "EXAMPLE_API_KEY: ${{ secrets.EXAMPLE_API_KEY }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/release-workflow.md",
+      "line": 420,
+      "pattern": "gpg --armor --export-secret-keys YOUR_KEY_ID > private.key",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/release-workflow.md",
+      "line": 426,
+      "pattern": "gpg --armor --export YOUR_KEY_ID > public.key",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/release-workflow.md",
+      "line": 432,
+      "pattern": "- `GPG_PRIVATE_KEY`: Content of private.key",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/testing-patterns.md",
+      "line": 35,
+      "pattern": "\"EXAMPLE_API_KEY\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/testing-patterns.md",
+      "line": 244,
+      "pattern": "tfjsonpath.New(\"api_key\"),",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-iac-terraform-provider-dev-skill-md/1769655543/references/testing-patterns.md",
+      "line": 319,
+      "pattern": "\"password\",           // Sensitive fields not returned by API",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 16,
+  "recommendation": "NOT_RECOMMENDED"
+}

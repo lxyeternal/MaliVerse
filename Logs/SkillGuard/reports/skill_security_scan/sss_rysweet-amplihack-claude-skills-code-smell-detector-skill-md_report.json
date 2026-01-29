@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_164035",
+  "timestamp": "2026-01-29T16:40:35.449609Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-code-smell-detector-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 0.35000000000000003,
+  "risk_level": "SAFE",
+  "total_files": 4,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-code-smell-detector-skill-md/1769655486/SKILL.md",
+      "line": 603,
+      "pattern": "def fetch(self, user_id):",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

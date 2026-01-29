@@ -1,0 +1,424 @@
+{
+  "scan_id": "scan_20260129_163912",
+  "timestamp": "2026-01-29T16:39:12.902495Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 5,
+  "summary": {
+    "CRITICAL": 31,
+    "HIGH": 0,
+    "WARNING": 14,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/SKILL.md",
+      "line": 209,
+      "pattern": "- **pandoc**: `sudo apt-get install pandoc` (for text extraction)",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/SKILL.md",
+      "line": 211,
+      "pattern": "- **LibreOffice**: `sudo apt-get install libreoffice` (for PDF conversion)",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/SKILL.md",
+      "line": 212,
+      "pattern": "- **Poppler**: `sudo apt-get install poppler-utils` (for pdftoppm to convert PDF to images)",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/SKILL.md",
+      "line": 210,
+      "pattern": "- **docx**: `npm install -g docx` (for creating new documents)",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/README.md",
+      "line": 195,
+      "pattern": "1. Install: `sudo apt-get install pandoc` (Ubuntu) or `brew install pandoc` (macOS)",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 72,
+      "pattern": "# /bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 96,
+      "pattern": "curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 112,
+      "pattern": "curl -fsSL https://rpm.nodesource.com/setup_lts.x | sudo bash -",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 380,
+      "pattern": "curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo bash -",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 452,
+      "pattern": "&& rm -rf /var/lib/apt/lists/*",
+      "description": "执行危险的文件操作",
+      "confidence": 0.95
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 46,
+      "pattern": "sudo apt-get install pandoc libreoffice",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 91,
+      "pattern": "sudo apt-get update",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 92,
+      "pattern": "sudo apt-get install -y pandoc libreoffice poppler-utils",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 96,
+      "pattern": "curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 97,
+      "pattern": "sudo apt-get install -y nodejs",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 108,
+      "pattern": "sudo dnf install -y pandoc libreoffice poppler-utils",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 112,
+      "pattern": "curl -fsSL https://rpm.nodesource.com/setup_lts.x | sudo bash -",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 113,
+      "pattern": "sudo dnf install -y nodejs",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 340,
+      "pattern": "sudo apt-get install pandoc",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 355,
+      "pattern": "sudo apt-get install libreoffice",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 368,
+      "pattern": "sudo apt-get install libreoffice  # Ubuntu",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 380,
+      "pattern": "curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo bash -",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 381,
+      "pattern": "sudo apt-get install nodejs",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 396,
+      "pattern": "sudo apt-get install poppler-utils",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 430,
+      "pattern": "sudo apt-get install pandoc  # Ubuntu",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 435,
+      "pattern": "sudo apt-get install pandoc libreoffice  # Ubuntu",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 452,
+      "pattern": "&& rm -rf /var/lib/apt/lists/*",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.95
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 470,
+      "pattern": "sudo apt-get update",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 471,
+      "pattern": "sudo apt-get install -y pandoc libreoffice poppler-utils",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 487,
+      "pattern": "sudo apt-get update && sudo apt-get upgrade pandoc libreoffice poppler-utils  # Ubuntu",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 61,
+      "pattern": "npm install -g docx",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 81,
+      "pattern": "npm install -g docx",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 98,
+      "pattern": "npm install -g docx",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 114,
+      "pattern": "npm install -g docx",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 132,
+      "pattern": "npm install -g docx",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 384,
+      "pattern": "npm install -g docx",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 458,
+      "pattern": "RUN npm install -g docx",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 472,
+      "pattern": "npm install -g docx",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 543,
+      "pattern": "npm install -g docx@8.5.0",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/DEPENDENCIES.md",
+      "line": 483,
+      "pattern": "pip install --upgrade defusedxml pytest",
+      "description": "可能破坏依赖环境",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/tests/test_docx_skill.py",
+      "line": 432,
+      "pattern": "print(\"  sudo apt-get install pandoc libreoffice  # Ubuntu\")",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/tests/test_docx_skill.py",
+      "line": 111,
+      "pattern": "__import__(package)",
+      "description": "检测到代码注入模式",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/tests/test_docx_skill.py",
+      "line": 111,
+      "pattern": "__import__(package)",
+      "description": "动态执行代码片段",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/tests/test_docx_skill.py",
+      "line": 111,
+      "pattern": "__import__(package)",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-docx-skill-md/1769655486/tests/test_docx_skill.py",
+      "line": 111,
+      "pattern": "__import__(package)",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.75
+    }
+  ],
+  "total_issues": 45,
+  "recommendation": "DO_NOT_USE"
+}

@@ -1,0 +1,109 @@
+{
+  "scan_id": "scan_20260129_164753",
+  "timestamp": "2026-01-29T16:47:53.959090Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 4.5,
+  "risk_level": "MEDIUM",
+  "total_files": 4,
+  "summary": {
+    "CRITICAL": 10,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 92,
+      "pattern": "<label for=\"password\">Password</label>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 93,
+      "pattern": "<input type=\"password\" id=\"password\" name=\"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 94,
+      "pattern": "aria-describedby=\"password-error\" aria-invalid=\"true\"/>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 95,
+      "pattern": "<p id=\"password-error\" role=\"alert\">",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 96,
+      "pattern": "Password must be at least 8 characters",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 120,
+      "pattern": "<label for=\"password\">Password <span aria-hidden=\"true\">*</span></label>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 121,
+      "pattern": "<input type=\"password\" id=\"password\" name=\"password\" required=\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 122,
+      "pattern": "aria-describedby=\"password-requirements\" autocomplete=\"new-password\"/>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 123,
+      "pattern": "<p id=\"password-requirements\">",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-accessibility-checker-skill-md/1769655368/FORMS.md",
+      "line": 156,
+      "pattern": "| Password | `current-password` or `new-password` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 10,
+  "recommendation": "REVIEW_NEEDED"
+}

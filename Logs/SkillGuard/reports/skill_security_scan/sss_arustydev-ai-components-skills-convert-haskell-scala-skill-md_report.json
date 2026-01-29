@@ -1,0 +1,235 @@
+{
+  "scan_id": "scan_20260129_163107",
+  "timestamp": "2026-01-29T16:31:07.222522Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 5.280000000000003,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 0,
+    "WARNING": 18,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1077,
+      "pattern": "eval (Num n) = n",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1078,
+      "pattern": "eval (Add e1 e2) = eval e1 + eval e2",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1079,
+      "pattern": "eval (Mul e1 e2) = eval e1 * eval e2",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1132,
+      "pattern": "def eval(expr: Expr): Int = expr match {",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1134,
+      "pattern": "case Add(e1, e2) => eval(e1) + eval(e2)",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1135,
+      "pattern": "case Mul(e1, e2) => eval(e1) * eval(e2)",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1077,
+      "pattern": "eval (Num n) = n",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1078,
+      "pattern": "eval (Add e1 e2) = eval e1 + eval e2",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1079,
+      "pattern": "eval (Mul e1 e2) = eval e1 * eval e2",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1132,
+      "pattern": "def eval(expr: Expr): Int = expr match {",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1134,
+      "pattern": "case Add(e1, e2) => eval(e1) + eval(e2)",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1135,
+      "pattern": "case Mul(e1, e2) => eval(e1) * eval(e2)",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1077,
+      "pattern": "eval (Num n) = n",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1078,
+      "pattern": "eval (Add e1 e2) = eval e1 + eval e2",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1079,
+      "pattern": "eval (Mul e1 e2) = eval e1 * eval e2",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1132,
+      "pattern": "def eval(expr: Expr): Int = expr match {",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1134,
+      "pattern": "case Add(e1, e2) => eval(e1) + eval(e2)",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1135,
+      "pattern": "case Mul(e1, e2) => eval(e1) * eval(e2)",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1077,
+      "pattern": "eval (Num n) = n",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1078,
+      "pattern": "eval (Add e1 e2) = eval e1 + eval e2",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1079,
+      "pattern": "eval (Mul e1 e2) = eval e1 * eval e2",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1132,
+      "pattern": "def eval(expr: Expr): Int = expr match {",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1134,
+      "pattern": "case Add(e1, e2) => eval(e1) + eval(e2)",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-haskell-scala-skill-md/1769655543/SKILL.md",
+      "line": 1135,
+      "pattern": "case Mul(e1, e2) => eval(e1) * eval(e2)",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    }
+  ],
+  "total_issues": 24,
+  "recommendation": "REVIEW_NEEDED"
+}

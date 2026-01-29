@@ -13,7 +13,8 @@ import {
   BarChartOutlined,
   TeamOutlined,
   MenuOutlined,
-  CloseOutlined
+  CloseOutlined,
+  ThunderboltOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
 import './Navigation.css'
@@ -103,6 +104,14 @@ const Navigation = () => {
           </Link>
 
           <Link
+            to="/skillguard"
+            className={`nav-link ${isActive('/skillguard') ? 'active' : ''}`}
+          >
+            <ThunderboltOutlined className="nav-link-icon" />
+            SkillGuard
+          </Link>
+
+          <Link
             to="/pipeline-monitor"
             className={`nav-link ${isActive('/pipeline-monitor') ? 'active' : ''}`}
           >
@@ -188,6 +197,9 @@ const Navigation = () => {
           </Link>
           <Link to="/pyguard" className="nav-mobile-link">
             <BugOutlined /> PyGuard
+          </Link>
+          <Link to="/skillguard" className="nav-mobile-link">
+            <ThunderboltOutlined /> SkillGuard
           </Link>
           <Link to="/pipeline-monitor" className="nav-mobile-link">
             <RocketOutlined /> Pipeline Monitor

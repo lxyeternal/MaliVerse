@@ -1,0 +1,55 @@
+{
+  "scan_id": "scan_20260129_164256",
+  "timestamp": "2026-01-29T16:42:56.225338Z",
+  "skill_path": "/app/skillguard/packages/githubnext-gh-aw-skills-dictation-skill-md/1769655425",
+  "skill_name": "1769655425",
+  "risk_score": 1.7999999999999998,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 4,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-dictation-skill-md/1769655425/SKILL.md",
+      "line": 29,
+      "pattern": "api-key",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-dictation-skill-md/1769655425/SKILL.md",
+      "line": 139,
+      "pattern": "github-token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-dictation-skill-md/1769655425/SKILL.md",
+      "line": 144,
+      "pattern": "id-token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-dictation-skill-md/1769655425/SKILL.md",
+      "line": 242,
+      "pattern": "token-permissions",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 4,
+  "recommendation": "SAFE"
+}

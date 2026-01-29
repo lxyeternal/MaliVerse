@@ -1,0 +1,307 @@
+{
+  "scan_id": "scan_20260129_163616",
+  "timestamp": "2026-01-29T16:36:16.433453Z",
+  "skill_path": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494",
+  "skill_name": "1769655494",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 28,
+    "HIGH": 0,
+    "WARNING": 4,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 731,
+      "pattern": "wget \\",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 736,
+      "pattern": "RUN wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | apt-key add - \\",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 22,
+      "pattern": "export ANTHROPIC_API_KEY=sk-ant-...",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 100,
+      "pattern": "max_tokens=4096,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 138,
+      "pattern": "max_tokens=4096,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 182,
+      "pattern": "await self.page.fill(\"#password\", \"password123\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 197,
+      "pattern": "max_tokens=500,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 316,
+      "pattern": "max_tokens=1000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 334,
+      "pattern": "# Pricing per million tokens (December 2025)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 341,
+      "pattern": "# Screenshot token estimates by resolution",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 342,
+      "pattern": "SCREENSHOT_TOKENS = {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 353,
+      "pattern": "def track_usage(self, model: str, input_tokens: int, output_tokens: int):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 355,
+      "pattern": "cost = (input_tokens * pricing[\"input\"] + output_tokens * pricing[\"output\"]) / 1_000_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 359,
+      "pattern": "\"input_tokens\": input_tokens,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 360,
+      "pattern": "\"output_tokens\": output_tokens,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 490,
+      "pattern": "ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 544,
+      "pattern": "### High Token Costs",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 629,
+      "pattern": "await client.fill(\"#password\", \"password123\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 684,
+      "pattern": "\"GITHUB_PERSONAL_ACCESS_TOKEN\": \"<YOUR_TOKEN>\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 785,
+      "pattern": "- ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 818,
+      "pattern": "\"ANTHROPIC_API_KEY\": os.environ[\"ANTHROPIC_API_KEY\"],",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 1008,
+      "pattern": "| `press` | `page.keyboard.press(key)` | `{\"action\": \"key\", \"text\": key}` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 733,
+      "pattern": "&& rm -rf /var/lib/apt/lists/*",
+      "description": "执行危险的文件操作",
+      "confidence": 0.95
+    },
+    {
+      "rule_id": "FILE002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 737,
+      "pattern": "&& echo \"deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main\" >> /etc/apt/sources.list.d/google.list \\",
+      "description": "执行危险的文件操作",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "FILE002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 740,
+      "pattern": "&& rm -rf /var/lib/apt/lists/*",
+      "description": "执行危险的文件操作",
+      "confidence": 0.95
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 733,
+      "pattern": "&& rm -rf /var/lib/apt/lists/*",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.95
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 740,
+      "pattern": "&& rm -rf /var/lib/apt/lists/*",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.95
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 272,
+      "pattern": "return graph.compile()",
+      "description": "检测到代码注入模式",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 272,
+      "pattern": "return graph.compile()",
+      "description": "动态执行代码片段",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 579,
+      "pattern": "npm install -g @playwright/mcp",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 272,
+      "pattern": "return graph.compile()",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/raphaenterprises-ai-argus-backend-skills-e2e-testing-skill-md/1769655494/SKILL.md",
+      "line": 272,
+      "pattern": "return graph.compile()",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 32,
+  "recommendation": "DO_NOT_USE"
+}

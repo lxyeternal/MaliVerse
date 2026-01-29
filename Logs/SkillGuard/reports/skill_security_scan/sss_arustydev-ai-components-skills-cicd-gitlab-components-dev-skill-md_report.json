@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_163532",
+  "timestamp": "2026-01-29T16:35:32.040675Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-components-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 1.07,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 2,
+    "HIGH": 0,
+    "WARNING": 1,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-components-dev-skill-md/1769655543/SKILL.md",
+      "line": 278,
+      "pattern": "- docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $[[ inputs.registry ]]",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-components-dev-skill-md/1769655543/SKILL.md",
+      "line": 413,
+      "pattern": "yq eval '.' \"$template\" > /dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-components-dev-skill-md/1769655543/SKILL.md",
+      "line": 434,
+      "pattern": "npm install -g gitlab-ci-local",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

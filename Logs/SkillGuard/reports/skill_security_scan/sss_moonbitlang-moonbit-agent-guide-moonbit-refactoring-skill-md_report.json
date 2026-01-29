@@ -1,0 +1,37 @@
+{
+  "scan_id": "scan_20260129_164407",
+  "timestamp": "2026-01-29T16:44:07.625180Z",
+  "skill_path": "/app/skillguard/packages/moonbitlang-moonbit-agent-guide-moonbit-refactoring-skill-md/1769655380",
+  "skill_name": "1769655380",
+  "risk_score": 0.8999999999999999,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 2,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/moonbitlang-moonbit-agent-guide-moonbit-refactoring-skill-md/1769655380/SKILL.md",
+      "line": 94,
+      "pattern": "let n = @parser.parse_number(token)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/moonbitlang-moonbit-agent-guide-moonbit-refactoring-skill-md/1769655380/SKILL.md",
+      "line": 185,
+      "pattern": "match token {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 2,
+  "recommendation": "SAFE"
+}

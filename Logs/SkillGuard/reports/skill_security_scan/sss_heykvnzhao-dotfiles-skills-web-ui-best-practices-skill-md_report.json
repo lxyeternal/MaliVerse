@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_162959",
+  "timestamp": "2026-01-29T16:29:59.442179Z",
+  "skill_path": "/app/skillguard/packages/heykvnzhao-dotfiles-skills-web-ui-best-practices-skill-md/1769655546",
+  "skill_name": "1769655546",
+  "risk_score": 1.35,
+  "risk_level": "SAFE",
+  "total_files": 2,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/heykvnzhao-dotfiles-skills-web-ui-best-practices-skill-md/1769655546/SKILL.md",
+      "line": 192,
+      "pattern": "- Async updates (toasts, validation) need `aria-live=\"polite\"`",
+      "description": "检测到可能的数据外传行为",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/heykvnzhao-dotfiles-skills-web-ui-best-practices-skill-md/1769655546/SKILL.md",
+      "line": 146,
+      "pattern": "- SHOULD use existing theme or Tailwind CSS color tokens before introducing new ones",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/heykvnzhao-dotfiles-skills-web-ui-best-practices-skill-md/1769655546/SKILL.md",
+      "line": 215,
+      "pattern": "- `autocomplete=\"off\"` on non-auth fields to avoid password manager triggers",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

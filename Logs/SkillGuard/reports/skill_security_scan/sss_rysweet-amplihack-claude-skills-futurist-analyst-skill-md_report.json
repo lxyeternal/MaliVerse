@@ -1,0 +1,55 @@
+{
+  "scan_id": "scan_20260129_163920",
+  "timestamp": "2026-01-29T16:39:20.696058Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-futurist-analyst-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 1.7999999999999998,
+  "risk_level": "SAFE",
+  "total_files": 4,
+  "summary": {
+    "CRITICAL": 4,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-futurist-analyst-skill-md/1769655486/SKILL.md",
+      "line": 1467,
+      "pattern": "**Token Count**: ~9,200 tokens (target range achieved)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-futurist-analyst-skill-md/1769655486/tests/quiz.md",
+      "line": 141,
+      "pattern": "DAOs (blockchain-based organizations without traditional hierarchies) have evolved significantly. A major city announces it will pilot DAO-based governance for a district of 50,000 people, using blockchain voting, smart contracts for public services, and algorithmic resource allocation. Citizens hold governance tokens weighted by reputation, participation, and tenure. The system uses quadratic voting to prevent plutocracy and prediction markets for policy decisions. Traditional government functions (utilities, permits, public safety coordination) are being reimagined as transparent, automated smart contracts. This experiment attracts global attention as a potential model for post-bureaucratic governance. Simultaneously, major corporations announce transitions to DAO structures, eliminating traditional C-suite hierarchies.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-futurist-analyst-skill-md/1769655486/tests/quiz.md",
+      "line": 156,
+      "pattern": "- **Scenario B - Techno-Plutocracy**: Token concentration, influence markets, digital divide deepens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-futurist-analyst-skill-md/1769655486/tests/quiz.md",
+      "line": 161,
+      "pattern": "- Token economics: Distribution, concentration, voting power",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 4,
+  "recommendation": "SAFE"
+}

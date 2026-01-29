@@ -1,0 +1,73 @@
+{
+  "scan_id": "scan_20260129_164620",
+  "timestamp": "2026-01-29T16:46:20.950158Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-logging-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 2.6,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-logging-skill-md/1769655368/SKILL.md",
+      "line": 349,
+      "pattern": "fetch(endpoint, {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-logging-skill-md/1769655368/SKILL.md",
+      "line": 709,
+      "pattern": "'password',",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-logging-skill-md/1769655368/SKILL.md",
+      "line": 710,
+      "pattern": "'token',",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-logging-skill-md/1769655368/SKILL.md",
+      "line": 712,
+      "pattern": "'apiKey',",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-logging-skill-md/1769655368/SKILL.md",
+      "line": 730,
+      "pattern": "for (const key of Object.keys(scrubbed)) {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-logging-skill-md/1769655368/SKILL.md",
+      "line": 801,
+      "pattern": "- [ ] No sensitive data (passwords, tokens, PII)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 6,
+  "recommendation": "USE_WITH_CAUTION"
+}

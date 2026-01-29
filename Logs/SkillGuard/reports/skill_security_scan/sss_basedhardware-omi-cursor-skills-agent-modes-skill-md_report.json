@@ -1,0 +1,37 @@
+{
+  "scan_id": "scan_20260129_164558",
+  "timestamp": "2026-01-29T16:45:58.600697Z",
+  "skill_path": "/app/skillguard/packages/basedhardware-omi-cursor-skills-agent-modes-skill-md/1769655370",
+  "skill_name": "1769655370",
+  "risk_score": 0.8999999999999999,
+  "risk_level": "SAFE",
+  "total_files": 4,
+  "summary": {
+    "CRITICAL": 2,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-agent-modes-skill-md/1769655370/commands/ask.md",
+      "line": 42,
+      "pattern": "3. **Get specific**: \"Show me token refresh flow\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/basedhardware-omi-cursor-skills-agent-modes-skill-md/1769655370/commands/ask.md",
+      "line": 50,
+      "pattern": "3. \"Show me the token refresh flow\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 2,
+  "recommendation": "SAFE"
+}

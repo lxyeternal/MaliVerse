@@ -1,0 +1,181 @@
+{
+  "scan_id": "scan_20260129_164139",
+  "timestamp": "2026-01-29T16:41:39.483358Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 6.48,
+  "risk_level": "HIGH",
+  "total_files": 3,
+  "summary": {
+    "CRITICAL": 14,
+    "HIGH": 0,
+    "WARNING": 4,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/SKILL.md",
+      "line": 56,
+      "pattern": "curl -fsSL https://gh.io/copilot-install | bash",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/SKILL.md",
+      "line": 6,
+      "pattern": "token_budget: 5000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/SKILL.md",
+      "line": 91,
+      "pattern": "export GH_TOKEN=\"ghp_xxxxxxxxxxxx\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/SKILL.md",
+      "line": 104,
+      "pattern": "| `/context`  | Show token usage visualization                   |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/SKILL.md",
+      "line": 250,
+      "pattern": "# Or use PAT with GH_TOKEN/GITHUB_TOKEN env var",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/SKILL.md",
+      "line": 257,
+      "pattern": "/context            # View token usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/SKILL.md",
+      "line": 50,
+      "pattern": "npm install -g @github/copilot",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/SKILL.md",
+      "line": 238,
+      "pattern": "npm install -g @github/copilot@prerelease",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/examples.md",
+      "line": 149,
+      "pattern": "/delegate complete the password reset flow and fix the test failures",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 321,
+      "pattern": "curl -fsSL https://gh.io/copilot-install | bash",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 331,
+      "pattern": "curl -fsSL https://gh.io/copilot-install | VERSION=\"v0.0.393\" bash",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 13,
+      "pattern": "| `/context`       | -                                               | Show token usage visualization            |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 112,
+      "pattern": "| `GH_TOKEN`        | GitHub personal access token (highest priority)   |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 113,
+      "pattern": "| `GITHUB_TOKEN`    | GitHub personal access token (fallback)           |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 144,
+      "pattern": "\"GITHUB_TOKEN\": \"${GH_TOKEN}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 363,
+      "pattern": "export GH_TOKEN=\"ghp_xxxxxxxxxxxx\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 328,
+      "pattern": "npm install -g @github/copilot@0.0.393",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-github-copilot-cli-expert-skill-md/1769655486/reference.md",
+      "line": 338,
+      "pattern": "npm install -g @github/copilot@prerelease",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    }
+  ],
+  "total_issues": 18,
+  "recommendation": "NOT_RECOMMENDED"
+}

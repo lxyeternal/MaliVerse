@@ -51,6 +51,10 @@ const Footer = () => {
                 <span className="footer-link-desc">Detection Platform</span>
               </li>
               <li>
+                <Link to="/skillguard">SkillGuard</Link>
+                <span className="footer-link-desc">AI Skill Security</span>
+              </li>
+              <li>
                 <Link to="/userdetect">User Detection</Link>
                 <span className="footer-link-desc">Upload & Scan</span>
               </li>

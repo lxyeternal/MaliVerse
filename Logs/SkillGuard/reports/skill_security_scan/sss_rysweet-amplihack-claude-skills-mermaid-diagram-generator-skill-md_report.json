@@ -1,0 +1,136 @@
+{
+  "scan_id": "scan_20260129_164038",
+  "timestamp": "2026-01-29T16:40:38.745114Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 5.85,
+  "risk_level": "MEDIUM",
+  "total_files": 4,
+  "summary": {
+    "CRITICAL": 13,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 173,
+      "pattern": "The authentication module handles JWT token validation. When a request arrives,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 174,
+      "pattern": "it first checks if a token exists. If not, it returns unauthorized. If it does,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 175,
+      "pattern": "it validates the token signature. If valid, it extracts the payload and continues.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 184,
+      "pattern": "A[Request Arrives] --> B{Token Exists?}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 186,
+      "pattern": "B -->|Yes| D{Token Valid?}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 205,
+      "pattern": "- Exports: validate_token, TokenPayload, AuthError",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 206,
+      "pattern": "- Classes: TokenPayload (user_id, role, expires_at), AuthError (message, code)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 207,
+      "pattern": "- Functions: validate_token(token, secret) -> TokenPayload",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 208,
+      "pattern": "- Internal: JWT (PyJWT library), Models (TokenPayload)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 216,
+      "pattern": "+validate_token(token, secret)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 217,
+      "pattern": "+TokenPayload",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 220,
+      "pattern": "class TokenPayload {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-mermaid-diagram-generator-skill-md/1769655486/SKILL.md",
+      "line": 231,
+      "pattern": "AuthenticationModule -- TokenPayload",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 13,
+  "recommendation": "REVIEW_NEEDED"
+}

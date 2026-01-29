@@ -1,0 +1,18 @@
+{
+  "scan_id": "scan_20260129_164615",
+  "timestamp": "2026-01-29T16:46:15.768675Z",
+  "skill_path": "/app/skillguard/packages/basedhardware-omi-cursor-skills-agent-review-skill-md/1769655370",
+  "skill_name": "1769655370",
+  "risk_score": 0.0,
+  "risk_level": "SAFE",
+  "total_files": 2,
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [],
+  "total_issues": 0,
+  "recommendation": "SAFE"
+}

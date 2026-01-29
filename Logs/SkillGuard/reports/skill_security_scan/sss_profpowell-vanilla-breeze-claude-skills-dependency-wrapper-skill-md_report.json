@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_164728",
+  "timestamp": "2026-01-29T16:47:28.797095Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-dependency-wrapper-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 1.25,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-dependency-wrapper-skill-md/1769655368/SKILL.md",
+      "line": 119,
+      "pattern": "const response = await fetch(`${baseUrl}${path}`, {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-dependency-wrapper-skill-md/1769655368/SKILL.md",
+      "line": 430,
+      "pattern": "const { provider = 'console', apiKey } = config;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-dependency-wrapper-skill-md/1769655368/SKILL.md",
+      "line": 459,
+      "pattern": "const { provider, apiKey } = config;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

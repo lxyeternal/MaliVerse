@@ -1,0 +1,37 @@
+{
+  "scan_id": "scan_20260129_164741",
+  "timestamp": "2026-01-29T16:47:41.143556Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-error-handling-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 0.8,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 2,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-error-handling-skill-md/1769655368/SKILL.md",
+      "line": 58,
+      "pattern": "const response = await fetch('/api/data');",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-error-handling-skill-md/1769655368/SKILL.md",
+      "line": 151,
+      "pattern": "const { email, password } = req.body;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 2,
+  "recommendation": "SAFE"
+}

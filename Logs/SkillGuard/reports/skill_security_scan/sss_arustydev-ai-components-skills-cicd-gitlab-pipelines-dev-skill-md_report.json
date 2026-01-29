@@ -1,0 +1,55 @@
+{
+  "scan_id": "scan_20260129_163548",
+  "timestamp": "2026-01-29T16:35:48.347192Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-pipelines-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 1.42,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 1,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-pipelines-dev-skill-md/1769655543/SKILL.md",
+      "line": 323,
+      "pattern": "curl --header \"PRIVATE-TOKEN: $GITLAB_TOKEN\" \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-pipelines-dev-skill-md/1769655543/SKILL.md",
+      "line": 366,
+      "pattern": "POSTGRES_PASSWORD: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-pipelines-dev-skill-md/1769655543/SKILL.md",
+      "line": 382,
+      "pattern": "- echo $DEPLOY_TOKEN  # Masked in logs",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitlab-pipelines-dev-skill-md/1769655543/SKILL.md",
+      "line": 328,
+      "pattern": "npm install -g gitlab-ci-local",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    }
+  ],
+  "total_issues": 4,
+  "recommendation": "SAFE"
+}

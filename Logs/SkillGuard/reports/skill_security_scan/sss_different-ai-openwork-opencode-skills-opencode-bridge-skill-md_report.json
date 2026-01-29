@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_164352",
+  "timestamp": "2026-01-29T16:43:52.071810Z",
+  "skill_path": "/app/skillguard/packages/different-ai-openwork-opencode-skills-opencode-bridge-skill-md/1769655416",
+  "skill_name": "1769655416",
+  "risk_score": 1.35,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/different-ai-openwork-opencode-skills-opencode-bridge-skill-md/1769655416/SKILL.md",
+      "line": 61,
+      "pattern": "prompt_tokens INTEGER,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/different-ai-openwork-opencode-skills-opencode-bridge-skill-md/1769655416/SKILL.md",
+      "line": 62,
+      "pattern": "completion_tokens INTEGER,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/different-ai-openwork-opencode-skills-opencode-bridge-skill-md/1769655416/SKILL.md",
+      "line": 174,
+      "pattern": "- Cost is in USD; tokens are raw counts.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

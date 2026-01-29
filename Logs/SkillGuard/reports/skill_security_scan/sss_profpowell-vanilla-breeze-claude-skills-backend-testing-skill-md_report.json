@@ -1,0 +1,253 @@
+{
+  "scan_id": "scan_20260129_164739",
+  "timestamp": "2026-01-29T16:47:39.952648Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 26,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 329,
+      "pattern": "const response = await fetch(url, {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 208,
+      "pattern": "const keys = Object.keys(row);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 255,
+      "pattern": "password: 'hashed_password'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 275,
+      "pattern": "password_hash: 'hash',",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 285,
+      "pattern": "password: 'password'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 384,
+      "pattern": "it('should create user and return tokens', async () => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 389,
+      "pattern": "password: 'SecurePass123'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 396,
+      "pattern": "assert.ok(res.body.accessToken);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 397,
+      "pattern": "assert.ok(res.body.refreshToken);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 400,
+      "pattern": "it('should reject weak password', async () => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 405,
+      "pattern": "password: '123'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 419,
+      "pattern": "password: 'SecurePass123'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 428,
+      "pattern": "password: 'SecurePass123'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 442,
+      "pattern": "password: 'SecurePass123'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 447,
+      "pattern": "it('should return tokens for valid credentials', async () => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 451,
+      "pattern": "password: 'SecurePass123'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 456,
+      "pattern": "assert.ok(res.body.accessToken);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 459,
+      "pattern": "it('should reject invalid password', async () => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 463,
+      "pattern": "password: 'WrongPassword'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 477,
+      "pattern": "let authToken;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 487,
+      "pattern": "password: 'SecurePass123'",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 492,
+      "pattern": "body: { email: 'auth@example.com', password: 'SecurePass123' }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 494,
+      "pattern": "authToken = loginRes.body.accessToken;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 497,
+      "pattern": "it('should access protected route with token', async () => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 499,
+      "pattern": "headers: { Authorization: `Bearer ${authToken}` }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-backend-testing-skill-md/1769655368/SKILL.md",
+      "line": 506,
+      "pattern": "it('should reject request without token', async () => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 26,
+  "recommendation": "DO_NOT_USE"
+}

@@ -1,0 +1,18 @@
+{
+  "scan_id": "scan_20260129_164355",
+  "timestamp": "2026-01-29T16:43:55.119607Z",
+  "skill_path": "/app/skillguard/packages/different-ai-openwork-opencode-skills-opencode-mirror-skill-md/1769655416",
+  "skill_name": "1769655416",
+  "risk_score": 0.0,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [],
+  "total_issues": 0,
+  "recommendation": "SAFE"
+}

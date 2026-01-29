@@ -1,0 +1,361 @@
+{
+  "scan_id": "scan_20260129_163605",
+  "timestamp": "2026-01-29T16:36:05.697364Z",
+  "skill_path": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526",
+  "skill_name": "1769655526",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 9,
+  "summary": {
+    "CRITICAL": 38,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/SKILL.md",
+      "line": 16,
+      "pattern": "- TMDB API token is set: `export TMDB_API_TOKEN=\"your_token\"` (get one at https://www.themoviedb.org/settings/api)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/SKILL.md",
+      "line": 36,
+      "pattern": "### 1. Check TMDB API Token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/SKILL.md",
+      "line": 39,
+      "pattern": "if [[ -z \"$TMDB_API_TOKEN\" ]]; then",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/SKILL.md",
+      "line": 40,
+      "pattern": "echo \"TMDB_API_TOKEN not set. Get one at https://www.themoviedb.org/settings/api\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/extract_subtitle_preview.sh",
+      "line": 74,
+      "pattern": "if ! command -v ffmpeg &>/dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/extract_subtitle_preview.sh",
+      "line": 80,
+      "pattern": "subtitle_streams=$(ffprobe -v quiet -print_format json -show_streams -select_streams s \"$video_file\" 2>/dev/null | jq -r '.streams | length')",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/extract_subtitle_preview.sh",
+      "line": 105,
+      "pattern": "\"$temp_srt\" 2>/dev/null || true",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/generate_rename_plan.sh",
+      "line": 163,
+      "pattern": "file_size=$(stat -f%z \"$file\" 2>/dev/null || echo \"0\")",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/generate_rename_plan.sh",
+      "line": 165,
+      "pattern": "file_size=$(stat --printf=\"%s\" \"$file\" 2>/dev/null || echo \"0\")",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/generate_rename_plan.sh",
+      "line": 169,
+      "pattern": "probe_output=$(ffprobe -v quiet -print_format json -show_format -show_streams \"$file\" 2>/dev/null || echo '{}')",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/execute_rename_plan.sh",
+      "line": 68,
+      "pattern": "if ! jq empty \"$plan_file\" 2>/dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/execute_rename_plan.sh",
+      "line": 127,
+      "pattern": "if ! mkdir -p \"$dest_parent\" 2>/dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/execute_rename_plan.sh",
+      "line": 135,
+      "pattern": "if mv \"$src\" \"$dest\" 2>/dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_movie.sh",
+      "line": 12,
+      "pattern": "TMDB_API_TOKEN    Required. Get one at https://www.themoviedb.org/settings/api",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_movie.sh",
+      "line": 37,
+      "pattern": "if [[ -z \"${TMDB_API_TOKEN:-}\" ]]; then",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_movie.sh",
+      "line": 38,
+      "pattern": "echo \"Error: TMDB_API_TOKEN environment variable not set\" >&2",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_movie.sh",
+      "line": 45,
+      "pattern": "-H \"Authorization: Bearer ${TMDB_API_TOKEN}\" \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_movie.sh",
+      "line": 47,
+      "pattern": "\"https://api.themoviedb.org/3/movie/${movie_id}?language=en-US\" 2>/dev/null)",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/scan_media_files.sh",
+      "line": 47,
+      "pattern": "if ! command -v ffprobe &>/dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/scan_media_files.sh",
+      "line": 58,
+      "pattern": "file_size=$(stat -f%z \"$file\" 2>/dev/null || echo \"0\")",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/scan_media_files.sh",
+      "line": 60,
+      "pattern": "file_size=$(stat --printf=\"%s\" \"$file\" 2>/dev/null || echo \"0\")",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/scan_media_files.sh",
+      "line": 64,
+      "pattern": "probe_output=$(ffprobe -v quiet -print_format json -show_format -show_streams \"$file\" 2>/dev/null || echo '{}')",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/scan_media_files.sh",
+      "line": 91,
+      "pattern": "chapter_count=$(ffprobe -v quiet -print_format json -show_chapters \"$file\" 2>/dev/null | jq '.chapters | length')",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_season.sh",
+      "line": 12,
+      "pattern": "TMDB_API_TOKEN    Required. Get one at https://www.themoviedb.org/settings/api",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_season.sh",
+      "line": 38,
+      "pattern": "if [[ -z \"${TMDB_API_TOKEN:-}\" ]]; then",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_season.sh",
+      "line": 39,
+      "pattern": "echo \"Error: TMDB_API_TOKEN environment variable not set\" >&2",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_season.sh",
+      "line": 46,
+      "pattern": "-H \"Authorization: Bearer ${TMDB_API_TOKEN}\" \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_season.sh",
+      "line": 57,
+      "pattern": "-H \"Authorization: Bearer ${TMDB_API_TOKEN}\" \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_season.sh",
+      "line": 48,
+      "pattern": "\"https://api.themoviedb.org/3/tv/${tv_id}?language=en-US\" 2>/dev/null)",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/get_tmdb_season.sh",
+      "line": 59,
+      "pattern": "\"https://api.themoviedb.org/3/tv/${tv_id}/season/${season_number}?language=en-US\" 2>/dev/null)",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/list_source_dirs.sh",
+      "line": 53,
+      "pattern": "file_count=$(find \"$dir\" -type f \\( -iname \"*.mkv\" -o -iname \"*.mp4\" -o -iname \"*.avi\" -o -iname \"*.m4v\" \\) 2>/dev/null | wc -l | tr -d ' ')",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/list_source_dirs.sh",
+      "line": 58,
+      "pattern": "total_bytes=$(find \"$dir\" -type f \\( -iname \"*.mkv\" -o -iname \"*.mp4\" -o -iname \"*.avi\" -o -iname \"*.m4v\" \\) -exec stat -f%z {} + 2>/dev/null | awk '{s+=$1} END {print s+0}')",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/list_source_dirs.sh",
+      "line": 61,
+      "pattern": "total_bytes=$(find \"$dir\" -type f \\( -iname \"*.mkv\" -o -iname \"*.mp4\" -o -iname \"*.avi\" -o -iname \"*.m4v\" \\) -exec stat --printf=\"%s\\n\" {} + 2>/dev/null | awk '{s+=$1} END {print s+0}')",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/search_tmdb.sh",
+      "line": 17,
+      "pattern": "TMDB_API_TOKEN    Required. Get one at https://www.themoviedb.org/settings/api",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/search_tmdb.sh",
+      "line": 81,
+      "pattern": "if [[ -z \"${TMDB_API_TOKEN:-}\" ]]; then",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/search_tmdb.sh",
+      "line": 82,
+      "pattern": "echo \"Error: TMDB_API_TOKEN environment variable not set\" >&2",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/search_tmdb.sh",
+      "line": 103,
+      "pattern": "-H \"Authorization: Bearer ${TMDB_API_TOKEN}\" \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-media-library-organize-skill-md/1769655526/scripts/search_tmdb.sh",
+      "line": 105,
+      "pattern": "\"$api_url\" 2>/dev/null)",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    }
+  ],
+  "total_issues": 38,
+  "recommendation": "DO_NOT_USE"
+}

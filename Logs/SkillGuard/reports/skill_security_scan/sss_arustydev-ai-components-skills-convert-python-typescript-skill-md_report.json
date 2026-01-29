@@ -1,0 +1,109 @@
+{
+  "scan_id": "scan_20260129_163336",
+  "timestamp": "2026-01-29T16:33:36.323442Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 3.7200000000000006,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 9,
+    "HIGH": 0,
+    "WARNING": 1,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 506,
+      "pattern": "const response = await fetch(`/api/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 685,
+      "pattern": "const response = await fetch(url, { signal });",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 1414,
+      "pattern": "async def test_async_fetch():",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 2194,
+      "pattern": "async with httpx.AsyncClient() as client:",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 2225,
+      "pattern": "const response = await fetch(`https://api.example.com/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.49999999999999994
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 2536,
+      "pattern": "const response = await fetch(`/api/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 1473,
+      "pattern": "const squares = [...Array(10).keys()].map(x => x ** 2);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 1476,
+      "pattern": "const evens = [...Array(10).keys()].filter(x => x % 2 === 0);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 2515,
+      "pattern": "const oldestKey = this.cache.keys().next().value;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-python-typescript-skill-md/1769655543/SKILL.md",
+      "line": 1318,
+      "pattern": "npm install -g typescript",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    }
+  ],
+  "total_issues": 10,
+  "recommendation": "USE_WITH_CAUTION"
+}

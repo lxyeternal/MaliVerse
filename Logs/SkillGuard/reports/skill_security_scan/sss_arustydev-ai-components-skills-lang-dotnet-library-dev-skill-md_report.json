@@ -1,0 +1,136 @@
+{
+  "scan_id": "scan_20260129_163536",
+  "timestamp": "2026-01-29T16:35:36.009092Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 5.550000000000001,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 13,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 90,
+      "pattern": "| Publish to NuGet | `dotnet nuget push *.nupkg -s nuget.org -k API_KEY` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 235,
+      "pattern": "public async Task<T> ProcessAsync<T>(CancellationToken ct = default)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 372,
+      "pattern": "Task<T?> GetAsync<T>(string key, CancellationToken ct = default);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 373,
+      "pattern": "Task SetAsync<T>(string key, T value, CancellationToken ct = default);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 374,
+      "pattern": "Task DeleteAsync(string key, CancellationToken ct = default);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 449,
+      "pattern": "/// <param name=\"cancellationToken\">Cancellation token for the operation.</param>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 475,
+      "pattern": "CancellationToken cancellationToken = default)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 849,
+      "pattern": "--api-key YOUR_API_KEY \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 854,
+      "pattern": "--api-key YOUR_API_KEY \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 909,
+      "pattern": "run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 972,
+      "pattern": "public Task<Result> ProcessAsync(CancellationToken ct = default)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 1004,
+      "pattern": "### 4. Missing CancellationToken",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-dotnet-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 1011,
+      "pattern": "public Task<Result> ProcessAsync(CancellationToken cancellationToken = default)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 13,
+  "recommendation": "REVIEW_NEEDED"
+}

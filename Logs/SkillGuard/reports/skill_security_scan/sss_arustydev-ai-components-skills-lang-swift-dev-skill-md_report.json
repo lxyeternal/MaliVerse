@@ -1,0 +1,100 @@
+{
+  "scan_id": "scan_20260129_163554",
+  "timestamp": "2026-01-29T16:35:54.166572Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 4.050000000000001,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 9,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 59,
+      "pattern": "| Async function | `func fetch() async throws -> Data` |",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 60,
+      "pattern": "| Call async | `let data = try await fetch()` |",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 1090,
+      "pattern": "func testAsyncFetch() async throws {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 1128,
+      "pattern": "@Test func asyncFetch() async throws {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 1315,
+      "pattern": "let passwordField = app.secureTextFields[\"Password\"]",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 1322,
+      "pattern": "passwordField.tap()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 1323,
+      "pattern": "passwordField.typeText(\"password123\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 1380,
+      "pattern": "func testPasswordValidation() { }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-dev-skill-md/1769655543/SKILL.md",
+      "line": 1396,
+      "pattern": "@Test func passwordValidation() { }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 9,
+  "recommendation": "REVIEW_NEEDED"
+}

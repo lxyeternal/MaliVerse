@@ -98,6 +98,11 @@
   color: #22c55e;
 }
 
+.skillguard-icon {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.2) 100%);
+  color: #f59e0b;
+}
+
 .section-title {
   font-size: var(--text-2xl) !important;
   font-weight: var(--font-bold) !important;
@@ -149,6 +154,10 @@
 
 .pyguard-card {
   border-top: 3px solid #22c55e !important;
+}
+
+.skillguard-card {
+  border-top: 3px solid #f59e0b !important;
 }
 
 .metric-card .ant-statistic-title {

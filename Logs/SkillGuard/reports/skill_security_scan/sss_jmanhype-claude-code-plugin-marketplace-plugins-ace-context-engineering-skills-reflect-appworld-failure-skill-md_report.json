@@ -1,0 +1,64 @@
+{
+  "scan_id": "scan_20260129_164807",
+  "timestamp": "2026-01-29T16:48:07.643908Z",
+  "skill_path": "/app/skillguard/packages/jmanhype-claude-code-plugin-marketplace-plugins-ace-context-engineering-skills-reflect-appworld-failure-skill-md/1769655367",
+  "skill_name": "1769655367",
+  "risk_score": 2.25,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 5,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/jmanhype-claude-code-plugin-marketplace-plugins-ace-context-engineering-skills-reflect-appworld-failure-skill-md/1769655367/SKILL.md",
+      "line": 93,
+      "pattern": "**Content**: \"Spotify API uses show_playlist_songs(access_token, playlist_id) to retrieve tracks. The method get_tracks() does not exist. Example: `songs = apis.spotify.show_playlist_songs(access_token=token, playlist_id=playlist['id'])`\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/jmanhype-claude-code-plugin-marketplace-plugins-ace-context-engineering-skills-reflect-appworld-failure-skill-md/1769655367/SKILL.md",
+      "line": 97,
+      "pattern": "**Content**: \"Venmo API requires authentication token for all operations. Always call venmo.login() first to get access_token, then pass it to other methods. Example: `response = apis.venmo.login(username='user', password='pass'); token = response['access_token']; results = apis.venmo.search_transactions(access_token=token, query={'friend': 'Alice'})`\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/jmanhype-claude-code-plugin-marketplace-plugins-ace-context-engineering-skills-reflect-appworld-failure-skill-md/1769655367/SKILL.md",
+      "line": 148,
+      "pattern": "\"content\": \"To retrieve songs from a Spotify playlist, use show_playlist_songs(access_token, playlist_id). Don't use get_tracks() - it doesn't exist. Example: `token = apis.spotify.login()['access_token']; playlists = apis.spotify.show_playlist_library(access_token=token); songs = apis.spotify.show_playlist_songs(access_token=token, playlist_id=playlists[0]['id']); most_liked = max(songs, key=lambda s: s['likes'])`\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/jmanhype-claude-code-plugin-marketplace-plugins-ace-context-engineering-skills-reflect-appworld-failure-skill-md/1769655367/SKILL.md",
+      "line": 166,
+      "pattern": "- Most apps require login() first to get access_token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/jmanhype-claude-code-plugin-marketplace-plugins-ace-context-engineering-skills-reflect-appworld-failure-skill-md/1769655367/SKILL.md",
+      "line": 167,
+      "pattern": "- Token must be passed to subsequent API calls",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 5,
+  "recommendation": "USE_WITH_CAUTION"
+}

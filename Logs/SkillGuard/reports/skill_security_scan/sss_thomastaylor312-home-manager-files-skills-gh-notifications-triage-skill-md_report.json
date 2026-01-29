@@ -1,0 +1,18 @@
+{
+  "scan_id": "scan_20260129_163601",
+  "timestamp": "2026-01-29T16:36:01.489083Z",
+  "skill_path": "/app/skillguard/packages/thomastaylor312-home-manager-files-skills-gh-notifications-triage-skill-md/1769655526",
+  "skill_name": "1769655526",
+  "risk_score": 0.0,
+  "risk_level": "SAFE",
+  "total_files": 5,
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [],
+  "total_issues": 0,
+  "recommendation": "SAFE"
+}

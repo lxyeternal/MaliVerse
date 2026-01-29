@@ -1,0 +1,55 @@
+{
+  "scan_id": "scan_20260129_164138",
+  "timestamp": "2026-01-29T16:41:38.068670Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dotnet10-pack-tool-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 1.7999999999999998,
+  "risk_level": "SAFE",
+  "total_files": 3,
+  "summary": {
+    "CRITICAL": 4,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dotnet10-pack-tool-skill-md/1769655486/reference.md",
+      "line": 272,
+      "pattern": "- run: dotnet nuget push packages/*.nupkg --source nuget.org --api-key ${{ secrets.NUGET_API_KEY }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dotnet10-pack-tool-skill-md/1769655486/reference.md",
+      "line": 105,
+      "pattern": "GIT_COMMIT=$(git rev-parse HEAD 2>/dev/null || echo \"\")",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dotnet10-pack-tool-skill-md/1769655486/reference.md",
+      "line": 116,
+      "pattern": "bash -c 'find bin obj -mindepth 1 -delete 2>/dev/null || true; rm -rf bin obj'",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dotnet10-pack-tool-skill-md/1769655486/reference.md",
+      "line": 121,
+      "pattern": "bash -c 'find bin obj packages -mindepth 1 -delete 2>/dev/null || true; rm -rf bin obj packages'",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    }
+  ],
+  "total_issues": 4,
+  "recommendation": "SAFE"
+}

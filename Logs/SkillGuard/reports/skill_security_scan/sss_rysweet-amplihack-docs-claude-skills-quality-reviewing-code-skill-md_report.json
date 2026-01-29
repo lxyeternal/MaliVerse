@@ -1,0 +1,154 @@
+{
+  "scan_id": "scan_20260129_163915",
+  "timestamp": "2026-01-29T16:39:15.881405Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 6.75,
+  "risk_level": "HIGH",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 15,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 273,
+      "pattern": "Issue: Password comparison using `==` is vulnerable to timing attacks",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 276,
+      "pattern": "if user.password == provided_password:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 279,
+      "pattern": "if secrets.compare_digest(user.password, provided_password):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 281,
+      "pattern": "Why: Timing attacks can leak information about password length and",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 290,
+      "pattern": "This is wrong. Fix the password check.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 434,
+      "pattern": "- Uses bcrypt for password hashing (good security practice)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 435,
+      "pattern": "- Proper JWT token generation and validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 444,
+      "pattern": "3. Add unit tests for token validation edge cases",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 451,
+      "pattern": "✓ Good: Proper password hashing verification",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 452,
+      "pattern": "✓ Good: JWT token generation with expiry",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 472,
+      "pattern": "✓ Good: Password strength check",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 480,
+      "pattern": "- Expired token handling",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 481,
+      "pattern": "- Invalid token format",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 488,
+      "pattern": "Missing: Edge cases for token validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-reviewing-code-skill-md/1769655486/SKILL.md",
+      "line": 494,
+      "pattern": "3. [ ] Add edge case tests for token validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 15,
+  "recommendation": "NOT_RECOMMENDED"
+}

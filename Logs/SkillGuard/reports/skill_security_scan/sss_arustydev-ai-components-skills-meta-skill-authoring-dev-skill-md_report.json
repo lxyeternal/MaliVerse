@@ -1,0 +1,208 @@
+{
+  "scan_id": "scan_20260129_163250",
+  "timestamp": "2026-01-29T16:32:50.022024Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 8.03,
+  "risk_level": "CRITICAL",
+  "total_files": 12,
+  "summary": {
+    "CRITICAL": 17,
+    "HIGH": 0,
+    "WARNING": 4,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/SKILL.md",
+      "line": 180,
+      "pattern": "### Token Efficiency",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "CMD002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/render-graphs.js",
+      "line": 25,
+      "pattern": "while ((match = regex.exec(markdown)) !== null) {",
+      "description": "调用系统命令执行功能",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/render-graphs.js",
+      "line": 25,
+      "pattern": "while ((match = regex.exec(markdown)) !== null) {",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/render-graphs.js",
+      "line": 25,
+      "pattern": "while ((match = regex.exec(markdown)) !== null) {",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/render-graphs.js",
+      "line": 25,
+      "pattern": "while ((match = regex.exec(markdown)) !== null) {",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/render-graphs.js",
+      "line": 25,
+      "pattern": "while ((match = regex.exec(markdown)) !== null) {",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 20,
+      "pattern": "Not every token in your Skill has an immediate cost. At startup, only the metadata (name and description) from all Skills is pre-loaded. Claude reads SKILL.md only when the Skill becomes relevant, and reads additional files only as needed. However, being concise in SKILL.md still matters: once Claude loads it, every token competes with conversation history and other context.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 28,
+      "pattern": "* \"Does this paragraph justify its token cost?\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 30,
+      "pattern": "**Good example: Concise** (approximately 50 tokens):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 45,
+      "pattern": "**Bad example: Too verbose** (approximately 150 tokens):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 299,
+      "pattern": "For Skills with multiple domains, organize content by domain to avoid loading irrelevant context. When a user asks about sales metrics, Claude only needs to read sales-related schemas, not finance or marketing data. This keeps token usage low and context focused.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 661,
+      "pattern": "Input: Added user authentication with JWT tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 666,
+      "pattern": "Add login endpoint and token validation middleware",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 915,
+      "pattern": "* Save tokens (no need to include code in context)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 1023,
+      "pattern": "3. **Scripts executed efficiently**: Utility scripts can be executed via bash without loading their full contents into context. Only the script's output consumes tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 1024,
+      "pattern": "4. **No context penalty for large files**: Reference files, data, or documentation don't consume context tokens until actually read",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 1049,
+      "pattern": "When the user asks about revenue, Claude reads SKILL.md, sees the reference to `reference/finance.md`, and invokes bash to read just that file. The sales.md and product.md files remain on the filesystem, consuming zero context tokens until needed. This filesystem-based model is what enables progressive disclosure. Claude can navigate and selectively load exactly what each task requires.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/anthropic-best-practices.md",
+      "line": 1097,
+      "pattern": "### Token budgets",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/references/output-patterns.md",
+      "line": 66,
+      "pattern": "Input: Added user authentication with JWT tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/references/output-patterns.md",
+      "line": 71,
+      "pattern": "Add login endpoint and token validation middleware",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-meta-skill-authoring-dev-skill-md/1769655543/scripts/quick_validate.py",
+      "line": 45,
+      "pattern": "unexpected_keys = set(frontmatter.keys()) - ALLOWED_PROPERTIES",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 21,
+  "recommendation": "DO_NOT_USE"
+}

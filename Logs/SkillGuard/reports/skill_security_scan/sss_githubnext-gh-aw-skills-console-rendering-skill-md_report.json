@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_164257",
+  "timestamp": "2026-01-29T16:42:57.814881Z",
+  "skill_path": "/app/skillguard/packages/githubnext-gh-aw-skills-console-rendering-skill-md/1769655425",
+  "skill_name": "1769655425",
+  "risk_score": 1.25,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-console-rendering-skill-md/1769655425/SKILL.md",
+      "line": 55,
+      "pattern": "TokenUsage int `console:\"header:Token Usage,format:number\"`",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-console-rendering-skill-md/1769655425/SKILL.md",
+      "line": 60,
+      "pattern": "TokenUsage: 250000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-console-rendering-skill-md/1769655425/SKILL.md",
+      "line": 65,
+      "pattern": "//   Token Usage: 250k",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

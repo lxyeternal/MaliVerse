@@ -1,0 +1,982 @@
+{
+  "scan_id": "scan_20260129_164124",
+  "timestamp": "2026-01-29T16:41:24.499107Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 8,
+  "summary": {
+    "CRITICAL": 107,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 52,
+      "pattern": "response = requests.get(url, timeout=30)",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 117,
+      "pattern": "response = requests.get(url, timeout=timeout)",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 317,
+      "pattern": "curl https://docs.claude.com/en/docs/agent-sdk/overview > /tmp/new_content.html",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 345,
+      "pattern": "# Check token counts",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 374,
+      "pattern": "- [ ] Token counts within budgets (SKILL.md < 5000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 442,
+      "pattern": "### Token Validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 444,
+      "pattern": "**Token Budget Enforcement:**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 447,
+      "pattern": "def count_tokens_approximate(text: str) -> int:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 448,
+      "pattern": "\"\"\"Approximate token count (words * 1.3).\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 451,
+      "pattern": "def validate_token_budget(file_path: Path, max_tokens: int) -> bool:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 452,
+      "pattern": "\"\"\"Check file doesn't exceed token budget.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 454,
+      "pattern": "tokens = count_tokens_approximate(content)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 456,
+      "pattern": "if tokens > max_tokens:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 457,
+      "pattern": "print(f\"{file_path.name} exceeds budget: {tokens} > {max_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/drift-detection.md",
+      "line": 460,
+      "pattern": "print(f\"{file_path.name}: {tokens}/{max_tokens} tokens\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 22,
+      "pattern": "token_budget: 4500",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 75,
+      "pattern": "export ANTHROPIC_API_KEY=\"your-api-key-here\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 83,
+      "pattern": "agent = Agent(api_key=\"your-api-key-here\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 173,
+      "pattern": "- Token budget tracking and optimization",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 200,
+      "pattern": "When approaching token limits, the SDK can automatically summarize earlier conversation turns while preserving critical information.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 533,
+      "pattern": "### Token Budget Recommendations",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 535,
+      "pattern": "- Simple tasks: 4K-8K tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 536,
+      "pattern": "- Complex tasks: 16K-32K tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 537,
+      "pattern": "- Research/analysis: 64K-128K tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/SKILL.md",
+      "line": 538,
+      "pattern": "- Maximum context: 200K tokens (model dependent)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/examples.md",
+      "line": 108,
+      "pattern": "env={\"GITHUB_TOKEN\": \"ghp_...\"}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/examples.md",
+      "line": 287,
+      "pattern": "api_key = os.getenv(\"SEARCH_API_KEY\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/examples.md",
+      "line": 294,
+      "pattern": "\"apikey\": api_key",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/examples.md",
+      "line": 414,
+      "pattern": "env={\"API_KEY\": \"secret-key\"}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/examples.md",
+      "line": 751,
+      "pattern": "max_context_tokens=50000,  # Start compaction at 50K tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 9,
+      "pattern": "The Claude Agent SDK skill has been successfully built according to the architecture specification. All files created, token budgets complied with, and drift detection mechanism implemented.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 44,
+      "pattern": "## Token Budget Validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 46,
+      "pattern": "| File               | Word Count | Est. Tokens | Budget     | Usage   | Status |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 55,
+      "pattern": "**Token Calculation Method**: Words × 1.3 (conservative estimate)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 58,
+      "pattern": "✓ Total token usage well within combined budget",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 68,
+      "pattern": "- Overview (300 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 69,
+      "pattern": "- Quick Start (800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 70,
+      "pattern": "- Core Concepts Reference (1,500 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 71,
+      "pattern": "- Common Patterns (1,200 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 72,
+      "pattern": "- Navigation Guide (700 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 81,
+      "pattern": "- Architecture (1,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 82,
+      "pattern": "- Setup & Configuration (800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 83,
+      "pattern": "- Tools System (1,500 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 84,
+      "pattern": "- Permissions & Security (800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 85,
+      "pattern": "- Hooks Reference (1,200 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 86,
+      "pattern": "- Skills System (700 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 95,
+      "pattern": "- Basic Agent Examples (800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 96,
+      "pattern": "- Tool Implementations (1,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 97,
+      "pattern": "- Hook Implementations (800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 98,
+      "pattern": "- Advanced Patterns (1,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 99,
+      "pattern": "- Integration Examples (400 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 108,
+      "pattern": "- Agent Loop Patterns (800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 109,
+      "pattern": "- Context Management (700 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 110,
+      "pattern": "- Tool Design (600 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 111,
+      "pattern": "- Security Patterns (600 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 112,
+      "pattern": "- Performance (400 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 113,
+      "pattern": "- Anti-Patterns (400 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 122,
+      "pattern": "- Drift Detection Strategy (600 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 123,
+      "pattern": "- Detection Implementation (500 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 124,
+      "pattern": "- Update Workflow (500 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 125,
+      "pattern": "- Self-Validation (400 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 175,
+      "pattern": "- token_counts",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 278,
+      "pattern": "token_budget: 4500                        ✓ Integer valid",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 314,
+      "pattern": "✓ Token budgets specified and complied with",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 333,
+      "pattern": "### Issue 2: Token Count Approximation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 336,
+      "pattern": "**Resolution**: Acceptable for initial version. Can use tiktoken library for precise counts in future versions.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/VALIDATION_REPORT.md",
+      "line": 378,
+      "pattern": "- Token budgets complied with",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 27,
+      "pattern": "├── SKILL.md                    # Main entry point (~2,100 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 29,
+      "pattern": "├── reference.md                # Complete API reference (~3,900 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 31,
+      "pattern": "├── examples.md                 # Working code examples (~3,200 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 33,
+      "pattern": "├── patterns.md                 # Production patterns (~2,950 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 35,
+      "pattern": "├── drift-detection.md          # Update mechanism (~2,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 43,
+      "pattern": "**Total Token Budget**: ~14,150 tokens (within Claude's context limits)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 155,
+      "pattern": "## Token Budget Compliance",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 157,
+      "pattern": "| File               | Words      | Est. Tokens | Budget     | Status |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 166,
+      "pattern": "Token calculation: words × 1.3 (conservative estimate)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 173,
+      "pattern": "- [x] Token budgets not exceeded",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 216,
+      "pattern": "- ✓ Performance (token budget, parallel, caching)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/README.md",
+      "line": 323,
+      "pattern": "4. Validate token budgets",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 52,
+      "pattern": "│    - Metadata (turn count, token usage)             │",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 62,
+      "pattern": "- **Token Management**: Automatic tracking, optional compaction when approaching limits",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 94,
+      "pattern": "max_context_tokens=100000,  # Start compaction at 100K tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 244,
+      "pattern": "api_key=\"sk-ant-...\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 262,
+      "pattern": "max_context_tokens=None,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 279,
+      "pattern": "max_tokens=4096,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 284,
+      "pattern": "\"budget_tokens\": 10000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 315,
+      "pattern": "apiKey: process.env.ANTHROPIC_API_KEY,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 330,
+      "pattern": "maxContextTokens: undefined,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 346,
+      "pattern": "export ANTHROPIC_API_KEY=\"sk-ant-...\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 354,
+      "pattern": "api_key=\"sk-ant-...\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 364,
+      "pattern": "api_key = Path(\"~/.anthropic/api_key\").expanduser().read_text().strip()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 365,
+      "pattern": "agent = Agent(model=\"claude-sonnet-4-5-20250929\", api_key=api_key)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 374,
+      "pattern": "ANTHROPIC_API_KEY=sk-ant-...",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 837,
+      "pattern": "# - context.subagent_metrics: dict (turns, tokens, etc.)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 950,
+      "pattern": "- Token budget management",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 965,
+      "pattern": "token_budget: 2000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 980,
+      "pattern": "- `token_budget` (optional): Max tokens for skill content",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 1052,
+      "pattern": "max_tokens: 5000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 1065,
+      "pattern": "**Token Budget Management:**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 1066,
+      "pattern": "If total content exceeds `token_budget`, SDK:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/reference.md",
+      "line": 1092,
+      "pattern": "token_budget: 4500",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/patterns.md",
+      "line": 447,
+      "pattern": "response = requests.get(endpoint, timeout=10)",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/patterns.md",
+      "line": 239,
+      "pattern": "**Strategy 1: Token Threshold**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/patterns.md",
+      "line": 244,
+      "pattern": "max_context_tokens=100000  # Start compaction at 100K",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/patterns.md",
+      "line": 691,
+      "pattern": "### Token Budget Management",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/scripts/check_drift.py",
+      "line": 63,
+      "pattern": "response = requests.get(url, timeout=timeout, headers=headers)",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-agent-sdk-skill-md/1769655486/scripts/check_drift.py",
+      "line": 37,
+      "pattern": "\"token_counts\": {},",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 107,
+  "recommendation": "DO_NOT_USE"
+}

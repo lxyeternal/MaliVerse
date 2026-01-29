@@ -1,0 +1,316 @@
+{
+  "scan_id": "scan_20260129_164800",
+  "timestamp": "2026-01-29T16:48:00.267856Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 21,
+    "HIGH": 0,
+    "WARNING": 12,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 240,
+      "pattern": "Include CSRF tokens in forms:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 244,
+      "pattern": "<!-- CSRF token (server-generated) -->",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 245,
+      "pattern": "<input type=\"hidden\" name=\"_csrf\" value=\"token-from-server\"/>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 260,
+      "pattern": "<!-- Password fields -->",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 261,
+      "pattern": "<input type=\"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 262,
+      "pattern": "name=\"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 263,
+      "pattern": "autocomplete=\"new-password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 491,
+      "pattern": "const API_KEY = 'sk-secret123'; // NEVER DO THIS!",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 495,
+      "pattern": "<div data-api-key=\"sk-secret123\">",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 501,
+      "pattern": "### Password Fields",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 504,
+      "pattern": "<input type=\"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 505,
+      "pattern": "name=\"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 506,
+      "pattern": "autocomplete=\"current-password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 508,
+      "pattern": "aria-describedby=\"password-requirements\"/>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 509,
+      "pattern": "<p id=\"password-requirements\">",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 674,
+      "pattern": "- [ ] CSRF tokens included",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 712,
+      "pattern": "| Missing CSRF token | CSRF attacks | Include token in forms |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 22,
+      "pattern": "| Insecure Deserialization | Validate all input, avoid eval() |",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 153,
+      "pattern": "| `'unsafe-eval'` | Allow eval() (avoid) |",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 586,
+      "pattern": "eval(userInput);                    // Code execution",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 691,
+      "pattern": "- [ ] No eval() or equivalent with user input",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 22,
+      "pattern": "| Insecure Deserialization | Validate all input, avoid eval() |",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 153,
+      "pattern": "| `'unsafe-eval'` | Allow eval() (avoid) |",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 586,
+      "pattern": "eval(userInput);                    // Code execution",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 691,
+      "pattern": "- [ ] No eval() or equivalent with user input",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 22,
+      "pattern": "| Insecure Deserialization | Validate all input, avoid eval() |",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 153,
+      "pattern": "| `'unsafe-eval'` | Allow eval() (avoid) |",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 586,
+      "pattern": "eval(userInput);                    // Code execution",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 691,
+      "pattern": "- [ ] No eval() or equivalent with user input",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 22,
+      "pattern": "| Insecure Deserialization | Validate all input, avoid eval() |",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 153,
+      "pattern": "| `'unsafe-eval'` | Allow eval() (avoid) |",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 586,
+      "pattern": "eval(userInput);                    // Code execution",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-security-skill-md/1769655368/SKILL.md",
+      "line": 691,
+      "pattern": "- [ ] No eval() or equivalent with user input",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    }
+  ],
+  "total_issues": 33,
+  "recommendation": "DO_NOT_USE"
+}

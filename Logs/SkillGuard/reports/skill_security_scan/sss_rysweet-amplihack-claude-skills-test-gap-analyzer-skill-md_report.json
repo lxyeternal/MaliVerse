@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_164020",
+  "timestamp": "2026-01-29T16:40:20.112062Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-test-gap-analyzer-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 1.35,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-test-gap-analyzer-skill-md/1769655486/SKILL.md",
+      "line": 204,
+      "pattern": "- test_token_validation_valid()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-test-gap-analyzer-skill-md/1769655486/SKILL.md",
+      "line": 205,
+      "pattern": "- test_token_validation_expired()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-test-gap-analyzer-skill-md/1769655486/SKILL.md",
+      "line": 206,
+      "pattern": "- test_token_validation_invalid_signature()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

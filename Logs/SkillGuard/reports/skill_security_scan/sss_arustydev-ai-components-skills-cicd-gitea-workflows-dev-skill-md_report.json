@@ -1,0 +1,64 @@
+{
+  "scan_id": "scan_20260129_163333",
+  "timestamp": "2026-01-29T16:33:33.795726Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitea-workflows-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 2.05,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 5,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitea-workflows-dev-skill-md/1769655543/SKILL.md",
+      "line": 158,
+      "pattern": "wget https://gitea.com/gitea/act_runner/releases/latest/download/act_runner-linux-amd64",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitea-workflows-dev-skill-md/1769655543/SKILL.md",
+      "line": 91,
+      "pattern": "API_KEY: ${{ secrets.API_KEY }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitea-workflows-dev-skill-md/1769655543/SKILL.md",
+      "line": 92,
+      "pattern": "# Gitea token (like GITHUB_TOKEN)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitea-workflows-dev-skill-md/1769655543/SKILL.md",
+      "line": 93,
+      "pattern": "GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-gitea-workflows-dev-skill-md/1769655543/SKILL.md",
+      "line": 164,
+      "pattern": "--token <registration-token>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 5,
+  "recommendation": "USE_WITH_CAUTION"
+}

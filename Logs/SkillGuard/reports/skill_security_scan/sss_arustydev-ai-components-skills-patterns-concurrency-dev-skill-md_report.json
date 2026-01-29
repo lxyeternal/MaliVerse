@@ -1,0 +1,118 @@
+{
+  "scan_id": "scan_20260129_163301",
+  "timestamp": "2026-01-29T16:33:01.741496Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 4.65,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 11,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 74,
+      "pattern": "const response = await fetch(`/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 82,
+      "pattern": "async with httpx.AsyncClient() as client:",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 332,
+      "pattern": "const result = await fetch(url, { signal: controller.signal });",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 374,
+      "pattern": "### Cancellation Token / Context",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 396,
+      "pattern": "**Rust (CancellationToken):**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 398,
+      "pattern": "use tokio_util::sync::CancellationToken;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 400,
+      "pattern": "async fn worker(token: CancellationToken) {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 403,
+      "pattern": "_ = token.cancelled() => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 412,
+      "pattern": "let token = CancellationToken::new();",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 413,
+      "pattern": "tokio::spawn(worker(token.clone()));",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-patterns-concurrency-dev-skill-md/1769655543/SKILL.md",
+      "line": 415,
+      "pattern": "token.cancel();",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 11,
+  "recommendation": "REVIEW_NEEDED"
+}

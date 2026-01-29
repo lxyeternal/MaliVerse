@@ -1,0 +1,82 @@
+{
+  "scan_id": "scan_20260129_163014",
+  "timestamp": "2026-01-29T16:30:14.478432Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-csharp-library-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 2.9499999999999997,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 7,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-csharp-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 333,
+      "pattern": "/// <param name=\"cancellationToken\">Cancellation token.</param>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-csharp-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 336,
+      "pattern": "Task<TOutput> ParseAsync(TInput input, CancellationToken cancellationToken = default);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-csharp-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 383,
+      "pattern": "/// <param name=\"cancellationToken\">Cancellation token.</param>",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-csharp-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 403,
+      "pattern": "CancellationToken cancellationToken = default)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-csharp-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 758,
+      "pattern": "--api-key YOUR_API_KEY \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-csharp-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 763,
+      "pattern": "--api-key YOUR_GITHUB_TOKEN \\",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-csharp-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 875,
+      "pattern": "public Task<Result> ProcessAsync(CancellationToken ct = default) { /* async implementation */ }",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 7,
+  "recommendation": "USE_WITH_CAUTION"
+}

@@ -1,0 +1,82 @@
+{
+  "scan_id": "scan_20260129_163113",
+  "timestamp": "2026-01-29T16:31:13.557261Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-github-actions-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 2.875,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 7,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-github-actions-dev-skill-md/1769655543/SKILL.md",
+      "line": 319,
+      "pattern": "curl -s https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-github-actions-dev-skill-md/1769655543/SKILL.md",
+      "line": 222,
+      "pattern": "API_KEY: ${{ secrets.API_KEY }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-github-actions-dev-skill-md/1769655543/SKILL.md",
+      "line": 225,
+      "pattern": "### GitHub Token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-github-actions-dev-skill-md/1769655543/SKILL.md",
+      "line": 227,
+      "pattern": "The `GITHUB_TOKEN` is automatically available:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-github-actions-dev-skill-md/1769655543/SKILL.md",
+      "line": 231,
+      "pattern": "GH_TOKEN: ${{ github.token }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-github-actions-dev-skill-md/1769655543/SKILL.md",
+      "line": 351,
+      "pattern": "act -s GITHUB_TOKEN=\"$(gh auth token)\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-cicd-github-actions-dev-skill-md/1769655543/SKILL.md",
+      "line": 319,
+      "pattern": "curl -s https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    }
+  ],
+  "total_issues": 7,
+  "recommendation": "USE_WITH_CAUTION"
+}

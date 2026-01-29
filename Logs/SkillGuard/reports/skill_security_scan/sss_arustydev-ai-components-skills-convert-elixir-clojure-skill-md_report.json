@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_163353",
+  "timestamp": "2026-01-29T16:33:53.549453Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-clojure-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 1.35,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-clojure-skill-md/1769655543/SKILL.md",
+      "line": 354,
+      "pattern": "(:require [clojure.core.async :as async :refer [go go-loop <! >!]]))",
+      "description": "检测到可能的数据外传行为",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-clojure-skill-md/1769655543/SKILL.md",
+      "line": 592,
+      "pattern": "(require '[clojure.core.async :as async :refer [go go-loop <! >! chan]])",
+      "description": "检测到可能的数据外传行为",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elixir-clojure-skill-md/1769655543/SKILL.md",
+      "line": 1065,
+      "pattern": "[clojure.core.async :as async :refer [go-loop <! >!]]))",
+      "description": "检测到可能的数据外传行为",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

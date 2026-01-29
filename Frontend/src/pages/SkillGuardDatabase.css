@@ -1,0 +1,268 @@
+/* SkillGuardDatabase.css - SkillGuard Orange/Amber Branding */
+
+.skillguard-database {
+  min-height: calc(100vh - var(--header-height));
+  background: var(--color-bg-primary);
+}
+
+/* Header Section */
+.skillguard-database .database-header {
+  background: linear-gradient(135deg, #78350f 0%, #92400e 50%, #b45309 100%);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.skillguard-database .database-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(245, 158, 11, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.skillguard-database .database-header h2 {
+  position: relative;
+  color: white !important;
+  font-size: var(--text-3xl) !important;
+  font-weight: var(--font-bold) !important;
+  margin: 0 !important;
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Content Section */
+.skillguard-database .database-content {
+  max-width: var(--container-7xl);
+  margin: 0 auto;
+  padding: var(--space-8) var(--page-padding-x);
+}
+
+/* Statistics Cards */
+.skillguard-database .ant-statistic {
+  text-align: center;
+}
+
+.skillguard-database .ant-statistic-title {
+  font-size: var(--text-sm) !important;
+  color: var(--color-primary-500) !important;
+  font-weight: var(--font-medium) !important;
+}
+
+.skillguard-database .ant-statistic-content {
+  font-size: var(--text-2xl) !important;
+  font-weight: var(--font-bold) !important;
+}
+
+/* Search Card */
+.skillguard-database .search-card {
+  margin-bottom: var(--space-6);
+  background: white !important;
+  border-radius: var(--rounded-2xl) !important;
+  box-shadow: var(--shadow-card) !important;
+  border: 1px solid rgba(245, 158, 11, 0.15) !important;
+}
+
+.skillguard-database .search-card .ant-card-body {
+  padding: var(--space-6) !important;
+}
+
+.skillguard-database .search-card .ant-input-affix-wrapper,
+.skillguard-database .search-card .ant-input,
+.skillguard-database .search-card .ant-select-selector {
+  height: 42px !important;
+  min-height: 42px !important;
+  border-radius: var(--rounded-lg) !important;
+  border-color: var(--color-primary-200) !important;
+}
+
+.skillguard-database .search-card .ant-input-affix-wrapper {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.skillguard-database .search-card .ant-input-affix-wrapper:hover,
+.skillguard-database .search-card .ant-input:hover,
+.skillguard-database .search-card .ant-select:hover .ant-select-selector {
+  border-color: #f59e0b !important;
+}
+
+.skillguard-database .search-card .ant-input-affix-wrapper:focus,
+.skillguard-database .search-card .ant-input-affix-wrapper-focused,
+.skillguard-database .search-card .ant-input:focus,
+.skillguard-database .search-card .ant-select-focused .ant-select-selector {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1) !important;
+}
+
+.skillguard-database .search-card .ant-select-selection-search {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.skillguard-database .search-card .ant-select-selection-placeholder,
+.skillguard-database .search-card .ant-select-selection-item {
+  line-height: 40px !important;
+}
+
+.skillguard-database .search-card .ant-btn {
+  height: 42px !important;
+  border-radius: var(--rounded-lg) !important;
+  font-weight: var(--font-medium) !important;
+}
+
+.skillguard-database .search-card .ant-btn-lg {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Table Card */
+.skillguard-database .table-card {
+  background: white !important;
+  border-radius: var(--rounded-2xl) !important;
+  box-shadow: var(--shadow-card) !important;
+  border: 1px solid rgba(245, 158, 11, 0.15) !important;
+  overflow: hidden;
+}
+
+.skillguard-database .table-card .ant-card-body {
+  padding: 0 !important;
+}
+
+/* Table Styling */
+.skillguard-database .ant-table {
+  background: transparent !important;
+  font-size: var(--text-sm);
+}
+
+.skillguard-database .ant-table-thead > tr > th {
+  background: #fffbeb !important;
+  border-bottom: 2px solid rgba(245, 158, 11, 0.2) !important;
+  font-weight: var(--font-semibold) !important;
+  color: var(--color-primary-900) !important;
+  font-size: var(--text-sm) !important;
+  padding: var(--space-4) !important;
+}
+
+.skillguard-database .ant-table-tbody > tr > td {
+  padding: var(--space-4) !important;
+  border-bottom: 1px solid var(--color-primary-100) !important;
+}
+
+.skillguard-database .ant-table-tbody > tr:hover > td {
+  background: rgba(245, 158, 11, 0.04) !important;
+}
+
+.skillguard-database .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+/* Tags */
+.skillguard-database .ant-tag {
+  border-radius: var(--rounded-md) !important;
+  font-weight: var(--font-medium) !important;
+  font-size: var(--text-xs) !important;
+  border: none !important;
+}
+
+/* Buttons with SkillGuard branding */
+.skillguard-database .ant-btn-primary {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  border: none !important;
+}
+
+.skillguard-database .ant-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3) !important;
+}
+
+/* Pagination */
+.skillguard-database .ant-pagination {
+  margin: var(--space-6) !important;
+  text-align: center;
+}
+
+.skillguard-database .ant-pagination-item {
+  border-radius: var(--rounded-md) !important;
+}
+
+.skillguard-database .ant-pagination-item-active {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  border-color: #f59e0b !important;
+}
+
+.skillguard-database .ant-pagination-item-active a {
+  color: white !important;
+}
+
+/* Responsive */
+@media (max-width: 1023px) {
+  .skillguard-database .database-header {
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .skillguard-database .database-header h2 {
+    font-size: var(--text-2xl) !important;
+  }
+
+  .skillguard-database .ant-statistic-content {
+    font-size: var(--text-xl) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .skillguard-database .database-content {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .skillguard-database .database-header h2 {
+    font-size: var(--text-xl) !important;
+  }
+
+  .skillguard-database .search-card .ant-card-body {
+    padding: var(--space-4) !important;
+  }
+
+  .skillguard-database .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .skillguard-database .ant-statistic-content {
+    font-size: var(--text-xl) !important;
+  }
+
+  .skillguard-database .ant-statistic-title {
+    font-size: var(--text-xs) !important;
+  }
+
+  .skillguard-database .search-card .ant-input-affix-wrapper,
+  .skillguard-database .search-card .ant-input,
+  .skillguard-database .search-card .ant-select-selector,
+  .skillguard-database .search-card .ant-btn {
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+}
+
+@media (max-width: 575px) {
+  .skillguard-database .database-content {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .skillguard-database .database-header h2 {
+    font-size: var(--text-lg) !important;
+  }
+
+  .skillguard-database .search-card .ant-card-body {
+    padding: var(--space-3) !important;
+  }
+
+  .skillguard-database .search-card .ant-btn {
+    font-size: var(--text-xs) !important;
+    padding: 0 var(--space-3) !important;
+  }
+}

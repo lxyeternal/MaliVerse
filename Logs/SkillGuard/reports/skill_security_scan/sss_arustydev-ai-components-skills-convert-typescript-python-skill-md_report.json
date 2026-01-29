@@ -1,0 +1,82 @@
+{
+  "scan_id": "scan_20260129_163112",
+  "timestamp": "2026-01-29T16:31:12.791115Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-typescript-python-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 2.6500000000000004,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 7,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-typescript-python-skill-md/1769655543/SKILL.md",
+      "line": 235,
+      "pattern": "const response = await fetch(`/api/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-typescript-python-skill-md/1769655543/SKILL.md",
+      "line": 856,
+      "pattern": "const response = await fetch(`/api/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-typescript-python-skill-md/1769655543/SKILL.md",
+      "line": 1331,
+      "pattern": "const response = await fetch(`https://api.example.com/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.49999999999999994
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-typescript-python-skill-md/1769655543/SKILL.md",
+      "line": 1361,
+      "pattern": "async with httpx.AsyncClient() as client:",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-typescript-python-skill-md/1769655543/SKILL.md",
+      "line": 1601,
+      "pattern": "const response = await fetch(`/api/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-typescript-python-skill-md/1769655543/SKILL.md",
+      "line": 1735,
+      "pattern": "async with httpx.AsyncClient() as client:",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-typescript-python-skill-md/1769655543/SKILL.md",
+      "line": 1576,
+      "pattern": "const oldestKey = this.cache.keys().next().value;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 7,
+  "recommendation": "USE_WITH_CAUTION"
+}

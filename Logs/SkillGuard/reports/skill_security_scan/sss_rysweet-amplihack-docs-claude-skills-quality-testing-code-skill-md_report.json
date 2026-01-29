@@ -1,0 +1,208 @@
+{
+  "scan_id": "scan_20260129_164115",
+  "timestamp": "2026-01-29T16:41:15.949037Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 9.45,
+  "risk_level": "CRITICAL",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 21,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 197,
+      "pattern": "\"password\": \"SecurePass123!\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 297,
+      "pattern": "- `test_user_login_with_invalid_password_raises_error`",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 476,
+      "pattern": "The `authenticate(username, password)` function:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 477,
+      "pattern": "- Returns JWT token on success",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 478,
+      "pattern": "- Raises `InvalidCredentialsError` on bad password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 480,
+      "pattern": "- Hashes password before comparison",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 487,
+      "pattern": "2. Invalid password (error case)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 489,
+      "pattern": "4. Empty username/password (edge case)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 503,
+      "pattern": "def test_successful_authentication_returns_jwt_token(self, mock_db):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 508,
+      "pattern": "password_hash=\"$2b$12$...\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 512,
+      "pattern": "token = authenticate(\"alice\", \"correct_password\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 515,
+      "pattern": "assert token is not None",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 516,
+      "pattern": "assert jwt.decode(token)[\"username\"] == \"alice\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 518,
+      "pattern": "def test_invalid_password_raises_error(self, mock_db):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 519,
+      "pattern": "\"\"\"Authenticate raises InvalidCredentialsError for wrong password.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 522,
+      "pattern": "password_hash=\"$2b$12$...\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 526,
+      "pattern": "authenticate(\"alice\", \"wrong_password\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 533,
+      "pattern": "authenticate(\"nobody\", \"password\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 538,
+      "pattern": "authenticate(\"\", \"password\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 545,
+      "pattern": "authenticate(\"alice\", \"wrong_password\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-quality-testing-code-skill-md/1769655486/SKILL.md",
+      "line": 581,
+      "pattern": "3. Performance test for password hashing time",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 21,
+  "recommendation": "DO_NOT_USE"
+}

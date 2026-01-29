@@ -1,0 +1,55 @@
+{
+  "scan_id": "scan_20260129_163434",
+  "timestamp": "2026-01-29T16:34:34.875216Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-objc-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 1.7999999999999998,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 4,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-objc-dev-skill-md/1769655543/SKILL.md",
+      "line": 817,
+      "pattern": "static dispatch_once_t onceToken;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-objc-dev-skill-md/1769655543/SKILL.md",
+      "line": 818,
+      "pattern": "dispatch_once(&onceToken, ^{",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-objc-dev-skill-md/1769655543/SKILL.md",
+      "line": 1385,
+      "pattern": "static dispatch_once_t onceToken;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-objc-dev-skill-md/1769655543/SKILL.md",
+      "line": 1386,
+      "pattern": "dispatch_once(&onceToken, ^{",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 4,
+  "recommendation": "SAFE"
+}

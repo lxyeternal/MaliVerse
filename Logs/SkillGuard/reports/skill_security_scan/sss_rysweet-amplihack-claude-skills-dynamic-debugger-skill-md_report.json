@@ -1,0 +1,568 @@
+{
+  "scan_id": "scan_20260129_163938",
+  "timestamp": "2026-01-29T16:39:38.962007Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 33,
+  "summary": {
+    "CRITICAL": 58,
+    "HIGH": 0,
+    "WARNING": 3,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 28,
+      "pattern": "token_budget:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 188,
+      "pattern": "**Size:** 3,000-4,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 195,
+      "pattern": "**Size:** 2,000-3,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 202,
+      "pattern": "**Size:** 1,500-2,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 280,
+      "pattern": "## Token Budget",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 282,
+      "pattern": "- Orchestration overhead: <100 tokens per command",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 283,
+      "pattern": "- Intent detection: <20 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 284,
+      "pattern": "- Language detection: <30 tokens (cached after first detection)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 285,
+      "pattern": "- Error messages: <50 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 287,
+      "pattern": "**Design philosophy:** Keep skill orchestration minimal. Most tokens spent on actual debugging interaction, not overhead.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/SKILL.md",
+      "line": 246,
+      "pattern": "npm install -g dap-mcp",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/README.md",
+      "line": 110,
+      "pattern": "- **Progressive Disclosure**: Loads docs on-demand (token efficient)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/README.md",
+      "line": 153,
+      "pattern": "- Progressive disclosure: 1,400 token base, on-demand loading",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/README.md",
+      "line": 25,
+      "pattern": "# Ubuntu: sudo apt install lldb",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/reference.md",
+      "line": 749,
+      "pattern": "**Token Budget:**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/reference.md",
+      "line": 751,
+      "pattern": "- Orchestration: <100 tokens per command",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/reference.md",
+      "line": 752,
+      "pattern": "- Intent detection: <20 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/reference.md",
+      "line": 753,
+      "pattern": "- Language detection: <30 tokens (cached)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/reference.md",
+      "line": 754,
+      "pattern": "- Error messages: <50 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/reference.md",
+      "line": 581,
+      "pattern": "npm install -g dap-mcp",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/reference.md",
+      "line": 650,
+      "pattern": "\"Install dap-mcp: npm install -g dap-mcp\",",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 288,
+      "pattern": "// Checkpoint 3: Password verification",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 289,
+      "pattern": "const isValid = await bcrypt.compare(credentials.password, user.passwordHash); // Breakpoint here",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 294,
+      "pattern": "// Checkpoint 5: Token generation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 295,
+      "pattern": "const token = jwt.sign({ userId: user.id, sessionId: session.id }); // Breakpoint here",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 297,
+      "pattern": "return { token, user };",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 301,
+      "pattern": "**When to Use:** Authentication bugs, session management issues, token problems",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 613,
+      "pattern": "## Token Budget Optimization",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 617,
+      "pattern": "- Intent detection: <20 tokens (cached patterns)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 618,
+      "pattern": "- Language detection: <30 tokens (cached after first)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 619,
+      "pattern": "- Command orchestration: <50 tokens (direct MCP calls)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 620,
+      "pattern": "- Error messages: <50 tokens (templated responses)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/patterns.md",
+      "line": 622,
+      "pattern": "**Total per command: <100 tokens**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/MCP_TESTING.md",
+      "line": 176,
+      "pattern": "- ✅ Uses <100 tokens for common debugging scenarios",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/MCP_TESTING.md",
+      "line": 177,
+      "pattern": "- **Test:** Monitor token usage during Claude Code session",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/MCP_TESTING.md",
+      "line": 179,
+      "pattern": "- ✅ Scales to complex debugging without token explosion",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/MCP_TESTING.md",
+      "line": 220,
+      "pattern": "- [ ] Token usage <100 for basic operations",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/README.md",
+      "line": 57,
+      "pattern": "sudo apt-get install jq",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/README.md",
+      "line": 60,
+      "pattern": "sudo dnf install jq",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/README.md",
+      "line": 346,
+      "pattern": "sudo apt-get install -y jq",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/README.md",
+      "line": 377,
+      "pattern": "sudo apt-get install jq  # Ubuntu",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/QUICKSTART.md",
+      "line": 113,
+      "pattern": "sudo apt-get install jq",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/test_e2e.sh",
+      "line": 367,
+      "pattern": "if ! command -v python3 &> /dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/test_e2e.sh",
+      "line": 372,
+      "pattern": "if ! command -v jq &> /dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/tests/test_e2e.sh",
+      "line": 374,
+      "pattern": "echo \"Install with: sudo apt-get install jq  # or brew install jq\"",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/configs/lldb.json",
+      "line": 17,
+      "pattern": "\"install\": \"# macOS: brew install llvm\\n# Ubuntu: sudo apt install lldb\\n# Fedora: sudo dnf install lldb\",",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/configs/future/gdb.json",
+      "line": 16,
+      "pattern": "\"install\": \"# Ubuntu/Debian: sudo apt install gdb\\n# Fedora: sudo dnf install gdb\\n# macOS: brew install gdb\",",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 34,
+      "pattern": "if ps -p \"$pid\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 44,
+      "pattern": "if ! python3 -m dap_mcp --help &> /dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 60,
+      "pattern": "if grep -q \"Server ready\\|listening on\" \"$LOG_FILE\" 2>/dev/null || \\",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 61,
+      "pattern": "ps -p \"$pid\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 71,
+      "pattern": "if ps -p \"$pid\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 93,
+      "pattern": "if ! ps -p \"$pid\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 102,
+      "pattern": "kill -TERM \"$pid\" 2>/dev/null || true",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 107,
+      "pattern": "if ! ps -p \"$pid\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 118,
+      "pattern": "kill -KILL \"$pid\" 2>/dev/null || true",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 121,
+      "pattern": "if ps -p \"$pid\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/start_dap_mcp.sh",
+      "line": 148,
+      "pattern": "if ps -p \"$pid\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/cleanup_debug.sh",
+      "line": 57,
+      "pattern": "if pids=$(pgrep -f \"$debugger\" 2>/dev/null); then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/cleanup_debug.sh",
+      "line": 61,
+      "pattern": "kill -TERM $pids 2>/dev/null || true",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-dynamic-debugger-skill-md/1769655486/scripts/cleanup_debug.sh",
+      "line": 90,
+      "pattern": "if ps -p \"$pid\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    }
+  ],
+  "total_issues": 61,
+  "recommendation": "DO_NOT_USE"
+}

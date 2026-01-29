@@ -1,0 +1,73 @@
+{
+  "scan_id": "scan_20260129_163545",
+  "timestamp": "2026-01-29T16:35:45.383842Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-library-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 2.6,
+  "risk_level": "LOW",
+  "total_files": 4,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 116,
+      "pattern": "func fetch() async throws -> [Item]",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 121,
+      "pattern": "try await fetch().first",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 197,
+      "pattern": "public func fetch(completion: @escaping (Swift.Result<Data, MyLibraryError>) -> Void) {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 420,
+      "pattern": "public func fetch() async throws -> [Item] {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 242,
+      "pattern": "decoder.keyDecodingStrategy = .convertFromSnakeCase",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-swift-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 251,
+      "pattern": "encoder.keyEncodingStrategy = .convertToSnakeCase",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 6,
+  "recommendation": "USE_WITH_CAUTION"
+}

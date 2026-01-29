@@ -1,0 +1,55 @@
+{
+  "scan_id": "scan_20260129_163815",
+  "timestamp": "2026-01-29T16:38:15.045460Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-quality-audit-workflow-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 1.7000000000000002,
+  "risk_level": "SAFE",
+  "total_files": 3,
+  "summary": {
+    "CRITICAL": 4,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-quality-audit-workflow-skill-md/1769655486/examples.md",
+      "line": 244,
+      "pattern": "token refresh, AND audit logging.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-quality-audit-workflow-skill-md/1769655486/examples.md",
+      "line": 257,
+      "pattern": "def refresh_tokens(self, ...): ...    # Lines 111-145",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-quality-audit-workflow-skill-md/1769655486/examples.md",
+      "line": 268,
+      "pattern": "3. `TokenRefresher` - token operations",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-quality-audit-workflow-skill-md/1769655486/examples.md",
+      "line": 302,
+      "pattern": "- `src/auth/token_refresher.py`: New - token operations (35 LOC)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 4,
+  "recommendation": "SAFE"
+}

@@ -1,0 +1,127 @@
+{
+  "scan_id": "scan_20260129_164756",
+  "timestamp": "2026-01-29T16:47:56.149285Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 5.300000000000001,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 12,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 3,
+      "pattern": "description: Use Open Props CSS custom properties for consistent design tokens. Use when setting up design systems, choosing spacing/color values, or wanting battle-tested CSS variables without heavy dependencies.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 45,
+      "pattern": "Copy specific values you need into your own tokens file:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 48,
+      "pattern": "/* tokens.css - Copied from Open Props */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 224,
+      "pattern": "@layer tokens, reset, base, components, utilities;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 226,
+      "pattern": "@import 'open-props/colors.min.css' layer(tokens);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 227,
+      "pattern": "@import 'open-props/sizes.min.css' layer(tokens);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 228,
+      "pattern": "@import 'open-props/shadows.min.css' layer(tokens);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 230,
+      "pattern": "@layer tokens {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 247,
+      "pattern": "## Project Token Mapping",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 249,
+      "pattern": "Map Open Props to semantic project tokens:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 252,
+      "pattern": "/* tokens.css */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-open-props-skill-md/1769655368/SKILL.md",
+      "line": 386,
+      "pattern": "- [ ] Map to semantic project tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 12,
+  "recommendation": "REVIEW_NEEDED"
+}

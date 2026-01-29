@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_164252",
+  "timestamp": "2026-01-29T16:42:52.521379Z",
+  "skill_path": "/app/skillguard/packages/myuon-moca-claude-skills-commit-skill-md/1769655443",
+  "skill_name": "1769655443",
+  "risk_score": 0.44999999999999996,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/myuon-moca-claude-skills-commit-skill-md/1769655443/SKILL.md",
+      "line": 19,
+      "pattern": "| シークレット | `.env`, `*.pem`, `credentials.json`, `secrets.yaml` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

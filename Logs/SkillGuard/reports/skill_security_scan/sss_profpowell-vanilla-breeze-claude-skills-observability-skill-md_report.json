@@ -1,0 +1,73 @@
+{
+  "scan_id": "scan_20260129_164632",
+  "timestamp": "2026-01-29T16:46:32.085699Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-observability-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 2.2,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-observability-skill-md/1769655368/SKILL.md",
+      "line": 116,
+      "pattern": "fetch('/api/errors', {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-observability-skill-md/1769655368/SKILL.md",
+      "line": 249,
+      "pattern": "const res = await fetch(`/api/users/${id}`);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-observability-skill-md/1769655368/SKILL.md",
+      "line": 462,
+      "pattern": "const response = await fetch(url, {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-observability-skill-md/1769655368/SKILL.md",
+      "line": 686,
+      "pattern": "await fetch('/api/feedback', {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-observability-skill-md/1769655368/SKILL.md",
+      "line": 1060,
+      "pattern": "export async function tracedFetch(url, options = {}) {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-observability-skill-md/1769655368/SKILL.md",
+      "line": 1073,
+      "pattern": "const response = await fetch(url, { ...options, headers });",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 6,
+  "recommendation": "USE_WITH_CAUTION"
+}

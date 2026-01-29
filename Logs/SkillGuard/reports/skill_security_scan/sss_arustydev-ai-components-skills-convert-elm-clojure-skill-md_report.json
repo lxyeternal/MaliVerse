@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_163359",
+  "timestamp": "2026-01-29T16:33:59.262234Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-clojure-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 0.44999999999999996,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-convert-elm-clojure-skill-md/1769655543/SKILL.md",
+      "line": 615,
+      "pattern": "- core.async channels provide Elm-like message passing",
+      "description": "检测到可能的数据外传行为",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

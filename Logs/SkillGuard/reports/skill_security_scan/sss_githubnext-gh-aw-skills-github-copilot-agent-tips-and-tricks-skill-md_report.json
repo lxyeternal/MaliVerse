@@ -1,0 +1,37 @@
+{
+  "scan_id": "scan_20260129_164300",
+  "timestamp": "2026-01-29T16:43:00.306060Z",
+  "skill_path": "/app/skillguard/packages/githubnext-gh-aw-skills-github-copilot-agent-tips-and-tricks-skill-md/1769655425",
+  "skill_name": "1769655425",
+  "risk_score": 0.8,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 2,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-github-copilot-agent-tips-and-tricks-skill-md/1769655425/SKILL.md",
+      "line": 193,
+      "pattern": "# Or set token environment variable",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/githubnext-gh-aw-skills-github-copilot-agent-tips-and-tricks-skill-md/1769655425/SKILL.md",
+      "line": 194,
+      "pattern": "export GH_TOKEN=\"your-github-token\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 2,
+  "recommendation": "SAFE"
+}

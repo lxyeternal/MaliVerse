@@ -1,0 +1,865 @@
+{
+  "scan_id": "scan_20260129_163411",
+  "timestamp": "2026-01-29T16:34:11.411366Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 20,
+  "summary": {
+    "CRITICAL": 94,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/SKILL.md",
+      "line": 377,
+      "pattern": "password: changeme",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/research-strategy.md",
+      "line": 41,
+      "pattern": "curl -s \"https://artifacthub.io/api/v1/packages/search?ts_query_web=<project>&kind=0\" | \\",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/research-strategy.md",
+      "line": 146,
+      "pattern": "curl -s \"https://hub.docker.com/v2/repositories/<org>/<image>/\" | jq",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/research-strategy.md",
+      "line": 232,
+      "pattern": "| **Database** | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DATABASE_URL` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE002",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/research-strategy.md",
+      "line": 168,
+      "pattern": "docker run --rm --entrypoint cat <image> /etc/app/config.yml",
+      "description": "执行危险的文件操作",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 105,
+      "pattern": "curl -s http://host:9200/_cluster/health | jq '.status'",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 112,
+      "pattern": "curl http://host:9200/_cat/indices",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 115,
+      "pattern": "curl http://host:9200/_cluster/health/index_name",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 206,
+      "pattern": "curl -u user:pass http://host:15672/api/health/checks/alarms",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 23,
+      "pattern": "- DB_PASSWORD, MYSQL_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 48,
+      "pattern": "- PGPASSWORD, DB_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 53,
+      "pattern": "postgresql://user:password@host:port/database?sslmode=require",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 77,
+      "pattern": "- MONGODB_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 100,
+      "pattern": "- ELASTICSEARCH_PASSWORD, ES_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 136,
+      "pattern": "- OPENSEARCH_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 160,
+      "pattern": "- `PLAIN` - Username/password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 172,
+      "pattern": "- KAFKA_SASL_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 174,
+      "pattern": "- KAFKA_SSL_TRUSTSTORE_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 194,
+      "pattern": "- RABBITMQ_PASSWORD (guest)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 199,
+      "pattern": "amqp://user:password@host:port/vhost",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 200,
+      "pattern": "amqps://user:password@host:port/vhost  # With TLS",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 226,
+      "pattern": "- REDIS_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 228,
+      "pattern": "- REDIS_URL (redis://[:password@]host:port/db)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 234,
+      "pattern": "redis://:password@host:port/db",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 261,
+      "pattern": "- AIRFLOW_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/external-services.md",
+      "line": 263,
+      "pattern": "- AIRFLOW_API_TOKEN",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/chart-complexity.md",
+      "line": 156,
+      "pattern": "password: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/chart-complexity.md",
+      "line": 157,
+      "pattern": "existingSecret: \"\" # Production: use this instead of password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/chart-complexity.md",
+      "line": 158,
+      "pattern": "existingSecretKey: \"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/references/research-phase-workflow.md",
+      "line": 38,
+      "pattern": "curl -s \"https://artifacthub.io/api/v1/packages/search?ts_query_web=<project>&kind=0\" | jq '.packages[].name'",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 36,
+      "pattern": "# -- Database password (use existingSecret in production)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 37,
+      "pattern": "password: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 40,
+      "pattern": "# If set, password field is ignored",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 43,
+      "pattern": "# -- Key in existing secret containing the password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 44,
+      "pattern": "existingSecretKey: \"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 125,
+      "pattern": "#   - name: DB_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 132,
+      "pattern": "#     value: {{ .Values.database.password | quote }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 154,
+      "pattern": "#     value: \"postgresql://{{ .Values.database.username }}:{{ .Values.database.password }}@{{ .Values.database.host }}:{{ .Values.database.port }}/{{ .Values.database.name }}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 156,
+      "pattern": "#     value: \"mysql://{{ .Values.database.username }}:{{ .Values.database.password }}@{{ .Values.database.host }}:{{ .Values.database.port }}/{{ .Values.database.name }}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-database.yaml",
+      "line": 200,
+      "pattern": "#   existingSecretKey: password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 40,
+      "pattern": "# -- Elasticsearch password (use existingSecret in production)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 41,
+      "pattern": "password: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 46,
+      "pattern": "# -- Key in existing secret containing the password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 47,
+      "pattern": "existingSecretKey: \"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 67,
+      "pattern": "# -- Trust store password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 68,
+      "pattern": "trustStorePassword: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 96,
+      "pattern": "# {{- if and .Values.elasticsearch.username .Values.elasticsearch.password }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 97,
+      "pattern": "# {{- printf \"%s://%s:%s@%s:%d\" .Values.elasticsearch.scheme .Values.elasticsearch.username .Values.elasticsearch.password .Values.elasticsearch.host (int .Values.elasticsearch.port) }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 132,
+      "pattern": "#   {{- if or .Values.elasticsearch.password .Values.elasticsearch.existingSecret }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 133,
+      "pattern": "#   - name: ELASTICSEARCH_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 140,
+      "pattern": "#     value: {{ .Values.elasticsearch.password | quote }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 163,
+      "pattern": "#   - name: ELASTICSEARCH_TRUSTSTORE_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 164,
+      "pattern": "#     value: {{ .Values.elasticsearch.tls.trustStorePassword | quote }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-search.yaml",
+      "line": 253,
+      "pattern": "#   existingSecretKey: password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 30,
+      "pattern": "# -- Airflow API password (use existingSecret in production)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 31,
+      "pattern": "password: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 36,
+      "pattern": "# -- Key in existing secret containing the password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 37,
+      "pattern": "existingSecretKey: \"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 57,
+      "pattern": "# - name: AIRFLOW_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 64,
+      "pattern": "#   value: {{ .Values.airflow.password | quote }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 94,
+      "pattern": "# -- SASL password (use existingSecret in production)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 95,
+      "pattern": "password: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 100,
+      "pattern": "# -- Key in existing secret containing the password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 101,
+      "pattern": "existingSecretKey: \"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 108,
+      "pattern": "password: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 116,
+      "pattern": "# -- Trust store password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 117,
+      "pattern": "trustStorePassword: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 120,
+      "pattern": "# -- Key store password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 121,
+      "pattern": "keyStorePassword: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 148,
+      "pattern": "# - name: KAFKA_SASL_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 155,
+      "pattern": "#   value: {{ .Values.kafka.password | quote }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 188,
+      "pattern": "# -- RabbitMQ password (use existingSecret in production)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 189,
+      "pattern": "password: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 194,
+      "pattern": "# -- Key in existing secret containing the password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 195,
+      "pattern": "existingSecretKey: \"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 213,
+      "pattern": "# - name: RABBITMQ_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 220,
+      "pattern": "#   value: {{ .Values.rabbitmq.password | quote }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 224,
+      "pattern": "#   value: \"amqp://{{ .Values.rabbitmq.username }}:$(RABBITMQ_PASSWORD)@{{ .Values.rabbitmq.host }}:{{ .Values.rabbitmq.port }}{{ .Values.rabbitmq.vhost }}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 245,
+      "pattern": "# -- Redis password (use existingSecret in production)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 246,
+      "pattern": "password: \"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 251,
+      "pattern": "# -- Key in existing secret containing the password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 252,
+      "pattern": "existingSecretKey: \"password\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 272,
+      "pattern": "# {{- if or .Values.redis.password .Values.redis.existingSecret }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 273,
+      "pattern": "# - name: REDIS_PASSWORD",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 280,
+      "pattern": "#   value: {{ .Values.redis.password | quote }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 285,
+      "pattern": "#   value: \"redis{{ if .Values.redis.tls.enabled }}s{{ end }}://:$(REDIS_PASSWORD)@{{ .Values.redis.host }}:{{ .Values.redis.port }}/{{ .Values.redis.database }}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 313,
+      "pattern": "#   existingSecretKey: password",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/assets/patterns/external-messaging.yaml",
+      "line": 321,
+      "pattern": "#   username: \"API_KEY\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/scripts/validate-chart.sh",
+      "line": 31,
+      "pattern": "if ! command -v helm &> /dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/scripts/validate-chart.sh",
+      "line": 97,
+      "pattern": "if helm template \"$RELEASE_NAME\" \"$CHART_DIR\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/scripts/validate-chart.sh",
+      "line": 108,
+      "pattern": "if helm install \"$RELEASE_NAME\" \"$CHART_DIR\" --dry-run --debug > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/scripts/validate-chart.sh",
+      "line": 196,
+      "pattern": "if helm dependency list \"$CHART_DIR\" > /dev/null 2>&1; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/scripts/validate-chart.sh",
+      "line": 216,
+      "pattern": "if command -v jq &> /dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-k8s-helm-charts-dev-skill-md/1769655543/scripts/validate-chart.sh",
+      "line": 217,
+      "pattern": "if jq empty \"$CHART_DIR/values.schema.json\" 2>/dev/null; then",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    }
+  ],
+  "total_issues": 94,
+  "recommendation": "DO_NOT_USE"
+}

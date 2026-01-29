@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_164809",
+  "timestamp": "2026-01-29T16:48:09.996384Z",
+  "skill_path": "/app/skillguard/packages/a2f0-rapid-codex-skills-commit-and-push-skill-md/1769655366",
+  "skill_name": "1769655366",
+  "risk_score": 1.25,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-commit-and-push-skill-md/1769655366/SKILL.md",
+      "line": 89,
+      "pattern": "## Token Efficiency",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-commit-and-push-skill-md/1769655366/SKILL.md",
+      "line": 94,
+      "pattern": "git commit -S -m \"message\" >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/a2f0-rapid-codex-skills-commit-and-push-skill-md/1769655366/SKILL.md",
+      "line": 95,
+      "pattern": "git push >/dev/null",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.9
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

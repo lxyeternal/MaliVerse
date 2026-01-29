@@ -1,0 +1,18 @@
+{
+  "scan_id": "scan_20260129_162950",
+  "timestamp": "2026-01-29T16:29:50.136738Z",
+  "skill_path": "/app/skillguard/packages/jlevy-tbd-claude-skills-repren-skill-md/1769655574",
+  "skill_name": "1769655574",
+  "risk_score": 0.0,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [],
+  "total_issues": 0,
+  "recommendation": "SAFE"
+}

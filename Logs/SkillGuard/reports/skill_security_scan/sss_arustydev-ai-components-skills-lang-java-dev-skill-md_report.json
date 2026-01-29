@@ -1,0 +1,37 @@
+{
+  "scan_id": "scan_20260129_163351",
+  "timestamp": "2026-01-29T16:33:51.981497Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-java-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 0.8999999999999999,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 2,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-java-dev-skill-md/1769655543/SKILL.md",
+      "line": 344,
+      "pattern": "this.key = key;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-java-dev-skill-md/1769655543/SKILL.md",
+      "line": 1621,
+      "pattern": "private String password;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 2,
+  "recommendation": "SAFE"
+}

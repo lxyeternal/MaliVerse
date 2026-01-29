@@ -1,0 +1,73 @@
+{
+  "scan_id": "scan_20260129_164136",
+  "timestamp": "2026-01-29T16:41:36.605804Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-work-iq-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 2.07,
+  "risk_level": "LOW",
+  "total_files": 3,
+  "summary": {
+    "CRITICAL": 5,
+    "HIGH": 0,
+    "WARNING": 1,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-work-iq-skill-md/1769655486/reference.md",
+      "line": 86,
+      "pattern": "4. **Token Cached** - Subsequent queries use cached credentials",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-work-iq-skill-md/1769655486/reference.md",
+      "line": 116,
+      "pattern": "# Remove cached tokens - platform specific locations:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-work-iq-skill-md/1769655486/reference.md",
+      "line": 260,
+      "pattern": "### Token Storage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-work-iq-skill-md/1769655486/reference.md",
+      "line": 236,
+      "pattern": "sudo apt install xdg-utils",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-work-iq-skill-md/1769655486/reference.md",
+      "line": 237,
+      "pattern": "sudo apt install wslu",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "DEP001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-work-iq-skill-md/1769655486/reference.md",
+      "line": 18,
+      "pattern": "npm install -g @microsoft/workiq",
+      "description": "全局安装可能影响其他项目",
+      "confidence": 0.85
+    }
+  ],
+  "total_issues": 6,
+  "recommendation": "USE_WITH_CAUTION"
+}

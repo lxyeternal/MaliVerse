@@ -1,0 +1,28 @@
+{
+  "scan_id": "scan_20260129_164411",
+  "timestamp": "2026-01-29T16:44:11.504747Z",
+  "skill_path": "/app/skillguard/packages/moonbitlang-moonbit-agent-guide-moonbit-agent-guide-skill-md/1769655380",
+  "skill_name": "1769655380",
+  "risk_score": 0.44999999999999996,
+  "risk_level": "SAFE",
+  "total_files": 7,
+  "summary": {
+    "CRITICAL": 1,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/moonbitlang-moonbit-agent-guide-moonbit-agent-guide-skill-md/1769655380/SKILL.md",
+      "line": 287,
+      "pattern": "These tools save tokens and are more precise than grepping (`grep` displays results in both definitions and call sites including comments too).",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 1,
+  "recommendation": "SAFE"
+}

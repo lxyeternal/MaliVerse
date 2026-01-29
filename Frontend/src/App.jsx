@@ -13,6 +13,8 @@ import Statistics from './pages/Statistics'
 import PipelineMonitor from './pages/PipelineMonitor'
 import PyGuardDatabase from './pages/PyGuardDatabase'
 import PyGuardDetail from './pages/PyGuardDetail'
+import SkillGuardDatabase from './pages/SkillGuardDatabase'
+import SkillGuardDetail from './pages/SkillGuardDetail'
 import UserUpload from './pages/UserUpload'
 import UserUploadDetail from './pages/UserUploadDetail'
 import AdminVerify from './pages/AdminVerify'
@@ -50,6 +52,8 @@ function App() {
               <Route path="/threats/:id" element={<ThreatDetail />} />
               <Route path="/pyguard" element={<PyGuardDatabase />} />
               <Route path="/pyguard/:packageName/:version" element={<PyGuardDetail />} />
+              <Route path="/skillguard" element={<SkillGuardDatabase />} />
+              <Route path="/skillguard/:sgId" element={<SkillGuardDetail />} />
               <Route path="/userdetect" element={<UserUpload />} />
               <Route path="/userdetect/:uploadId" element={<UserUploadDetail />} />
               <Route path="/admin" element={<AdminVerify />} />

@@ -1,0 +1,3961 @@
+{
+  "scan_id": "scan_20260129_163801",
+  "timestamp": "2026-01-29T16:38:01.065146Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 28,
+  "summary": {
+    "CRITICAL": 438,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 21,
+      "pattern": "# Create a sample transcript with token usage data",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 27,
+      "pattern": "\"input_tokens\": 50000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 28,
+      "pattern": "\"output_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 29,
+      "pattern": "\"cache_read_input_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 30,
+      "pattern": "\"cache_creation_input_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 37,
+      "pattern": "\"input_tokens\": 1000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 38,
+      "pattern": "\"output_tokens\": 45000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 39,
+      "pattern": "\"cache_read_input_tokens\": 10000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 40,
+      "pattern": "\"cache_creation_input_tokens\": 5000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 47,
+      "pattern": "\"input_tokens\": 60000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 48,
+      "pattern": "\"output_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 49,
+      "pattern": "\"cache_read_input_tokens\": 20000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 50,
+      "pattern": "\"cache_creation_input_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 57,
+      "pattern": "\"input_tokens\": 2000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 58,
+      "pattern": "\"output_tokens\": 150000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 59,
+      "pattern": "\"cache_read_input_tokens\": 50000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 60,
+      "pattern": "\"cache_creation_input_tokens\": 10000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 73,
+      "pattern": "# Calculate expected token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 74,
+      "pattern": "expected_tokens = 0",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 78,
+      "pattern": "expected_tokens += u.get(\"input_tokens\", 0)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 79,
+      "pattern": "expected_tokens += u.get(\"output_tokens\", 0)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 80,
+      "pattern": "expected_tokens += u.get(\"cache_read_input_tokens\", 0)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 81,
+      "pattern": "expected_tokens += u.get(\"cache_creation_input_tokens\", 0)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 83,
+      "pattern": "print(f\"\\n📊 Expected Token Count: {expected_tokens:,}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 84,
+      "pattern": "print(f\"   Percentage: {(expected_tokens / 1_000_000) * 100:.1f}%\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 119,
+      "pattern": "# Verify token count was calculated correctly",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 120,
+      "pattern": "print(\"\\n✅ Token calculation working correctly!\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 121,
+      "pattern": "print(f\"   Expected: {expected_tokens:,}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 122,
+      "pattern": "print(f\"   Threshold: {(expected_tokens / 1_000_000) * 100:.1f}% = \", end=\"\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 123,
+      "pattern": "if expected_tokens < 400000 or expected_tokens < 550000:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 125,
+      "pattern": "elif expected_tokens < 700000:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_with_real_transcript.py",
+      "line": 127,
+      "pattern": "elif expected_tokens < 850000:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 20,
+      "pattern": "TokenMonitor,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 26,
+      "pattern": "from .token_monitor import TokenMonitor",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 37,
+      "pattern": "- Automatic token monitoring",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 45,
+      "pattern": "self.monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 62,
+      "pattern": "\"last_token_count\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 68,
+      "pattern": "\"cached_token_count\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 78,
+      "pattern": "self, current_tokens: int, conversation_data: list | None = None",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 89,
+      "pattern": "current_tokens: Current token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 108,
+      "pattern": "percentage = (current_tokens / self.monitor.max_tokens) * 100",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 128,
+      "pattern": "usage = self.monitor.check_usage(current_tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 131,
+      "pattern": "# Detect compaction (token count dropped significantly)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 132,
+      "pattern": "if self._detect_compaction(current_tokens):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 139,
+      "pattern": "threshold_status, conversation_data, current_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 152,
+      "pattern": "self.state[\"last_token_count\"] = current_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 157,
+      "pattern": "def _detect_compaction(self, current_tokens: int) -> bool:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 160,
+      "pattern": "Compaction detected if token count dropped by more than 30%.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 162,
+      "pattern": "last_count = self.state.get(\"last_token_count\", 0)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 167,
+      "pattern": "# If tokens dropped by more than 30%, likely compacted",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 168,
+      "pattern": "drop_percentage = (last_count - current_tokens) / last_count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 169,
+      "pattern": "if drop_percentage > 0.3 and current_tokens < last_count:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 174,
+      "pattern": "def _auto_snapshot(self, threshold: str, conversation_data: list, current_tokens: int) -> bool:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 180,
+      "pattern": "current_tokens: Current token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 203,
+      "pattern": "\"tokens\": current_tokens,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 235,
+      "pattern": "last_tokens = recent_snapshot[\"tokens\"]",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 236,
+      "pattern": "max_tokens = self.monitor.max_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 237,
+      "pattern": "percentage = (last_tokens / max_tokens) * 100",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 268,
+      "pattern": "def run_automation(current_tokens: int, conversation_data: list | None = None):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 272,
+      "pattern": "current_tokens: Current token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/automation.py",
+      "line": 276,
+      "pattern": "return automation.process_post_tool_use(current_tokens, conversation_data)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 5,
+      "pattern": "Proactive context window management via token monitoring, intelligent extraction, and selective rehydration.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 6,
+      "pattern": "Use when approaching token limits or needing to preserve essential context.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 14,
+      "pattern": "This skill enables proactive management of Claude Code's context window through intelligent token monitoring, context extraction, and selective rehydration. Instead of reactive recovery after compaction, this skill helps users preserve essential context before hitting limits and restore it efficiently when needed.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 18,
+      "pattern": "- **Token monitoring**: Check current usage and get recommendations",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 28,
+      "pattern": "### Check Token Status",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 31,
+      "pattern": "User: Check my current token usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 39,
+      "pattern": "status = check_context_status(current_tokens=<current_count>)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 58,
+      "pattern": "# Returns: ContextSnapshot with snapshot_id, file_path, and token_count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 98,
+      "pattern": "- **Essential** (smallest): Requirements + current state only (~250 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 99,
+      "pattern": "- **Standard** (balanced): + key decisions + open items (~800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 100,
+      "pattern": "- **Comprehensive** (complete): + full decisions + tools used + metadata (~1,250 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 108,
+      "pattern": "Check current token usage and get recommendations.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 115,
+      "pattern": "status = check_context_status(current_tokens=750000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 141,
+      "pattern": "print(f\"Token count: {snapshot.token_count}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 188,
+      "pattern": "- Includes: id, name, timestamp, size, token_count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 192,
+      "pattern": "### Step 1: Monitor Token Usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 197,
+      "pattern": "status = check_context_status(current_tokens=current)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 303,
+      "pattern": "- Monitors token usage every Nth tool use (adaptive frequency)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 305,
+      "pattern": "- Detects compaction (token drop > 30%)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 327,
+      "pattern": "status = check_context_status(current_tokens=current)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 371,
+      "pattern": "- Token monitoring, extraction, rehydration in one place",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/SKILL.md",
+      "line": 378,
+      "pattern": "- Real token estimation, not fake",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 10,
+      "pattern": "from context_management import TokenMonitor",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 20,
+      "pattern": "# Test 1M token model (Sonnet 4.5)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 21,
+      "pattern": "print(\"\\n📊 Test 1: Sonnet 4.5 (1M tokens)\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 23,
+      "pattern": "monitor_1m = TokenMonitor(max_tokens=1_000_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 24,
+      "pattern": "print(f\"Max tokens: {monitor_1m.max_tokens:,}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 36,
+      "pattern": "for tokens, expected in test_cases_1m:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 37,
+      "pattern": "usage = monitor_1m.check_usage(tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 41,
+      "pattern": "f\"  {match} {tokens:>7,} tokens ({tokens / 10_000:.0f}%) → {status:>12} (expected: {expected})\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 44,
+      "pattern": "# Test 200k token model (Haiku)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 45,
+      "pattern": "print(\"\\n📊 Test 2: Haiku (200k tokens)\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 47,
+      "pattern": "monitor_200k = TokenMonitor(max_tokens=200_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 48,
+      "pattern": "print(f\"Max tokens: {monitor_200k.max_tokens:,}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 60,
+      "pattern": "for tokens, expected in test_cases_200k:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 61,
+      "pattern": "usage = monitor_200k.check_usage(tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 65,
+      "pattern": "f\"  {match} {tokens:>7,} tokens ({(tokens / 200_000) * 100:.0f}%) → {status:>12} (expected: {expected})\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 72,
+      "pattern": "print(\"\\n1M Token Model (Sonnet 4.5):\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 73,
+      "pattern": "print(\"  • Top threshold: 50% (500k tokens)\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 77,
+      "pattern": "print(\"\\n200k Token Model (Haiku):\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_model_aware_thresholds.py",
+      "line": 78,
+      "pattern": "print(\"  • Top threshold: 85% (170k tokens)\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_rehydrator.py",
+      "line": 128,
+      "pattern": "if snapshot.key_decisions:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_rehydrator.py",
+      "line": 130,
+      "pattern": "for i, decision in enumerate(snapshot.key_decisions, 1):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_rehydrator.py",
+      "line": 151,
+      "pattern": "f\"*Estimated tokens: {snapshot.token_count}*\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_rehydrator.py",
+      "line": 164,
+      "pattern": "if snapshot.key_decisions:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_rehydrator.py",
+      "line": 166,
+      "pattern": "for i, decision in enumerate(snapshot.key_decisions, 1):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_rehydrator.py",
+      "line": 219,
+      "pattern": "\"token_count\": snapshot.token_count,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 24,
+      "pattern": "\"content\": \"I want to implement JWT authentication for the API. Requirements: secure token generation, refresh token support, role-based access control. This is a very important feature that needs to be production-ready.\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 28,
+      "pattern": "\"content\": \"I'll implement JWT authentication. Here's my plan: 1. Use RS256 algorithm for asymmetric signing, 2. Implement refresh token rotation for security, 3. Store role claims in token payload for authorization.\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 33,
+      "pattern": "\"content\": \"Created auth/jwt_handler.py with token generation logic\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 37,
+      "pattern": "\"content\": \"I've created the JWT handler. Now implementing the middleware for token validation in all API endpoints.\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 41,
+      "pattern": "\"content\": \"How should we handle expired tokens and refresh token rotation?\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 45,
+      "pattern": "\"content\": \"We should return 401 with clear error message and include refresh token endpoint in response. For rotation, implement 7-day refresh token lifetime with automatic renewal.\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 49,
+      "pattern": "# Repeat to get higher token count (simulate long conversation)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 50,
+      "pattern": "extended_conversation = sample_conversation * 100  # Simulate ~550k tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 97,
+      "pattern": "# Check estimated token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 99,
+      "pattern": "estimated_tokens = total_chars // 4",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 100,
+      "pattern": "print(f\"\\n📈 Estimated Tokens: {estimated_tokens:,}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_real_hook_integration.py",
+      "line": 101,
+      "pattern": "print(f\"   Percentage: {(estimated_tokens / 1_000_000) * 100:.1f}%\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 3,
+      "pattern": "This module coordinates the token monitor, context extractor, and",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 12,
+      "pattern": "from .token_monitor import TokenMonitor",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 16,
+      "pattern": "\"\"\"Coordinates token monitoring, extraction, and rehydration.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 22,
+      "pattern": "monitor: TokenMonitor instance for usage tracking",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 27,
+      "pattern": "def __init__(self, snapshot_dir: Path | None = None, max_tokens: int = 1_000_000):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 32,
+      "pattern": "max_tokens: Maximum context window size (default: 1,000,000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 34,
+      "pattern": "self.monitor = TokenMonitor(max_tokens=max_tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 53,
+      "pattern": ">>> result = orch.handle_action('status', current_tokens=500000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 69,
+      "pattern": "def _handle_status(self, current_tokens: int = 0, **kwargs) -> dict[str, Any]:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 70,
+      "pattern": "\"\"\"Handle 'status' action - check token usage.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 73,
+      "pattern": "current_tokens: Current token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 78,
+      "pattern": "usage_stats = self.monitor.check_usage(current_tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/orchestrator.py",
+      "line": 115,
+      "pattern": "\"token_count\": snapshot_data.get(\"token_count\", 0),",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 9,
+      "pattern": "| `status`    | Check token usage | `current_tokens`                       |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 20,
+      "pattern": "result = context_management_skill('status', current_tokens=750000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 55,
+      "pattern": "status = check_status(current_tokens=750000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 61,
+      "pattern": "## Token Thresholds",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 72,
+      "pattern": "| Level           | Contains                  | Tokens | Use When         |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 82,
+      "pattern": "status = check_status(current_tokens=850000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 103,
+      "pattern": "status = check_status(current_tokens=current)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 157,
+      "pattern": "status = check_status(current_tokens=current)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 202,
+      "pattern": "# Custom max tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 205,
+      "pattern": "current_tokens=current,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 206,
+      "pattern": "max_tokens=500_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/QUICK_START.md",
+      "line": 226,
+      "pattern": "| Token estimate off | Expected - uses rough approximation      |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 3,
+      "pattern": "Proactive context window management for Claude Code sessions via intelligent token monitoring, context extraction, and selective rehydration.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 9,
+      "pattern": "1. **Monitoring token usage** against configurable thresholds",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 19,
+      "pattern": "# Check current token usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 20,
+      "pattern": "result = context_management_skill('status', current_tokens=750000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 59,
+      "pattern": "1. **TokenMonitor** (`token_monitor.py`)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 60,
+      "pattern": "- Tracks token usage against thresholds (50%, 70%, 85%, 95%)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 62,
+      "pattern": "- Calculates tokens until next threshold",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 93,
+      "pattern": "check_status(current_tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 104,
+      "pattern": "# Check token usage periodically",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 105,
+      "pattern": "status = check_status(current_tokens=current)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 167,
+      "pattern": "### Token Thresholds",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 169,
+      "pattern": "Default thresholds (in `token_monitor.py`):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 196,
+      "pattern": "Default: 1,000,000 tokens (Claude's context window)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 203,
+      "pattern": "current_tokens=current,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 204,
+      "pattern": "max_tokens=500_000  # Custom window size",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 217,
+      "pattern": "pytest .claude/skills/context-management/tests/test_token_monitor.py",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 225,
+      "pattern": "- `test_token_monitor.py`: 25+ tests for TokenMonitor",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 244,
+      "pattern": "- TokenMonitor: Track usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 254,
+      "pattern": "- Actual token estimation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 273,
+      "pattern": "├── token_monitor.py            # TokenMonitor brick",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 279,
+      "pattern": "│   ├── test_token_monitor.py",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 287,
+      "pattern": "│       └── high_token_usage.json",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 315,
+      "pattern": "### Token estimation inaccurate",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 317,
+      "pattern": "Token estimation uses rough calculation: ~1 token per 4 characters.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 319,
+      "pattern": "This is intentional for simplicity. For exact counts, use Claude's token counter.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/README.md",
+      "line": 353,
+      "pattern": "- Token monitoring with configurable thresholds",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 16,
+      "pattern": "This function coordinates token monitoring, context extraction, and",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 22,
+      "pattern": "- status: current_tokens (int)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 34,
+      "pattern": ">>> # Check token usage status",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 35,
+      "pattern": ">>> result = context_management_skill('status', current_tokens=500000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 64,
+      "pattern": "max_tokens = kwargs.pop(\"max_tokens\", 1_000_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 70,
+      "pattern": "orchestrator = ContextManagementOrchestrator(snapshot_dir=snapshot_dir, max_tokens=max_tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 77,
+      "pattern": "def check_status(current_tokens: int, **kwargs) -> dict[str, Any]:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 78,
+      "pattern": "\"\"\"Check current token usage status.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 81,
+      "pattern": "current_tokens: Current token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/core.py",
+      "line": 86,
+      "pattern": "return context_management_skill(\"status\", current_tokens=current_tokens, **kwargs)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/__init__.py",
+      "line": 3,
+      "pattern": "This skill provides intelligent token monitoring, context extraction,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/__init__.py",
+      "line": 18,
+      "pattern": "from .token_monitor import TokenMonitor",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/__init__.py",
+      "line": 32,
+      "pattern": "\"TokenMonitor\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 1,
+      "pattern": "\"\"\"Token monitoring brick for context management.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 3,
+      "pattern": "This module provides token usage monitoring and threshold detection,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 10,
+      "pattern": "DEFAULT_MAX_TOKENS = 1_000_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 13,
+      "pattern": "# For large models (1M tokens): Be conservative (top threshold = 50%)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 14,
+      "pattern": "# For small models (200k tokens): Be aggressive (top threshold = 85%)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 30,
+      "pattern": "def get_thresholds_for_model(max_tokens: int) -> dict:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 34,
+      "pattern": "max_tokens: Maximum context window size",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 40,
+      "pattern": "if max_tokens >= 800_000:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 46,
+      "pattern": "class TokenMonitor:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 47,
+      "pattern": "\"\"\"Monitors token usage and calculates thresholds.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 49,
+      "pattern": "This brick tracks current token usage against the maximum context window",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 53,
+      "pattern": "current_usage: Current token count (updated via check_usage)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 54,
+      "pattern": "max_tokens: Maximum context window size",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 58,
+      "pattern": "def __init__(self, max_tokens: int = DEFAULT_MAX_TOKENS):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 59,
+      "pattern": "\"\"\"Initialize token monitor with context window size.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 62,
+      "pattern": "max_tokens: Maximum context window size (default: 1,000,000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 64,
+      "pattern": "self.max_tokens = max_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 66,
+      "pattern": "self.thresholds = get_thresholds_for_model(max_tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 69,
+      "pattern": "def check_usage(self, current_tokens: int) -> UsageStats:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 73,
+      "pattern": "current_tokens: Current token count from system",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 79,
+      "pattern": ">>> monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 86,
+      "pattern": "self.current_usage = current_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 87,
+      "pattern": "percentage = (current_tokens / self.max_tokens) * 100",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 92,
+      "pattern": "current_tokens=current_tokens,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 93,
+      "pattern": "max_tokens=self.max_tokens,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 126,
+      "pattern": ">>> monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 146,
+      "pattern": "def get_tokens_until_threshold(self, threshold_name: str) -> int:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 147,
+      "pattern": "\"\"\"Calculate tokens remaining until a specific threshold.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 153,
+      "pattern": "Number of tokens until threshold reached",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 161,
+      "pattern": "f\"Must be one of: {list(self.thresholds.keys())}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 164,
+      "pattern": "threshold_tokens = int(self.max_tokens * self.thresholds[threshold_name])",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/token_monitor.py",
+      "line": 165,
+      "pattern": "return max(0, threshold_tokens - self.current_usage)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_extractor.py",
+      "line": 231,
+      "pattern": "token_count=self._estimate_tokens(context),",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_extractor.py",
+      "line": 244,
+      "pattern": "def _estimate_tokens(self, context: dict[str, Any]) -> int:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/context_extractor.py",
+      "line": 245,
+      "pattern": "\"\"\"Rough token estimation (1 token ≈ 4 characters).\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 4,
+      "pattern": "system for tracking token usage and storing context snapshots.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 15,
+      "pattern": "\"\"\"Token usage statistics.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 18,
+      "pattern": "current_tokens: Current token count in conversation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 19,
+      "pattern": "max_tokens: Maximum context window size",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 25,
+      "pattern": "current_tokens: int",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 26,
+      "pattern": "max_tokens: int",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 34,
+      "pattern": "\"current_tokens\": self.current_tokens,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 35,
+      "pattern": "\"max_tokens\": self.max_tokens,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 55,
+      "pattern": "token_count: Estimated tokens in snapshot",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 67,
+      "pattern": "token_count: int = 0",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 77,
+      "pattern": "\"key_decisions\": self.key_decisions,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 81,
+      "pattern": "\"token_count\": self.token_count,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/models.py",
+      "line": 104,
+      "pattern": "token_count=data.get(\"token_count\", 0),",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 2,
+      "pattern": "\"\"\"Test FULL automation flow with realistic token progression.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 15,
+      "pattern": "def create_transcript_with_tokens(token_count):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 16,
+      "pattern": "\"\"\"Create a transcript file with specific token count.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 17,
+      "pattern": "# Distribute tokens across messages",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 18,
+      "pattern": "msg_count = max(1, token_count // 100000)  # ~100k per message",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 19,
+      "pattern": "tokens_per_msg = token_count // msg_count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 28,
+      "pattern": "\"input_tokens\": tokens_per_msg // 2,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 29,
+      "pattern": "\"output_tokens\": tokens_per_msg // 2,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 30,
+      "pattern": "\"cache_read_input_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 31,
+      "pattern": "\"cache_creation_input_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 39,
+      "pattern": "def test_automation_at_threshold(token_count, expected_action):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 40,
+      "pattern": "\"\"\"Test automation at specific token threshold.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 42,
+      "pattern": "print(f\"Testing at {token_count:,} tokens ({(token_count / 1_000_000) * 100:.1f}%)\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 47,
+      "pattern": "conversation = create_transcript_with_tokens(token_count)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 97,
+      "pattern": "print(\"Testing realistic token progression from 0% → 90%\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 118,
+      "pattern": "for token_count, expected in test_cases:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 119,
+      "pattern": "test_automation_at_threshold(token_count, expected)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_full_automation_flow.py",
+      "line": 145,
+      "pattern": "print(\"  ✅ Token calculation from transcript: WORKING\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_performance.py",
+      "line": 34,
+      "pattern": "\"input_tokens\": 10000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_performance.py",
+      "line": 35,
+      "pattern": "\"output_tokens\": 10000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_performance.py",
+      "line": 36,
+      "pattern": "\"cache_read_input_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_performance.py",
+      "line": 37,
+      "pattern": "\"cache_creation_input_tokens\": 0,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_performance.py",
+      "line": 52,
+      "pattern": "for token_count, num_tools, description in test_scenarios:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_performance.py",
+      "line": 55,
+      "pattern": "print(f\"   Token count: {token_count:,} ({(token_count / 1_000_000) * 100:.0f}%)\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/test_performance.py",
+      "line": 69,
+      "pattern": "result = automation.process_post_tool_use(token_count, sample_conversation)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_integration.py",
+      "line": 38,
+      "pattern": "\"status\", current_tokens=850_000, snapshot_dir=temp_snapshot_dir",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_integration.py",
+      "line": 68,
+      "pattern": "status = check_status(current_tokens=500_000, snapshot_dir=temp_snapshot_dir)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_integration.py",
+      "line": 118,
+      "pattern": "for tokens in usage_levels:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_integration.py",
+      "line": 119,
+      "pattern": "status = check_status(current_tokens=tokens, snapshot_dir=temp_snapshot_dir)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_integration.py",
+      "line": 122,
+      "pattern": "if tokens >= 850_000:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_integration.py",
+      "line": 128,
+      "pattern": "name=f\"snapshot-at-{tokens}\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_integration.py",
+      "line": 215,
+      "pattern": "# Verify token count is present",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_integration.py",
+      "line": 216,
+      "pattern": "assert snapshot[\"snapshot\"][\"token_count\"] > 0",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 23,
+      "pattern": "return ContextManagementOrchestrator(snapshot_dir=temp_snapshot_dir, max_tokens=1_000_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 39,
+      "pattern": "orch = ContextManagementOrchestrator(snapshot_dir=temp_snapshot_dir, max_tokens=500_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 44,
+      "pattern": "assert orch.monitor.max_tokens == 500_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 48,
+      "pattern": "result = orchestrator.handle_action(\"status\", current_tokens=500_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 52,
+      "pattern": "assert result[\"usage\"][\"current_tokens\"] == 500_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 56,
+      "pattern": "\"\"\"Test 'status' action with high token usage.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 57,
+      "pattern": "result = orchestrator.handle_action(\"status\", current_tokens=900_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 100,
+      "pattern": "\"token_count\": 100,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 152,
+      "pattern": "\"token_count\": 100,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_orchestrator.py",
+      "line": 174,
+      "pattern": "status_result = orchestrator.handle_action(\"status\", current_tokens=850_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 1,
+      "pattern": "\"\"\"Unit tests for TokenMonitor brick.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 5,
+      "pattern": "from context_management.token_monitor import DEFAULT_MAX_TOKENS, TokenMonitor",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 8,
+      "pattern": "class TestTokenMonitor:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 9,
+      "pattern": "\"\"\"Test suite for TokenMonitor class.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 12,
+      "pattern": "\"\"\"Test TokenMonitor initializes with default values.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 13,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 14,
+      "pattern": "assert monitor.max_tokens == DEFAULT_MAX_TOKENS",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 18,
+      "pattern": "\"\"\"Test TokenMonitor initializes with custom max_tokens.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 19,
+      "pattern": "monitor = TokenMonitor(max_tokens=500_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 20,
+      "pattern": "assert monitor.max_tokens == 500_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 24,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 27,
+      "pattern": "assert stats.current_tokens == 450_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 34,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 37,
+      "pattern": "assert stats.current_tokens == 750_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 44,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 47,
+      "pattern": "assert stats.current_tokens == 870_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 54,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 57,
+      "pattern": "assert stats.current_tokens == 960_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 62,
+      "pattern": "def test_check_usage_zero_tokens(self):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 63,
+      "pattern": "\"\"\"Test usage check with zero tokens (edge case).\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 64,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 67,
+      "pattern": "assert stats.current_tokens == 0",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 71,
+      "pattern": "def test_check_usage_max_tokens(self):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 72,
+      "pattern": "\"\"\"Test usage check at exactly max tokens (edge case).\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 73,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 76,
+      "pattern": "assert stats.current_tokens == 1_000_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 81,
+      "pattern": "\"\"\"Test usage check above max tokens (edge case).\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 82,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 85,
+      "pattern": "assert stats.current_tokens == 1_100_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 91,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 97,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 103,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 109,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 113,
+      "pattern": "def test_get_tokens_until_threshold_consider(self):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 114,
+      "pattern": "\"\"\"Test tokens remaining until consider threshold.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 115,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 117,
+      "pattern": "remaining = monitor.get_tokens_until_threshold(\"consider\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 120,
+      "pattern": "def test_get_tokens_until_threshold_recommended(self):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 121,
+      "pattern": "\"\"\"Test tokens remaining until recommended threshold.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 122,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 124,
+      "pattern": "remaining = monitor.get_tokens_until_threshold(\"recommended\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 127,
+      "pattern": "def test_get_tokens_until_threshold_urgent(self):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 128,
+      "pattern": "\"\"\"Test tokens remaining until urgent threshold.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 129,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 131,
+      "pattern": "remaining = monitor.get_tokens_until_threshold(\"urgent\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 134,
+      "pattern": "def test_get_tokens_until_threshold_already_exceeded(self):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 135,
+      "pattern": "\"\"\"Test tokens until threshold when already exceeded.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 136,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 138,
+      "pattern": "remaining = monitor.get_tokens_until_threshold(\"consider\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 141,
+      "pattern": "def test_get_tokens_until_threshold_invalid(self):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 143,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 145,
+      "pattern": "monitor.get_tokens_until_threshold(\"invalid\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 149,
+      "pattern": "monitor = TokenMonitor()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_token_monitor.py",
+      "line": 154,
+      "pattern": "assert stats_dict[\"current_tokens\"] == 500_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_extractor.py",
+      "line": 156,
+      "pattern": "def test_snapshot_token_estimation(self, extractor):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_extractor.py",
+      "line": 157,
+      "pattern": "\"\"\"Test token count estimation in snapshot.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_extractor.py",
+      "line": 159,
+      "pattern": "\"original_requirements\": \"A\" * 400,  # ~100 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_extractor.py",
+      "line": 170,
+      "pattern": "# Should estimate roughly (400*4)/4 = 400 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_extractor.py",
+      "line": 171,
+      "pattern": "assert data[\"token_count\"] > 0",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_rehydrator.py",
+      "line": 41,
+      "pattern": "\"open_items\": [\"Add refresh token rotation\", \"Handle expired tokens\"],",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_rehydrator.py",
+      "line": 43,
+      "pattern": "\"token_count\": 1250,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_rehydrator.py",
+      "line": 92,
+      "pattern": "assert \"Estimated tokens\" in context",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_rehydrator.py",
+      "line": 142,
+      "pattern": "\"token_count\": 100,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_rehydrator.py",
+      "line": 164,
+      "pattern": "\"token_count\": 100,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_rehydrator.py",
+      "line": 209,
+      "pattern": "\"token_count\": 50,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/test_context_rehydrator.py",
+      "line": 232,
+      "pattern": "\"token_count\": 50,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/high_token_usage.json",
+      "line": 4,
+      "pattern": "\"content\": \"This is a very long conversation with high token usage...\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/sample_snapshot.json",
+      "line": 13,
+      "pattern": "\"implementation_state\": \"JWT handler created, token validation in progress\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/sample_snapshot.json",
+      "line": 14,
+      "pattern": "\"open_items\": [\"Implement refresh token rotation\", \"Add error handling for expired tokens\"],",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/sample_snapshot.json",
+      "line": 16,
+      "pattern": "\"token_count\": 1250,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/sample_conversation.json",
+      "line": 4,
+      "pattern": "\"content\": \"I need to build a JWT authentication system for my API. It should handle user login, token generation, and validation.\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/sample_conversation.json",
+      "line": 24,
+      "pattern": "\"content\": \"Now I'll implement the token validation. One key decision: I've chosen to use a 15-minute token expiry with refresh tokens for security. Should we implement refresh token rotation?\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/sample_conversation.json",
+      "line": 28,
+      "pattern": "\"content\": \"Yes, implement refresh token rotation for better security.\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/sample_conversation.json",
+      "line": 36,
+      "pattern": "\"new_string\": \"# JWT handler with refresh token rotation\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/tests/fixtures/sample_conversation.json",
+      "line": 41,
+      "pattern": "\"content\": \"I need to implement the token refresh logic. TODO: Add refresh token rotation logic. TODO: Handle expired token errors gracefully.\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 7,
+      "pattern": "| Level         | Token Cost | Contains                  | Use When             |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 37,
+      "pattern": "3. **Token budget is tight**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 38,
+      "pattern": "- Already high token usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 55,
+      "pattern": "token generation, and validation. Support refresh tokens.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 75,
+      "pattern": "# Output: Requirements + State (~200 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 97,
+      "pattern": "- Balanced token cost vs information",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 121,
+      "pattern": "token generation, and validation. Support refresh tokens.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 133,
+      "pattern": "2. 15-minute token expiry with refresh tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 138,
+      "pattern": "- Implement refresh token rotation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 139,
+      "pattern": "- Add error handling for expired tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 140,
+      "pattern": "- Decide on token storage strategy",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 155,
+      "pattern": "# Output: Requirements + State + Decisions + Open Items (~800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 170,
+      "pattern": "- Metadata (timestamp, token count)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 200,
+      "pattern": "_Estimated tokens: 1250_",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 205,
+      "pattern": "token generation, and validation. Support refresh tokens.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 222,
+      "pattern": "**What:** 15-minute access token expiry with refresh tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 228,
+      "pattern": "- Implement refresh token rotation (security requirement)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 229,
+      "pattern": "- Add error handling for expired tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 230,
+      "pattern": "- Decide on token storage strategy (Redis vs database?)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 231,
+      "pattern": "- How to handle token revocation?",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 253,
+      "pattern": "# Output: Everything (~1250 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 265,
+      "pattern": "├─ Token budget tight? → Essential, upgrade if needed",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 292,
+      "pattern": "## Token Cost Comparison",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 299,
+      "pattern": "# Essential: ~200 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 301,
+      "pattern": "print(f\"Essential tokens: ~200\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 303,
+      "pattern": "# Standard: ~800 tokens (4x essential)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 305,
+      "pattern": "print(f\"Standard tokens: ~800 (4x essential)\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 307,
+      "pattern": "# Comprehensive: ~1250 tokens (6x essential, 1.5x standard)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 309,
+      "pattern": "print(f\"Comprehensive tokens: ~1250 (6x essential)\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 312,
+      "pattern": "### Token Budget Planning",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 314,
+      "pattern": "If you have 900,000 tokens used and need context:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 318,
+      "pattern": "# Remaining: 100k tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 320,
+      "pattern": "# Essential: 200 tokens → 90.02% after restoration",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 323,
+      "pattern": "# Standard: 800 tokens → 90.08% after restoration",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 326,
+      "pattern": "# Comprehensive: 1250 tokens → 90.125% after restoration",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 384,
+      "pattern": "### Use Case 5: Token Budget Crisis",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 386,
+      "pattern": "**Scenario:** Already at 950k tokens, need some context",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 390,
+      "pattern": "**Why:** Can't afford more tokens, get minimum needed",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 394,
+      "pattern": "# Minimal tokens, essential info only",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 433,
+      "pattern": "### Pattern 3: Token Budget Aware",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 436,
+      "pattern": "def safe_rehydrate(snapshot_id, current_tokens, max_tokens=1_000_000):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 437,
+      "pattern": "\"\"\"Choose level based on available token budget.\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 438,
+      "pattern": "remaining = max_tokens - current_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 448,
+      "pattern": "print(\"Warning: Token budget very tight!\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 451,
+      "pattern": "context = safe_rehydrate(snapshot_id, current_tokens=950_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 456,
+      "pattern": "- **Essential (200 tokens)**: Quick refresh, tight budget, simple tasks",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 457,
+      "pattern": "- **Standard (800 tokens)**: Default choice, normal work, balanced context",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/rehydration_levels.md",
+      "line": 458,
+      "pattern": "- **Comprehensive (1250 tokens)**: Full picture, debugging, handoffs, reviews",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 5,
+      "pattern": "## Example 1: Check Token Usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 10,
+      "pattern": "# Check current token usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 11,
+      "pattern": "status = check_status(current_tokens=500_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 46,
+      "pattern": "print(f\"Token count: {result['snapshot']['token_count']}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 55,
+      "pattern": "Token count: 1250",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 143,
+      "pattern": "print(f\"Tokens: ~200\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 149,
+      "pattern": "print(f\"Tokens: ~800\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 155,
+      "pattern": "print(f\"Tokens: ~1250\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 195,
+      "pattern": "result = context_management_skill('status', current_tokens=750_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 235,
+      "pattern": "# Custom max tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 238,
+      "pattern": "current_tokens=400_000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 239,
+      "pattern": "max_tokens=500_000  # 500k context window instead of 1M",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 253,
+      "pattern": "# Step 1: Monitor token usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 254,
+      "pattern": "current_tokens = 850_000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/basic_usage.md",
+      "line": 255,
+      "pattern": "status = check_status(current_tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 9,
+      "pattern": "You're implementing a complex authentication system that requires multiple iterations and may exceed token limits.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 20,
+      "pattern": "# Check token usage after initial work",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 21,
+      "pattern": "status = check_status(current_tokens=500_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 30,
+      "pattern": "status = check_status(current_tokens=750_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 36,
+      "pattern": "# Add refresh token logic",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 40,
+      "pattern": "status = check_status(current_tokens=870_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 41,
+      "pattern": "print(f\"After refresh tokens: {status['usage']['percentage']}% used\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 110,
+      "pattern": "You're about to perform a large refactoring that might use a lot of tokens for discussion.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 119,
+      "pattern": "status = check_status(current_tokens=650_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 123,
+      "pattern": "# because refactoring discussion will use many tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 138,
+      "pattern": "status = check_status(current_tokens=920_000)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 140,
+      "pattern": "print(\"Token usage critical!\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 174,
+      "pattern": "Token Count: {snapshot['snapshot']['token_count']}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 260,
+      "pattern": "print(f\"Token cost: ~200 tokens\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 269,
+      "pattern": "print(f\"Token cost: ~800 tokens\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 278,
+      "pattern": "print(f\"Token cost: ~1250 tokens\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 287,
+      "pattern": "Integrate token monitoring into your workflow.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 301,
+      "pattern": "def check_and_snapshot(self, current_tokens, messages, task_name=None):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 303,
+      "pattern": "status = check_status(current_tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 305,
+      "pattern": "print(f\"Token usage: {status['usage']['percentage']}%\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 327,
+      "pattern": "# Output: \"Token usage: 50%, Status: ok\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 330,
+      "pattern": "# Output: \"Token usage: 75%, Status: consider\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 333,
+      "pattern": "# Output: \"Token usage: 88%, Status: recommended\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 346,
+      "pattern": "status = check_status(current_tokens=current)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-docs-claude-skills-context-management-skill-md/1769655486/examples/proactive_workflow.md",
+      "line": 398,
+      "pattern": "- **Monitor Often**: Check token usage regularly",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 438,
+  "recommendation": "DO_NOT_USE"
+}

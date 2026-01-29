@@ -1,0 +1,1216 @@
+{
+  "scan_id": "scan_20260129_163850",
+  "timestamp": "2026-01-29T16:38:50.691572Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 20,
+  "summary": {
+    "CRITICAL": 121,
+    "HIGH": 0,
+    "WARNING": 12,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 10,
+      "pattern": "This document summarizes the complete implementation of the Microsoft Agent Framework skill, including all files created, token budgets validated, and integration patterns established.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 16,
+      "pattern": "1. **skill.md** (4,800 token target)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 21,
+      "pattern": "- Token Count: ~3,500 tokens (under budget ✓)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 23,
+      "pattern": "2. **README.md** (2,500 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 30,
+      "pattern": "### Reference Documentation (Tier 3: 18,000 token budget)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 32,
+      "pattern": "3. **reference/01-overview.md** (~2,700 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 37,
+      "pattern": "4. **reference/02-agents.md** (~3,500 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 43,
+      "pattern": "5. **reference/03-workflows.md** (~3,600 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 50,
+      "pattern": "6. **reference/04-tools-functions.md** (~4,500 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 57,
+      "pattern": "7. **reference/05-context-middleware.md** (~2,700 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 63,
+      "pattern": "8. **reference/06-telemetry-monitoring.md** (~3,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 69,
+      "pattern": "9. **reference/07-advanced-patterns.md** (~3,900 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 75,
+      "pattern": "**Total Reference**: ~23,900 tokens (exceeds budget but provides comprehensive coverage)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 79,
+      "pattern": "10. **examples/01-basic-agent.py** (~900 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 84,
+      "pattern": "11. **examples/02-tool-integration.py** (~1,800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 89,
+      "pattern": "12. **examples/03-simple-workflow.py** (~1,950 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 94,
+      "pattern": "13. **examples/04-basic-agent.cs** (~1,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 98,
+      "pattern": "14. **examples/05-tool-integration.cs** (~1,400 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 102,
+      "pattern": "15. **examples/06-simple-workflow.cs** (~1,900 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 106,
+      "pattern": "**Total Examples**: ~8,950 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 110,
+      "pattern": "16. **integration/decision-framework.md** (~3,900 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 116,
+      "pattern": "17. **integration/amplihack-integration.md** (~3,350 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 122,
+      "pattern": "18. **integration/migration-guide.md** (~4,600 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 128,
+      "pattern": "**Total Integration**: ~11,850 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 156,
+      "pattern": "## Token Budget Analysis",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 167,
+      "pattern": "**Total Estimated**: ~48,300 tokens (vs 35,000 target)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 171,
+      "pattern": "### Token Budget Notes",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 177,
+      "pattern": "3. **Progressive Disclosure Maintained**: Despite higher total token counts, the tier system ensures most queries use <10,000 tokens (Tier 1+2+selective Tier 3).",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 268,
+      "pattern": "- Token efficiency: Default load <5,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 323,
+      "pattern": "### Token Count Validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 329,
+      "pattern": "**Results**: 16,081 words across all files (~48,300 tokens estimated)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 335,
+      "pattern": "- ✅ Default load: ~3,500 tokens (Tier 1+2)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 336,
+      "pattern": "- ✅ Progressive disclosure: Most queries <10,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 337,
+      "pattern": "- ✅ Full skill: ~48,300 tokens (higher than target but comprehensive)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 354,
+      "pattern": "1. **Token Budget Overrun**: Total tokens (~48K) exceed target (~35K) by ~37%",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 355,
+      "pattern": "- **Mitigation**: Progressive disclosure ensures typical usage <10K tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 371,
+      "pattern": "- ✅ Token budgets validated",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/IMPLEMENTATION_SUMMARY.md",
+      "line": 393,
+      "pattern": "2. **Progressive Disclosure**: Efficient token usage through tiered architecture",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/SKILL.md",
+      "line": 342,
+      "pattern": "- Token-efficient skill-based architecture",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/SKILL.md",
+      "line": 449,
+      "pattern": "**Token Count**: ~4,200 tokens (under 4,800 limit)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/SKILL.md",
+      "line": 395,
+      "pattern": "return eval(expr)",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/SKILL.md",
+      "line": 395,
+      "pattern": "return eval(expr)",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/SKILL.md",
+      "line": 395,
+      "pattern": "return eval(expr)",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/SKILL.md",
+      "line": 395,
+      "pattern": "return eval(expr)",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 7,
+      "pattern": "This Claude Code skill provides comprehensive Microsoft Agent Framework knowledge through progressive disclosure, enabling efficient agent development in .NET and Python while maintaining token efficiency and integration with amplihack workflows.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 24,
+      "pattern": "This skill uses a tiered approach to balance comprehensive knowledge with token efficiency:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 26,
+      "pattern": "### Tier 1: Metadata (<100 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 33,
+      "pattern": "### Tier 2: Core Instructions (~4,800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 42,
+      "pattern": "### Tier 3: Detailed Documentation (~18,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 51,
+      "pattern": "### Tier 4: Advanced Topics (~12,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 60,
+      "pattern": "**Total Skill**: ~35,000 tokens (full content)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 61,
+      "pattern": "**Typical Load**: ~5,000 tokens (most queries)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 67,
+      "pattern": "├── skill.md                     # Tier 1+2: Core skill content (4,800 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 102,
+      "pattern": "Claude loads: skill.md (Tier 1+2) = ~4,800 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 206,
+      "pattern": "5. Distill content maintaining token budgets",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 213,
+      "pattern": "## Token Budget Allocation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 215,
+      "pattern": "| Tier | Content           | Token Limit | Load Strategy |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 222,
+      "pattern": "**Design Goal**: 80% of queries answered with <10,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 311,
+      "pattern": "### Token Efficiency",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 313,
+      "pattern": "- Default load: 4,800 tokens (Tier 1+2)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 315,
+      "pattern": "- Content distillation: 10 URLs → 35K tokens (not 100K+ raw)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/README.md",
+      "line": 342,
+      "pattern": "3. **Update Content**: Maintain token budgets for each tier",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 35,
+      "pattern": "max_tokens=2000,",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 60,
+      "pattern": "maxTokens: 2000",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 226,
+      "pattern": "### Token Usage Tracking",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 228,
+      "pattern": "Monitor token consumption:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 233,
+      "pattern": "print(f\"Prompt tokens: {response.usage.prompt_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 234,
+      "pattern": "print(f\"Completion tokens: {response.usage.completion_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 235,
+      "pattern": "print(f\"Total tokens: {response.usage.total_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 254,
+      "pattern": "### Max Tokens & Truncation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 260,
+      "pattern": "max_tokens=500  # Limit response length",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 403,
+      "pattern": "5. **Token Limits**: Monitor usage and set max_tokens to prevent runaway costs",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/02-agents.md",
+      "line": 432,
+      "pattern": "4. **Token Efficiency**: Prune conversation history to reduce context",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/04-tools-functions.md",
+      "line": 355,
+      "pattern": "return f\"Created ticket {ticket.key}\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/04-tools-functions.md",
+      "line": 325,
+      "pattern": "return eval(expression, {\"__builtins__\": {}})  # Safe eval",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/04-tools-functions.md",
+      "line": 325,
+      "pattern": "return eval(expression, {\"__builtins__\": {}})  # Safe eval",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/04-tools-functions.md",
+      "line": 325,
+      "pattern": "return eval(expression, {\"__builtins__\": {}})  # Safe eval",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/04-tools-functions.md",
+      "line": 325,
+      "pattern": "return eval(expression, {\"__builtins__\": {}})  # Safe eval",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/05-context-middleware.md",
+      "line": 145,
+      "pattern": "print(f\"[TOKENS] {response.get('usage', {})}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/01-overview.md",
+      "line": 156,
+      "pattern": "- **amplihack**: Stateless task delegation, file-based operations, token-efficient skills",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/01-overview.md",
+      "line": 191,
+      "pattern": "export OPENAI_API_KEY=sk-...",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/01-overview.md",
+      "line": 195,
+      "pattern": "export AZURE_OPENAI_API_KEY=...",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 95,
+      "pattern": "# - agent.tokens.prompt",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 96,
+      "pattern": "# - agent.tokens.completion",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 167,
+      "pattern": "\"tokens_used\": result.usage.total_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 178,
+      "pattern": "### Token Usage Tracking",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 181,
+      "pattern": "class TokenTracker:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 183,
+      "pattern": "self.total_prompt_tokens = 0",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 184,
+      "pattern": "self.total_completion_tokens = 0",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 189,
+      "pattern": "self.total_prompt_tokens += response.usage.prompt_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 190,
+      "pattern": "self.total_completion_tokens += response.usage.completion_tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 195,
+      "pattern": "prompt_cost = (self.total_prompt_tokens / 1000) * price_per_1k_prompt",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 196,
+      "pattern": "completion_cost = (self.total_completion_tokens / 1000) * price_per_1k_completion",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 199,
+      "pattern": "tracker = TokenTracker()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 218,
+      "pattern": "print(f\"Tokens: {response.usage.total_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 219,
+      "pattern": "print(f\"Tokens/sec: {response.usage.total_tokens / duration:.2f}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 331,
+      "pattern": "print(f\"Tokens: {response.get('usage')}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 417,
+      "pattern": "3. **Set up alerts**: Monitor error rates, latency, and token usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/06-telemetry-monitoring.md",
+      "line": 418,
+      "pattern": "4. **Track costs**: Monitor token consumption per user/session",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/reference/07-advanced-patterns.md",
+      "line": 456,
+      "pattern": "response.usage = Mock(total_tokens=100)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/01-basic-agent.py",
+      "line": 34,
+      "pattern": "print(f\"Tokens used: {response.usage.total_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/01-basic-agent.py",
+      "line": 82,
+      "pattern": "print(f\"Prompt tokens: {response.usage.prompt_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/01-basic-agent.py",
+      "line": 83,
+      "pattern": "print(f\"Completion tokens: {response.usage.completion_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/01-basic-agent.py",
+      "line": 84,
+      "pattern": "print(f\"Total tokens: {response.usage.total_tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/01-basic-agent.py",
+      "line": 91,
+      "pattern": "if not os.getenv(\"OPENAI_API_KEY\"):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/01-basic-agent.py",
+      "line": 92,
+      "pattern": "print(\"ERROR: OPENAI_API_KEY environment variable not set\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/01-basic-agent.py",
+      "line": 93,
+      "pattern": "print(\"Set it with: export OPENAI_API_KEY=sk-...\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 196,
+      "pattern": "if not os.getenv(\"OPENAI_API_KEY\"):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 197,
+      "pattern": "print(\"ERROR: OPENAI_API_KEY environment variable not set\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 48,
+      "pattern": "# SECURITY WARNING: eval() executes arbitrary Python code and should NEVER",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 52,
+      "pattern": "result = eval(expression, {\"__builtins__\": {}})",
+      "description": "检测到代码注入模式",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 48,
+      "pattern": "# SECURITY WARNING: eval() executes arbitrary Python code and should NEVER",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "INJ002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 52,
+      "pattern": "result = eval(expression, {\"__builtins__\": {}})",
+      "description": "动态执行代码片段",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 48,
+      "pattern": "# SECURITY WARNING: eval() executes arbitrary Python code and should NEVER",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF001",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 52,
+      "pattern": "result = eval(expression, {\"__builtins__\": {}})",
+      "description": "检测到可能的代码混淆",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 48,
+      "pattern": "# SECURITY WARNING: eval() executes arbitrary Python code and should NEVER",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "OBF002",
+      "severity": "WARNING",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/02-tool-integration.py",
+      "line": 52,
+      "pattern": "result = eval(expression, {\"__builtins__\": {}})",
+      "description": "使用间接方式调用函数",
+      "confidence": 0.8
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/03-simple-workflow.py",
+      "line": 258,
+      "pattern": "if not os.getenv(\"OPENAI_API_KEY\"):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/examples/03-simple-workflow.py",
+      "line": 259,
+      "pattern": "print(\"ERROR: OPENAI_API_KEY environment variable not set\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/amplihack-integration.md",
+      "line": 15,
+      "pattern": "- **Strengths**: Rapid prototyping, local operations, token efficiency",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/amplihack-integration.md",
+      "line": 273,
+      "pattern": "export OPENAI_API_KEY=sk-...",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/amplihack-integration.md",
+      "line": 306,
+      "pattern": "| Token efficiency      | ✅            | ❌                  | Balance  |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/amplihack-integration.md",
+      "line": 315,
+      "pattern": "4. **Monitor costs**: Track token usage for both systems",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/migration-guide.md",
+      "line": 485,
+      "pattern": "- [ ] Cost analysis (token usage)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/migration-guide.md",
+      "line": 548,
+      "pattern": "- **Cost**: Token usage optimized",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/decision-framework.md",
+      "line": 151,
+      "pattern": "#### 4. Token Efficiency Priority",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/decision-framework.md",
+      "line": 224,
+      "pattern": "### Token Usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/decision-framework.md",
+      "line": 231,
+      "pattern": "- Optimized for Claude Code's token limits",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/decision-framework.md",
+      "line": 332,
+      "pattern": "- [ ] Is token efficiency critical?",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/integration/decision-framework.md",
+      "line": 374,
+      "pattern": "- Token efficiency",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/scripts/check-freshness.py",
+      "line": 17,
+      "pattern": "from urllib.request import Request, urlopen",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/metadata/sources.json",
+      "line": 118,
+      "pattern": "\"token_allocation\": {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-microsoft-agent-framework-skill-md/1769655486/metadata/sources.json",
+      "line": 140,
+      "pattern": "\"Update skill files maintaining token budgets\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 133,
+  "recommendation": "DO_NOT_USE"
+}

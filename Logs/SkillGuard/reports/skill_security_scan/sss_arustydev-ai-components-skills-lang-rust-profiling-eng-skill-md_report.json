@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_163430",
+  "timestamp": "2026-01-29T16:34:30.315101Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-rust-profiling-eng-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 1.125,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-rust-profiling-eng-skill-md/1769655543/SKILL.md",
+      "line": 151,
+      "pattern": "sudo apt install kcachegrind",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-rust-profiling-eng-skill-md/1769655543/SKILL.md",
+      "line": 157,
+      "pattern": "sudo apt install kcachegrind",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    },
+    {
+      "rule_id": "CMD001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-rust-profiling-eng-skill-md/1769655543/SKILL.md",
+      "line": 456,
+      "pattern": "- Update valgrind: `sudo apt update && sudo apt install valgrind`",
+      "description": "执行可能破坏系统的命令",
+      "confidence": 0.75
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}

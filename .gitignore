@@ -50,6 +50,7 @@ node_modules/
 
 # Large binary files
 IntelliRadar/drivers/chrome-linux64.zip
+SkillGuard/drivers/chrome-linux64.zip
 
 # Large package directories - keep folders but ignore contents
 Packages/IntelliRadar/npm/*
@@ -70,4 +71,6 @@ Packages/PyGuard/*
 !Packages/PyGuard/.gitkeep
 Packages/UserDetect/*
 !Packages/UserDetect/.gitkeep
+Packages/SkillGuard/*
+!Packages/SkillGuard/.gitkeep
 

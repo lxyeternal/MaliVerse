@@ -1,0 +1,91 @@
+{
+  "scan_id": "scan_20260129_164734",
+  "timestamp": "2026-01-29T16:47:34.788407Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 3.1,
+  "risk_level": "LOW",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 8,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368/SKILL.md",
+      "line": 252,
+      "pattern": "const response = await fetch(request);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368/SKILL.md",
+      "line": 280,
+      "pattern": "const response = await fetch(request);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368/SKILL.md",
+      "line": 314,
+      "pattern": "const response = await fetch(request);",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368/SKILL.md",
+      "line": 361,
+      "pattern": "const fetchPromise = fetch(request)",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368/SKILL.md",
+      "line": 645,
+      "pattern": "await fetch('/api/data', {",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368/SKILL.md",
+      "line": 157,
+      "pattern": "caches.keys()",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368/SKILL.md",
+      "line": 516,
+      "pattern": "const keys = await cache.keys();",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-service-worker-skill-md/1769655368/SKILL.md",
+      "line": 548,
+      "pattern": "caches.keys().then((names) => {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 8,
+  "recommendation": "USE_WITH_CAUTION"
+}

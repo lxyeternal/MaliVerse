@@ -1,0 +1,604 @@
+{
+  "scan_id": "scan_20260129_164052",
+  "timestamp": "2026-01-29T16:40:52.141548Z",
+  "skill_path": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486",
+  "skill_name": "1769655486",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 3,
+  "summary": {
+    "CRITICAL": 65,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/SKILL.md",
+      "line": 35,
+      "pattern": "- Calculate token budget allocation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/SKILL.md",
+      "line": 46,
+      "pattern": "- Verify token budget (<5,000 tokens core)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 165,
+      "pattern": "├── SKILL.md              # Core instructions (<5K tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 310,
+      "pattern": "- Token budget: 4,500 tokens (within limit)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 330,
+      "pattern": "- Token budget: ✅ 4,500 tokens (under 5K limit)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 343,
+      "pattern": "**Token Budget**: 4,500 / 5,000 tokens (90%)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 484,
+      "pattern": "### Edge Case 2: Token Budget Creep",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 492,
+      "pattern": "- Monitor token count in CI",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 494,
+      "pattern": "- Auto-suggest reference.md split at 4,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 522,
+      "pattern": "- Token-efficient (load on-demand)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 654,
+      "pattern": "### Issue: Token Budget Exceeded",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 656,
+      "pattern": "**Symptoms**: Warning or error about token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 661,
+      "pattern": "import tiktoken",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 663,
+      "pattern": "encoding = tiktoken.encoding_for_model(\"claude-sonnet-4-5\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 665,
+      "pattern": "tokens = len(encoding.encode(skill_content))",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 666,
+      "pattern": "print(f\"Token count: {tokens}\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/examples.md",
+      "line": 723,
+      "pattern": "- Progressive disclosure (core < 5K tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 11,
+      "pattern": "1. **Lower Token Threshold for SKILL.md:**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 12,
+      "pattern": "- OLD: \"Keep under 5,000 tokens\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 13,
+      "pattern": "- NEW: \"Target 1,000-2,000 tokens\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 28,
+      "pattern": "- Split based on CONTENT (beginner vs expert), not just token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 42,
+      "pattern": "- Skills should use supporting files even if SKILL.md is under 2,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 79,
+      "pattern": "**Tier 1: Metadata (~100 tokens)**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 86,
+      "pattern": "**Tier 2: Core Instructions (<5,000 tokens)**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 91,
+      "pattern": "- Token budget critical for efficiency",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 151,
+      "pattern": "- Optimizes token usage",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 175,
+      "pattern": "**Token-Efficient Discovery**:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 270,
+      "pattern": "- Token efficiency (skills don't compete)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 277,
+      "pattern": "**SKILL.md** (Core - 1,000-2,000 tokens TARGET):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 287,
+      "pattern": "**Split based on CONTENT, not just token count:**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 327,
+      "pattern": "### Token Budget Guidelines",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 331,
+      "pattern": "- SKILL.md: 1,000-2,000 tokens (strict target, not \"up to 5,000\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 332,
+      "pattern": "- reference.md: 2,000-5,000 tokens (comprehensive but focused)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 333,
+      "pattern": "- examples.md: 1,500-3,000 tokens (practical, copy-paste ready)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 334,
+      "pattern": "- patterns.md: 1,500-3,000 tokens (production wisdom)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 338,
+      "pattern": "- **Always split** skills with supporting documentation (even if SKILL.md < 2,000 tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 339,
+      "pattern": "- Progressive disclosure is about CONTENT organization, not just token count",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 340,
+      "pattern": "- Better to have 1,500-token SKILL.md + reference.md than 4,000-token monolithic SKILL.md",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 400,
+      "pattern": "- May load everything (token waste) or nothing (missing details)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 457,
+      "pattern": "- **Token Efficiency**: Load only what's needed",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 463,
+      "pattern": "- Target SKILL.md at 1,000-2,000 tokens (use supporting files for rest)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 728,
+      "pattern": "- Clearer token budget",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 730,
+      "pattern": "### Token Budget Management",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 735,
+      "pattern": "- SKILL.md total: <5,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 736,
+      "pattern": "- Supporting .md files: <3,000 tokens each",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 737,
+      "pattern": "- Total skill context: <15,000 tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 824,
+      "pattern": "### Token Budget Validation",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 827,
+      "pattern": "import tiktoken",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 829,
+      "pattern": "def validate_token_budget(skill_path):",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 830,
+      "pattern": "\"\"\"Validate skill stays within token budget\"\"\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 831,
+      "pattern": "encoding = tiktoken.encoding_for_model(\"claude-sonnet-4-5\")",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 834,
+      "pattern": "tokens = len(encoding.encode(skill_md))",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 836,
+      "pattern": "if tokens > 20000:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 837,
+      "pattern": "return False, f\"Exceeds absolute maximum ({tokens} tokens > 20,000)\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 838,
+      "pattern": "if tokens > 5000:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 839,
+      "pattern": "return True, f\"Warning: Very high token count ({tokens} tokens > 5,000). Consider splitting.\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 840,
+      "pattern": "if tokens > 2000:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 841,
+      "pattern": "return True, f\"Warning: Above target ({tokens} tokens > 2,000). Should use supporting files.\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 842,
+      "pattern": "if tokens < 500:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 843,
+      "pattern": "return True, f\"Notice: Very small skill ({tokens} tokens). Consider if this is too minimal.\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 844,
+      "pattern": "return True, f\"Token budget optimal ({tokens} tokens, target: 1,000-2,000)\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 847,
+      "pattern": "**Token Budget Philosophy:**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 849,
+      "pattern": "- **Target: 1,000-2,000 tokens** for SKILL.md",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 852,
+      "pattern": "- **Progressive disclosure is about content organization, not just staying under 5,000 tokens**",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/rysweet-amplihack-claude-skills-skill-builder-skill-md/1769655486/reference.md",
+      "line": 1110,
+      "pattern": "## Token Budget Optimization Tips",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    }
+  ],
+  "total_issues": 65,
+  "recommendation": "DO_NOT_USE"
+}

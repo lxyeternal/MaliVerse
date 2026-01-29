@@ -1,0 +1,127 @@
+{
+  "scan_id": "scan_20260129_163009",
+  "timestamp": "2026-01-29T16:30:09.158879Z",
+  "skill_path": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543",
+  "skill_name": "1769655543",
+  "risk_score": 5.2,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 12,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 339,
+      "pattern": "api_key: str",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 360,
+      "pattern": "api_key=\"secret\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 554,
+      "pattern": "api_key=\"test_key\",",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 568,
+      "pattern": "assert sample_config.api_key == \"test_key\"",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 752,
+      "pattern": "# Publish to PyPI (requires PyPI account and token)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 755,
+      "pattern": "# Or specify token",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 756,
+      "pattern": "uv publish --token pypi-TOKEN",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 769,
+      "pattern": "username = __token__",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 770,
+      "pattern": "password = pypi-YOUR_TOKEN_HERE",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 774,
+      "pattern": "username = __token__",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 775,
+      "pattern": "password = pypi-YOUR_TEST_TOKEN_HERE",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/arustydev-ai-components-skills-lang-python-library-dev-skill-md/1769655543/SKILL.md",
+      "line": 780,
+      "pattern": "export UV_PUBLISH_TOKEN=pypi-TOKEN",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 12,
+  "recommendation": "REVIEW_NEEDED"
+}

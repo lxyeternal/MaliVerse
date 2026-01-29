@@ -1,0 +1,388 @@
+{
+  "scan_id": "scan_20260129_164731",
+  "timestamp": "2026-01-29T16:47:31.197715Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 10.0,
+  "risk_level": "CRITICAL",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 41,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 3,
+      "pattern": "description: Modern CSS organization with native @import, @layer cascade control, CSS nesting, design tokens, and element-focused selectors. AUTO-INVOKED when editing .css files.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 27,
+      "pattern": "├── _tokens.css              # Design tokens (custom properties)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 58,
+      "pattern": "@layer reset, tokens, layout, sections, components, pages, responsive;",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 63,
+      "pattern": "/* Design system tokens */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 64,
+      "pattern": "@import \"_tokens.css\" layer(tokens);",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 95,
+      "pattern": "## Design Tokens System",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 97,
+      "pattern": "Design tokens are CSS custom properties that provide consistent, themeable values across your design system.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 99,
+      "pattern": "### Why Design Tokens?",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 101,
+      "pattern": "Design tokens provide:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 104,
+      "pattern": "3. **Theming** - Swap token values for different themes",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 105,
+      "pattern": "4. **Documentation** - Token names describe purpose",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 107,
+      "pattern": "### Token Categories",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 128,
+      "pattern": "| `light-dark()` | Theme-aware tokens | `light-dark(oklch(20% 0 0), oklch(95% 0 0))` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 176,
+      "pattern": "/* Single token handles both themes */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 256,
+      "pattern": "### Complete Token System",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 259,
+      "pattern": "/* _tokens.css */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 260,
+      "pattern": "@layer tokens {",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 396,
+      "pattern": "**Recommended: Use `light-dark()` in the Complete Token System above.** This eliminates the need for duplicate token definitions.",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 400,
+      "pattern": "For sites with theme toggle UI that override system preference, use CSS `:has()` to scope token overrides:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 419,
+      "pattern": "### Component-Specific Tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 423,
+      "pattern": "/* Form tokens */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 430,
+      "pattern": "/* Button tokens */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 436,
+      "pattern": "/* Card tokens */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 444,
+      "pattern": "### Token Naming Guidelines",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 448,
+      "pattern": "| `--{category}` | `--primary`, `--error` | Base tokens (no `-color` suffix) |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 449,
+      "pattern": "| `--{category}-{variant}` | `--primary-hover`, `--success-light` | Token variations |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 450,
+      "pattern": "| `--{element}-{modifier}` | `--text-muted`, `--border-strong` | Semantic element tokens |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 488,
+      "pattern": "| `tokens` | Low | CSS custom properties |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 938,
+      "pattern": "| **Tokens** | Entire site | Colors, spacing, typography, effects |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 951,
+      "pattern": "| New design token category | Extend `_tokens.css` |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1027,
+      "pattern": "cat styles/_reset.css styles/_tokens.css styles/_layout.css > styles/bundle.css",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1056,
+      "pattern": "### Breakpoint Tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1061,
+      "pattern": "/* _tokens.css */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1714,
+      "pattern": "### Integration with Design Tokens",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1716,
+      "pattern": "Define spacing tokens and use them with logical properties:",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1719,
+      "pattern": "/* _tokens.css */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1728,
+      "pattern": "/* Component using logical properties with tokens */",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1867,
+      "pattern": "- [ ] Files organized by scope (tokens, layout, sections, components, pages)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1872,
+      "pattern": "- [ ] Design tokens in `_tokens.css`",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1878,
+      "pattern": "- [ ] Theme-aware tokens use `light-dark()` function",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-css-author-skill-md/1769655368/SKILL.md",
+      "line": 1879,
+      "pattern": "- [ ] Color variations use relative colors (not separate tokens)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 41,
+  "recommendation": "DO_NOT_USE"
+}

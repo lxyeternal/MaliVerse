@@ -1,0 +1,127 @@
+{
+  "scan_id": "scan_20260129_164617",
+  "timestamp": "2026-01-29T16:46:17.413632Z",
+  "skill_path": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368",
+  "skill_name": "1769655368",
+  "risk_score": 5.4,
+  "risk_level": "MEDIUM",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 12,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 96,
+      "pattern": "apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 100,
+      "pattern": "gitHubToken: ${{ secrets.GITHUB_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 124,
+      "pattern": "token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 257,
+      "pattern": "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 263,
+      "pattern": "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 274,
+      "pattern": "| `CLOUDFLARE_API_TOKEN` | Cloudflare API token with Pages edit permission |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 276,
+      "pattern": "| `DIGITALOCEAN_ACCESS_TOKEN` | DigitalOcean API token |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 285,
+      "pattern": "API_KEY: ${{ secrets.API_KEY }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 326,
+      "pattern": "repo-token: ${{ secrets.GITHUB_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 362,
+      "pattern": "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 367,
+      "pattern": "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/profpowell-vanilla-breeze-claude-skills-ci-cd-skill-md/1769655368/SKILL.md",
+      "line": 471,
+      "pattern": "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 12,
+  "recommendation": "REVIEW_NEEDED"
+}

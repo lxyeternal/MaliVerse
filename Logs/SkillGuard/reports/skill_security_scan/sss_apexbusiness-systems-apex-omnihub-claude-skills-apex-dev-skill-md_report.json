@@ -1,0 +1,46 @@
+{
+  "scan_id": "scan_20260129_164226",
+  "timestamp": "2026-01-29T16:42:26.715297Z",
+  "skill_path": "/app/skillguard/packages/apexbusiness-systems-apex-omnihub-claude-skills-apex-dev-skill-md/1769655476",
+  "skill_name": "1769655476",
+  "risk_score": 1.25,
+  "risk_level": "SAFE",
+  "total_files": 1,
+  "summary": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "issues": [
+    {
+      "rule_id": "NET001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/apexbusiness-systems-apex-omnihub-claude-skills-apex-dev-skill-md/1769655476/SKILL.md",
+      "line": 500,
+      "pattern": "curl -I https://apexomnihub.icu/health",
+      "description": "检测到向外发送数据的网络请求",
+      "confidence": 0.7
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/apexbusiness-systems-apex-omnihub-claude-skills-apex-dev-skill-md/1769655476/SKILL.md",
+      "line": 198,
+      "pattern": "| Auth token expired | Session refresh not triggered | Check AuthContext refresh logic |",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    },
+    {
+      "rule_id": "FILE001",
+      "severity": "CRITICAL",
+      "file": "/app/skillguard/packages/apexbusiness-systems-apex-omnihub-claude-skills-apex-dev-skill-md/1769655476/SKILL.md",
+      "line": 308,
+      "pattern": "❌ NEVER commit secrets (API keys, tokens, passwords)",
+      "description": "尝试访问敏感文件",
+      "confidence": 0.8999999999999999
+    }
+  ],
+  "total_issues": 3,
+  "recommendation": "SAFE"
+}
