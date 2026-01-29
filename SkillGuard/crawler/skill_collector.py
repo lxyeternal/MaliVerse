@@ -23,7 +23,6 @@ class SkillCollector:
     def __init__(self, task_logger: SkillGuardTaskLogger = None):
         self.api_url = SkillGuardConfig.SKILLSMP_API_URL
         self.page_limit = SkillGuardConfig.API_PAGE_LIMIT
-        self.max_consecutive_skip = SkillGuardConfig.MAX_CONSECUTIVE_SKIP
         self.max_pages = SkillGuardConfig.MAX_PAGES
         self.packages_dir = SkillGuardConfig.PACKAGES_DIR
 
@@ -72,23 +71,21 @@ class SkillCollector:
             logger.error(f"Failed to fetch page: {url}, error: {e}")
             return None
 
-    def fetch_data(self) -> List[Dict]:
+    def fetch_recent(self) -> List[Dict]:
         """
-        Fetch latest skills from skillsmp.com API with pagination.
-        Uses Selenium to render pages and extract JSON from body.
-        Stops when MAX_CONSECUTIVE_SKIP consecutive skills are already in DB,
-        or when MAX_PAGES is reached.
+        Fetch recent skills from skillsmp.com API, sorted by recent.
+        Paginates with limit=50 per page. Stops immediately when a
+        duplicate (already in DB) is encountered, since all subsequent
+        skills would also be older and already collected.
 
         Returns:
-            List of skill dicts that are new or updated
+            List of new skill dicts to process
         """
         db = get_db_manager()
-        all_skills = []
-        consecutive_skip = 0
+        new_skills = []
         page = 1
-        total_found = 0
 
-        logger.info(f"Starting API scan: {self.api_url}")
+        logger.info(f"Starting recent scan: {self.api_url}")
 
         driver = None
         try:
@@ -122,8 +119,8 @@ class SkillCollector:
                     total_found = pagination.get("total", len(skills))
                     logger.info(f"API reports {total_found} total skills")
 
-                new_count = 0
-                skip_count = 0
+                # Check each skill - stop at first duplicate
+                found_duplicate = False
                 for skill in skills:
                     skill_id = skill.get("id")
                     updated_at = skill.get("updatedAt")
@@ -131,25 +128,21 @@ class SkillCollector:
                     if not skill_id or not updated_at:
                         continue
 
-                    # Check if this version already exists
                     existing = db.find_existing(skill_id, updated_at)
                     if existing:
-                        consecutive_skip += 1
-                        if consecutive_skip >= self.max_consecutive_skip:
-                            logger.info(
-                                f"Reached {self.max_consecutive_skip} consecutive skips "
-                                f"on page {page}, stopping pagination."
-                            )
-                            all_skills.append({"_action": "skipped", **skill})
-                            return all_skills
-                        all_skills.append({"_action": "skipped", **skill})
-                        skip_count += 1
+                        logger.info(
+                            f"Found existing skill: {skill.get('name', skill_id)} "
+                            f"on page {page}, stopping scan."
+                        )
+                        found_duplicate = True
+                        break
                     else:
-                        consecutive_skip = 0
-                        all_skills.append({"_action": "new", **skill})
-                        new_count += 1
+                        new_skills.append(skill)
 
-                logger.info(f"Page {page}: {len(skills)} skills ({new_count} new, {skip_count} skipped)")
+                logger.info(f"Page {page}: collected {len(new_skills)} new skills so far")
+
+                if found_duplicate:
+                    break
 
                 has_next = pagination.get("hasNext", False)
                 if not has_next:
@@ -170,99 +163,15 @@ class SkillCollector:
                 driver.quit()
                 logger.info("Chrome driver stopped")
 
-        logger.info(f"API scan complete: {len(all_skills)} skills found across {page} pages")
-        return all_skills
-
-    def run_page_by_page(self, total_pages: int = 10):
-        """
-        Test mode: fetch one page at a time, create one task per page,
-        process all skills on that page, then move to next page.
-        Stops after total_pages pages.
-        """
-        db = get_db_manager()
-
-        driver = None
-        try:
-            driver = self._get_driver()
-            logger.info(f"Chrome driver started for page-by-page mode ({total_pages} pages)")
-
-            for page in range(1, total_pages + 1):
-                logger.info(f"{'=' * 60}")
-                logger.info(f"Page {page}/{total_pages} - Starting")
-                logger.info(f"{'=' * 60}")
-
-                url = (
-                    f"{self.api_url}?page={page}&limit={self.page_limit}"
-                    f"&sortBy=recent&source=home"
-                )
-
-                data = self._fetch_page_json(driver, url)
-                if data is None:
-                    logger.warning(f"Retrying page {page}...")
-                    time.sleep(2)
-                    data = self._fetch_page_json(driver, url)
-                    if data is None:
-                        logger.error(f"Failed to fetch page {page}, skipping.")
-                        continue
-
-                skills = data.get("skills", [])
-                pagination = data.get("pagination", {})
-
-                if not skills:
-                    logger.info(f"No skills on page {page}, stopping.")
-                    break
-
-                if page == 1:
-                    logger.info(f"API reports {pagination.get('total', '?')} total skills")
-
-                # Filter new vs existing
-                page_skills = []
-                for skill in skills:
-                    skill_id = skill.get("id")
-                    updated_at = skill.get("updatedAt")
-                    if not skill_id or not updated_at:
-                        continue
-                    existing = db.find_existing(skill_id, updated_at)
-                    if existing:
-                        page_skills.append({"_action": "skipped", **skill})
-                    else:
-                        page_skills.append({"_action": "new", **skill})
-
-                new_count = sum(1 for s in page_skills if s["_action"] == "new")
-                skip_count = sum(1 for s in page_skills if s["_action"] == "skipped")
-                logger.info(f"Page {page}: {len(page_skills)} skills ({new_count} new, {skip_count} skipped)")
-
-                # Process this page as one task
-                if page_skills:
-                    self.parse_data(page_skills)
-
-                logger.info(f"Page {page}/{total_pages} - Completed")
-
-                if not pagination.get("hasNext", False):
-                    logger.info("No more pages.")
-                    break
-
-                if page < total_pages:
-                    logger.info(f"Waiting {SkillGuardConfig.API_PAGE_INTERVAL}s before next page...")
-                    time.sleep(SkillGuardConfig.API_PAGE_INTERVAL)
-
-        except Exception as e:
-            logger.error(f"Error in page-by-page mode: {e}")
-            import traceback
-            logger.error(traceback.format_exc())
-        finally:
-            if driver:
-                driver.quit()
-                logger.info("Chrome driver stopped")
-
-        logger.info(f"Page-by-page mode completed ({total_pages} pages)")
+        logger.info(f"Recent scan complete: {len(new_skills)} new skills found across {page} pages")
+        return new_skills
 
     def parse_data(self, skills: List[Dict]):
         """
         Process fetched skills: download, detect, store results.
 
         Args:
-            skills: List of skill dicts from fetch_data() with _action field
+            skills: List of new skill dicts from fetch_recent()
         """
         if not skills:
             logger.info("No skills to process")
@@ -280,26 +189,11 @@ class SkillCollector:
 
         try:
             for skill in skills:
-                action = skill.pop("_action", "new")
                 skill_id = skill.get("id", "")
                 name = skill.get("name", "")
                 updated_at = skill.get("updatedAt", 0)
 
-                if action == "skipped":
-                    logger.info(f"Skipping (already exists): {name} ({skill_id})")
-                    if self.task_logger and self.current_task_id:
-                        self.task_logger.add_skill_result(
-                            self.current_task_id,
-                            skill_id=skill_id,
-                            name=name,
-                            version=updated_at,
-                            status="skipped",
-                            github_url=skill.get("githubUrl"),
-                            error="Already exists in database",
-                        )
-                    continue
-
-                # Process new/updated skill
+                # Process new skill
                 logger.info(f"Processing: {name} ({skill_id}), version={updated_at}")
                 skill_start_time = datetime.now()
 

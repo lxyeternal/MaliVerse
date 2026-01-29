@@ -207,6 +207,32 @@ services:
       retries: 3
       start_period: 30s
 
+  skillguard:
+    build:
+      context: ./SkillGuard
+      dockerfile: Dockerfile
+    image: maliverse_skillguard:latest
+    container_name: ${SKILLGUARD_CONTAINER_NAME:-MaliVerse-SkillGuard}
+    shm_size: '512m'
+    volumes:
+      - ./Logs/SkillGuard:/app/skillguard/logs
+      - ./Packages/SkillGuard:/app/skillguard/packages
+    environment:
+      - PYTHONPATH=/app/skillguard
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
+      - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+      - SKILLGUARD_SCAN_INTERVAL=${SKILLGUARD_SCAN_INTERVAL:-600}
+      - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
+      - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-false}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+
   frontend:
     build:
       context: ./Frontend

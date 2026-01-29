@@ -33,8 +33,7 @@ class SkillGuardConfig:
     API_REQUEST_TIMEOUT = int(os.getenv("API_REQUEST_TIMEOUT", "30"))
 
     # Scan configuration
-    SCAN_INTERVAL = int(os.getenv("SKILLGUARD_SCAN_INTERVAL", "3600"))
-    MAX_CONSECUTIVE_SKIP = int(os.getenv("MAX_CONSECUTIVE_SKIP", "20"))
+    SCAN_INTERVAL = int(os.getenv("SKILLGUARD_SCAN_INTERVAL", "600"))
     MAX_PAGES = int(os.getenv("MAX_PAGES", "100"))
     API_PAGE_INTERVAL = int(os.getenv("API_PAGE_INTERVAL", "30"))
 
