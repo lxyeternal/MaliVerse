@@ -280,6 +280,141 @@ const SkillGuardDetail = () => {
     }
   }
 
+  // Render llm_guard report
+  const renderLLMGuardReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') {
+      return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    }
+
+    try {
+      const report = typeof reportStr === 'string' ? JSON.parse(reportStr) : reportStr
+
+      const riskLevelColor = {
+        critical: '#ff4d4f', high: '#ff4d4f', medium: '#faad14', low: '#1890ff', safe: '#52c41a'
+      }
+
+      return (
+        <div style={{ padding: '12px' }}>
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Row gutter={[16, 16]}>
+              <Col span={6}>
+                <Statistic
+                  title="Risk Level"
+                  value={report.risk_level?.toUpperCase() || 'N/A'}
+                  valueStyle={{
+                    color: riskLevelColor[report.risk_level] || '#52c41a',
+                    fontSize: '18px',
+                    fontWeight: 'bold'
+                  }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Risk Score"
+                  value={report.risk_score != null ? (report.risk_score * 100).toFixed(0) : 0}
+                  suffix="/ 100"
+                  valueStyle={{
+                    fontSize: '18px',
+                    color: getRiskColor((report.risk_score || 0) * 100)
+                  }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Issues Found"
+                  value={report.issues?.length || 0}
+                  valueStyle={{
+                    fontSize: '18px',
+                    color: (report.issues?.length || 0) > 0 ? '#ff4d4f' : '#52c41a'
+                  }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Scan Time"
+                  value={report.scan_time_ms != null ? `${(report.scan_time_ms / 1000).toFixed(2)}s` : 'N/A'}
+                  valueStyle={{ fontSize: '18px' }}
+                />
+              </Col>
+            </Row>
+          </Card>
+
+          {report.is_safe === true && (
+            <Alert message="No security issues detected" type="success" showIcon style={{ marginBottom: 16 }} />
+          )}
+
+          {report.is_safe === false && (
+            <Alert
+              message="Malicious content detected"
+              description={`LLM Guard identified ${report.issues?.length || 0} security issue(s) in this skill.`}
+              type="error"
+              showIcon
+              style={{ marginBottom: 16 }}
+            />
+          )}
+
+          {report.issues && report.issues.length > 0 && (
+            <div>
+              <Title level={5} style={{ marginBottom: 12 }}>
+                Security Issues ({report.issues.length})
+              </Title>
+              {report.issues.map((issue, idx) => (
+                <Card
+                  key={idx}
+                  size="small"
+                  style={{ marginBottom: 12, borderColor: issue.risk_score >= 0.7 ? '#ff4d4f' : '#faad14' }}
+                  title={
+                    <Space>
+                      <WarningOutlined style={{ color: issue.risk_score >= 0.7 ? '#ff4d4f' : '#faad14' }} />
+                      <Text strong>{issue.scanner?.replace(/_/g, ' ').toUpperCase() || `Issue #${idx + 1}`}</Text>
+                      <Tag color={issue.risk_score >= 0.7 ? 'red' : 'orange'}>
+                        Score: {(issue.risk_score * 100).toFixed(0)}
+                      </Tag>
+                    </Space>
+                  }
+                >
+                  {issue.source && (
+                    <div style={{ marginBottom: 8 }}>
+                      <Text type="secondary" style={{ fontSize: '12px' }}>
+                        Source: <Text code style={{ fontSize: '11px' }}>{issue.source}</Text>
+                      </Text>
+                    </div>
+                  )}
+                  {issue.snippet && (
+                    <pre style={{
+                      background: '#f5f5f5',
+                      padding: '8px',
+                      borderRadius: '4px',
+                      fontSize: '12px',
+                      margin: 0,
+                      overflow: 'auto',
+                      maxHeight: '200px',
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word'
+                    }}>
+                      {issue.snippet}
+                    </pre>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    } catch (e) {
+      console.error('Failed to parse LLM Guard report:', e)
+      return (
+        <pre style={{
+          background: '#f5f5f5', padding: '12px', borderRadius: '4px',
+          overflow: 'auto', maxHeight: '400px', fontSize: '12px',
+          lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word'
+        }}>
+          {reportStr}
+        </pre>
+      )
+    }
+  }
+
   if (loading) {
     return (
       <div className="skillguard-detail">
@@ -449,70 +584,59 @@ const SkillGuardDetail = () => {
                   </Space>
                 }
               >
-                {skillData.tool_details.map((tool, index) => (
-                  <Card
-                    key={index}
-                    size="small"
-                    style={{ marginBottom: 16 }}
-                    title={
-                      <Space>
-                        {getResultIcon(tool.result)}
-                        <Text strong>{tool.tool_name?.toUpperCase()}</Text>
-                        <Tag color={getResultColor(tool.result)}>
-                          {getResultText(tool.result)}
-                        </Tag>
-                        {tool.execution_time && (
+                <Collapse
+                  defaultActiveKey={
+                    skillData.tool_details
+                      .filter(t => t.result === 1)
+                      .map((_, i) => skillData.tool_details.findIndex(t => t.result === 1) === _ ? i : i)
+                      .length > 0
+                      ? skillData.tool_details.map((t, i) => t.result === 1 ? String(i) : null).filter(Boolean)
+                      : ['0']
+                  }
+                >
+                  {skillData.tool_details.map((tool, index) => (
+                    <Panel
+                      key={String(index)}
+                      header={
+                        <Space>
+                          {getResultIcon(tool.result)}
+                          <Text strong>{tool.tool_name?.toUpperCase()}</Text>
+                          <Tag color={getResultColor(tool.result)}>
+                            {getResultText(tool.result)}
+                          </Tag>
                           <Text type="secondary" style={{ fontSize: '12px' }}>
-                            ({tool.execution_time.toFixed(2)}s)
+                            {tool.execution_time ? `${tool.execution_time.toFixed(2)}s` : ''}
                           </Text>
-                        )}
-                      </Space>
-                    }
-                  >
-                    <Descriptions size="small" column={2} bordered style={{ marginBottom: 12 }}>
-                      <Descriptions.Item label="Tool">
-                        <Text code>{tool.tool_name}</Text>
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Result">
-                        <Tag color={getResultColor(tool.result)}>
-                          {getResultText(tool.result)}
-                        </Tag>
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Detection Time">
-                        {tool.detection_time ? new Date(tool.detection_time).toLocaleString() : '-'}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Execution Time">
-                        {tool.execution_time ? `${tool.execution_time.toFixed(2)}s` : '-'}
-                      </Descriptions.Item>
-                    </Descriptions>
-
-                    {tool.report && (
-                      <>
-                        <Divider orientation="left">Detection Report</Divider>
+                        </Space>
+                      }
+                    >
+                      {tool.report && (
                         <div className="tool-report">
                           {tool.tool_name === 'skill_security_scan'
                             ? renderSecurityScanReport(tool.report)
-                            : (
-                              <pre style={{
-                                background: '#f5f5f5',
-                                padding: '12px',
-                                borderRadius: '4px',
-                                overflow: 'auto',
-                                maxHeight: '400px',
-                                fontSize: '12px',
-                                lineHeight: '1.5',
-                                whiteSpace: 'pre-wrap',
-                                wordBreak: 'break-word'
-                              }}>
-                                {typeof tool.report === 'string' ? tool.report : JSON.stringify(tool.report, null, 2)}
-                              </pre>
-                            )
+                            : tool.tool_name === 'llm_guard'
+                              ? renderLLMGuardReport(tool.report)
+                              : (
+                                <pre style={{
+                                  background: '#f5f5f5',
+                                  padding: '12px',
+                                  borderRadius: '4px',
+                                  overflow: 'auto',
+                                  maxHeight: '400px',
+                                  fontSize: '12px',
+                                  lineHeight: '1.5',
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word'
+                                }}>
+                                  {typeof tool.report === 'string' ? tool.report : JSON.stringify(tool.report, null, 2)}
+                                </pre>
+                              )
                           }
                         </div>
-                      </>
-                    )}
-                  </Card>
-                ))}
+                      )}
+                    </Panel>
+                  ))}
+                </Collapse>
               </Card>
             )}
           </Col>
@@ -610,19 +734,6 @@ const SkillGuardDetail = () => {
                     </Tag>
                   </div>
                 ))}
-
-                {skillData.execution_times && Object.keys(skillData.execution_times).length > 0 && (
-                  <>
-                    <Divider style={{ margin: '12px 0' }} />
-                    <Text type="secondary" style={{ fontSize: '12px' }}>Execution Times:</Text>
-                    {Object.entries(skillData.execution_times).map(([tool, time]) => (
-                      <div key={tool} style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                        <Text type="secondary" style={{ fontSize: '12px' }}>{tool}</Text>
-                        <Text style={{ fontSize: '12px' }}>{time.toFixed(2)}s</Text>
-                      </div>
-                    ))}
-                  </>
-                )}
               </Card>
             )}
           </Col>
