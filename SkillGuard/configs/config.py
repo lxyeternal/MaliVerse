@@ -44,7 +44,13 @@ class SkillGuardConfig:
     # Detection configuration
     DETECTION_TIMEOUT = int(os.getenv("DETECTION_TIMEOUT", "600"))
     ENABLE_SECURITY_SCAN = os.getenv("ENABLE_SECURITY_SCAN", "true").lower() == "true"
-    ENABLE_LLM_GUARD = os.getenv("ENABLE_LLM_GUARD", "false").lower() == "true"
+
+    # LLM Guard (GPU server) configuration
+    ENABLE_LLM_GUARD = os.getenv("ENABLE_LLM_GUARD", "true").lower() == "true"
+    GPU_SCANNER_URL = os.getenv("GPU_SCANNER_URL", "http://100.72.237.121:8000")
+    GPU_SCANNER_TIMEOUT = int(os.getenv("GPU_SCANNER_TIMEOUT", "60"))
+    SCAN_EXTENSIONS = {'.md', '.txt', '.py', '.js', '.ts', '.json', '.yaml', '.yml', '.sh'}
+    SCAN_FILENAMES = {'SKILL.md', 'README', 'Dockerfile'}
 
     # Report storage
     REPORTS_DIR = LOGS_DIR / "reports"

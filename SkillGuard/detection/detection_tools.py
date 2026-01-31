@@ -5,7 +5,7 @@ from loguru import logger
 
 from configs.config import SkillGuardConfig
 from .skill_security_scan import SkillSecurityScanner
-# from .llm_guard_scan import LLMGuardScanner
+from .llm_guard import LLMGuard
 
 logger = logger.bind(detection=True)
 
@@ -20,16 +20,15 @@ class DetectionTools:
 
     def __init__(self):
         self.security_scanner = None
-        self.llm_guard_scanner = None
+        self.llm_guard = None
 
         if SkillGuardConfig.ENABLE_SECURITY_SCAN:
             self.security_scanner = SkillSecurityScanner()
             logger.info("skill-security-scan: enabled")
 
-        # if SkillGuardConfig.ENABLE_LLM_GUARD:
-        #     from .llm_guard_scan import LLMGuardScanner
-        #     self.llm_guard_scanner = LLMGuardScanner()
-        #     logger.info("llm-guard: enabled")
+        if SkillGuardConfig.ENABLE_LLM_GUARD:
+            self.llm_guard = LLMGuard()
+            logger.info("llm-guard: enabled")
 
     def detect(self, skill_path: str, skill_id: str) -> Dict:
         """
@@ -49,19 +48,16 @@ class DetectionTools:
         """
         tool_results = {}
 
-        # Run skill-security-scan
         if self.security_scanner:
             logger.info(f"Running skill-security-scan on {skill_id}")
             result = self.security_scanner.run(skill_path, skill_id)
             tool_results["skill_security_scan"] = result
 
-        # Run LLM Guard (disabled)
-        # if self.llm_guard_scanner:
-        #     logger.info(f"Running llm-guard on {skill_id}")
-        #     result = self.llm_guard_scanner.run(skill_path, skill_id)
-        #     tool_results["llm_guard"] = result
+        if self.llm_guard:
+            logger.info(f"Running llm-guard on {skill_id}")
+            result = self.llm_guard.run(skill_path, skill_id)
+            tool_results["llm_guard"] = result
 
-        # Aggregate results
         return self._aggregate(tool_results)
 
     def _aggregate(self, tool_results: Dict) -> Dict:
