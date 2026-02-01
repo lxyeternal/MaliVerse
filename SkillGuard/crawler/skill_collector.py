@@ -166,91 +166,78 @@ class SkillCollector:
         logger.info(f"Recent scan complete: {len(new_skills)} new skills found across {page} pages")
         return new_skills
 
-    def parse_data(self, skills: List[Dict]):
+    def parse_data(self, skills: List[Dict], task_id: str = None):
         """
         Process fetched skills: download, detect, store results.
 
         Args:
             skills: List of new skill dicts from fetch_recent()
+            task_id: Task ID from caller (lifecycle managed externally)
         """
         if not skills:
             logger.info("No skills to process")
             return
 
+        self.current_task_id = task_id
         db = get_db_manager()
 
-        # Create task
-        if self.task_logger:
-            self.current_task_id = self.task_logger.create_task(
-                task_type="scan",
-                trigger_source="cron",
-            )
+        if self.task_logger and self.current_task_id:
             self.task_logger.update_total_skills(self.current_task_id, len(skills))
 
-        try:
-            for skill in skills:
-                skill_id = skill.get("id", "")
-                name = skill.get("name", "")
-                updated_at = skill.get("updatedAt", 0)
+        for skill in skills:
+            skill_id = skill.get("id", "")
+            name = skill.get("name", "")
+            updated_at = skill.get("updatedAt", 0)
 
-                # Process new skill
-                logger.info(f"Processing: {name} ({skill_id}), version={updated_at}")
-                skill_start_time = datetime.now()
+            # Process new skill
+            logger.info(f"Processing: {name} ({skill_id}), version={updated_at}")
+            skill_start_time = datetime.now()
 
-                try:
-                    self._process_skill(db, skill)
+            try:
+                self._process_skill(db, skill)
 
-                    skill_end_time = datetime.now()
-                    duration = (skill_end_time - skill_start_time).total_seconds()
+                skill_end_time = datetime.now()
+                duration = (skill_end_time - skill_start_time).total_seconds()
 
-                    # Get detection results from DB
-                    record = db.get_threat_by_skill(skill_id, updated_at)
-                    detection_results = record.get("detection_results", {}) if record else {}
+                # Get detection results from DB
+                record = db.get_threat_by_skill(skill_id, updated_at)
+                detection_results = record.get("detection_results", {}) if record else {}
 
-                    if self.task_logger and self.current_task_id:
-                        self.task_logger.add_skill_result(
-                            self.current_task_id,
-                            skill_id=skill_id,
-                            name=name,
-                            version=updated_at,
-                            status="success",
-                            github_url=skill.get("githubUrl"),
-                            detection_results=detection_results,
-                            start_time=skill_start_time,
-                            end_time=skill_end_time,
-                            duration=duration,
-                        )
+                if self.task_logger and self.current_task_id:
+                    self.task_logger.add_skill_result(
+                        self.current_task_id,
+                        skill_id=skill_id,
+                        name=name,
+                        version=updated_at,
+                        status="success",
+                        github_url=skill.get("githubUrl"),
+                        detection_results=detection_results,
+                        start_time=skill_start_time,
+                        end_time=skill_end_time,
+                        duration=duration,
+                    )
 
-                except Exception as e:
-                    logger.error(f"Failed to process {name} ({skill_id}): {e}")
-                    import traceback
-                    logger.error(traceback.format_exc())
+            except Exception as e:
+                logger.error(f"Failed to process {name} ({skill_id}): {e}")
+                import traceback
+                logger.error(traceback.format_exc())
 
-                    if self.task_logger and self.current_task_id:
-                        self.task_logger.add_skill_result(
-                            self.current_task_id,
-                            skill_id=skill_id,
-                            name=name,
-                            version=updated_at,
-                            status="failed",
-                            github_url=skill.get("githubUrl"),
-                            error=str(e),
-                        )
-                        self.task_logger.add_error(
-                            self.current_task_id,
-                            error_type="processing",
-                            message=str(e),
-                            skill_id=skill_id,
-                        )
-
-            # Complete task
-            if self.task_logger and self.current_task_id:
-                self.task_logger.complete_task(self.current_task_id, status="completed")
-
-        except Exception as e:
-            logger.error(f"Unexpected error in parse_data: {e}")
-            if self.task_logger and self.current_task_id:
-                self.task_logger.fail_task(self.current_task_id, f"Unexpected error: {e}")
+                if self.task_logger and self.current_task_id:
+                    self.task_logger.add_skill_result(
+                        self.current_task_id,
+                        skill_id=skill_id,
+                        name=name,
+                        version=updated_at,
+                        status="failed",
+                        github_url=skill.get("githubUrl"),
+                        error=str(e),
+                    )
+                    self.task_logger.add_error(
+                        self.current_task_id,
+                        error_type="processing",
+                        message=str(e),
+                        skill_id=skill_id,
+                    )
 
     def _process_skill(self, db, skill: Dict):
         """Process a single skill: insert -> download -> detect -> update"""

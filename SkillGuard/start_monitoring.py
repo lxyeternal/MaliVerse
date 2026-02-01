@@ -54,20 +54,36 @@ class SkillGuardService:
 
         try:
             while self.running:
+                task_id = None
                 try:
                     logger.info("Starting scan cycle...")
 
+                    # Create task at cycle start (like IntelliRadar)
+                    task_id = self.task_logger.create_task(
+                        task_type="scan",
+                        trigger_source="cron",
+                    )
+
+                    # Phase 1: Fetch from API
                     skills = self.collector.fetch_recent()
+
+                    # Phase 2: Process skills (download + detect)
                     if skills:
-                        self.collector.parse_data(skills)
+                        self.collector.parse_data(skills, task_id=task_id)
                         logger.info(f"Scan cycle completed: {len(skills)} new skills processed")
                     else:
                         logger.info("No new skills found, all up to date")
+
+                    # Complete task
+                    self.task_logger.complete_task(task_id, status="completed")
 
                 except Exception as e:
                     logger.error(f"Error in monitoring cycle: {e}")
                     import traceback
                     logger.error(traceback.format_exc())
+
+                    if task_id:
+                        self.task_logger.fail_task(task_id, str(e))
 
                 logger.info(
                     f"Waiting {self.check_interval} seconds "

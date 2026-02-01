@@ -37,7 +37,7 @@ class SkillGuardTaskLogger:
 
         self.db_manager.tasks.insert_one({
             "task_type": "skill_monitor",
-            "status": "started",
+            "status": "running",
             "message": f"Monitoring cycle started: {task_id}",
             "timestamp": datetime.utcnow().isoformat(),
             "metadata": metadata,
@@ -177,7 +177,7 @@ class SkillGuardTaskLogger:
                 {"metadata.task_id": task_id, "task_type": "skill_monitor"},
                 {
                     "$set": {
-                        "status": "success" if status == "completed" else "error",
+                        "status": status,
                         "metadata.end_time": end_time,
                         "metadata.total_duration": duration,
                     }
@@ -217,6 +217,17 @@ class SkillGuardTaskLogger:
         self.add_error(task_id, "system", error)
         self.complete_task(task_id, status="failed")
 
+    def update_fetch_result(self, task_id: str, pages_scanned: int,
+                            total_skills: int):
+        """Update API fetch phase results"""
+        self.db_manager.tasks.find_one_and_update(
+            {"metadata.task_id": task_id, "task_type": "skill_monitor"},
+            {"$set": {
+                "metadata.api_pages_scanned": pages_scanned,
+                "metadata.total_skills": total_skills,
+            }}
+        )
+
     def get_task(self, task_id: str) -> Optional[Dict]:
         return self.db_manager.tasks.find_one(
             {"metadata.task_id": task_id, "task_type": "skill_monitor"},
@@ -233,6 +244,6 @@ class SkillGuardTaskLogger:
     def get_running_tasks(self) -> List[Dict]:
         from pymongo import DESCENDING
         return list(self.db_manager.tasks.find(
-            {"task_type": "skill_monitor", "status": "started"},
+            {"task_type": "skill_monitor", "status": "running"},
             {"_id": 0}
         ).sort("timestamp", DESCENDING))
