@@ -31,6 +31,15 @@ class SkillDetectionSummary(BaseModel):
     detection_results: Dict[str, int] = Field(default_factory=dict)
 
 
+class ToolStats(BaseModel):
+    """Per-tool detection statistics"""
+    total: int = 0
+    malicious: int = 0
+    benign: int = 0
+    timeout: int = 0
+    error: int = 0
+
+
 class SkillGuardStatisticsResponse(BaseModel):
     """SkillGuard detection statistics"""
     total_skills: int
@@ -41,6 +50,7 @@ class SkillGuardStatisticsResponse(BaseModel):
     clean_detections: int
     timeout_detections: int
     error_detections: int
+    tool_stats: Dict[str, ToolStats] = Field(default_factory=dict)
 
 
 # ==================== API Endpoints ====================
@@ -60,6 +70,32 @@ async def get_statistics():
         malicious_skills = db.skillguard_threats.count_documents({"detection_flag": "malicious"})
         benign_skills = db.skillguard_threats.count_documents({"detection_flag": "benign"})
 
+        # Per-tool statistics from details collection
+        tool_pipeline = [
+            {"$group": {
+                "_id": {"tool": "$tool_name", "result": "$result"},
+                "count": {"$sum": 1}
+            }}
+        ]
+        tool_agg = list(db.skillguard_details.aggregate(tool_pipeline))
+
+        tool_stats = {}
+        for row in tool_agg:
+            tool_name = row["_id"]["tool"]
+            result_code = row["_id"]["result"]
+            count = row["count"]
+            if tool_name not in tool_stats:
+                tool_stats[tool_name] = {"total": 0, "malicious": 0, "benign": 0, "timeout": 0, "error": 0}
+            tool_stats[tool_name]["total"] += count
+            if result_code == 1:
+                tool_stats[tool_name]["malicious"] += count
+            elif result_code == 0:
+                tool_stats[tool_name]["benign"] += count
+            elif result_code == 2:
+                tool_stats[tool_name]["timeout"] += count
+            else:
+                tool_stats[tool_name]["error"] += count
+
         stats = {
             "total_skills": total_skills,
             "malicious_skills": malicious_skills,
@@ -69,6 +105,7 @@ async def get_statistics():
             "clean_detections": db.skillguard_details.count_documents({"result": 0}),
             "timeout_detections": db.skillguard_details.count_documents({"result": 2}),
             "error_detections": db.skillguard_details.count_documents({"result": 3}),
+            "tool_stats": tool_stats,
         }
 
         return stats

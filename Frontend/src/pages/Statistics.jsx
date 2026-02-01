@@ -537,6 +537,34 @@ const Statistics = () => {
               </Card>
             </Col>
           </Row>
+
+          {/* SkillGuard Tool Statistics */}
+          <Row gutter={[20, 20]} style={{ marginTop: 20 }}>
+            <Col xs={24}>
+              <Card className="chart-card" title={<><ExperimentOutlined /> Detection Tool Performance</>}>
+                <div className="tool-stats-grid">
+                  {[
+                    { key: 'skill_security_scan', name: 'Skill Security Scan', icon: <SecurityScanOutlined />, color: COLORS.primary },
+                    { key: 'llm_guard', name: 'LLM Guard', icon: <ExperimentOutlined />, color: COLORS.purple },
+                    { key: 'skillguard_scan', name: 'SkillGuard Scan', icon: <SafetyCertificateOutlined />, color: COLORS.warning }
+                  ].map((tool, index) => {
+                    const ts = skillguardStats?.tool_stats?.[tool.key]
+                    return (
+                      <div key={index} className="tool-stat-card" style={{ borderColor: tool.color, minWidth: 180 }}>
+                        <div className="tool-icon" style={{ color: tool.color }}>
+                          {tool.icon}
+                        </div>
+                        <Text strong className="tool-name" style={{ whiteSpace: 'nowrap' }}>{tool.name}</Text>
+                        <Text type="secondary" className="tool-count" style={{ whiteSpace: 'nowrap' }}>
+                          {ts ? `${ts.malicious} malicious / ${ts.total} total` : '0 detections'}
+                        </Text>
+                      </div>
+                    )
+                  })}
+                </div>
+              </Card>
+            </Col>
+          </Row>
         </div>
       </div>
     </div>
