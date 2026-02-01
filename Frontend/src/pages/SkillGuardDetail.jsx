@@ -383,6 +383,7 @@ const SkillGuardDetail = () => {
                   {issue.snippet && (
                     <pre style={{
                       background: '#f5f5f5',
+                      color: '#333',
                       padding: '8px',
                       borderRadius: '4px',
                       fontSize: '12px',
