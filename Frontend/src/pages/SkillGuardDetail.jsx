@@ -280,6 +280,195 @@ const SkillGuardDetail = () => {
     }
   }
 
+  // Render skillguard_scan report (Line A: prompt injection + Line B: malicious code)
+  const renderSkillGuardScanReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') {
+      return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    }
+
+    try {
+      const report = typeof reportStr === 'string' ? JSON.parse(reportStr) : reportStr
+
+      const riskColors = {
+        CRITICAL: '#ff4d4f', HIGH: '#ff4d4f', MEDIUM: '#faad14', LOW: '#1890ff', SAFE: '#52c41a'
+      }
+      const riskLevel = report.risk_level || 'SAFE'
+      const severityTagColor = (sev) => {
+        const s = (sev || '').toUpperCase()
+        if (s === 'CRITICAL') return 'red'
+        if (s === 'HIGH') return 'volcano'
+        if (s === 'MEDIUM') return 'orange'
+        if (s === 'LOW') return 'blue'
+        return 'default'
+      }
+
+      const lineA = report.prompt_injection || {}
+      const lineB = report.malicious_code || {}
+      const lineAFindings = lineA.findings || []
+      const lineBFindings = lineB.findings || []
+
+      return (
+        <div style={{ padding: '12px' }}>
+          {/* Summary Stats */}
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Row gutter={[16, 16]}>
+              <Col span={6}>
+                <Statistic
+                  title="Risk Level"
+                  value={riskLevel}
+                  valueStyle={{ color: riskColors[riskLevel] || '#52c41a', fontSize: '18px', fontWeight: 'bold' }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Risk Score"
+                  value={report.risk_score || 0}
+                  suffix="/ 100"
+                  valueStyle={{ fontSize: '18px', color: getRiskColor(report.risk_score || 0) }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Findings"
+                  value={report.findings_count || 0}
+                  valueStyle={{ fontSize: '18px', color: (report.findings_count || 0) > 0 ? '#ff4d4f' : '#52c41a' }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Files Scanned"
+                  value={(lineA.files_scanned?.length || 0) + (lineB.files_scanned?.length || 0)}
+                  valueStyle={{ fontSize: '18px' }}
+                />
+              </Col>
+            </Row>
+          </Card>
+
+          {/* Overall Status */}
+          {report.is_safe === true && (
+            <Alert message="No security issues detected" type="success" showIcon style={{ marginBottom: 16 }} />
+          )}
+          {report.is_safe === false && (
+            <Alert
+              message="Security threats detected"
+              description={report.summary || `Found ${report.findings_count || 0} issue(s) across prompt injection and code analysis.`}
+              type="error"
+              showIcon
+              style={{ marginBottom: 16 }}
+            />
+          )}
+
+          {/* Line A: Prompt Injection */}
+          <Card
+            size="small"
+            style={{ marginBottom: 16, borderColor: lineAFindings.length > 0 ? '#ff4d4f' : '#d9d9d9' }}
+            title={
+              <Space>
+                <Tag color={lineAFindings.length > 0 ? 'red' : 'green'}>
+                  {lineAFindings.length > 0 ? 'THREATS FOUND' : 'CLEAN'}
+                </Tag>
+                <Text strong>Line A: Prompt Injection Scan</Text>
+                <Text type="secondary" style={{ fontSize: '12px' }}>
+                  ({lineA.files_scanned?.length || 0} files)
+                </Text>
+              </Space>
+            }
+          >
+            {lineAFindings.length === 0 ? (
+              <Text type="secondary">No prompt injection threats detected.</Text>
+            ) : (
+              lineAFindings.map((finding, idx) => (
+                <Card
+                  key={idx}
+                  size="small"
+                  style={{
+                    marginBottom: idx < lineAFindings.length - 1 ? 10 : 0,
+                    borderLeft: `3px solid ${riskColors[(finding.severity || '').toUpperCase()] || '#d9d9d9'}`
+                  }}
+                >
+                  <Space style={{ marginBottom: 6 }}>
+                    <Tag color={severityTagColor(finding.severity)}>{(finding.severity || 'INFO').toUpperCase()}</Tag>
+                    <Tag>{finding.category || 'UNKNOWN'}</Tag>
+                    {finding.file && <Text code style={{ fontSize: '11px' }}>{finding.file}</Text>}
+                  </Space>
+                  <Paragraph style={{ margin: '6px 0 0 0', fontSize: '13px' }}>{finding.description}</Paragraph>
+                  {finding.evidence && (
+                    <pre style={{
+                      background: '#fff2f0', color: '#333', padding: '8px', borderRadius: '4px',
+                      fontSize: '12px', margin: '8px 0 0 0', overflow: 'auto', maxHeight: '150px',
+                      whiteSpace: 'pre-wrap', wordBreak: 'break-word', borderLeft: '3px solid #ff4d4f'
+                    }}>
+                      {finding.evidence}
+                    </pre>
+                  )}
+                </Card>
+              ))
+            )}
+          </Card>
+
+          {/* Line B: Malicious Code */}
+          <Card
+            size="small"
+            style={{ marginBottom: 0, borderColor: lineBFindings.length > 0 ? '#ff4d4f' : '#d9d9d9' }}
+            title={
+              <Space>
+                <Tag color={lineBFindings.length > 0 ? 'red' : 'green'}>
+                  {lineBFindings.length > 0 ? 'THREATS FOUND' : 'CLEAN'}
+                </Tag>
+                <Text strong>Line B: Malicious Code Scan</Text>
+                <Text type="secondary" style={{ fontSize: '12px' }}>
+                  ({lineB.files_scanned?.length || 0} files)
+                </Text>
+              </Space>
+            }
+          >
+            {lineBFindings.length === 0 ? (
+              <Text type="secondary">No malicious code patterns detected.</Text>
+            ) : (
+              lineBFindings.map((finding, idx) => (
+                <Card
+                  key={idx}
+                  size="small"
+                  style={{
+                    marginBottom: idx < lineBFindings.length - 1 ? 10 : 0,
+                    borderLeft: `3px solid ${riskColors[(finding.severity || '').toUpperCase()] || '#d9d9d9'}`
+                  }}
+                >
+                  <Space style={{ marginBottom: 6 }}>
+                    <Tag color={severityTagColor(finding.severity)}>{(finding.severity || 'INFO').toUpperCase()}</Tag>
+                    <Tag color="purple">{finding.rule || 'UNKNOWN'}</Tag>
+                    {finding.location && <Text code style={{ fontSize: '11px' }}>{finding.location}</Text>}
+                  </Space>
+                  <Paragraph style={{ margin: '6px 0 0 0', fontSize: '13px' }}>{finding.description}</Paragraph>
+                  {finding.code && (
+                    <pre style={{
+                      background: '#f6ffed', color: '#333', padding: '8px', borderRadius: '4px',
+                      fontSize: '12px', margin: '8px 0 0 0', overflow: 'auto', maxHeight: '150px',
+                      whiteSpace: 'pre-wrap', wordBreak: 'break-word', borderLeft: '3px solid #faad14'
+                    }}>
+                      {finding.code}
+                    </pre>
+                  )}
+                </Card>
+              ))
+            )}
+          </Card>
+        </div>
+      )
+    } catch (e) {
+      console.error('Failed to parse SkillGuard scan report:', e)
+      return (
+        <pre style={{
+          background: '#f5f5f5', color: '#333', padding: '12px', borderRadius: '4px',
+          overflow: 'auto', maxHeight: '400px', fontSize: '12px',
+          lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word'
+        }}>
+          {reportStr}
+        </pre>
+      )
+    }
+  }
+
   // Render llm_guard report
   const renderLLMGuardReport = (reportStr) => {
     if (!reportStr || reportStr.trim() === '') {
@@ -617,21 +806,24 @@ const SkillGuardDetail = () => {
                             ? renderSecurityScanReport(tool.report)
                             : tool.tool_name === 'llm_guard'
                               ? renderLLMGuardReport(tool.report)
-                              : (
-                                <pre style={{
-                                  background: '#f5f5f5',
-                                  padding: '12px',
-                                  borderRadius: '4px',
-                                  overflow: 'auto',
-                                  maxHeight: '400px',
-                                  fontSize: '12px',
-                                  lineHeight: '1.5',
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word'
-                                }}>
-                                  {typeof tool.report === 'string' ? tool.report : JSON.stringify(tool.report, null, 2)}
-                                </pre>
-                              )
+                              : tool.tool_name === 'skillguard_scan'
+                                ? renderSkillGuardScanReport(tool.report)
+                                : (
+                                  <pre style={{
+                                    background: '#f5f5f5',
+                                    color: '#333',
+                                    padding: '12px',
+                                    borderRadius: '4px',
+                                    overflow: 'auto',
+                                    maxHeight: '400px',
+                                    fontSize: '12px',
+                                    lineHeight: '1.5',
+                                    whiteSpace: 'pre-wrap',
+                                    wordBreak: 'break-word'
+                                  }}>
+                                    {typeof tool.report === 'string' ? tool.report : JSON.stringify(tool.report, null, 2)}
+                                  </pre>
+                                )
                           }
                         </div>
                       )}
