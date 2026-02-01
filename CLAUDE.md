@@ -1,5 +1,15 @@
 # MaliVerse Project Development Guidelines
 
+## Git Commit Rules (NON-NEGOTIABLE)
+
+When committing and pushing code to GitHub:
+
+- **NEVER** include "Claude", "claude", "AI assistant", or any AI tool name in commit messages
+- **NEVER** add `Co-Authored-By: Claude` or any AI co-author trailer
+- **NEVER** mention AI assistance in commit messages, PR descriptions, or code comments
+- Commit messages must be written as if authored solely by the developer
+- Keep commit messages concise and focused on the "what" and "why" of the change
+
 ## Core Rule: Containerized Development Environment
 
 This project uses Docker containerized deployment. All code is modified on the **host machine**, while services run in **containers**.
