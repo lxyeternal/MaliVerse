@@ -57,8 +57,8 @@ SKIP_BUNDLED_PATTERNS = (
     ".min.css", ".bundle.css",
 )
 
-# Maximum file size to analyze (100KB) - larger files are likely bundled/generated
-MAX_FILE_SIZE_BYTES = 100 * 1024
+# Maximum file size to analyze (30KB) - larger files are likely bundled/generated
+MAX_FILE_SIZE_BYTES = 30 * 1024
 
 SKIP_DIR_PATTERNS = frozenset({
     ".egg-info", "__pycache__", ".git", "node_modules", ".tox",
