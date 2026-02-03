@@ -199,50 +199,24 @@ def guarddog_tool(zip_filepath: str, package_manager: str = "pypi"):
 
 def pyguard_tool(unzip_path: str, package_manager: str = "pypi"):
     """
-    Run PyGuard package-level analysis tool
-    
+    Run PyGuard package-level analysis tool (Claude Agent SDK backend)
+
     Args:
         unzip_path: Path to unzipped package directory
         package_manager: Package manager type ("pypi" or "npm")
-    
+
     Returns:
         (flag, report, execution_time)
         flag: 0=benign, 1=malicious, 2=timeout, 3=error
     """
-    start_time = time.time()
-    try:
-        from core.package_analyzer import PackageAnalyzer
-        
-        # Validate package_manager
-        if package_manager.lower() not in ["pypi", "npm"]:
-            return 3, f"Unsupported package manager for pyguard: {package_manager}. Must be 'pypi' or 'npm'", 0.0
-        
-        print(f"PyGuard tool analyzing package: {unzip_path} (package_manager: {package_manager})")
-        
-        analyzer = PackageAnalyzer()
-        result = analyzer.analyze_package(
-            package_path=Path(unzip_path),
-            package_manager=package_manager.lower(),
-            output_path=None
-        )
-        
-        flag = 1 if result.is_package_malicious else 0
-        
-        from dataclasses import asdict
-        report_data = asdict(result)
-        
-        report = json.dumps(report_data, indent=2, ensure_ascii=False)
-        execution_time = time.time() - start_time
-        
-        print(f"PyGuard tool detection completed: flag={flag}, "
-              f"malicious_files={report_data['malicious_file_count']}, "
-              f"total_files={report_data['total_files_analyzed']}, "
-              f"time={execution_time:.2f}s")
-        
-        return flag, report, execution_time
-        
-    except Exception as e:
-        import traceback
-        execution_time = time.time() - start_time
-        print(f"PyGuard tool execution exception: {str(e)}")
-        return 3, f"PyGuard tool execution exception: {str(e)}\n{traceback.format_exc()}", execution_time  # error
+    # Validate package_manager
+    if package_manager.lower() not in ["pypi", "npm"]:
+        return 3, f"Unsupported package manager for pyguard: {package_manager}. Must be 'pypi' or 'npm'", 0.0
+
+    print(f"PyGuard tool analyzing package: {unzip_path} (package_manager: {package_manager})")
+
+    from tools.claude_detector import run_analysis
+    flag, report, execution_time = run_analysis(unzip_path, package_manager.lower())
+
+    print(f"PyGuard tool detection completed: flag={flag}, time={execution_time:.2f}s")
+    return flag, report, execution_time

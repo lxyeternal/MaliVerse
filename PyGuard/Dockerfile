@@ -1,5 +1,5 @@
 # PyGuard Docker - Python malware detection module
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 
 # Install system dependencies for YARA and Python analysis tools
 RUN apt-get update && apt-get install -y \
@@ -20,17 +20,12 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Install .NET 8.0 Runtime for OSSGadget
-RUN wget https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb -O packages-microsoft-prod.deb \
-    && dpkg -i packages-microsoft-prod.deb \
-    && rm packages-microsoft-prod.deb \
-    && apt-get update \
-    && apt-get install -y dotnet-runtime-8.0 \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-# Create symbolic link for libhostpolicy.so (required for OSSGadget)
-RUN ln -s /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.*/libhostpolicy.so /usr/share/dotnet/libhostpolicy.so
+# Install .NET 8.0 Runtime for OSSGadget (direct binary, bypasses apt GPG/SHA1 issue)
+RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
+    && chmod +x /tmp/dotnet-install.sh \
+    && /tmp/dotnet-install.sh --channel 8.0 --runtime dotnet --install-dir /usr/share/dotnet \
+    && rm /tmp/dotnet-install.sh \
+    && ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet
 
 # Set .NET environment variables
 ENV DOTNET_ROOT=/usr/share/dotnet
@@ -79,6 +74,15 @@ RUN PBR_VERSION=1.0.0 pip install --no-cache-dir .
 
 # Return to app directory
 WORKDIR /app
+
+# Install Node.js (required for Claude CLI)
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Claude CLI globally
+RUN npm install -g @anthropic-ai/claude-code
 
 # Set Python path to include pyguard directory for relative imports
 ENV PYTHONPATH=/app:/app/pyguard

@@ -42,6 +42,10 @@ class PyGuardConfig:
     OSSGADGET_BINARY = OSSGADGET_DIR / "oss-detect-backdoor"
     YARA_RULES_DIR = TOOLS_DIR / "PyPIWarehouse"
     YARA_SETUP_RULES = YARA_RULES_DIR / "setup_py_rules.yara"
+
+    # Claude Agent Detector
+    CLAUDE_DETECTOR_DIR = TOOLS_DIR / "claude_detector"
+    CLAUDE_DETECTOR_KNOWLEDGE_DIR = CLAUDE_DETECTOR_DIR / "knowledge"
     
     # Package analysis configuration
     MAX_ANALYSIS_FILES = None  # None means analyze all files, or set to a number

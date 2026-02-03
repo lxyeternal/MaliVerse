@@ -49,5 +49,5 @@
     
     "embedding_max_tokens": 8191,
     
-    "file_analysis_workers": 10
+    "file_analysis_workers": 3
 }
