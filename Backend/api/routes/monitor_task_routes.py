@@ -32,21 +32,18 @@ async def get_monitor_dashboard_summary():
         
         # Get today's tasks (timestamp is stored as string)
         cursor = pyguard_tasks_collection.find({
-            "task_type": "release_monitor",
             "timestamp": {"$gte": today_start_str}
         })
         today_tasks = await cursor.to_list(length=None)
         
         # Get yesterday's tasks
         cursor = pyguard_tasks_collection.find({
-            "task_type": "release_monitor",
             "timestamp": {"$gte": yesterday_start_str, "$lt": today_start_str}
         })
         yesterday_tasks = await cursor.to_list(length=None)
         
         # Get week's tasks
         cursor = pyguard_tasks_collection.find({
-            "task_type": "release_monitor",
             "timestamp": {"$gte": week_start_str}
         })
         week_tasks = await cursor.to_list(length=None)
@@ -104,7 +101,7 @@ async def get_latest_monitor_tasks(limit: int = Query(10, ge=1, le=100)):
         pyguard_tasks_collection = await db_manager.get_pyguard_tasks_collection()
         
         cursor = pyguard_tasks_collection.find(
-            {"task_type": "release_monitor"}
+            {}
         ).sort("metadata.start_time", -1).limit(limit)
         
         tasks = await cursor.to_list(length=None)
@@ -130,7 +127,6 @@ async def get_running_monitor_tasks():
         pyguard_tasks_collection = await db_manager.get_pyguard_tasks_collection()
         
         cursor = pyguard_tasks_collection.find({
-            "task_type": "release_monitor",
             "status": "started"
         }).sort("metadata.start_time", -1)
         
@@ -158,7 +154,6 @@ async def get_monitor_task_detail(task_id: str):
         pyguard_tasks_collection = await db_manager.get_pyguard_tasks_collection()
         
         task = await pyguard_tasks_collection.find_one({
-            "task_type": "release_monitor",
             "metadata.task_id": task_id
         })
         
@@ -223,7 +218,6 @@ async def get_tool_statistics(days: int = Query(7, ge=1, le=90)):
         # metadata.start_time is stored as ISODate, so we can compare directly
         # No need to convert to string - MongoDB handles datetime object comparison
         cursor = pyguard_tasks_collection.find({
-            "task_type": "release_monitor",
             "metadata.start_time": {"$gte": start_date}
         })
         
