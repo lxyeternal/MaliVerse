@@ -6,15 +6,16 @@ import uuid
 
 class PyGuardTaskLogger:
 
-    def __init__(self):
+    def __init__(self, task_type: str = "pypi-release"):
         self.db_manager = get_db_manager()
-    
-    def create_task(self, task_type: str = "scheduled", trigger_source: str = "cron") -> str:
-        task_id = f"pyguard_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
-        
+        self.task_type = task_type  # pypi-release, pypi-update, npm-update
+
+    def create_task(self, trigger_source: str = "cron") -> str:
+        task_id = f"{self.task_type}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
+
         metadata = {
             "task_id": task_id,
-            "task_type": task_type,
+            "task_type": self.task_type,
             "trigger_source": trigger_source,
             "start_time": datetime.now(),
             "end_time": None,
@@ -38,7 +39,7 @@ class PyGuardTaskLogger:
         }
         
         self.db_manager.insert_task_log(
-            task_type="release_monitor",
+            task_type=self.task_type,
             status="started",
             message=f"Monitoring cycle started: {task_id}",
             metadata=metadata
@@ -50,7 +51,7 @@ class PyGuardTaskLogger:
     def update_total_packages(self, task_id: str, total_count: int):
         from pymongo import ReturnDocument
         result = self.db_manager.tasks.find_one_and_update(
-            {"metadata.task_id": task_id, "task_type": "release_monitor"},
+            {"metadata.task_id": task_id, "task_type": self.task_type},
             {"$set": {"metadata.total_packages": total_count}},
             return_document=ReturnDocument.AFTER
         )
@@ -88,7 +89,7 @@ class PyGuardTaskLogger:
             update_ops["$inc"] = inc_ops
         
         self.db_manager.tasks.update_one(
-            {"metadata.task_id": task_id, "task_type": "release_monitor"},
+            {"metadata.task_id": task_id, "task_type": self.task_type},
             update_ops
         )
         
@@ -97,7 +98,7 @@ class PyGuardTaskLogger:
     
     def _update_tool_statistics(self, task_id: str, package_name: str, version: str, 
                                detection_results: Dict):
-        task = self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": "release_monitor"})
+        task = self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": self.task_type})
         if not task:
             return
         
@@ -134,7 +135,7 @@ class PyGuardTaskLogger:
                 current_malicious.append({"package": pkg_name, "version": pkg_version})
         
         self.db_manager.tasks.update_one(
-            {"metadata.task_id": task_id, "task_type": "release_monitor"},
+            {"metadata.task_id": task_id, "task_type": self.task_type},
             {
                 "$set": {
                     "metadata.tool_statistics": tool_stats,
@@ -153,19 +154,19 @@ class PyGuardTaskLogger:
         }
         
         self.db_manager.tasks.update_one(
-            {"metadata.task_id": task_id, "task_type": "release_monitor"},
+            {"metadata.task_id": task_id, "task_type": self.task_type},
             {"$push": {"metadata.errors": error_entry}}
         )
     
     def complete_task(self, task_id: str, status: str = "completed"):
-        task = self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": "release_monitor"})
+        task = self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": self.task_type})
         if task:
             metadata = task.get('metadata', {})
             end_time = datetime.now()
             duration = (end_time - metadata['start_time']).total_seconds()
             
             self.db_manager.tasks.update_one(
-                {"metadata.task_id": task_id, "task_type": "release_monitor"},
+                {"metadata.task_id": task_id, "task_type": self.task_type},
                 {
                     "$set": {
                         "status": "success" if status == "completed" else "error",
@@ -175,7 +176,7 @@ class PyGuardTaskLogger:
                 }
             )
             
-            updated_task = self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": "release_monitor"})
+            updated_task = self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": self.task_type})
             if updated_task:
                 meta = updated_task.get('metadata', {})
                 print(f"\n{'='*60}")
@@ -207,13 +208,13 @@ class PyGuardTaskLogger:
 
 
     def get_task(self, task_id: str) -> Optional[Dict]:
-        return self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": "release_monitor"}, {"_id": 0})
+        return self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": self.task_type}, {"_id": 0})
 
 
     def get_latest_tasks(self, limit: int = 20) -> List[Dict]:
         from pymongo import DESCENDING
         return list(self.db_manager.tasks.find(
-            {"task_type": "release_monitor"},
+            {"task_type": self.task_type},
             {"_id": 0}
         ).sort("timestamp", DESCENDING).limit(limit))
 
@@ -221,7 +222,7 @@ class PyGuardTaskLogger:
     def get_running_tasks(self) -> List[Dict]:
         from pymongo import DESCENDING
         return list(self.db_manager.tasks.find(
-            {"task_type": "release_monitor", "status": "started"},
+            {"task_type": self.task_type, "status": "started"},
             {"_id": 0}
         ).sort("timestamp", DESCENDING))
 

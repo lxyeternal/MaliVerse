@@ -255,7 +255,6 @@ class NPMCollector:
             
             if self.task_logger:
                 self.current_task_id = self.task_logger.create_task(
-                    task_type="scheduled",
                     trigger_source="cron"
                 )
                 self.task_logger.update_total_packages(self.current_task_id, len(items))
