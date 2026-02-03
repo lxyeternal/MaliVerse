@@ -1108,21 +1108,32 @@ const PyGuardDetail = () => {
               </Card>
             )}
 
-            {/* Other Tool Detection Results - Only show malicious ones, collapsible */}
-            {packageData.tool_details && packageData.tool_details.filter(t => t.tool_name !== 'pyguard' && t.result === 1).length > 0 && (
+            {/* Other Tool Detection Results - Show all tools when pyguard fails, otherwise only malicious */}
+            {packageData.tool_details && packageData.tool_details.filter(t => t.tool_name !== 'pyguard').length > 0 && (
             <Card
               className="section-card"
               title={
                 <Space>
                   <ThunderboltOutlined />
                     <Text>Other Detection Tools</Text>
-                    <Tag color="orange">{packageData.tool_details.filter(t => t.tool_name !== 'pyguard' && t.result === 1).length} Malicious Detection(s)</Tag>
+                    {(() => {
+                      const otherTools = packageData.tool_details.filter(t => t.tool_name !== 'pyguard')
+                      const maliciousCount = otherTools.filter(t => t.result === 1).length
+                      const benignCount = otherTools.filter(t => t.result === 0).length
+                      return (
+                        <>
+                          {maliciousCount > 0 && <Tag color="red">{maliciousCount} Malicious</Tag>}
+                          {benignCount > 0 && <Tag color="green">{benignCount} Benign</Tag>}
+                        </>
+                      )
+                    })()}
                 </Space>
               }
             >
                 <Collapse accordion>
                   {packageData.tool_details
-                    .filter(t => t.tool_name !== 'pyguard' && t.result === 1)
+                    .filter(t => t.tool_name !== 'pyguard')
+                    .sort((a, b) => b.result - a.result)
                     .map((tool, index) => (
                     <Panel
                       key={index}
@@ -1203,9 +1214,26 @@ const PyGuardDetail = () => {
             >
               {(() => {
                 const pyguardStats = getPyGuardStats()
-                const confidencePercent = pyguardStats ? Math.round(pyguardStats.maxConfidence * 100) : 0
+
+                // If pyguard stats are not available, show error state
+                if (!pyguardStats) {
+                  const pyguardResult = packageData.detection_results?.pyguard
+                  return (
+                    <div style={{ textAlign: 'center', padding: '20px' }}>
+                      <ExclamationCircleOutlined style={{ fontSize: '48px', color: pyguardResult === 3 ? '#ff4d4f' : '#8c8c8c', marginBottom: '16px' }} />
+                      <div style={{ fontSize: '16px', color: '#595959', marginBottom: '8px' }}>
+                        {pyguardResult === 3 ? 'Our Method Detection Failed' : 'Our Method Data Not Available'}
+                      </div>
+                      <Text type="secondary">
+                        {pyguardResult === 3 ? 'An error occurred during detection. Please check other tool results below.' : 'No detailed analysis available for this package.'}
+                      </Text>
+                    </div>
+                  )
+                }
+
+                const confidencePercent = Math.round(pyguardStats.maxConfidence * 100)
                 const confidenceColor = confidencePercent > 70 ? '#ff4d4f' : confidencePercent > 40 ? '#faad14' : '#52c41a'
-                
+
                 return (
                   <>
               <div style={{ textAlign: 'center', marginBottom: 24 }}>
@@ -1230,8 +1258,8 @@ const PyGuardDetail = () => {
                   <Statistic
                           title="Risk Level"
                           value={pyguardStats.maxRiskLevel.toUpperCase()}
-                          valueStyle={{ 
-                            color: pyguardStats.maxRiskLevel === 'high' ? '#ff4d4f' : 
+                          valueStyle={{
+                            color: pyguardStats.maxRiskLevel === 'high' ? '#ff4d4f' :
                                    pyguardStats.maxRiskLevel === 'medium' ? '#faad14' : '#52c41a',
                             fontSize: '18px'
                           }}
