@@ -128,6 +128,7 @@ services:
     volumes:
       - ./Logs/PyGuard:/app/logs
       - ./Packages:/app/pyguard/packages
+      - pyguard_claude_auth:/root/.claude
     environment:
       - PYTHONPATH=/app:/app/pyguard
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
@@ -140,13 +141,15 @@ services:
     networks:
       - app-network
     restart: unless-stopped
-    command: ["python", "/app/pyguard/api_server.py"]
+    # Manual start mode: login claude CLI first, then start API server
+    # To auto-start after login: docker exec MaliVerse-PyGuard python /app/pyguard/api_server.py
+    command: ["tail", "-f", "/dev/null"]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 30s
+      start_period: 60s
 
   monitor:
     build:
@@ -163,7 +166,7 @@ services:
       - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
       - PYGUARD_API_URL=${PYGUARD_API_URL:-http://pyguard:8001}
       - DOCKER_ENV=${DOCKER_ENV:-true}
-      - MONITOR_CHECK_INTERVAL=${MONITOR_CHECK_INTERVAL:-7200}
+      - MONITOR_CHECK_INTERVAL=${MONITOR_CHECK_INTERVAL:-600}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -266,3 +269,5 @@ volumes:
     name: ${MONGODB_DATA_VOLUME:-maliverse-mongodb-data}
   mongodb_logs:
     name: ${MONGODB_LOGS_VOLUME:-maliverse-mongodb-logs}
+  pyguard_claude_auth:
+    name: ${PYGUARD_CLAUDE_AUTH_VOLUME:-maliverse-pyguard-claude-auth}

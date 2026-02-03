@@ -424,14 +424,75 @@ MaliVerse aggregates threat intelligence from multiple authoritative sources:
 
 ### PyGuard Configuration
 - **Analysis Mode**: On-demand via API
-- **Detection Methods**: Static analysis + RAG + LLM
+- **Detection Methods**: Static analysis + RAG + LLM + Claude Agent
 - **Knowledge Base**: FAISS vector database with malicious patterns
 - **API Port**: 8001 (accessible internally and externally)
 
+### PyGuard Setup (Important: Claude Code Authentication Required)
+
+PyGuard uses Claude Agent SDK for intelligent malware detection, which requires Claude Code CLI authentication inside the container.
+
+**Step 1: Build and create PyGuard container (without starting)**
+```bash
+cd /home/dev/MaliVerse
+docker compose build pyguard
+docker compose up -d --no-start pyguard
+```
+
+**Step 2: Start container in interactive mode and login to Claude Code**
+```bash
+# Start container with tail to keep it running
+docker compose up -d pyguard
+
+# Enter the container
+docker exec -it MaliVerse-PyGuard bash
+
+# Inside container: Login to Claude Code (opens browser auth flow)
+claude login
+
+# Follow the prompts:
+# 1. Press Enter to open browser
+# 2. Complete authentication in browser
+# 3. Return to terminal and verify login success
+```
+
+**Step 3: Start the API server inside container**
+```bash
+# Still inside container, start the API server
+python /app/pyguard/api_server.py
+```
+
+**Step 4: (Optional) Keep API server running in background**
+```bash
+# Exit container first (Ctrl+D)
+# Then restart container - it will use the saved auth
+docker compose restart pyguard
+```
+
+**Note**: Claude Code authentication is stored in the container. If you recreate the container (not restart), you'll need to login again.
+
+**Verify PyGuard is running:**
+```bash
+curl http://localhost:8001/health
+```
+
+**Alternative: Persistent Authentication with Docker Volume**
+
+To persist Claude Code authentication across container recreations, add this volume to `docker-compose.yml`:
+```yaml
+pyguard:
+  volumes:
+    - claude-auth:/root/.claude  # Persist Claude Code auth
+```
+
 ### Monitor Configuration
-- **Monitoring Interval**: 2 hours (7200 seconds, configurable)
-- **Package Managers**: NPM, PyPI (RSS feeds)
-- **Detection**: Automatic PyGuard analysis for new packages
+- **Monitoring Interval**: 10 minutes (600 seconds, configurable via `MONITOR_CHECK_INTERVAL`)
+- **Monitoring Mode**: Three parallel threads, each with independent 10-minute cycles:
+  - `pypi-release`: New PyPI package releases (`pypi.org/rss/packages.xml`)
+  - `pypi-update`: PyPI package updates (`pypi.org/rss/updates.xml`)
+  - `npm-update`: NPM package updates (`registry.npmjs.org/-/rss`)
+- **Detection**: Automatic PyGuard analysis for new/updated packages
+- **Task Types**: Each monitor creates separate tasks (`pypi-release`, `pypi-update`, `npm-update`)
 - **Alert System**: Database logging for suspicious packages
 
 ## 🌐 Deployment Flexibility
@@ -488,6 +549,13 @@ Volumes:
   - ./Packages/IntelliRadar:/app/packages    # Downloaded packages
   - ./Packages/Monitor:/app/monitor/packages # Monitored packages
    ```
+
+### Maintenance
+
+```bash
+# Remove all dangling images (unused layers from previous builds)
+docker image prune -f
+```
 
 
 ---
