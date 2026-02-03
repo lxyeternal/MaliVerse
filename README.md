@@ -459,7 +459,7 @@ claude login
 **Step 3: Start the API server inside container**
 ```bash
 # Still inside container, start the API server
-python /app/pyguard/api_server.py
+nohup python /app/pyguard/api_server.py > /tmp/pyguard.log 2>&1 &
 ```
 
 **Step 4: (Optional) Keep API server running in background**
