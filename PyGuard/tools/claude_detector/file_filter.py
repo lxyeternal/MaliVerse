@@ -50,6 +50,16 @@ SKIP_EXTENSIONS = frozenset({
     ".npmignore", ".eslintrc", ".prettierrc",
 })
 
+# Bundled/minified JS file patterns (these are build artifacts, not source code)
+SKIP_BUNDLED_PATTERNS = (
+    ".min.js", ".umd.js", ".umd.min.js", ".common.js", ".esm.js",
+    ".bundle.js", ".prod.js", ".production.js", "-bundle.js",
+    ".min.css", ".bundle.css",
+)
+
+# Maximum file size to analyze (100KB) - larger files are likely bundled/generated
+MAX_FILE_SIZE_BYTES = 100 * 1024
+
 SKIP_DIR_PATTERNS = frozenset({
     ".egg-info", "__pycache__", ".git", "node_modules", ".tox",
     "dist", "build", ".mypy_cache", ".pytest_cache", ".venv", "venv",
@@ -371,6 +381,7 @@ def _should_skip_file(filepath: Path) -> Optional[str]:
     Returns reason string if skipped, None if should continue.
     """
     name = filepath.name
+    name_lower = name.lower()
     suffix = filepath.suffix.lower()
 
     if name in SKIP_FILENAMES:
@@ -378,6 +389,20 @@ def _should_skip_file(filepath: Path) -> Optional[str]:
 
     if suffix in SKIP_EXTENSIONS:
         return f"skip extension: {suffix}"
+
+    # Skip bundled/minified files (build artifacts, not source code)
+    for pattern in SKIP_BUNDLED_PATTERNS:
+        if name_lower.endswith(pattern):
+            return f"skip bundled: {pattern}"
+
+    # Skip files that are too large (likely bundled/generated code)
+    try:
+        file_size = filepath.stat().st_size
+        if file_size > MAX_FILE_SIZE_BYTES:
+            size_kb = file_size // 1024
+            return f"skip large file: {size_kb}KB > {MAX_FILE_SIZE_BYTES // 1024}KB limit"
+    except OSError:
+        pass
 
     # Additional non-code extensions (case-insensitive check)
     if suffix in {".json", ".cfg", ".ini", ".toml", ".yaml", ".yml"}:
