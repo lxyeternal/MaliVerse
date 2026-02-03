@@ -98,7 +98,7 @@ const PyGuardDetail = () => {
             />
           )
         }
-        return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+        return <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
       }
       
       return (
@@ -132,7 +132,7 @@ const PyGuardDetail = () => {
       )
     } catch (e) {
       console.error('Failed to parse Guarddog report:', e)
-      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+      return <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
     }
   }
 
@@ -185,7 +185,7 @@ const PyGuardDetail = () => {
       }
       
       if (issues.length === 0) {
-        return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+        return <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
       }
       
       const getSeverityColor = (severity) => {
@@ -222,7 +222,7 @@ const PyGuardDetail = () => {
                 {issue.moreInfo && <Descriptions.Item label="More Info"><a href={issue.moreInfo} target="_blank" rel="noopener noreferrer">{issue.moreInfo}</a></Descriptions.Item>}
               </Descriptions>
               {issue.code.length > 0 && (
-                <pre style={{ background: '#f5f5f5', padding: '8px', borderRadius: '4px', fontSize: '11px', margin: 0, overflow: 'auto' }}>
+                <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '8px', borderRadius: '4px', fontSize: '11px', margin: 0, overflow: 'auto' }}>
                   {issue.code.join('\n')}
                 </pre>
               )}
@@ -232,7 +232,7 @@ const PyGuardDetail = () => {
       )
     } catch (e) {
       console.error('Failed to parse Bandit report:', e)
-      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+      return <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
     }
   }
 
@@ -288,7 +288,7 @@ const PyGuardDetail = () => {
       }
       
       if (matches.length === 0) {
-        return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+        return <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
       }
       
       return (
@@ -319,7 +319,7 @@ const PyGuardDetail = () => {
                 {match.pattern && <Descriptions.Item label="Pattern"><Text code style={{ fontSize: '11px' }}>{match.pattern}</Text></Descriptions.Item>}
               </Descriptions>
               {match.code.length > 0 && (
-                <pre style={{ background: '#f5f5f5', padding: '8px', borderRadius: '4px', fontSize: '11px', margin: 0, overflow: 'auto' }}>
+                <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '8px', borderRadius: '4px', fontSize: '11px', margin: 0, overflow: 'auto' }}>
                   {match.code.join('\n')}
                 </pre>
               )}
@@ -329,7 +329,7 @@ const PyGuardDetail = () => {
       )
     } catch (e) {
       console.error('Failed to parse OSSGadget report:', e)
-      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+      return <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
     }
   }
 
@@ -364,7 +364,7 @@ const PyGuardDetail = () => {
       
       const detectionKeys = Object.keys(detections)
       if (detectionKeys.length === 0) {
-        return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+        return <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
       }
       
       return (
@@ -397,7 +397,7 @@ const PyGuardDetail = () => {
       )
     } catch (e) {
       console.error('Failed to parse PyPIWarehouse report:', e)
-      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+      return <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
     }
   }
 
@@ -602,11 +602,12 @@ const PyGuardDetail = () => {
                                             <Text strong style={{ fontSize: '13px' }}>
                                               📝 Code Context:
                                             </Text>
-                                            <pre style={{ 
+                                            <pre style={{
                                               marginTop: 8,
-                                              padding: '12px', 
-                                              background: '#f5f5f5', 
-                                              border: '1px solid #d9d9d9',
+                                              padding: '12px',
+                                              background: '#1e1e1e',
+                                              color: '#d4d4d4',
+                                              border: '1px solid #3c3c3c',
                                               borderRadius: '4px',
                                               fontSize: '12px',
                                               lineHeight: '1.6',
@@ -789,9 +790,10 @@ const PyGuardDetail = () => {
     } catch (e) {
       console.error('Failed to parse PyGuard report:', e)
       return (
-        <pre style={{ 
-          background: '#f5f5f5', 
-          padding: '12px', 
+        <pre style={{
+          background: '#1e1e1e',
+          color: '#d4d4d4',
+          padding: '12px',
           borderRadius: '4px',
           overflow: 'auto',
           maxHeight: '400px',
@@ -1162,9 +1164,10 @@ const PyGuardDetail = () => {
                               {tool.tool_name === 'ossgadget' && renderOSSGadgetReport(tool.report)}
                               {tool.tool_name === 'pypiwarehouse' && renderPyPIWarehouseReport(tool.report)}
                               {!['guarddog', 'bandit4mal', 'ossgadget', 'pypiwarehouse'].includes(tool.tool_name) && (
-                              <pre style={{ 
-                                background: '#f5f5f5', 
-                                padding: '12px', 
+                              <pre style={{
+                                background: '#1e1e1e',
+                                color: '#d4d4d4',
+                                padding: '12px',
                                 borderRadius: '4px',
                                 overflow: 'auto',
                                 maxHeight: '400px',

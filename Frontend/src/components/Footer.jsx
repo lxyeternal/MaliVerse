@@ -30,7 +30,7 @@ const Footer = () => {
             </p>
             <div className="footer-badges">
               <span className="footer-badge">
-                <SafetyCertificateOutlined /> 40,000+ Threats
+                <SafetyCertificateOutlined /> 23k+ Threats
               </span>
               <span className="footer-badge">
                 <GlobalOutlined /> 24+ Sources
@@ -91,7 +91,7 @@ const Footer = () => {
                 <TeamOutlined className="footer-contact-icon" />
                 <div>
                   <span className="footer-contact-label">Organization</span>
-                  <span className="footer-contact-value">NTU SPRL</span>
+                  <span className="footer-contact-value">MaliVerse Team</span>
                 </div>
               </div>
               <div className="footer-contact-item">

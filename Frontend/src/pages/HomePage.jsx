@@ -255,7 +255,7 @@ const HomePage = () => {
                   Real-time monitoring with multi-source validation.
                 </p>
                 <ul className="product-features">
-                  <li><CheckCircleOutlined /> 40,000+ malicious packages</li>
+                  <li><CheckCircleOutlined /> 23k+ malicious packages</li>
                   <li><CheckCircleOutlined /> 7x24 real-time monitoring</li>
                   <li><CheckCircleOutlined /> Multi-source validation</li>
                 </ul>
