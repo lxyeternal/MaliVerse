@@ -195,7 +195,7 @@ const HomePage = () => {
               Protecting AI and Software Ecosystems with Real-time Threat Intelligence
             </p>
             <p className="hero-description">
-              Comprehensive malicious package detection platform powered by 20+ PhD researchers.
+              Comprehensive malicious package detection platform powered by PhD researchers.
               Monitor 24+ intelligence sources with 97.91% precision.
             </p>
             <div className="hero-actions">
@@ -482,7 +482,7 @@ const HomePage = () => {
               </h2>
               <p className="research-description">
                 Our platform is powered by cutting-edge research published at top-tier academic conferences (CCF-A),
-                backed by 20+ PhD researchers from NTU SPRL.
+                backed by PhD researchers.
               </p>
               <div className="research-venues">
                 <div className="venue-tag">
