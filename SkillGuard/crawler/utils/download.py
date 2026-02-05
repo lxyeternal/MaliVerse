@@ -2,6 +2,7 @@
 
 import os
 import time
+import threading
 import requests
 from pathlib import Path
 from typing import Tuple, Optional
@@ -14,13 +15,44 @@ MAX_RETRIES = 3
 RETRY_BACKOFF = [10, 30, 60]  # seconds to wait on 429
 
 
+class _TokenManager:
+    """Manage multiple GitHub tokens with auto-rotation on rate limit."""
+
+    def __init__(self):
+        self._tokens = list(SkillGuardConfig.GITHUB_TOKENS)
+        self._index = 0
+        self._lock = threading.Lock()
+
+    @property
+    def current(self) -> str:
+        with self._lock:
+            return self._tokens[self._index] if self._tokens else ""
+
+    def rotate(self) -> str:
+        """Switch to the next token. Returns the new token."""
+        with self._lock:
+            if len(self._tokens) <= 1:
+                return self.current
+            old_index = self._index
+            self._index = (self._index + 1) % len(self._tokens)
+            logger.info(f"Rotated GitHub token: #{old_index} -> #{self._index}")
+            return self._tokens[self._index]
+
+
+_token_manager = _TokenManager()
+
+
 def _github_request(url: str, params: dict = None, stream: bool = False) -> requests.Response:
-    """Make a GitHub API request with token auth and 429 retry"""
-    headers = {"Accept": "application/vnd.github.v3+json"}
-    if SkillGuardConfig.GITHUB_TOKEN:
-        headers["Authorization"] = f"token {SkillGuardConfig.GITHUB_TOKEN}"
+    """Make a GitHub API request with token auto-rotation on rate limit"""
+    tokens_tried = 0
+    total_tokens = len(SkillGuardConfig.GITHUB_TOKENS)
 
     for attempt in range(MAX_RETRIES):
+        token = _token_manager.current
+        headers = {"Accept": "application/vnd.github.v3+json"}
+        if token:
+            headers["Authorization"] = f"token {token}"
+
         resp = requests.get(
             url, params=params, headers=headers,
             timeout=SkillGuardConfig.GITHUB_DOWNLOAD_TIMEOUT,
@@ -28,9 +60,24 @@ def _github_request(url: str, params: dict = None, stream: bool = False) -> requ
         )
 
         if resp.status_code in (429, 403):
-            # Both 429 and 403 can mean rate limit exceeded
+            # Try rotating to next token first
+            tokens_tried += 1
+            if tokens_tried < total_tokens:
+                new_token = _token_manager.rotate()
+                logger.warning(
+                    f"GitHub {resp.status_code} on token, "
+                    f"switched to next token (attempt {attempt + 1}/{MAX_RETRIES})"
+                )
+                continue
+
+            # All tokens exhausted, wait and reset rotation count
+            tokens_tried = 0
             wait = RETRY_BACKOFF[attempt] if attempt < len(RETRY_BACKOFF) else 60
-            logger.warning(f"GitHub {resp.status_code} rate limit, waiting {wait}s (attempt {attempt + 1}/{MAX_RETRIES})")
+            logger.warning(
+                f"GitHub {resp.status_code} all tokens rate limited, "
+                f"waiting {wait}s (attempt {attempt + 1}/{MAX_RETRIES})"
+            )
+            _token_manager.rotate()
             time.sleep(wait)
             continue
 

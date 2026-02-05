@@ -37,8 +37,13 @@ class SkillGuardConfig:
     MAX_PAGES = int(os.getenv("MAX_PAGES", "100"))
     API_PAGE_INTERVAL = int(os.getenv("API_PAGE_INTERVAL", "30"))
 
-    # GitHub download configuration
-    GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip() or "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"
+    # GitHub download configuration (multiple tokens for auto-rotation)
+    GITHUB_TOKENS = [
+        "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",
+        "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",
+        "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",
+    ]
+    GITHUB_TOKEN = GITHUB_TOKENS[0]  # backward compatibility
     GITHUB_DOWNLOAD_TIMEOUT = int(os.getenv("GITHUB_DOWNLOAD_TIMEOUT", "30"))
 
     # Detection configuration
