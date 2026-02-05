@@ -170,8 +170,6 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
-      pyguard:
-        condition: service_healthy
     networks:
       - app-network
     restart: unless-stopped
@@ -197,8 +195,6 @@ services:
       - API_PORT=8003
     depends_on:
       mongodb:
-        condition: service_healthy
-      pyguard:
         condition: service_healthy
     networks:
       - app-network
