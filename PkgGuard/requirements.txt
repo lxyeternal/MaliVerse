@@ -1,0 +1,17 @@
+openai==1.109.1
+tiktoken==0.11.0
+tenacity==9.1.2
+faiss-cpu==1.12.0
+numpy==2.3.3
+requests==2.32.5
+tqdm==4.65.0
+loguru==0.7.2
+prettytable==3.16.0
+disposable-email-domains==0.0.120
+guarddog==2.7.0
+pymongo==4.10.1
+python-magic==0.4.27
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.12.3
+claude-agent-sdk==0.1.20

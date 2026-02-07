@@ -1,0 +1,42 @@
+# Ignore packages directory (will be mounted as volume)
+packages/
+
+# Ignore Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Ignore virtual environments
+venv/
+env/
+ENV/
+
+# Ignore IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ignore git
+.git/
+.gitignore
+
+# Ignore logs
+*.log
+
+# Ignore test files
+tests/
+test_*.py
+*_test.py
+
+# Ignore documentation
+*.md
+docs/
+
+# Ignore temporary files
+*.tmp
+*.temp
+.DS_Store

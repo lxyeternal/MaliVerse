@@ -1,0 +1,914 @@
+{
+  "[\"import_dynamic\", \"check_instance_type\"]": [
+    24
+  ],
+  "[\"check_instance_type\", \"deserialize_from_json\"]": [
+    22
+  ],
+  "[\"get_env_var\", \"spawn_process_no_shell\", \"read_process_stdout\"]": [
+    21
+  ],
+  "[\"deserialize_from_json\", \"log_error\"]": [
+    3
+  ],
+  "[\"basic_read_operations\", \"deserialize_from_bytes\"]": [
+    9
+  ],
+  "[\"path_string_operations\", \"execute_shell_command\", \"exit_program\"]": [
+    23
+  ],
+  "[\"create_http_request\", \"get_response_body\"]": [
+    20
+  ],
+  "[\"get_global_symbols\", \"check_instance_type\"]": [
+    12
+  ],
+  "[\"check_instance_type\", \"log_info\"]": [
+    17
+  ],
+  "[\"basic_file_reading\", \"deserialize_from_bytes\"]": [
+    18
+  ],
+  "[\"path_string_operations\", \"deserialize_from_bytes\"]": [
+    16
+  ],
+  "[\"send_http_put\"]": [
+    11
+  ],
+  "[\"send_http_delete\"]": [
+    15
+  ],
+  "[\"spawn_process_no_shell\", \"wait_process_completion\"]": [
+    13
+  ],
+  "[\"raise_http_error\", \"deserialize_json_response\"]": [
+    8
+  ],
+  "[\"create_http_request\", \"raise_http_error\"]": [
+    5
+  ],
+  "[\"serialize_to_json\", \"raise_http_error\"]": [
+    4
+  ],
+  "[\"parse_datetime\"]": [
+    10
+  ],
+  "[\"apply_lambda_to_lists\", \"check_instance_type\"]": [
+    6
+  ],
+  "[\"get_env_var\", \"log_error\"]": [
+    14
+  ],
+  "[\"deserialize_from_json\", \"import_dynamic\"]": [
+    19
+  ],
+  "[\"configure_package_install\", \"add_http_header\"]": [
+    7
+  ],
+  "[\"add_http_header\", \"send_http_post_timeout\"]": [
+    33
+  ],
+  "[\"get_env_var\", \"get_env_vars\"]": [
+    25
+  ],
+  "[\"create_temp_file\", \"basic_write_operations\"]": [
+    29
+  ],
+  "[\"create_directory\", \"path_string_operations\", \"basic_read_operations\", \"basic_file_reading\"]": [
+    28
+  ],
+  "[\"delete_directory\", \"spawn_process_no_shell\"]": [
+    41
+  ],
+  "[\"deserialize_from_json\", \"decode_bytes_codec\"]": [
+    30
+  ],
+  "[\"basic_read_operations\", \"eval_python_expr\"]": [
+    26
+  ],
+  "[\"get_env_vars\", \"path_string_operations\", \"spawn_process_no_shell\"]": [
+    39
+  ],
+  "[\"path_object_operations\", \"create_directory\"]": [
+    40
+  ],
+  "[\"spawn_process_no_shell\", \"copy_file\"]": [
+    32
+  ],
+  "[\"check_instance_type\", \"add_http_header\"]": [
+    1
+  ],
+  "[\"create_http_session\", \"send_http_get\"]": [
+    37
+  ],
+  "[\"init_setup_class\"]": [
+    42
+  ],
+  "[\"path_string_operations\", \"create_temp_file\"]": [
+    38
+  ],
+  "[\"spawn_process_no_shell\", \"get_env_var\"]": [
+    27
+  ],
+  "[\"check_persistence_entry\", \"init_parent_class\"]": [
+    45
+  ],
+  "[\"get_os_path_sep\"]": [
+    43
+  ],
+  "[\"path_object_operations\", \"spawn_process_no_shell\"]": [
+    36
+  ],
+  "[\"path_object_operations\", \"configure_package_install\"]": [
+    31
+  ],
+  "[\"check_path_exists\", \"spawn_process_no_shell\", \"read_process_stdout\"]": [
+    44
+  ],
+  "[\"log_info\", \"set_builtin_attr\"]": [
+    46
+  ],
+  "[\"close_socket\", \"receive_socket_data\"]": [
+    35
+  ],
+  "[\"spawn_process_no_shell\", \"read_process_stdout\", \"decode_bytes_codec\"]": [
+    50
+  ],
+  "[\"get_current_time\", \"send_http_get\"]": [
+    53
+  ],
+  "[\"open_zip_read\", \"list_files_directories\"]": [
+    52
+  ],
+  "[\"import_dynamic\", \"get_global_symbols\"]": [
+    34
+  ],
+  "[\"establish_tcp_connection\", \"wait_thread\"]": [
+    55
+  ],
+  "[\"init_thread_pool\"]": [
+    48
+  ],
+  "[\"path_string_operations\", \"check_path_exists\", \"execute_shell_command\", \"path_string_operations\"]": [
+    49
+  ],
+  "[\"import_dynamic\", \"log_error\"]": [
+    47
+  ],
+  "[\"get_cmd_args\", \"spawn_process_no_shell\"]": [
+    60
+  ],
+  "[\"check_instance_type\", \"deserialize_from_bytes\"]": [
+    62
+  ],
+  "[\"get_global_symbols\", \"serialize_to_json\"]": [
+    57
+  ],
+  "[\"open_file_app\", \"basic_file_reading\"]": [
+    54
+  ],
+  "[\"log_info\", \"exec_python_code\"]": [
+    59
+  ],
+  "[\"check_instance_type\", \"close_socket\"]": [
+    56
+  ],
+  "[\"create_temp_dir\", \"path_object_operations\"]": [
+    61
+  ],
+  "[\"receive_socket_data\", \"send_socket_data\", \"receive_socket_data\"]": [
+    51
+  ],
+  "[\"get_env_vars\", \"send_http_post\", \"deserialize_json_response\"]": [
+    66
+  ],
+  "[\"deserialize_json_response\", \"log_info\"]": [
+    58
+  ],
+  "[\"path_object_operations\", \"path_special_operations\"]": [
+    63
+  ],
+  "[\"delete_directory\", \"compile_code_object\", \"exec_python_code\"]": [
+    65
+  ],
+  "[\"init_parent_class\", \"basic_file_reading\"]": [
+    69
+  ],
+  "[\"encode_url_query\", \"serialize_to_json\"]": [
+    64
+  ],
+  "[\"init_parent_class\", \"basic_file_writing\"]": [
+    72
+  ],
+  "[\"path_string_operations\", \"basic_write_operations\", \"path_object_operations\"]": [
+    78
+  ],
+  "[\"basic_file_writing\", \"get_buffer_bytes\"]": [
+    70
+  ],
+  "[\"create_child_process\", \"start_thread\", \"wait_process_completion\"]": [
+    81
+  ],
+  "[\"check_path_exists\", \"create_directory\", \"get_env_var\"]": [
+    79
+  ],
+  "[\"path_string_operations\", \"get_stdout_stream\"]": [
+    84
+  ],
+  "[\"basic_file_writing\", \"exit_program\", \"basic_file_writing\"]": [
+    77
+  ],
+  "[\"path_object_operations\", \"set_file_attributes\"]": [
+    75
+  ],
+  "[\"path_object_operations\", \"path_string_operations\", \"basic_write_operations\"]": [
+    80
+  ],
+  "[\"log_error\", \"execute_shell_command\"]": [
+    74
+  ],
+  "[\"check_instance_type\", \"path_object_operations\"]": [
+    73
+  ],
+  "[\"create_thread\", \"terminate_process\"]": [
+    71
+  ],
+  "[\"get_python_version\", \"extract_call_stack\"]": [
+    83
+  ],
+  "[\"compile_regex\", \"spawn_process_no_shell\"]": [
+    86
+  ],
+  "[\"create_http_session\", \"send_http_custom\"]": [
+    68
+  ],
+  "[\"get_global_symbols\", \"set_builtin_attr\"]": [
+    85
+  ],
+  "[\"read_user_input\", \"get_clipboard_text\"]": [
+    82
+  ],
+  "[\"create_memory_bytes\", \"basic_file_reading\"]": [
+    87
+  ],
+  "[\"create_temp_file\", \"close_file\", \"delete_file\"]": [
+    67
+  ],
+  "[\"open_url_post\", \"deserialize_json_response\"]": [
+    88
+  ],
+  "[\"percent_encode_url\", \"deserialize_from_json\"]": [
+    76
+  ],
+  "[\"encode_url_query\", \"deserialize_from_json\"]": [
+    91
+  ],
+  "[\"get_cmd_args\", \"read_process_stdout\"]": [
+    90
+  ],
+  "[\"check_path_exists\", \"download_file_url\", \"extract_zip_files\"]": [
+    94
+  ],
+  "[\"create_socket\", \"set_socket_timeout\", \"wrap_socket_ssl\", \"establish_tcp_connection\"]": [
+    93
+  ],
+  "[\"check_instance_type\", \"get_env_vars\"]": [
+    89
+  ],
+  "[\"import_dynamic\", \"path_string_operations\", \"import_dynamic\"]": [
+    96
+  ],
+  "[\"create_http_request\", \"create_http_session\"]": [
+    98
+  ],
+  "[\"get_env_vars\", \"delete_directory\"]": [
+    97
+  ],
+  "[\"handle_socket_timeout\"]": [
+    92
+  ],
+  "[\"path_string_operations\", \"get_working_dir\", \"change_working_dir\"]": [
+    95
+  ],
+  "[\"send_socket_data\", \"wait_process_completion\"]": [
+    102
+  ],
+  "[\"check_instance_type\", \"encode_string_to_bytes\"]": [
+    104
+  ],
+  "[\"get_current_time\", \"close_file\"]": [
+    101
+  ],
+  "[\"send_http_get\", \"check_instance_type\"]": [
+    106
+  ],
+  "[\"add_http_header\", \"create_http_request\"]": [
+    103
+  ],
+  "[\"deserialize_from_json\", \"init_parent_class\"]": [
+    107
+  ],
+  "[\"get_env_var\", \"configure_package_install\"]": [
+    100
+  ],
+  "[\"init_parent_class\", \"deserialize_from_json\"]": [
+    109
+  ],
+  "[\"check_instance_type\", \"decode_bytes_codec\"]": [
+    105
+  ],
+  "[\"receive_socket_data\", \"deserialize_from_bytes\"]": [
+    110
+  ],
+  "[\"pack_values\", \"basic_file_writing\"]": [
+    99
+  ],
+  "[\"check_path_exists\", \"serialize_to_json\", \"basic_write_operations\", \"basic_file_writing\"]": [
+    111
+  ],
+  "[\"get_cmd_args\", \"import_dynamic\"]": [
+    108
+  ],
+  "[\"basic_read_operations\", \"serialize_to_json\", \"basic_write_operations\", \"basic_file_writing\"]": [
+    113
+  ],
+  "[\"path_string_operations\", \"path_object_operations\", \"change_file_mode_execute\"]": [
+    116
+  ],
+  "[\"path_string_operations\", \"create_directory\", \"change_file_mode_execute\"]": [
+    118
+  ],
+  "[\"get_working_dir\", \"change_working_dir\", \"spawn_process_shell\"]": [
+    121
+  ],
+  "[\"open_url_post\", \"open_url_get\", \"open_url_post\"]": [
+    122
+  ],
+  "[\"wrap_socket_ssl\", \"receive_socket_data\", \"send_socket_data\", \"close_socket\"]": [
+    115
+  ],
+  "[\"path_string_operations\", \"check_directory_exists\", \"change_file_mode_execute\"]": [
+    119
+  ],
+  "[\"path_string_operations\", \"check_file_is_file\", \"delete_file\", \"path_string_operations\"]": [
+    112
+  ],
+  "[\"exec_python_code\", \"execute_shell_command\", \"exit_program\"]": [
+    123
+  ],
+  "[\"exec_python_code\", \"get_stdout_stream\"]": [
+    124
+  ],
+  "[\"create_http_request\", \"send_socket_data\"]": [
+    125
+  ],
+  "[\"basic_read_operations\", \"path_string_operations\", \"exec_setuptools_dev\"]": [
+    120
+  ],
+  "[\"basic_read_operations\", \"basic_file_reading\", \"basic_read_operations\", \"find_packages\"]": [
+    114
+  ],
+  "[\"read_user_input\", \"log_error\"]": [
+    130
+  ],
+  "[\"get_response_body\", \"get_http_status\"]": [
+    131
+  ],
+  "[\"path_object_operations\", \"get_global_symbols\"]": [
+    129
+  ],
+  "[\"path_string_operations\", \"basic_read_operations\", \"exec_setuptools_dev\"]": [
+    117
+  ],
+  "[\"register_exit_function\", \"basic_file_writing\"]": [
+    128
+  ],
+  "[\"path_string_operations\", \"read_user_input\"]": [
+    133
+  ],
+  "[\"move_buffer_pointer\", \"get_buffer_bytes\"]": [
+    132
+  ],
+  "[\"send_http_post_timeout\", \"deserialize_from_json\"]": [
+    126
+  ],
+  "[\"create_ssl_context\", \"open_url_get\"]": [
+    135
+  ],
+  "[\"check_path_exists\", \"execute_shell_command\", \"log_error\"]": [
+    144
+  ],
+  "[\"delete_directory\", \"path_object_operations\"]": [
+    136
+  ],
+  "[\"read_response_body\", \"iterate_response_chunks\"]": [
+    137
+  ],
+  "[\"send_http_get\", \"send_http_post\", \"serialize_to_json\", \"send_http_get\", \"send_http_post\"]": [
+    140
+  ],
+  "[\"path_string_operations\", \"exec_python_code\", \"basic_read_operations\", \"basic_file_reading\"]": [
+    141
+  ],
+  "[\"register_exit_function\", \"basic_write_operations\"]": [
+    127
+  ],
+  "[\"decode_bytes_default\", \"deserialize_from_json\", \"deserialize_json_response\"]": [
+    146
+  ],
+  "[\"basic_file_reading\", \"open_url_get\", \"basic_file_reading\"]": [
+    145
+  ],
+  "[\"get_os_id\", \"get_os_info\"]": [
+    134
+  ],
+  "[\"create_temp_file\", \"move_buffer_pointer\"]": [
+    138
+  ],
+  "[\"create_directory\", \"path_string_operations\", \"basic_write_operations\", \"path_string_operations\", \"basic_write_operations\"]": [
+    139
+  ],
+  "[\"check_instance_type\", \"extract_call_stack\"]": [
+    151
+  ],
+  "[\"create_http_connection\", \"create_http_request\", \"close_socket\"]": [
+    143
+  ],
+  "[\"compile_regex\", \"check_instance_type\"]": [
+    152
+  ],
+  "[\"wrap_socket_ssl\", \"create_socket\", \"close_socket\"]": [
+    148
+  ],
+  "[\"list_files_directories\", \"path_object_operations\", \"execute_shell_command\"]": [
+    147
+  ],
+  "[\"get_platform_info\", \"read_process_stdout\"]": [
+    155
+  ],
+  "[\"get_platform_info\", \"get_global_symbols\"]": [
+    154
+  ],
+  "[\"send_http_post\", \"create_http_session\"]": [
+    149
+  ],
+  "[\"basic_read_operations\", \"basic_file_reading\", \"exec_setuptools_dev\"]": [
+    142
+  ],
+  "[\"decompress_data_zlib\", \"create_memory_bytes\"]": [
+    150
+  ],
+  "[\"deserialize_json_response\", \"deserialize_from_bytes\"]": [
+    153
+  ],
+  "[\"get_os_null_device\", \"open_null_device\"]": [
+    158
+  ],
+  "[\"import_dynamic\", \"configure_package_install\"]": [
+    160
+  ],
+  "[\"import_dynamic\", \"find_packages\"]": [
+    161
+  ],
+  "[\"import_dynamic\", \"delete_directory\"]": [
+    162
+  ],
+  "[\"create_http_session\", \"create_http_request\"]": [
+    159
+  ],
+  "[\"log_info\", \"create_memory_bytes\"]": [
+    157
+  ],
+  "[\"raise_http_error\", \"iterate_response_chunks\"]": [
+    165
+  ],
+  "[\"get_env_var\", \"compile_code_object\"]": [
+    156
+  ],
+  "[\"encode_bytes_to_base64\", \"deserialize_from_json\"]": [
+    164
+  ],
+  "[\"read_response_body\", \"create_memory_bytes\"]": [
+    166
+  ],
+  "[\"receive_socket_data\", \"create_thread\"]": [
+    168
+  ],
+  "[\"init_encrypter_class\"]": [
+    170
+  ],
+  "[\"get_cmd_args\", \"get_working_dir\"]": [
+    163
+  ],
+  "[\"create_md5_hash\", \"get_md5_digest\", \"encode_bytes_to_base64\"]": [
+    177
+  ],
+  "[\"get_python_version\", \"get_machine_type\", \"get_os_info\"]": [
+    176
+  ],
+  "[\"path_string_operations\", \"check_path_exists\", \"basic_read_operations\", \"deserialize_from_json\", \"send_http_get\", \"serialize_to_json\"]": [
+    171
+  ],
+  "[\"path_string_operations\", \"check_path_exists\", \"import_dynamic\"]": [
+    173
+  ],
+  "[\"run_async_function\", \"get_socket_fd\"]": [
+    184
+  ],
+  "[\"establish_tcp_connection\", \"log_error\"]": [
+    167
+  ],
+  "[\"get_env_var\", \"open_file_app\", \"delete_directory\", \"execute_shell_command\"]": [
+    172
+  ],
+  "[\"init_grabber_class\", \"basic_file_reading\"]": [
+    183
+  ],
+  "[\"import_dynamic\", \"create_directory\", \"check_path_exists\"]": [
+    175
+  ],
+  "[\"check_process_terminated\", \"log_info\"]": [
+    169
+  ],
+  "[\"basic_read_operations\", \"list_files_directories\", \"find_packages\"]": [
+    174
+  ],
+  "[\"get_os_null_device\", \"close_file\"]": [
+    185
+  ],
+  "[\"copy_to_clipboard\", \"exec_python_code\"]": [
+    180
+  ],
+  "[\"basic_write_operations\", \"get_socket_fd\"]": [
+    181
+  ],
+  "[\"exit_program\", \"init_parent_class\"]": [
+    187
+  ],
+  "[\"check_discord_token\", \"log_info\"]": [
+    178
+  ],
+  "[\"create_thread\", \"get_current_time\"]": [
+    182
+  ],
+  "[\"get_platform_info\", \"get_virtual_memory\"]": [
+    179
+  ],
+  "[\"send_socket_data\", \"run_async_function\"]": [
+    188
+  ],
+  "[\"create_memory_bytes\", \"extract_zip_files\"]": [
+    189
+  ],
+  "[\"create_http_connection\", \"get_global_symbols\"]": [
+    186
+  ],
+  "[\"create_memory_bytes\", \"read_response_body\"]": [
+    190
+  ],
+  "[\"check_instance_type\", \"send_http_get\"]": [
+    191
+  ],
+  "[\"add_http_header\", \"send_http_get\"]": [
+    192
+  ],
+  "[\"error_handling_operations\"]": [
+    2
+  ],
+  "[\"create_temp_file\", \"close_file\", \"execute_shell_command\"]": [
+    201
+  ],
+  "[\"get_working_dir\", \"get_username\", \"send_http_get\"]": [
+    212
+  ],
+  "[\"decode_base64_to_bytes\", \"execute_shell_command\"]": [
+    202
+  ],
+  "[\"send_http_get\", \"path_string_operations\"]": [
+    210
+  ],
+  "[\"execute_shell_command\", \"open_url_post\"]": [
+    211
+  ],
+  "[\"execute_shell_command\", \"send_http_get\"]": [
+    209
+  ],
+  "[\"get_hostname\", \"get_working_dir\"]": [
+    197
+  ],
+  "[\"decode_base64_to_bytes\", \"exec_python_code\"]": [
+    200
+  ],
+  "[\"list_files_directories\", \"add_file_zip\"]": [
+    207
+  ],
+  "[\"decode_base64_to_bytes\", \"send_http_post\"]": [
+    208
+  ],
+  "[\"decrypt_dpapi_data\"]": [
+    205
+  ],
+  "[\"execute_shell_command\", \"start_thread\"]": [
+    203
+  ],
+  "[\"create_socket\", \"establish_tcp_connection\", \"dup_socket_stdin\", \"dup_socket_stdout\", \"dup_socket_stderr\"]": [
+    215
+  ],
+  "[\"send_http_post\", \"list_files_directories\"]": [
+    206
+  ],
+  "[\"spawn_process_no_window\"]": [
+    198
+  ],
+  "[\"send_http_get\", \"execute_shell_command\"]": [
+    194
+  ],
+  "[\"get_env_vars\", \"open_url_post\"]": [
+    214
+  ],
+  "[\"get_env_var\", \"get_clipboard_text\", \"copy_to_clipboard\"]": [
+    204
+  ],
+  "[\"get_env_var\", \"create_thread\"]": [
+    195
+  ],
+  "[\"list_files_directories\", \"send_http_post\"]": [
+    196
+  ],
+  "[\"basic_read_operations\", \"start_thread\"]": [
+    199
+  ],
+  "[\"execute_shell_command\", \"get_clipboard_text\", \"copy_to_clipboard\"]": [
+    213
+  ],
+  "[\"get_env_vars\", \"create_http_request\"]": [
+    222
+  ],
+  "[\"get_hostname\", \"send_http_post\"]": [
+    221
+  ],
+  "[\"get_working_dir\", \"encode_bytes_to_base64\"]": [
+    216
+  ],
+  "[\"get_username\", \"get_working_dir\"]": [
+    218
+  ],
+  "[\"basic_read_operations\", \"open_url_post\"]": [
+    217
+  ],
+  "[\"get_username\", \"send_http_post\"]": [
+    228
+  ],
+  "[\"create_directory\", \"basic_write_operations\", \"open_file_app\"]": [
+    223
+  ],
+  "[\"send_http_get\", \"spawn_process_shell\"]": [
+    220
+  ],
+  "[\"path_special_operations\", \"basic_write_operations\", \"basic_file_writing\"]": [
+    219
+  ],
+  "[\"spawn_process_shell\", \"delete_file\"]": [
+    231
+  ],
+  "[\"encode_string_to_bytes\", \"execute_shell_command\"]": [
+    232
+  ],
+  "[\"encode_bytes_to_base64\", \"open_url_get\"]": [
+    227
+  ],
+  "[\"send_http_get\", \"basic_write_operations\", \"close_file\"]": [
+    224
+  ],
+  "[\"decode_base64_to_bytes\", \"spawn_process_shell\"]": [
+    226
+  ],
+  "[\"create_socket\", \"establish_tcp_connection\", \"spawn_process_shell\"]": [
+    234
+  ],
+  "[\"encode_bytes_to_base64\", \"create_http_request\"]": [
+    230
+  ],
+  "[\"path_special_operations\", \"create_directory\", \"list_files_directories\"]": [
+    233
+  ],
+  "[\"get_env_var\", \"path_string_operations\", \"basic_write_operations\", \"basic_file_writing\"]": [
+    236
+  ],
+  "[\"convert_int_to_char\", \"exec_python_code\"]": [
+    235
+  ],
+  "[\"exec_setuptools_install\", \"exec_python_code\"]": [
+    239
+  ],
+  "[\"get_os_release\", \"get_os_version\", \"create_socket\", \"establish_tcp_connection\", \"send_socket_data\"]": [
+    240
+  ],
+  "[\"decompress_data_zlib\", \"exec_python_code\"]": [
+    241
+  ],
+  "[\"import_dynamic\", \"send_http_get\", \"exec_python_code\"]": [
+    243
+  ],
+  "[\"get_hostname\", \"encode_string_to_bytes\"]": [
+    237
+  ],
+  "[\"basic_write_operations\", \"basic_file_writing\", \"close_file\", \"rename_file\"]": [
+    242
+  ],
+  "[\"convert_int_to_char\", \"eval_python_expr\"]": [
+    255
+  ],
+  "[\"get_env_var\", \"basic_write_operations\", \"execute_shell_command\"]": [
+    229
+  ],
+  "[\"send_http_get\", \"basic_file_writing\", \"spawn_process_no_shell\"]": [
+    244
+  ],
+  "[\"serialize_to_json\", \"create_http_request\", \"open_url_post\"]": [
+    250
+  ],
+  "[\"resolve_hostname\", \"exec_setuptools_install\"]": [
+    246
+  ],
+  "[\"decode_base64_to_bytes\", \"decompress_data_zlib\", \"decode_base64_to_bytes\"]": [
+    238
+  ],
+  "[\"exec_python_code\", \"basic_file_writing\", \"execute_shell_command\"]": [
+    225
+  ],
+  "[\"spawn_process_shell\", \"check_path_exists\", \"spawn_process_shell\"]": [
+    245
+  ],
+  "[\"send_http_get\", \"exec_setuptools_install\"]": [
+    254
+  ],
+  "[\"open_url_get\", \"exec_python_code\"]": [
+    249
+  ],
+  "[\"get_username\", \"exec_setuptools_install\"]": [
+    247
+  ],
+  "[\"decompress_data_zlib\", \"eval_python_expr\"]": [
+    252
+  ],
+  "[\"spawn_process_shell\", \"read_process_stdout\", \"read_process_stderr\"]": [
+    256
+  ],
+  "[\"send_http_get\", \"get_hostname\"]": [
+    251
+  ],
+  "[\"download_file_url\", \"send_http_get\"]": [
+    258
+  ],
+  "[\"check_directory_exists\", \"change_working_dir\"]": [
+    261
+  ],
+  "[\"check_path_exists\", \"spawn_process_shell\", \"read_process_stdout\"]": [
+    264
+  ],
+  "[\"decode_bytes_codec\", \"send_http_get\"]": [
+    259
+  ],
+  "[\"get_chrome_cookies\", \"send_http_post\"]": [
+    248
+  ],
+  "[\"exit_program\", \"send_http_post\"]": [
+    260
+  ],
+  "[\"apply_lambda_elements\", \"spawn_process_shell\"]": [
+    263
+  ],
+  "[\"eval_python_expr\", \"decode_base64_to_bytes\"]": [
+    253
+  ],
+  "[\"open_url_get\", \"decode_bytes_default\"]": [
+    262
+  ],
+  "[\"path_string_operations\", \"download_file_url\", \"spawn_process_no_shell\"]": [
+    266
+  ],
+  "[\"exec_python_code\", \"exec_setuptools_install\"]": [
+    193
+  ],
+  "[\"import_dynamic\", \"send_http_post_timeout\"]": [
+    265
+  ],
+  "[\"basic_file_reading\", \"encode_bytes_to_base64\", \"encode_string_to_bytes\"]": [
+    268
+  ],
+  "[\"import_dynamic\", \"execute_shell_command\", \"import_dynamic\", \"execute_shell_command\"]": [
+    272
+  ],
+  "[\"get_env_var\", \"get_os_id\", \"execute_shell_command\"]": [
+    267
+  ],
+  "[\"init_config_class\", \"send_http_post\"]": [
+    275
+  ],
+  "[\"basic_write_operations\", \"download_file_url\", \"execute_shell_command\"]": [
+    273
+  ],
+  "[\"spawn_powershell_hidden\"]": [
+    271
+  ],
+  "[\"open_registry_key\", \"send_http_post\"]": [
+    270
+  ],
+  "[\"create_http_request\", \"get_exception_info\"]": [
+    276
+  ],
+  "[\"open_registry_key\", \"set_registry_value\", \"close_registry_key\"]": [
+    269
+  ],
+  "[\"basic_write_operations\", \"get_working_dir\", \"open_file_app\"]": [
+    274
+  ],
+  "[\"send_http_custom\"]": [
+    283
+  ],
+  "[\"create_socket\", \"set_socket_timeout\", \"send_socket_data\", \"receive_socket_data\", \"close_socket\"]": [
+    284
+  ],
+  "[\"download_file_url\", \"spawn_process_shell\"]": [
+    257
+  ],
+  "[\"check_path_exists\", \"create_thread\", \"start_thread\"]": [
+    278
+  ],
+  "[\"delete_directory\"]": [
+    282
+  ],
+  "[\"encode_bytes_to_base64\"]": [
+    291
+  ],
+  "[\"send_socket_data\"]": [
+    296
+  ],
+  "[\"copy_to_clipboard\"]": [
+    280
+  ],
+  "[\"get_global_symbols\"]": [
+    292
+  ],
+  "[\"close_socket\"]": [
+    293
+  ],
+  "[\"get_platform_info\"]": [
+    298
+  ],
+  "[\"establish_tcp_connection\"]": [
+    297
+  ],
+  "[\"deserialize_json_response\"]": [
+    285
+  ],
+  "[\"decrypt_fernet_data\"]": [
+    277
+  ],
+  "[\"create_http_request\"]": [
+    287
+  ],
+  "[\"create_thread\"]": [
+    300
+  ],
+  "[\"check_instance_type\"]": [
+    281
+  ],
+  "[\"close_file\"]": [
+    288
+  ],
+  "[\"basic_file_reading\"]": [
+    289
+  ],
+  "[\"deserialize_from_json\"]": [
+    279
+  ],
+  "[\"exec_setuptools_install\"]": [
+    299
+  ],
+  "[\"basic_file_writing\"]": [
+    294
+  ],
+  "[\"get_env_var\"]": [
+    301
+  ],
+  "[\"basic_write_operations\"]": [
+    295
+  ],
+  "[\"basic_read_operations\"]": [
+    286
+  ],
+  "[\"get_os_id\"]": [
+    304
+  ],
+  "[\"check_path_exists\"]": [
+    302
+  ],
+  "[\"path_string_operations\"]": [
+    290
+  ],
+  "[\"send_http_get\"]": [
+    303
+  ]
+}
