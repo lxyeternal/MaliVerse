@@ -180,6 +180,11 @@ const HomePage = () => {
         <div className="hero-bg">
           <div className="hero-gradient" />
           <div className="hero-grid" />
+          {/* Animated decorative elements */}
+          <div className="hero-orb hero-orb-1" />
+          <div className="hero-orb hero-orb-2" />
+          <div className="hero-orb hero-orb-3" />
+          <div className="hero-scanline" />
         </div>
         <div className="hero-container">
           <div className="hero-content">
@@ -406,9 +411,9 @@ const HomePage = () => {
                 </div>
                 <div className="stat-content">
                   <div className="stat-value">
-                    {loading ? '...' : (statistics.data_sources?.length || 24) + '+'}
+                    {loading ? '...' : (statistics.package_managers?.length || 6)}
                   </div>
-                  <div className="stat-label">Data Sources</div>
+                  <div className="stat-label">Ecosystems</div>
                 </div>
               </div>
             </Col>
@@ -431,8 +436,10 @@ const HomePage = () => {
                   <CheckCircleOutlined />
                 </div>
                 <div className="stat-content">
-                  <div className="stat-value">97.91%</div>
-                  <div className="stat-label">Precision Rate</div>
+                  <div className="stat-value">
+                    {loading ? '...' : formatNumber(statistics.source_code_stats?.total_versions || 0)}
+                  </div>
+                  <div className="stat-label">Source Versions</div>
                 </div>
               </div>
             </Col>
@@ -467,6 +474,74 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* Threat Intelligence Reports */}
+      <section className="reports-section">
+        <div className="section-container">
+          <div className="section-header">
+            <span className="section-badge">
+              <ExperimentOutlined /> Intelligence
+            </span>
+            <h2 className="section-title">Threat Intelligence Reports</h2>
+            <p className="section-subtitle">
+              In-depth analysis and insights from our security research team
+            </p>
+          </div>
+
+          <Row gutter={[24, 24]} className="reports-grid">
+            <Col xs={24} md={8}>
+              <Link to="/database" className="report-card">
+                <div className="report-card-accent report-accent-danger" />
+                <div className="report-meta">
+                  <span className="report-category">Threat Analysis</span>
+                  <span className="report-date">Ongoing</span>
+                </div>
+                <h3 className="report-title">Malicious Package Landscape: PyPI & NPM Ecosystem Threats</h3>
+                <p className="report-excerpt">
+                  Comprehensive analysis of supply chain attack vectors across major package registries, including typosquatting and dependency confusion patterns.
+                </p>
+                <span className="report-read-more">
+                  Explore Database <ArrowRightOutlined />
+                </span>
+              </Link>
+            </Col>
+
+            <Col xs={24} md={8}>
+              <Link to="/skillguard" className="report-card">
+                <div className="report-card-accent report-accent-purple" />
+                <div className="report-meta">
+                  <span className="report-category">AI Security</span>
+                  <span className="report-date">New</span>
+                </div>
+                <h3 className="report-title">Securing the AI Agent Ecosystem: Claude Skills Analysis</h3>
+                <p className="report-excerpt">
+                  First-of-its-kind security audit of AI agent skill marketplaces, uncovering prompt injection and data exfiltration risks in skill definitions.
+                </p>
+                <span className="report-read-more">
+                  View Report <ArrowRightOutlined />
+                </span>
+              </Link>
+            </Col>
+
+            <Col xs={24} md={8}>
+              <Link to="/statistics" className="report-card">
+                <div className="report-card-accent report-accent-cyan" />
+                <div className="report-meta">
+                  <span className="report-category">Detection Metrics</span>
+                  <span className="report-date">Real-time</span>
+                </div>
+                <h3 className="report-title">Detection Performance: Multi-Tool Analysis Pipeline Benchmarks</h3>
+                <p className="report-excerpt">
+                  Performance benchmarks across our integrated detection tools, comparing precision, recall, and execution time across ecosystems.
+                </p>
+                <span className="report-read-more">
+                  View Statistics <ArrowRightOutlined />
+                </span>
+              </Link>
+            </Col>
+          </Row>
+        </div>
+      </section>
+
       {/* Research Section */}
       <section className="research-section">
         <div className="section-container">
@@ -486,19 +561,19 @@ const HomePage = () => {
               </p>
               <div className="research-venues">
                 <div className="venue-tag">
-                  <span className="venue-icon">🔒</span>
+                  <span className="venue-indicator venue-indicator-blue" />
                   <span>USENIX Security 2026</span>
                 </div>
                 <div className="venue-tag">
-                  <span className="venue-icon">📄</span>
+                  <span className="venue-indicator venue-indicator-cyan" />
                   <span>ICSE 2026</span>
                 </div>
                 <div className="venue-tag">
-                  <span className="venue-icon">🌐</span>
+                  <span className="venue-indicator venue-indicator-green" />
                   <span>WWW 2026</span>
                 </div>
                 <div className="venue-tag">
-                  <span className="venue-icon">🔬</span>
+                  <span className="venue-indicator venue-indicator-amber" />
                   <span>ASE 2023</span>
                 </div>
               </div>
@@ -543,7 +618,7 @@ const HomePage = () => {
                 Explore Database
                 <ArrowRightOutlined />
               </Link>
-              <a href="mailto:honywenair@163.com" className="btn-cta-secondary">
+              <a href="mailto:maliverse.dev@gmail.com" className="btn-cta-secondary">
                 Contact Us
               </a>
             </div>
