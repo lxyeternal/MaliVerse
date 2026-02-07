@@ -12,9 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
-COPY . /app/UserDetect/
-
-WORKDIR /app/UserDetect
+COPY . /app/userdetect/
 
 # Create directories
 RUN mkdir -p /app/userdetect/packages/pypi/uploads \
@@ -24,13 +22,16 @@ RUN mkdir -p /app/userdetect/packages/pypi/uploads \
     /app/userdetect/logs
 
 # Set environment variables
-ENV PYTHONPATH=/app/UserDetect
+ENV PYTHONPATH=/app/userdetect
 ENV DOCKER_ENV=true
 ENV API_HOST=0.0.0.0
 ENV API_PORT=8003
 
 # Expose port
 EXPOSE 8003
+
+# Switch working directory
+WORKDIR /app/userdetect
 
 # Run the application
 CMD ["python", "api_server.py"]

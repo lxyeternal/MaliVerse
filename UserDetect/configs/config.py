@@ -10,9 +10,9 @@ class UserDetectConfig:
 
     if IS_DOCKER:
         PROJECT_ROOT = Path("/app")
-        USERDETECT_ROOT = PROJECT_ROOT / "UserDetect"
-        PACKAGES_DIR = Path("/app/userdetect/packages")
-        LOGS_DIR = Path("/app/userdetect/logs")
+        USERDETECT_ROOT = PROJECT_ROOT / "userdetect"
+        PACKAGES_DIR = USERDETECT_ROOT / "packages"
+        LOGS_DIR = USERDETECT_ROOT / "logs"
     else:
         PROJECT_ROOT = Path(__file__).parent.parent.parent
         USERDETECT_ROOT = PROJECT_ROOT / "UserDetect"
@@ -36,9 +36,9 @@ class UserDetectConfig:
     MAX_FILE_SIZE = int(os.getenv("MAX_FILE_SIZE", 50 * 1024 * 1024))  # 50MB
     ALLOWED_EXTENSIONS = {'.tar.gz', '.tgz', '.zip', '.whl', '.py'}
 
-    # PyGuard API configuration
-    PYGUARD_API_URL = os.getenv("PYGUARD_API_URL", "http://pyguard:8001")
-    PYGUARD_TIMEOUT = int(os.getenv("PYGUARD_TIMEOUT", 900))  # 15 minutes
+    # PkgGuard API configuration
+    PYGUARD_API_URL = os.getenv("PKGGUARD_API_URL", "http://pkgguard:8001")
+    PYGUARD_TIMEOUT = int(os.getenv("PKGGUARD_TIMEOUT", 900))  # 15 minutes
 
     # Detection tools per package manager
     PYPI_DETECT_TOOLS = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]

@@ -27,82 +27,70 @@ MaliVerse adopts a **microservices architecture** with complete decoupling of co
 
 ```
 MaliVerse/
-├── Backend/                # FastAPI backend service (API Gateway)
+├── Backend/               # FastAPI backend service (API Gateway)
 │   ├── api/
 │   │   ├── main.py        # Main API application
 │   │   ├── auth.py        # Authentication & authorization
 │   │   ├── database.py    # Database connections
 │   │   ├── models.py      # Data models
 │   │   └── routes/        # API route handlers
-│   │       ├── auth_routes.py
-│   │       ├── intelliradar_routes.py
-│   │       ├── intelliradar_task_routes.py
-│   │       └── pyguard_routes.py
 │   ├── Dockerfile
 │   └── requirements.txt
 │
 ├── IntelliRadar/          # Threat intelligence collection service
 │   ├── crawler/           # Multi-source web crawlers
-│   │   ├── base.py        # Base crawler framework
 │   │   ├── pipeline.py    # Processing pipeline
 │   │   └── sources/       # 22+ threat intelligence sources
-│   ├── analysis/          # Intelligence analysis
-│   │   ├── intelligence_analyzer.py
-│   │   ├── intelligence_merger.py
-│   │   └── source_code_collector.py
 │   ├── downloader/        # Package downloaders
-│   │   ├── npm_downloader.py
-│   │   ├── pypi_downloader.py
-│   │   └── nuget_downloader.py
 │   ├── database/          # Database management
-│   │   ├── mongodb_manager.py
-│   │   ├── mongodb_schema.py
-│   │   └── task_logger.py
 │   ├── main.py            # Main scheduler
 │   ├── Dockerfile
 │   └── requirements.txt
 │
-├── PyGuard/               # Python package security analysis service
+├── PkgGuard/              # Python package detection service (API)
 │   ├── api_server.py      # FastAPI service (Port 8001)
 │   ├── core/              # Core analysis modules
-│   │   ├── malice_detector.py      # Malicious code detection
-│   │   ├── package_analyzer.py     # Package analysis
-│   │   ├── package_understanding.py # Package comprehension
-│   │   ├── code_slicer.py          # Code slicing
-│   │   └── api_extractor.py        # API extraction
 │   ├── rag/               # RAG-based pattern matching
-│   │   ├── query_engine.py
-│   │   ├── knowledge_builder.py
-│   │   └── database/      # FAISS knowledge base
-│   ├── detect/            # Detection tools
-│   │   └── cascade_tools.py
-│   ├── tools/             # Static analysis tools
-│   │   ├── bandit4mal/    # Modified Bandit scanner
-│   │   └── OSSGadget/     # Microsoft OSS Gadget
+│   ├── tools/             # Static analysis tools (bandit4mal, OSSGadget, YARA)
 │   ├── Dockerfile
 │   └── requirements.txt
 │
-├── LLMService/            # 🆕 Unified LLM API Service
+├── PkgMonitor/            # Real-time package monitoring service
+│   ├── crawler/           # RSS feed crawlers
+│   ├── database/          # Database operations
+│   ├── pyguard_client.py  # PkgGuard API client
+│   ├── start_monitoring.py # Main monitoring loop
+│   ├── Dockerfile
+│   └── requirements.txt
+│
+├── SkillGuard/            # Skill file detection service (API)
+│   ├── api_server.py      # FastAPI service (Port 8004)
+│   ├── detection/         # Detection tools
+│   ├── tools/             # Security scanners
+│   ├── Dockerfile
+│   └── requirements.txt
+│
+├── SkillMonitor/          # Skill file collection & monitoring service
+│   ├── crawler/           # Skill marketplace crawler (Selenium)
+│   ├── database/          # Database operations
+│   ├── skillguard_client.py # SkillGuard API client
+│   ├── start_monitoring.py  # Main monitoring loop
+│   ├── Dockerfile
+│   └── requirements.txt
+│
+├── LLMService/            # Unified LLM API Service
 │   ├── app/
 │   │   ├── main.py        # FastAPI service (Port 8002)
 │   │   └── llm_agent.py   # LLM agent implementation
 │   ├── configs/
 │   │   └── llm_config.json # Centralized LLM configuration
-│   ├── utils/
-│   │   └── llm_client.py  # Client library for other services
 │   ├── Dockerfile
 │   └── requirements.txt
 │
-├── Monitor/               # Real-time package monitoring service
-│   ├── crawler/           # RSS feed crawlers
-│   │   ├── pypi_release.py # New release monitoring
-│   │   └── pypi_update.py  # Update monitoring
+├── UserDetect/            # User-uploaded package detection service
+│   ├── api_server.py      # FastAPI service (Port 8003)
+│   ├── configs/           # Service configuration
 │   ├── database/          # Database operations
-│   │   ├── mongo_client.py
-│   │   ├── models.py
-│   │   └── task_logger.py
-│   ├── pyguard_client.py  # PyGuard API client
-│   ├── start_monitoring.py # Main monitoring loop
 │   ├── Dockerfile
 │   └── requirements.txt
 │
@@ -110,15 +98,6 @@ MaliVerse/
 │   ├── src/
 │   │   ├── components/    # Reusable UI components
 │   │   ├── pages/         # Application pages
-│   │   │   ├── HomePage.jsx
-│   │   │   ├── ThreatDatabase.jsx
-│   │   │   ├── ThreatDetail.jsx
-│   │   │   ├── PyGuardDatabase.jsx
-│   │   │   ├── PyGuardDetail.jsx
-│   │   │   ├── PipelineMonitor.jsx
-│   │   │   ├── Statistics.jsx
-│   │   │   ├── Search.jsx
-│   │   │   └── Auth.jsx
 │   │   └── services/      # API service layer
 │   ├── nginx.conf         # Nginx reverse proxy
 │   ├── Dockerfile
@@ -130,14 +109,20 @@ MaliVerse/
 │   │   └── init-db.sh
 │   └── backups/
 │
-├── Logs/                  # Centralized logging
+├── Logs/                  # Centralized logging (mounted into containers)
 │   ├── IntelliRadar/
-│   ├── PyGuard/
-│   └── Monitor/
+│   ├── PkgGuard/
+│   ├── PkgMonitor/
+│   ├── SkillGuard/
+│   ├── SkillMonitor/
+│   ├── LLMService/
+│   └── UserDetect/
 │
-├── Packages/              # Downloaded packages
+├── Packages/              # Downloaded packages (mounted into containers)
 │   ├── IntelliRadar/
-│   └── Monitor/
+│   ├── PkgMonitor/
+│   ├── SkillGuard/       # Shared by SkillGuard + SkillMonitor
+│   └── UserDetect/
 │
 └── docker-compose.yml     # Container orchestration
 ```
@@ -146,15 +131,18 @@ MaliVerse/
 
 ### Service Overview
 
-| Service | Port | Description | Technology |
-|---------|------|-------------|------------|
-| **Backend** | 20001 | API Gateway & Authentication | FastAPI + JWT |
-| **IntelliRadar** | Internal | Threat Intelligence Collection | Python + Selenium |
-| **PyGuard** | 8001 | Python Package Analysis | FastAPI + LLM + RAG |
-| **LLMService** | 8002 | 🆕 Unified LLM API Service | FastAPI + OpenAI/Azure/Ollama |
-| **Monitor** | Internal | Real-time Package Monitoring | Python + RSS |
-| **Frontend** | 443 | Web UI | React + Ant Design + Nginx |
-| **Database** | 27017 | Data Storage | MongoDB 7.0 |
+| Module | Service | Container | Port | Description |
+|--------|---------|-----------|------|-------------|
+| `Backend/` | backend | MaliVerse-Backend | 20001 | API Gateway & Authentication |
+| `IntelliRadar/` | intelliradar | MaliVerse-IntelliRadar | - | Threat Intelligence Collection |
+| `PkgGuard/` | pkgguard | MaliVerse-PkgGuard | 8001 | Python Package Detection API |
+| `PkgMonitor/` | pkgmonitor | MaliVerse-PkgMonitor | - | Real-time Package Monitoring |
+| `SkillGuard/` | skillguard | MaliVerse-SkillGuard | 8004 | Skill File Detection API |
+| `SkillMonitor/` | skillmonitor | MaliVerse-SkillMonitor | - | Skill File Collection & Monitoring |
+| `LLMService/` | llmservice | MaliVerse-LLMService | 8002 | Unified LLM API Service |
+| `UserDetect/` | userdetect | MaliVerse-UserDetect | 8003 | User-uploaded Package Detection |
+| `Frontend/` | frontend | MaliVerse-Frontend | 443 | Web UI (React + Nginx) |
+| `Database/` | mongodb | MaliVerse-Database | 27017 | MongoDB 7.0 |
 
 ### Service Communication Architecture
 
@@ -179,17 +167,21 @@ MaliVerse uses a flexible network configuration that supports deployment on any 
 External Access:
 ├── Frontend (HTTPS): https://YOUR_SERVER_IP (Port 443)
 ├── Backend API: http://YOUR_SERVER_IP:20001
-├── PyGuard API: http://YOUR_SERVER_IP:8001 (Optional, for direct access)
+├── PkgGuard API: http://YOUR_SERVER_IP:8001
+├── SkillGuard API: http://YOUR_SERVER_IP:8004
 └── Database: Internal only (Port 27017)
 
 Internal Container Network (maliverse-network):
-├── Frontend Container: nginx:80 → External:443
-├── Backend Container: fastapi:8000 → External:20001
-├── PyGuard Container: fastapi:8001 → External:8001
-├── LLMService Container: fastapi:8002 → External:8002 (🆕 Unified LLM API)
-├── IntelliRadar Container: python (Internal only)
-├── Monitor Container: python (Internal only)
-└── MongoDB Container: mongo:27017 (Internal + External:27017)
+├── Frontend:     nginx:80        → External:443
+├── Backend:      fastapi:8000    → External:20001
+├── PkgGuard:     fastapi:8001    → External:8001
+├── LLMService:   fastapi:8002    → External:8002
+├── UserDetect:   fastapi:8003    → External:8003
+├── SkillGuard:   fastapi:8004    → External:8004
+├── IntelliRadar: python          (Internal only)
+├── PkgMonitor:   python          (Internal only)
+├── SkillMonitor: python + chrome (Internal only)
+└── MongoDB:      mongo:27017     (Internal + External:27017)
 ```
 
 ### Key Network Features
@@ -249,7 +241,7 @@ cd MaliVerse
 Edit the LLM Service configuration file:
 
 ```bash
-# LLM Service Config (统一配置，IntelliRadar 和 PyGuard 都使用这个)
+# LLM Service Config (统一配置，所有服务共用)
 nano LLMService/configs/llm_config.json
 ```
 
@@ -268,7 +260,7 @@ Update these fields:
 - `ollama` - Ollama (本地模型)
 - `xinference` - Xinference
 
-**切换模型**：只需修改 `LLMService/configs/llm_config.json` 并重启 LLM Service 容器即可，无需修改 IntelliRadar 或 PyGuard 的代码！
+**切换模型**：只需修改 `LLMService/configs/llm_config.json` 并重启 LLMService 容器即可，无需修改其他服务的代码！
 
 **Step 3: Deploy Everything with One Command**
 
@@ -285,17 +277,26 @@ Update these fields:
    cd /home/dev/MaliVerse && docker compose build frontend
    cd /home/dev/MaliVerse && docker compose up -d frontend
 
-   cd /home/dev/MaliVerse && docker compose build pyguard
-   cd /home/dev/MaliVerse && docker compose up -d pyguard
+   cd /home/dev/MaliVerse && docker compose build pkgguard
+   cd /home/dev/MaliVerse && docker compose up -d pkgguard
 
    cd /home/dev/MaliVerse && docker compose build intelliradar
    cd /home/dev/MaliVerse && docker compose up -d intelliradar
 
-   cd /home/dev/MaliVerse && docker compose build llm-service
-   cd /home/dev/MaliVerse && docker compose up -d llm-service
+   cd /home/dev/MaliVerse && docker compose build llmservice
+   cd /home/dev/MaliVerse && docker compose up -d llmservice
 
-   cd /home/dev/MaliVerse && docker compose build monitor
-   cd /home/dev/MaliVerse && docker compose up -d monitor
+   cd /home/dev/MaliVerse && docker compose build pkgmonitor
+   cd /home/dev/MaliVerse && docker compose up -d pkgmonitor
+
+   cd /home/dev/MaliVerse && docker compose build skillguard
+   cd /home/dev/MaliVerse && docker compose up -d skillguard
+
+   cd /home/dev/MaliVerse && docker compose build skillmonitor
+   cd /home/dev/MaliVerse && docker compose up -d skillmonitor
+
+   cd /home/dev/MaliVerse && docker compose build userdetect
+   cd /home/dev/MaliVerse && docker compose up -d userdetect
 
 
 # Run the deployment - that's it!
@@ -307,38 +308,40 @@ Update these fields:
 ### What `deploy.sh` Does Automatically
 
 The deployment script handles everything:
-1. ✅ Builds all Docker images (Backend, Frontend, PyGuard, IntelliRadar, Monitor)
-2. ✅ Creates Docker network (`maliverse-network`)
-3. ✅ Starts MongoDB container
-4. ✅ Initializes database collections
-5. ✅ Starts all microservices
-6. ✅ Configures Nginx reverse proxy
-7. ✅ Sets up SSL certificates (if configured)
-8. ✅ Starts data collection services (IntelliRadar + Monitor)
+1. Builds all Docker images
+2. Creates Docker network (`maliverse-network`)
+3. Starts MongoDB container
+4. Initializes database collections
+5. Starts all microservices
+6. Configures Nginx reverse proxy
 
 **Access**: `https://YOUR_SERVER_IP` (Port 443)
 
 ### Verify Deployment
 
 Check all services are running:
-   ```bash
-docker ps
+```bash
+docker compose ps
 ```
 
-You should see 6 containers running:
+You should see these containers running:
 - `MaliVerse-Frontend`
 - `MaliVerse-Backend`
-- `MaliVerse-PyGuard`
-- `MaliVerse-IntelliRadar`
-- `MaliVerse-Monitor`
 - `MaliVerse-Database`
+- `MaliVerse-IntelliRadar`
+- `MaliVerse-PkgGuard`
+- `MaliVerse-PkgMonitor`
+- `MaliVerse-SkillGuard`
+- `MaliVerse-SkillMonitor`
+- `MaliVerse-LLMService`
+- `MaliVerse-UserDetect`
 
 ### Troubleshooting
 
 If any service fails:
 ```bash
-docker logs MaliVerse-Backend  # Check logs
-docker-compose restart         # Restart all
+docker compose logs <service>   # Check logs
+docker compose restart <service> # Restart service
 ```
 
 ### Environment Variables
@@ -357,7 +360,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 # Service Configuration
 DOCKER_ENV=true
-PYTHONPATH=/app
+PYTHONPATH=/app/{service}   # e.g. /app/backend, /app/pkgguard
 ```
 
 ## 📊 API Documentation
@@ -405,13 +408,14 @@ MaliVerse aggregates threat intelligence from multiple authoritative sources:
 | TuxCare | Security | Linux security advisories |
 | XMirror | Chinese Platform | Chinese security intelligence |
 
-### PyGuard Detection Capabilities
+### PkgGuard Detection Capabilities
 
 - **Static Analysis**: Modified Bandit4Mal scanner
 - **API Analysis**: Dangerous API call detection
 - **Pattern Matching**: RAG-based malicious pattern detection
 - **Code Understanding**: LLM-based semantic analysis
-- **Behavior Analysis**: Dynamic behavior prediction
+- **YARA Rules**: PyPI-specific malware pattern rules
+- **OSSGadget**: Microsoft OSS backdoor detection
 
 
 ## 🔧 Service Configuration
@@ -422,78 +426,48 @@ MaliVerse aggregates threat intelligence from multiple authoritative sources:
 - **Processing Pipeline**: Link discovery → Content extraction → LLM analysis
 - **Package Download**: Automatic download of malicious packages
 
-### PyGuard Configuration
-- **Analysis Mode**: On-demand via API
+### PkgGuard Configuration
+- **Analysis Mode**: On-demand via API (Port 8001)
 - **Detection Methods**: Static analysis + RAG + LLM + Claude Agent
 - **Knowledge Base**: FAISS vector database with malicious patterns
-- **API Port**: 8001 (accessible internally and externally)
+- **Tools**: Bandit4Mal, OSSGadget, YARA, Claude CLI
 
-### PyGuard Setup (Important: Claude Code Authentication Required)
+### PkgGuard Setup (Claude Code Authentication Required)
 
-PyGuard uses Claude Agent SDK for intelligent malware detection, which requires Claude Code CLI authentication inside the container.
+PkgGuard uses Claude Agent SDK for intelligent malware detection, which requires Claude Code CLI authentication inside the container.
 
-**Step 1: Build and create PyGuard container (without starting)**
 ```bash
-cd /home/dev/MaliVerse
-docker compose build pyguard
-docker compose up -d --no-start pyguard
-```
+# Build and start PkgGuard container
+docker compose build pkgguard
+docker compose up -d pkgguard
 
-**Step 2: Start container in interactive mode and login to Claude Code**
-```bash
-# Start container with tail to keep it running
-docker compose up -d pyguard
-
-# Enter the container
-docker exec -it MaliVerse-PyGuard bash
-
-# Inside container: Login to Claude Code (opens browser auth flow)
+# Enter the container and login to Claude Code
+docker exec -it MaliVerse-PkgGuard bash
 claude login
 
-# Follow the prompts:
-# 1. Press Enter to open browser
-# 2. Complete authentication in browser
-# 3. Return to terminal and verify login success
+# Start the API server inside container
+nohup python api_server.py > /tmp/pkgguard.log 2>&1 &
 ```
 
-**Step 3: Start the API server inside container**
-```bash
-# Still inside container, start the API server
-nohup python /app/pyguard/api_server.py > /tmp/pyguard.log 2>&1 &
-```
+Claude Code authentication is persisted via the `pkgguard_claude_auth` Docker volume.
 
-**Step 4: (Optional) Keep API server running in background**
 ```bash
-# Exit container first (Ctrl+D)
-# Then restart container - it will use the saved auth
-docker compose restart pyguard
-```
-
-**Note**: Claude Code authentication is stored in the container. If you recreate the container (not restart), you'll need to login again.
-
-**Verify PyGuard is running:**
-```bash
+# Verify PkgGuard is running
 curl http://localhost:8001/health
 ```
 
-**Alternative: Persistent Authentication with Docker Volume**
-
-To persist Claude Code authentication across container recreations, add this volume to `docker-compose.yml`:
-```yaml
-pyguard:
-  volumes:
-    - claude-auth:/root/.claude  # Persist Claude Code auth
-```
-
-### Monitor Configuration
+### PkgMonitor Configuration
 - **Monitoring Interval**: 10 minutes (600 seconds, configurable via `MONITOR_CHECK_INTERVAL`)
-- **Monitoring Mode**: Three parallel threads, each with independent 10-minute cycles:
-  - `pypi-release`: New PyPI package releases (`pypi.org/rss/packages.xml`)
-  - `pypi-update`: PyPI package updates (`pypi.org/rss/updates.xml`)
-  - `npm-update`: NPM package updates (`registry.npmjs.org/-/rss`)
-- **Detection**: Automatic PyGuard analysis for new/updated packages
-- **Task Types**: Each monitor creates separate tasks (`pypi-release`, `pypi-update`, `npm-update`)
-- **Alert System**: Database logging for suspicious packages
+- **Monitoring Mode**: Three parallel threads:
+  - `pypi-release`: New PyPI package releases
+  - `pypi-update`: PyPI package updates
+  - `npm-update`: NPM package updates
+- **Detection**: Automatic PkgGuard analysis for new/updated packages
+
+### SkillGuard / SkillMonitor Configuration
+- **SkillGuard**: Detection API service (Port 8004), runs skill-security-scan, LLM Guard, SkillGuard scan
+- **SkillMonitor**: Collects skill files from marketplaces via Selenium, sends to SkillGuard API for detection
+- **Scan Interval**: 10 minutes (configurable via `SKILLGUARD_SCAN_INTERVAL`)
 
 ## 🌐 Deployment Flexibility
 
@@ -508,7 +482,8 @@ cd MaliVerse
 **Access URLs:**
 - Frontend: `https://YOUR_SERVER_IP` (Port 443)
 - Backend API: `http://YOUR_SERVER_IP:20001`
-- PyGuard API: `http://YOUR_SERVER_IP:8001`
+- PkgGuard API: `http://YOUR_SERVER_IP:8001`
+- SkillGuard API: `http://YOUR_SERVER_IP:8004`
 
 ### Option 2: Custom Port Configuration
 Modify `docker-compose.yml`:
@@ -519,36 +494,49 @@ frontend:
 backend:
   ports:
     - "YOUR_API_PORT:8000"
-pyguard:
+pkgguard:
   ports:
-    - "YOUR_PYGUARD_PORT:8001"
+    - "YOUR_PKGGUARD_PORT:8001"
 ```
 
 
 ## 🐳 Docker Configuration
 
-### Container Details
+### Container Convention
 
-| Container | Base Image | Purpose | Health Check |
-|-----------|------------|---------|--------------|
-| MaliVerse-Database | mongo:7.0 | Data storage | MongoDB ping |
-| MaliVerse-Backend | python:3.11-slim | API Gateway | HTTP /api/health |
-| MaliVerse-IntelliRadar | python:3.11-slim | Intelligence collection | N/A (scheduled) |
-| MaliVerse-PyGuard | python:3.11-slim | Package analysis | HTTP /health |
-| MaliVerse-Monitor | python:3.11-slim | Real-time monitoring | N/A (continuous) |
-| MaliVerse-Frontend | node:18 + nginx | Web UI | HTTP /health |
+All Python services follow a unified container layout:
+
+```
+/app/{service}/              # Application code (COPY . /app/{service}/)
+/app/{service}/logs/         # Logs directory   (volume: ./Logs/{Dir})
+/app/{service}/packages/     # Packages dir     (volume: ./Packages/{Dir})
+
+WORKDIR    = /app/{service}
+PYTHONPATH = /app/{service}
+```
+
+Where `{service}` is the **lowercase** service name (e.g. `backend`, `pkgguard`, `userdetect`).
 
 ### Volume Mounts
 
-```yaml
-Volumes:
-  - mongodb_data:/data/db                    # Database persistence
-  - ./Logs/IntelliRadar:/app/logs            # IntelliRadar logs
-  - ./Logs/PyGuard:/app/logs                 # PyGuard logs
-  - ./Logs/Monitor:/app/monitor/logs         # Monitor logs
-  - ./Packages/IntelliRadar:/app/packages    # Downloaded packages
-  - ./Packages/Monitor:/app/monitor/packages # Monitored packages
-   ```
+| Service | Host Path | Container Path |
+|---------|-----------|----------------|
+| mongodb | `mongodb_data` (named volume) | `/data/db` |
+| intelliradar | `./Logs/IntelliRadar` | `/app/intelliradar/logs` |
+| | `./Packages/IntelliRadar` | `/app/intelliradar/packages` |
+| llmservice | `./Logs/LLMService` | `/app/llmservice/logs` |
+| pkgguard | `./Logs/PkgGuard` | `/app/pkgguard/logs` |
+| | `./Packages` | `/app/pkgguard/packages` |
+| pkgmonitor | `./Logs/PkgMonitor` | `/app/pkgmonitor/logs` |
+| | `./Packages/PkgMonitor` | `/app/pkgmonitor/packages` |
+| userdetect | `./Logs/UserDetect` | `/app/userdetect/logs` |
+| | `./Packages/UserDetect` | `/app/userdetect/packages` |
+| skillguard | `./Logs/SkillGuard` | `/app/skillguard/logs` |
+| | `./Packages/SkillGuard` | `/app/skillguard/packages` |
+| skillmonitor | `./Logs/SkillMonitor` | `/app/skillmonitor/logs` |
+| | `./Packages/SkillGuard` | `/app/skillmonitor/packages` |
+
+> **Note**: SkillGuard and SkillMonitor share the same host directory `./Packages/SkillGuard` for package files. PkgGuard mounts the entire `./Packages` directory since it analyzes packages from multiple sources.
 
 ### Maintenance
 

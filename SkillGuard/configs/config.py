@@ -1,10 +1,10 @@
-"""SkillGuard Service Configuration"""
+"""SkillGuard Detection Service Configuration"""
 import os
 from pathlib import Path
 
 
 class SkillGuardConfig:
-    """Configuration for SkillGuard Service"""
+    """Configuration for SkillGuard Detection API Service"""
 
     # Environment detection
     IS_DOCKER = os.environ.get('DOCKER_ENV', 'false').lower() == 'true'
@@ -20,32 +20,6 @@ class SkillGuardConfig:
         PACKAGES_DIR = PROJECT_ROOT / "Packages" / "SkillGuard"
         LOGS_DIR = PROJECT_ROOT / "Logs" / "SkillGuard"
 
-    # MongoDB configuration
-    MONGODB_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017/")
-    DATABASE_NAME = os.getenv("MONGO_DATABASE", "intelliradar")
-
-    # SkillsMP API configuration
-    SKILLSMP_API_URL = os.getenv(
-        "SKILLSMP_API_URL",
-        "https://skillsmp.com/api/skills"
-    )
-    API_PAGE_LIMIT = int(os.getenv("API_PAGE_LIMIT", "50"))
-    API_REQUEST_TIMEOUT = int(os.getenv("API_REQUEST_TIMEOUT", "30"))
-
-    # Scan configuration
-    SCAN_INTERVAL = int(os.getenv("SKILLGUARD_SCAN_INTERVAL", "600"))
-    MAX_PAGES = int(os.getenv("MAX_PAGES", "100"))
-    API_PAGE_INTERVAL = int(os.getenv("API_PAGE_INTERVAL", "30"))
-
-    # GitHub download configuration (multiple tokens for auto-rotation)
-    GITHUB_TOKENS = [
-        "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",
-        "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",
-        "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",
-    ]
-    GITHUB_TOKEN = GITHUB_TOKENS[0]  # backward compatibility
-    GITHUB_DOWNLOAD_TIMEOUT = int(os.getenv("GITHUB_DOWNLOAD_TIMEOUT", "30"))
-
     # Detection configuration
     DETECTION_TIMEOUT = int(os.getenv("DETECTION_TIMEOUT", "600"))
     ENABLE_SECURITY_SCAN = os.getenv("ENABLE_SECURITY_SCAN", "true").lower() == "true"
@@ -59,6 +33,10 @@ class SkillGuardConfig:
     GPU_SCANNER_TIMEOUT = int(os.getenv("GPU_SCANNER_TIMEOUT", "60"))
     SCAN_EXTENSIONS = {'.md', '.txt', '.py', '.js', '.ts', '.json', '.yaml', '.yml', '.sh'}
     SCAN_FILENAMES = {'SKILL.md', 'README', 'Dockerfile'}
+
+    # API server configuration
+    MAX_WORKERS = int(os.getenv("MAX_WORKERS", "3"))
+    API_PORT = int(os.getenv("API_PORT", "8004"))
 
     # Report storage
     REPORTS_DIR = LOGS_DIR / "reports"

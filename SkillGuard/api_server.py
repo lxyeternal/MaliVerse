@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""
+SkillGuard API Server
+Provides detection service endpoints for SkillMonitor to consume.
+Returns all tool detection results without saving to database.
+"""
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import Optional, Dict, List
+import uvicorn
+import os
+import sys
+import time
+import signal
+from pathlib import Path
+from datetime import datetime
+from loguru import logger
+from concurrent.futures import ProcessPoolExecutor
+import asyncio
+
+# Add parent directory to Python path
+sys.path.insert(0, str(Path(__file__).parent))
+
+from configs.config import SkillGuardConfig
+
+# Auto-reap zombie child processes
+signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+
+# Setup logging
+SkillGuardConfig.ensure_dirs()
+log_file = SkillGuardConfig.LOGS_DIR / "api_server.log"
+logger.add(
+    log_file,
+    rotation="500 MB",
+    retention="30 days",
+    level="INFO",
+    format="{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"
+)
+
+app = FastAPI(
+    title="SkillGuard Detection API",
+    description="API for skill security detection - returns all tool results",
+    version="1.0.0"
+)
+
+
+class DetectionRequest(BaseModel):
+    """Request model for skill detection"""
+    skill_path: str  # Path to downloaded skill directory
+    skill_id: str  # Skill identifier
+    detect_tools: Optional[List[str]] = None  # Tools to run (None = all enabled)
+
+
+class ToolResult(BaseModel):
+    """Result from a single detection tool"""
+    flag: int  # 0=benign, 1=malicious, 2=timeout, 3=error
+    report: str
+    execution_time: float
+
+
+class DetectionResponse(BaseModel):
+    """Response model containing all tool detection results"""
+    success: bool
+    skill_id: str
+    results: Dict[str, ToolResult]  # tool_name -> ToolResult
+    error: Optional[str] = None
+
+
+def run_tool_in_process(tool_name: str, skill_path: str, skill_id: str):
+    """
+    Wrapper function to run a tool in a separate process.
+    This function must be picklable (top-level function).
+
+    Args:
+        tool_name: Name of the tool to run
+        skill_path: Path to downloaded skill directory
+        skill_id: Skill identifier
+
+    Returns: (tool_name, flag, report, execution_time)
+    """
+    try:
+        if tool_name == "skill_security_scan":
+            from detection.skill_security_scan import SkillSecurityScanner
+            scanner = SkillSecurityScanner()
+            result = scanner.run(skill_path, skill_id)
+
+        elif tool_name == "llm_guard":
+            from detection.llm_guard import LLMGuard
+            scanner = LLMGuard()
+            result = scanner.run(skill_path, skill_id)
+
+        elif tool_name == "skillguard_scan":
+            from detection.skillguard_scan import SkillGuardDetector
+            scanner = SkillGuardDetector()
+            result = scanner.run(skill_path, skill_id)
+
+        else:
+            return tool_name, 3, f"Unknown tool: {tool_name}", 0.0
+
+        return tool_name, result["flag"], result["report"], result["execution_time"]
+
+    except Exception as e:
+        import traceback
+        error_msg = f"Process error running {tool_name}: {str(e)}\n{traceback.format_exc()}"
+        return tool_name, 3, error_msg, 0.0
+
+
+@app.get("/")
+async def root():
+    """Root endpoint"""
+    return {
+        "service": "SkillGuard Detection API",
+        "status": "running",
+        "version": "1.0.0"
+    }
+
+
+@app.get("/health")
+async def health_check():
+    """Detailed health check"""
+    return {
+        "status": "healthy",
+        "timestamp": datetime.now().isoformat(),
+        "tools": {
+            "skill_security_scan": "enabled" if SkillGuardConfig.ENABLE_SECURITY_SCAN else "disabled",
+            "llm_guard": "enabled" if SkillGuardConfig.ENABLE_LLM_GUARD else "disabled",
+            "skillguard_scan": "enabled" if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN else "disabled",
+        }
+    }
+
+
+@app.post("/detect", response_model=DetectionResponse)
+async def detect_skill(request: DetectionRequest):
+    """
+    Analyze a skill with all enabled detection tools in parallel.
+
+    Args:
+        request: DetectionRequest containing skill path and ID
+
+    Returns:
+        DetectionResponse with all tool results
+    """
+    logger.info(f"Received detection request for {request.skill_id}")
+    logger.info(f"Skill path: {request.skill_path}")
+
+    # Determine which tools to run
+    all_tools = []
+    if SkillGuardConfig.ENABLE_SECURITY_SCAN:
+        all_tools.append("skill_security_scan")
+    if SkillGuardConfig.ENABLE_LLM_GUARD:
+        all_tools.append("llm_guard")
+    if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
+        all_tools.append("skillguard_scan")
+
+    if request.detect_tools:
+        tools_to_run = [t for t in request.detect_tools if t in all_tools]
+    else:
+        tools_to_run = all_tools
+
+    if not tools_to_run:
+        raise HTTPException(
+            status_code=400,
+            detail="No valid/enabled tools to run"
+        )
+
+    logger.info(f"Tools to run: {tools_to_run}")
+
+    try:
+        # Validate path
+        skill_path = Path(request.skill_path)
+        if not skill_path.exists():
+            raise HTTPException(
+                status_code=404,
+                detail=f"Skill path not found: {request.skill_path}"
+            )
+
+        # Run detection tools in parallel using ProcessPoolExecutor
+        max_workers = SkillGuardConfig.MAX_WORKERS
+        timeout_per_tool = SkillGuardConfig.DETECTION_TIMEOUT
+        logger.info(f"Starting parallel execution of {len(tools_to_run)} tools with {max_workers} workers")
+
+        results = {}
+        loop = asyncio.get_running_loop()
+
+        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+            # Submit all tool tasks
+            future_to_tool = {}
+            for tool_name in tools_to_run:
+                future = executor.submit(
+                    run_tool_in_process,
+                    tool_name,
+                    str(skill_path),
+                    request.skill_id
+                )
+                future_to_tool[future] = tool_name
+                logger.info(f"Submitted {tool_name} to process pool")
+
+            # Wait for results asynchronously
+            async def wait_for_result(future, tool_name, timeout):
+                try:
+                    result = await asyncio.wait_for(
+                        loop.run_in_executor(None, future.result),
+                        timeout=timeout
+                    )
+                    return tool_name, result, None
+                except asyncio.TimeoutError:
+                    logger.warning(f"{tool_name} exceeded timeout of {timeout}s")
+                    future.cancel()
+                    return tool_name, None, "timeout"
+                except Exception as e:
+                    logger.error(f"Error executing {tool_name}: {e}")
+                    return tool_name, None, str(e)
+
+            tasks = [
+                wait_for_result(future, tool_name, timeout_per_tool)
+                for future, tool_name in future_to_tool.items()
+            ]
+            completed_results = await asyncio.gather(*tasks)
+
+            # Process completed results
+            for tool_name, result, error in completed_results:
+                if error == "timeout":
+                    results[tool_name] = ToolResult(
+                        flag=2,
+                        report=f"Tool execution exceeded timeout of {timeout_per_tool} seconds",
+                        execution_time=float(timeout_per_tool)
+                    )
+                elif error is not None:
+                    results[tool_name] = ToolResult(
+                        flag=3,
+                        report=f"Process execution error: {error}",
+                        execution_time=0.0
+                    )
+                else:
+                    tool_name_result, flag, report, exec_time = result
+                    results[tool_name] = ToolResult(
+                        flag=flag,
+                        report=report,
+                        execution_time=exec_time
+                    )
+                    logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
+
+        # Ensure all requested tools have results
+        for tool_name in tools_to_run:
+            if tool_name not in results:
+                logger.warning(f"Tool {tool_name} did not return a result, defaulting to error")
+                results[tool_name] = ToolResult(
+                    flag=3,
+                    report=f"Tool {tool_name} failed to execute or return a result",
+                    execution_time=0.0
+                )
+
+        logger.info(f"Detection completed for {request.skill_id}")
+        result_summary = {tool: res.flag for tool, res in results.items()}
+        logger.info(f"Results summary: {result_summary}")
+
+        return DetectionResponse(
+            success=True,
+            skill_id=request.skill_id,
+            results=results
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error analyzing skill {request.skill_id}: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+
+        error_results = {}
+        for tool_name in tools_to_run:
+            error_results[tool_name] = ToolResult(
+                flag=3,
+                report=f"API error: {str(e)}",
+                execution_time=0.0
+            )
+
+        return DetectionResponse(
+            success=False,
+            skill_id=request.skill_id,
+            results=error_results,
+            error=str(e)
+        )
+
+
+def main():
+    """Start the API server"""
+    host = os.getenv("API_HOST", "0.0.0.0")
+    port = int(os.getenv("API_PORT", "8004"))
+
+    logger.info("=" * 80)
+    logger.info("SkillGuard Detection API Server Starting")
+    logger.info(f"Host: {host}")
+    logger.info(f"Port: {port}")
+    logger.info(f"Environment: {'Docker' if SkillGuardConfig.IS_DOCKER else 'Local'}")
+    logger.info(f"Security scan: {'enabled' if SkillGuardConfig.ENABLE_SECURITY_SCAN else 'disabled'}")
+    logger.info(f"LLM Guard: {'enabled' if SkillGuardConfig.ENABLE_LLM_GUARD else 'disabled'}")
+    logger.info(f"SkillGuard scan: {'enabled' if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN else 'disabled'}")
+    logger.info("=" * 80)
+
+    uvicorn.run(
+        app,
+        host=host,
+        port=port,
+        log_level="info"
+    )
+
+
+if __name__ == "__main__":
+    main()

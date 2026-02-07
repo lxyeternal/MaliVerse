@@ -192,12 +192,12 @@ class FileHandler:
     @staticmethod
     def convert_path_for_pyguard(path: str) -> str:
         """
-        Convert UserDetect container path to PyGuard container path
+        Convert UserDetect container path to PkgGuard container path
 
         UserDetect uses: /app/userdetect/packages/...
-        PyGuard uses: /app/pyguard/packages/UserDetect/...
+        PkgGuard uses:   /app/pkgguard/packages/UserDetect/...
         """
-        return path.replace("/app/userdetect/packages", "/app/pyguard/packages/UserDetect")
+        return path.replace("/app/userdetect/packages", "/app/pkgguard/packages/UserDetect")
 
     @staticmethod
     def get_file_size_mb(size_bytes: int) -> float:

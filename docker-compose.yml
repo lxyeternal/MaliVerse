@@ -39,8 +39,8 @@ services:
 
   backend:
     build:
-      context: .
-      dockerfile: Backend/Dockerfile
+      context: ./Backend
+      dockerfile: Dockerfile
     image: maliverse_backend:latest
     container_name: ${BACKEND_CONTAINER_NAME:-MaliVerse-Backend}
     ports:
@@ -52,8 +52,10 @@ services:
       - SECRET_KEY=${SECRET_KEY:-your-super-secret-key-change-this-in-production-2024}
       - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
       - DOCKER_ENV=${DOCKER_ENV:-true}
-      - PYTHONPATH=/app
+      - PYTHONPATH=/app/backend
       - USERDETECT_API_URL=${USERDETECT_API_URL:-http://userdetect:8003}
+    volumes:
+      - ./Resources/Uploads:/app/backend/uploads
     depends_on:
       mongodb:
         condition: service_healthy
@@ -74,14 +76,14 @@ services:
     image: maliverse_intelliradar:latest
     container_name: ${INTELLIRADAR_CONTAINER_NAME:-MaliVerse-IntelliRadar}
     volumes:
-      - ./Logs/IntelliRadar:/app/logs
-      - ./Packages/IntelliRadar:/app/packages
+      - ./Logs/IntelliRadar:/app/intelliradar/logs
+      - ./Packages/IntelliRadar:/app/intelliradar/packages
     environment:
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - PYTHONPATH=/app/intelliradar
-      - LLM_SERVICE_URL=${LLM_SERVICE_URL:-http://llm-service:8002}
+      - LLM_SERVICE_URL=${LLM_SERVICE_URL:-http://llmservice:8002}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -93,19 +95,18 @@ services:
     # Manual start (Claude Code mode - need login first):
     command: ["tail", "-f", "/dev/null"]
 
-  llm-service:
+  llmservice:
     build:
       context: ./LLMService
       dockerfile: Dockerfile
-    image: maliverse_llm_service:latest
-    container_name: ${LLM_SERVICE_CONTAINER_NAME:-MaliVerse-LLMService}
+    image: maliverse_llmservice:latest
+    container_name: ${LLMSERVICE_CONTAINER_NAME:-MaliVerse-LLMService}
     ports:
-      - "${LLM_SERVICE_PORT:-8002}:8002"
+      - "${LLMSERVICE_PORT:-8002}:8002"
     volumes:
-      - ./LLMService/configs:/app/configs:ro
-      - ./Logs/LLMService:/app/logs
+      - ./Logs/LLMService:/app/llmservice/logs
     environment:
-      - PYTHONPATH=/app
+      - PYTHONPATH=/app/llmservice
       - DOCKER_ENV=${DOCKER_ENV:-true}
     networks:
       - app-network
@@ -117,33 +118,32 @@ services:
       retries: 3
       start_period: 30s
 
-  pyguard:
+  pkgguard:
     build:
-      context: ./PyGuard
+      context: ./PkgGuard
       dockerfile: Dockerfile
-    image: maliverse_pyguard:latest
-    container_name: ${PYGUARD_CONTAINER_NAME:-MaliVerse-PyGuard}
+    image: maliverse_pkgguard:latest
+    container_name: ${PKGGUARD_CONTAINER_NAME:-MaliVerse-PkgGuard}
     ports:
-      - "${PYGUARD_PORT:-8001}:8001"
+      - "${PKGGUARD_PORT:-8001}:8001"
     volumes:
-      - ./Logs/PyGuard:/app/logs
-      - ./Packages:/app/pyguard/packages
-      - pyguard_claude_auth:/root/.claude
+      - ./Logs/PkgGuard:/app/pkgguard/logs
+      - ./Packages:/app/pkgguard/packages
+      - pkgguard_claude_auth:/root/.claude
     environment:
-      - PYTHONPATH=/app:/app/pyguard
+      - PYTHONPATH=/app/pkgguard
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
-      - LLM_SERVICE_URL=${LLM_SERVICE_URL:-http://llm-service:8002}
+      - LLM_SERVICE_URL=${LLM_SERVICE_URL:-http://llmservice:8002}
     depends_on:
       mongodb:
         condition: service_healthy
     networks:
       - app-network
     restart: unless-stopped
-    # Manual start mode: login claude CLI first, then start API server
-    # To auto-start after login: docker exec MaliVerse-PyGuard python /app/pyguard/api_server.py
-    command: ["tail", "-f", "/dev/null"]
+    # API server auto-starts via Dockerfile CMD
+    # Login Claude CLI separately: docker exec -it MaliVerse-PkgGuard claude login
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
       interval: 30s
@@ -151,20 +151,20 @@ services:
       retries: 3
       start_period: 60s
 
-  monitor:
+  pkgmonitor:
     build:
-      context: ./Monitor
+      context: ./PkgMonitor
       dockerfile: Dockerfile
-    image: maliverse_monitor:latest
-    container_name: ${MONITOR_CONTAINER_NAME:-MaliVerse-Monitor}
+    image: maliverse_pkgmonitor:latest
+    container_name: ${PKGMONITOR_CONTAINER_NAME:-MaliVerse-PkgMonitor}
     volumes:
-      - ./Logs/Monitor:/app/monitor/logs
-      - ./Packages/Monitor:/app/monitor/packages
+      - ./Logs/PkgMonitor:/app/pkgmonitor/logs
+      - ./Packages/PkgMonitor:/app/pkgmonitor/packages
     environment:
-      - PYTHONPATH=/app/monitor
+      - PYTHONPATH=/app/pkgmonitor
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
-      - PYGUARD_API_URL=${PYGUARD_API_URL:-http://pyguard:8001}
+      - PKGGUARD_API_URL=${PKGGUARD_API_URL:-http://pkgguard:8001}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - MONITOR_CHECK_INTERVAL=${MONITOR_CHECK_INTERVAL:-600}
     depends_on:
@@ -186,10 +186,10 @@ services:
       - ./Logs/UserDetect:/app/userdetect/logs
       - ./Packages/UserDetect:/app/userdetect/packages
     environment:
-      - PYTHONPATH=/app/UserDetect
+      - PYTHONPATH=/app/userdetect
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
-      - PYGUARD_API_URL=${PYGUARD_API_URL:-http://pyguard:8001}
+      - PKGGUARD_API_URL=${PKGGUARD_API_URL:-http://pkgguard:8001}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - API_HOST=0.0.0.0
       - API_PORT=8003
@@ -212,21 +212,45 @@ services:
       dockerfile: Dockerfile
     image: maliverse_skillguard:latest
     container_name: ${SKILLGUARD_CONTAINER_NAME:-MaliVerse-SkillGuard}
-    shm_size: '512m'
+    ports:
+      - "${SKILLGUARD_PORT:-8004}:8004"
     volumes:
-      - ./Logs/SkillGuard:/app/skillguard/logs
       - ./Packages/SkillGuard:/app/skillguard/packages
+      - ./Logs/SkillGuard:/app/skillguard/logs
     environment:
       - PYTHONPATH=/app/skillguard
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+      - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
+      - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-true}
+      - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-true}
+      - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.72.237.121:8000}
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  skillmonitor:
+    build:
+      context: ./SkillMonitor
+      dockerfile: Dockerfile
+    image: maliverse_skillmonitor:latest
+    container_name: ${SKILLMONITOR_CONTAINER_NAME:-MaliVerse-SkillMonitor}
+    shm_size: '512m'
+    volumes:
+      - ./Packages/SkillGuard:/app/skillmonitor/packages
+      - ./Logs/SkillMonitor:/app/skillmonitor/logs
+    environment:
+      - PYTHONPATH=/app/skillmonitor
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
+      - SKILLGUARD_API_URL=http://skillguard:8004
       - SKILLGUARD_SCAN_INTERVAL=${SKILLGUARD_SCAN_INTERVAL:-600}
-      - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
-      - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-true}
-      - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.72.237.121:8000}
-      - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-true}
-      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -244,6 +268,8 @@ services:
     container_name: ${FRONTEND_CONTAINER_NAME:-MaliVerse-Frontend}
     ports:
       - "${FRONTEND_PORT:-443}:80"
+    volumes:
+      - ./Resources/Uploads:/usr/share/nginx/html/uploads:ro
     depends_on:
       - backend
     networks:
@@ -265,5 +291,5 @@ volumes:
     name: ${MONGODB_DATA_VOLUME:-maliverse-mongodb-data}
   mongodb_logs:
     name: ${MONGODB_LOGS_VOLUME:-maliverse-mongodb-logs}
-  pyguard_claude_auth:
-    name: ${PYGUARD_CLAUDE_AUTH_VOLUME:-maliverse-pyguard-claude-auth}
+  pkgguard_claude_auth:
+    name: ${PKGGUARD_CLAUDE_AUTH_VOLUME:-maliverse-pkgguard-claude-auth}

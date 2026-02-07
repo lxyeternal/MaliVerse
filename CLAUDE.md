@@ -22,11 +22,13 @@ This project uses Docker containerized deployment. All code is modified on the *
 |------------------|--------------|------------|----------------|------|
 | `Backend/` | backend | maliverse_backend:latest | MaliVerse-Backend | 20001 |
 | `Frontend/` | frontend | maliverse_frontend:latest | MaliVerse-Frontend | 443 |
-| `PyGuard/` | pyguard | maliverse_pyguard:latest | MaliVerse-PyGuard | 8001 |
-| `LLMService/` | llm-service | maliverse_llm_service:latest | MaliVerse-LLMService | 8002 |
+| `PkgGuard/` | pkgguard | maliverse_pkgguard:latest | MaliVerse-PkgGuard | 8001 |
+| `LLMService/` | llmservice | maliverse_llmservice:latest | MaliVerse-LLMService | 8002 |
 | `IntelliRadar/` | intelliradar | maliverse_intelliradar:latest | MaliVerse-IntelliRadar | - |
-| `Monitor/` | monitor | maliverse_monitor:latest | MaliVerse-Monitor | - |
+| `PkgMonitor/` | pkgmonitor | maliverse_pkgmonitor:latest | MaliVerse-PkgMonitor | - |
 | `UserDetect/` | userdetect | maliverse_userdetect:latest | MaliVerse-UserDetect | 8003 |
+| `SkillGuard/` | skillguard | maliverse_skillguard:latest | MaliVerse-SkillGuard | 8004 |
+| `SkillMonitor/` | skillmonitor | maliverse_skillmonitor:latest | MaliVerse-SkillMonitor | - |
 | `Database/` | mongodb | mongo:7.0 | MaliVerse-Database | 27017 |
 
 ## After Code Changes
@@ -37,14 +39,16 @@ Rebuild the corresponding service after modifying code:
 # Rebuild single service (recommended)
 docker-compose up -d --build backend
 docker-compose up -d --build frontend
-docker-compose up -d --build pyguard
-docker-compose up -d --build llm-service
+docker-compose up -d --build pkgguard
+docker-compose up -d --build llmservice
 docker-compose up -d --build intelliradar
-docker-compose up -d --build monitor
+docker-compose up -d --build pkgmonitor
 docker-compose up -d --build userdetect
+docker-compose up -d --build skillguard
+docker-compose up -d --build skillmonitor
 
 # Rebuild multiple services
-docker-compose up -d --build backend pyguard
+docker-compose up -d --build backend pkgguard
 
 # Rebuild all services
 docker-compose up -d --build
@@ -58,11 +62,11 @@ docker-compose ps
 
 # View service logs
 docker-compose logs -f backend
-docker-compose logs -f pyguard
+docker-compose logs -f pkgguard
 
 # Enter container for debugging
 docker exec -it MaliVerse-Backend bash
-docker exec -it MaliVerse-PyGuard bash
+docker exec -it MaliVerse-PkgGuard bash
 
 # Stop all services
 docker-compose down

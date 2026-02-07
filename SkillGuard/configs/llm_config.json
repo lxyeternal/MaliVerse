@@ -1,0 +1,53 @@
+{
+    "query_type": "openai",
+    "reasoning_mode": false,
+    
+    "azure_api_type": "azure",
+    "azure_api_base": "https://malicious-intelligence.openai.azure.com/",
+    "azure_api_model": "gpt-5-mini",
+    "azure_api_version": "2025-01-01-preview",
+    "azure_api_key": "6mGBoCQqU4bVMKehRuSP25ltTIXVHWWepOoOv1ra719f260F0TkaJQQJ99BDACfhMk5XJ3w3AAABACOG0VFv",
+    
+    "openai_api_model": "gpt-4.1-mini",
+    "openai_api_key": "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",
+    
+    "ollama_model": "gpt-oss:120b",
+    "ollama_host": "127.0.0.1",
+    "ollama_port": 11435,
+    "ollama_context_size": 65536,
+    
+    "xinference_model": "llama3",
+    "xinference_api_base": "http://localhost:9997/v1",
+    "xinference_api_key": "dummy-key",
+
+
+    "embedding_backend": "azure",
+    "embedding_model": "text-embedding-3-large",
+    "embedding_dimension": 3072,
+    
+    "custom_openai_api_model": "/Qwen3-32B-AWQ",
+    "custom_openai_api_key": "sk-ws2BO8bIOwR5YQRG26696e8028A541Eb9a596f981bD0BaE5",
+    "custom_openai_api_base": "http://5.5.0.100:8010/v1",
+    
+    "max_attempts": 5,
+    "max_token_length": 16000,
+    "retry_wait_time": 10,
+    "retry_wait_increment": 5,
+    
+    "default_max_tokens": 16000,
+    "default_temperature": 0,
+    "default_top_p": 0.3,
+    "default_frequency_penalty": 0,
+    "default_presence_penalty": 0,
+    "default_seed": 42,
+    "default_reasoning_effort": "medium",
+    "default_extract_json": true,
+    "auto_json_response": true,
+    
+    "token_counting_model": "gpt-3.5-turbo-16k-0613",
+    "token_slice_limit": 14000,
+    
+    "embedding_max_tokens": 8191,
+    
+    "file_analysis_workers": 3
+}
