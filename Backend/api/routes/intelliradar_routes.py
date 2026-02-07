@@ -34,7 +34,6 @@ async def get_threats(
     current_user: Optional[UserInDB] = Depends(get_optional_current_user)
 ):
     """Get threat intelligence list"""
-    print("=== GET_THREATS FUNCTION CALLED ===")
     try:
         filter_dict = {}
         if package_manager:
@@ -88,7 +87,6 @@ async def get_threats(
                 detail="You have reached the viewing limit for your account."
             )
         
-        print("MAIN: About to call get_threats_paginated")
         threats, total = await db_manager.get_threats_paginated(
             skip=skip,
             limit=effective_limit,
@@ -96,16 +94,9 @@ async def get_threats(
             sort_dict=sort_dict
         )
         
-        print(f"MAIN: Got {len(threats)} threats from database")
-        if threats:
-            print(f"MAIN: First threat keys: {threats[0].keys()}")
-            print(f"MAIN: First threat _id type: {type(threats[0].get('_id'))}")
-            print(f"MAIN: First threat package_versions type: {type(threats[0].get('package_versions'))}")
-        
         permitted_total = min(total, max_allowed_total)
         total_pages = (permitted_total + pagination.page_size - 1) // pagination.page_size if permitted_total else 0
         
-        print("MAIN: About to create ThreatIntelligence objects")
         valid_threats = []
         skipped = 0
         for threat in threats:

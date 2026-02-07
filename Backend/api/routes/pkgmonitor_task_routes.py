@@ -1,5 +1,5 @@
 """
-Monitor Task API Routes
+PkgMonitor Task API Routes
 Provides task execution history and status queries for PyPI package monitoring pipeline
 """
 
@@ -8,7 +8,7 @@ from typing import List, Dict, Optional
 from datetime import datetime, timedelta
 from ..database import db_manager
 
-router = APIRouter(prefix="/api/monitor/tasks", tags=["Monitor Tasks"])
+router = APIRouter(prefix="/api/pkgmonitor/tasks", tags=["PkgMonitor Tasks"])
 
 
 @router.get("/dashboard/summary")
@@ -34,19 +34,19 @@ async def get_monitor_dashboard_summary():
         cursor = pyguard_tasks_collection.find({
             "timestamp": {"$gte": today_start_str}
         })
-        today_tasks = await cursor.to_list(length=None)
+        today_tasks = await cursor.to_list(length=500)
         
         # Get yesterday's tasks
         cursor = pyguard_tasks_collection.find({
             "timestamp": {"$gte": yesterday_start_str, "$lt": today_start_str}
         })
-        yesterday_tasks = await cursor.to_list(length=None)
+        yesterday_tasks = await cursor.to_list(length=500)
         
         # Get week's tasks
         cursor = pyguard_tasks_collection.find({
             "timestamp": {"$gte": week_start_str}
         })
-        week_tasks = await cursor.to_list(length=None)
+        week_tasks = await cursor.to_list(length=500)
         
         def calculate_summary(tasks):
             """Calculate statistics from release_monitor tasks"""
@@ -104,7 +104,7 @@ async def get_latest_monitor_tasks(limit: int = Query(10, ge=1, le=100)):
             {}
         ).sort("metadata.start_time", -1).limit(limit)
         
-        tasks = await cursor.to_list(length=None)
+        tasks = await cursor.to_list(length=500)
         
         # Convert MongoDB _id to string for JSON serialization
         for task in tasks:
@@ -130,7 +130,7 @@ async def get_running_monitor_tasks():
             "status": "started"
         }).sort("metadata.start_time", -1)
         
-        tasks = await cursor.to_list(length=None)
+        tasks = await cursor.to_list(length=500)
         
         # Convert MongoDB _id to string
         for task in tasks:
@@ -189,7 +189,7 @@ async def get_package_detection_logs(task_id: str):
             }
         }).sort("metadata.start_time", -1)
         
-        logs = await cursor.to_list(length=None)
+        logs = await cursor.to_list(length=500)
         
         # Filter logs that belong to the time range of the task
         # (This is a simple implementation - you may want to add task_id reference in release logs)
@@ -221,8 +221,8 @@ async def get_tool_statistics(days: int = Query(7, ge=1, le=90)):
             "metadata.start_time": {"$gte": start_date}
         })
         
-        tasks = await cursor.to_list(length=None)
-        
+        tasks = await cursor.to_list(length=1000)
+
         # Aggregate tool statistics
         tool_stats = {}
         

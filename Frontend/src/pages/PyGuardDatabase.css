@@ -6,15 +6,15 @@
 }
 
 /* Header Section */
-.database-header {
-  background: linear-gradient(135deg, var(--color-primary-900) 0%, #065F46 100%);
-  padding: var(--space-12) var(--space-6);
+.pyguard-database .database-header {
+  background: linear-gradient(135deg, var(--color-primary-900) 0%, var(--color-success-700) 100%);
+  padding: var(--space-12) var(--page-padding-x);
   text-align: center;
   position: relative;
   overflow: hidden;
 }
 
-.database-header::before {
+.pyguard-database .database-header::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -24,13 +24,21 @@
   background-size: 40px 40px;
 }
 
-.database-header h2 {
+.pyguard-database .database-header h2 {
   position: relative;
   color: white !important;
   font-size: var(--text-3xl) !important;
   font-weight: var(--font-bold) !important;
   margin: 0 !important;
   letter-spacing: var(--tracking-tight);
+}
+
+.pyguard-database .database-subtitle {
+  display: block;
+  position: relative;
+  color: var(--color-primary-300) !important;
+  font-size: var(--text-lg) !important;
+  margin-top: var(--space-2);
 }
 
 /* Content Section */
@@ -87,8 +95,8 @@
 .search-card .ant-input-affix-wrapper,
 .search-card .ant-input,
 .search-card .ant-select-selector {
-  height: 42px !important;
-  min-height: 42px !important;
+  height: var(--input-height) !important;
+  min-height: var(--input-height) !important;
   border-radius: var(--rounded-lg) !important;
   border-color: var(--color-primary-200) !important;
 }
@@ -123,7 +131,7 @@
 }
 
 .search-card .ant-btn {
-  height: 42px !important;
+  height: var(--input-height) !important;
   border-radius: var(--rounded-lg) !important;
   font-weight: var(--font-medium) !important;
 }
@@ -200,7 +208,7 @@
 
 .pyguard-database .ant-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+  box-shadow: var(--shadow-glow-green) !important;
 }
 
 /* Pagination */
@@ -223,12 +231,12 @@
 }
 
 /* Responsive */
-@media (max-width: 1023px) {
-  .database-header {
+@media (max-width: 1199px) {
+  .pyguard-database .database-header {
     padding: var(--space-8) var(--space-4);
   }
 
-  .database-header h2 {
+  .pyguard-database .database-header h2 {
     font-size: var(--text-2xl) !important;
   }
 
@@ -244,11 +252,11 @@
 }
 
 @media (max-width: 767px) {
-  .database-content {
+  .pyguard-database .database-content {
     padding: var(--space-6) var(--space-4);
   }
 
-  .database-header h2 {
+  .pyguard-database .database-header h2 {
     font-size: var(--text-xl) !important;
   }
 
@@ -283,17 +291,17 @@
   .search-card .ant-input,
   .search-card .ant-select-selector,
   .search-card .ant-btn {
-    height: 38px !important;
-    min-height: 38px !important;
+    height: var(--input-height-sm) !important;
+    min-height: var(--input-height-sm) !important;
   }
 }
 
 @media (max-width: 575px) {
-  .database-content {
+  .pyguard-database .database-content {
     padding: var(--space-4) var(--space-3);
   }
 
-  .database-header h2 {
+  .pyguard-database .database-header h2 {
     font-size: var(--text-lg) !important;
   }
 

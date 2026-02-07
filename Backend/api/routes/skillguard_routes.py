@@ -55,32 +55,55 @@ class SkillGuardStatisticsResponse(BaseModel):
 
 # ==================== API Endpoints ====================
 
+def _facet_count(facet_result: dict, key: str) -> int:
+    """Extract count from a $facet sub-pipeline result."""
+    arr = facet_result.get(key, [])
+    return arr[0]["n"] if arr else 0
+
+
 @router.get("/statistics", response_model=SkillGuardStatisticsResponse)
 async def get_statistics():
     """
     Get overall SkillGuard detection statistics
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
+            await db_manager.connect_async()
+            db = db_manager.async_db
 
-        total_skills = db.skillguard_threats.count_documents({})
-        malicious_skills = db.skillguard_threats.count_documents({"detection_flag": "malicious"})
-        benign_skills = db.skillguard_threats.count_documents({"detection_flag": "benign"})
-
-        # Per-tool statistics from details collection
-        tool_pipeline = [
-            {"$group": {
-                "_id": {"tool": "$tool_name", "result": "$result"},
-                "count": {"$sum": 1}
+        # Single aggregation for skillguard_threats counts (replaces 3 count_documents)
+        threats_facet = await db.skillguard_threats.aggregate([
+            {"$facet": {
+                "total": [{"$count": "n"}],
+                "malicious": [{"$match": {"detection_flag": "malicious"}}, {"$count": "n"}],
+                "benign": [{"$match": {"detection_flag": "benign"}}, {"$count": "n"}],
             }}
-        ]
-        tool_agg = list(db.skillguard_details.aggregate(tool_pipeline))
+        ]).to_list(length=1)
+        tf = threats_facet[0] if threats_facet else {}
 
+        # Single aggregation for skillguard_details: counts + per-tool stats
+        # (replaces 4 count_documents + 1 separate aggregation)
+        details_facet = await db.skillguard_details.aggregate([
+            {"$facet": {
+                "total": [{"$count": "n"}],
+                "malicious": [{"$match": {"result": 1}}, {"$count": "n"}],
+                "clean": [{"$match": {"result": 0}}, {"$count": "n"}],
+                "timeout": [{"$match": {"result": 2}}, {"$count": "n"}],
+                "error": [{"$match": {"result": 3}}, {"$count": "n"}],
+                "tool_agg": [
+                    {"$group": {
+                        "_id": {"tool": "$tool_name", "result": "$result"},
+                        "count": {"$sum": 1}
+                    }}
+                ]
+            }}
+        ]).to_list(length=1)
+        df = details_facet[0] if details_facet else {}
+
+        # Build per-tool statistics from the combined aggregation
         tool_stats = {}
-        for row in tool_agg:
+        for row in df.get("tool_agg", []):
             tool_name = row["_id"]["tool"]
             result_code = row["_id"]["result"]
             count = row["count"]
@@ -97,14 +120,14 @@ async def get_statistics():
                 tool_stats[tool_name]["error"] += count
 
         stats = {
-            "total_skills": total_skills,
-            "malicious_skills": malicious_skills,
-            "benign_skills": benign_skills,
-            "total_detections": db.skillguard_details.count_documents({}),
-            "malicious_detections": db.skillguard_details.count_documents({"result": 1}),
-            "clean_detections": db.skillguard_details.count_documents({"result": 0}),
-            "timeout_detections": db.skillguard_details.count_documents({"result": 2}),
-            "error_detections": db.skillguard_details.count_documents({"result": 3}),
+            "total_skills": _facet_count(tf, "total"),
+            "malicious_skills": _facet_count(tf, "malicious"),
+            "benign_skills": _facet_count(tf, "benign"),
+            "total_detections": _facet_count(df, "total"),
+            "malicious_detections": _facet_count(df, "malicious"),
+            "clean_detections": _facet_count(df, "clean"),
+            "timeout_detections": _facet_count(df, "timeout"),
+            "error_detections": _facet_count(df, "error"),
             "tool_stats": tool_stats,
         }
 
@@ -126,10 +149,10 @@ async def list_skills(
     List skills with SkillGuard detection results
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
+            await db_manager.connect_async()
+            db = db_manager.async_db
 
         query = {}
         if detection_result:
@@ -160,7 +183,7 @@ async def list_skills(
             }
         ).sort("discovered_at", -1).skip(skip).limit(limit)
 
-        skills = list(cursor)
+        skills = await cursor.to_list(length=limit)
         return skills
 
     except Exception as e:
@@ -177,10 +200,10 @@ async def search_skills(
     Search skills by name
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
+            await db_manager.connect_async()
+            db = db_manager.async_db
 
         query = {
             "name": {"$regex": q, "$options": "i"}
@@ -210,7 +233,7 @@ async def search_skills(
             }
         ).sort("discovered_at", -1).limit(limit)
 
-        results = list(cursor)
+        results = await cursor.to_list(length=limit)
         return {
             "query": q,
             "total_results": len(results),
@@ -231,10 +254,10 @@ async def get_malicious_skills(
     Get all malicious skills detected by SkillGuard
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
+            await db_manager.connect_async()
+            db = db_manager.async_db
 
         query = {
             "detection_flag": "malicious",
@@ -262,7 +285,7 @@ async def get_malicious_skills(
             }
         ).sort("risk_score", -1).skip(skip).limit(limit)
 
-        skills = list(cursor)
+        skills = await cursor.to_list(length=limit)
         return skills
 
     except Exception as e:
@@ -279,10 +302,10 @@ async def get_recent_detections(
     Get recent detections within the last N hours
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
+            await db_manager.connect_async()
+            db = db_manager.async_db
 
         cutoff_time = (datetime.utcnow() - timedelta(hours=hours)).isoformat()
 
@@ -314,7 +337,7 @@ async def get_recent_detections(
             }
         ).sort("discovered_at", -1).limit(limit)
 
-        detections = list(cursor)
+        detections = await cursor.to_list(length=limit)
 
         return {
             "time_range_hours": hours,
@@ -333,12 +356,12 @@ async def get_skill_detail(sg_id: str):
     Get complete detection report for a specific skill
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
+            await db_manager.connect_async()
+            db = db_manager.async_db
 
-        skill = db.skillguard_threats.find_one(
+        skill = await db.skillguard_threats.find_one(
             {"sg_id": sg_id},
             {"_id": 0}
         )
@@ -355,7 +378,7 @@ async def get_skill_detail(sg_id: str):
             {"_id": 0}
         )
 
-        tool_details = list(details_cursor)
+        tool_details = await details_cursor.to_list(length=100)
 
         report = {
             **skill,

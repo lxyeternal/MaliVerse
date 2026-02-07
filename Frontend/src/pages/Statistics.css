@@ -41,7 +41,7 @@
 
 .statistics-title {
   color: white !important;
-  font-size: var(--text-4xl) !important;
+  font-size: var(--text-3xl) !important;
   font-weight: var(--font-bold) !important;
   margin-bottom: var(--space-3) !important;
   display: flex;
@@ -74,6 +74,9 @@
   margin-bottom: var(--space-6);
   flex-wrap: wrap;
   gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: linear-gradient(135deg, rgba(241, 245, 249, 0.7) 0%, rgba(248, 250, 252, 0.4) 100%);
+  border-radius: var(--rounded-xl);
 }
 
 .section-title-content {
@@ -83,24 +86,24 @@
 }
 
 .section-icon {
-  font-size: 36px;
+  font-size: var(--icon-lg);
   padding: var(--space-3);
   border-radius: var(--rounded-xl);
 }
 
 .intelliradar-icon {
   background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.2) 100%);
-  color: #3b82f6;
+  color: var(--color-blue-500);
 }
 
 .pyguard-icon {
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.2) 100%);
-  color: #22c55e;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.2) 100%);
+  color: var(--color-success-500);
 }
 
 .skillguard-icon {
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.2) 100%);
-  color: #f59e0b;
+  color: var(--color-warning-500);
 }
 
 .section-title {
@@ -123,9 +126,10 @@
 }
 
 .section-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-primary-200), transparent);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-primary-200), var(--color-primary-300), var(--color-primary-200), transparent);
   margin: var(--space-10) 0;
+  border-radius: 1px;
 }
 
 /* Metrics Row */
@@ -141,6 +145,17 @@
   box-shadow: var(--shadow-card) !important;
   transition: all var(--transition-fast) var(--ease-in-out) !important;
   height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 4px;
 }
 
 .metric-card:hover {
@@ -148,16 +163,45 @@
   box-shadow: var(--shadow-lg) !important;
 }
 
+/* Gradient left borders for metric cards */
 .intelliradar-card {
-  border-top: 3px solid #3b82f6 !important;
+  border-top: none !important;
+}
+
+.intelliradar-card::before {
+  background: linear-gradient(180deg, var(--color-blue-500), var(--color-blue-400));
+}
+
+.intelliradar-card:hover {
+  box-shadow: var(--shadow-hover-blue) !important;
 }
 
 .pyguard-card {
-  border-top: 3px solid #22c55e !important;
+  border-top: none !important;
+}
+
+.pyguard-card::before {
+  background: linear-gradient(180deg, var(--color-success-500), var(--color-success-400));
+}
+
+.pyguard-card:hover {
+  box-shadow: var(--shadow-hover-green) !important;
 }
 
 .skillguard-card {
-  border-top: 3px solid #f59e0b !important;
+  border-top: none !important;
+}
+
+.skillguard-card::before {
+  background: linear-gradient(180deg, var(--color-warning-500), var(--color-warning-400));
+}
+
+.skillguard-card:hover {
+  box-shadow: var(--shadow-hover-amber) !important;
+}
+
+.metric-card .ant-card-body {
+  padding-left: calc(var(--space-5) + 4px) !important;
 }
 
 .metric-card .ant-statistic-title {
@@ -184,13 +228,30 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  transition: all var(--transition-fast) var(--ease-in-out) !important;
+}
+
+.chart-card:hover {
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.1), 0 4px 10px -4px rgba(0, 0, 0, 0.05) !important;
 }
 
 .chart-card .ant-card-head {
-  border-bottom: 1px solid var(--color-primary-100) !important;
+  border-bottom: none !important;
   padding: var(--space-4) var(--space-5) !important;
   min-height: auto !important;
   flex-shrink: 0;
+  position: relative;
+}
+
+.chart-card .ant-card-head::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: var(--space-5);
+  right: var(--space-5);
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primary-200), var(--color-primary-100), transparent);
+  border-radius: 1px;
 }
 
 .chart-card .ant-card-head-title {
@@ -209,27 +270,39 @@
   flex-direction: column;
 }
 
-/* Ensure chart rows align */
+/* =============================================
+   CRITICAL: Equal-height card alignment fix
+   Override Ant Design's default align-items: flex-start
+   ============================================= */
 .charts-row {
-  display: flex;
-  align-items: stretch;
+  display: flex !important;
+  align-items: stretch !important;
+  flex-wrap: wrap !important;
 }
 
-.charts-row .ant-col {
-  display: flex;
+.charts-row > .ant-col {
+  display: flex !important;
 }
 
 .charts-row .chart-card {
   width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Progress List */
+.charts-row .chart-card .ant-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Progress List — distribute items evenly in available space */
 .progress-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   flex: 1;
-  justify-content: center;
+  justify-content: space-between;
 }
 
 .progress-item {
@@ -275,7 +348,7 @@
 
 /* Tool Stat Card */
 .tool-stat-card {
-  background: white;
+  background: linear-gradient(135deg, rgba(248, 250, 252, 1) 0%, rgba(241, 245, 249, 0.6) 100%);
   border-radius: var(--rounded-xl);
   padding: var(--space-6) var(--space-8);
   text-align: center;
@@ -283,6 +356,18 @@
   transition: all var(--transition-fast) var(--ease-in-out);
   flex: 0 1 220px;
   min-width: 200px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, currentColor, transparent 70%);
+  opacity: 0;
+  transition: opacity var(--transition-fast) var(--ease-in-out);
+  pointer-events: none;
 }
 
 .tool-stat-card:hover {
@@ -290,8 +375,12 @@
   box-shadow: var(--shadow-lg);
 }
 
+.tool-stat-card:hover::before {
+  opacity: 0.04;
+}
+
 .tool-icon {
-  font-size: 28px;
+  font-size: var(--icon-md);
   margin-bottom: var(--space-3);
 }
 
@@ -316,6 +405,21 @@
   font-size: var(--text-sm) !important;
 }
 
+/* Extra tool row spacing */
+.tool-row-extra {
+  margin-top: var(--space-5);
+}
+
+/* Tool stat card wide variant (SkillGuard - fewer items) */
+.tool-stat-card-wide {
+  min-width: 180px;
+}
+
+.tool-stat-card-wide .tool-name,
+.tool-stat-card-wide .tool-count {
+  white-space: nowrap;
+}
+
 /* Responsive */
 @media (max-width: 991px) {
   .statistics-header {
@@ -323,7 +427,7 @@
   }
 
   .statistics-title {
-    font-size: var(--text-3xl) !important;
+    font-size: var(--text-2xl) !important;
   }
 
   .statistics-content {
@@ -338,7 +442,7 @@
 
 @media (max-width: 767px) {
   .statistics-title {
-    font-size: var(--text-2xl) !important;
+    font-size: var(--text-xl) !important;
     flex-direction: column;
     gap: var(--space-2);
   }
@@ -350,7 +454,7 @@
   }
 
   .section-icon {
-    font-size: 28px;
+    font-size: var(--icon-md);
   }
 
   .section-title {
@@ -372,6 +476,6 @@
   }
 
   .tool-icon {
-    font-size: 24px;
+    font-size: var(--icon-sm);
   }
 }

@@ -272,9 +272,8 @@ const SkillGuardDatabase = () => {
   return (
     <div className="skillguard-database">
       <div className="database-header">
-        <Title level={2} style={{ color: 'white', textAlign: 'center', margin: '40px 0' }}>
-          <ThunderboltOutlined /> Claude Skills Security Monitor
-        </Title>
+        <Title level={2}><ThunderboltOutlined /> Claude Skills Security Monitor</Title>
+        <Text className="database-subtitle">Security scanning and analysis for Claude Code custom skills</Text>
       </div>
 
       <div className="database-content">

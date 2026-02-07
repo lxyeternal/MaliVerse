@@ -1,5 +1,5 @@
 """
-SkillGuard Task API Routes
+SkillMonitor Task API Routes
 Provides task execution history and status queries for skill monitoring pipeline
 """
 
@@ -8,7 +8,7 @@ from typing import List, Dict, Optional
 from datetime import datetime, timedelta
 from ..database import db_manager
 
-router = APIRouter(prefix="/api/skillguard/tasks", tags=["SkillGuard Tasks"])
+router = APIRouter(prefix="/api/skillmonitor/tasks", tags=["SkillMonitor Tasks"])
 
 
 @router.get("/dashboard/summary")
@@ -31,21 +31,21 @@ async def get_skillguard_dashboard_summary():
             "task_type": "skill_monitor",
             "timestamp": {"$gte": today_start_str}
         })
-        today_tasks = await cursor.to_list(length=None)
+        today_tasks = await cursor.to_list(length=500)
 
         # Get yesterday's tasks
         cursor = skillguard_tasks_collection.find({
             "task_type": "skill_monitor",
             "timestamp": {"$gte": yesterday_start_str, "$lt": today_start_str}
         })
-        yesterday_tasks = await cursor.to_list(length=None)
+        yesterday_tasks = await cursor.to_list(length=500)
 
         # Get week's tasks
         cursor = skillguard_tasks_collection.find({
             "task_type": "skill_monitor",
             "timestamp": {"$gte": week_start_str}
         })
-        week_tasks = await cursor.to_list(length=None)
+        week_tasks = await cursor.to_list(length=500)
 
         def calculate_summary(tasks):
             """Calculate statistics from skill_monitor tasks"""
@@ -93,7 +93,7 @@ async def get_latest_skillguard_tasks(limit: int = Query(10, ge=1, le=100)):
             {"task_type": "skill_monitor"}
         ).sort("metadata.start_time", -1).limit(limit)
 
-        tasks = await cursor.to_list(length=None)
+        tasks = await cursor.to_list(length=500)
 
         for task in tasks:
             if '_id' in task:
@@ -119,7 +119,7 @@ async def get_running_skillguard_tasks():
             "status": "started"
         }).sort("metadata.start_time", -1)
 
-        tasks = await cursor.to_list(length=None)
+        tasks = await cursor.to_list(length=500)
 
         for task in tasks:
             if '_id' in task:

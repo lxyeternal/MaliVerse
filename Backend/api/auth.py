@@ -16,7 +16,10 @@ from loguru import logger
 # Configuration
 SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-this-in-production")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60  # 1 hour - sliding expiration with auto-refresh
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
+
+if "change-this" in SECRET_KEY:
+    logger.warning("Using default SECRET_KEY! Set SECRET_KEY env var for production.")
 
 # Password encryption
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -64,6 +67,9 @@ async def authenticate_user(username: str, password: str) -> Optional[UserInDB]:
             return None
         
         user = UserInDB(**user_data)
+        # Google-only users have no password, reject password login
+        if not user.hashed_password:
+            return None
         if not verify_password(password, user.hashed_password):
             return None
         

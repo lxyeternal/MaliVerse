@@ -1,38 +1,45 @@
 // API service for PyGuard Package Detection
 
-const PYGUARD_API_BASE_URL = process.env.REACT_APP_PYGUARD_API_URL || '/api/pyguard'
+const PKGGUARD_API_BASE_URL = process.env.REACT_APP_PKGGUARD_API_URL || '/api/pkgguard'
+
+// Request timeout (30 seconds)
+const REQUEST_TIMEOUT = 30000
 
 // Generic API call function for PyGuard
-const pyguardApiCall = async (endpoint, options = {}) => {
-  const url = `${PYGUARD_API_BASE_URL}${endpoint}`
-  
+const pkgguardApiCall = async (endpoint, options = {}) => {
+  const url = `${PKGGUARD_API_BASE_URL}${endpoint}`
+
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
+
   try {
-    console.log('PyGuard API Call:', url, options)
-    
     const response = await fetch(url, {
       headers: {
         'Content-Type': 'application/json',
         ...options.headers,
       },
       ...options,
+      signal: controller.signal,
     })
 
-    console.log('PyGuard API Response Status:', response.status)
+    clearTimeout(timeoutId)
 
     if (!response.ok) {
       const errorText = await response.text()
-      console.error('PyGuard API Error Response:', errorText)
       const error = new Error(`HTTP error! status: ${response.status}`)
       error.status = response.status
       error.body = errorText
       throw error
     }
 
-    const data = await response.json()
-    console.log('PyGuard API Response Data:', data)
-    return data
+    return await response.json()
   } catch (error) {
-    console.error('PyGuard API call failed:', error)
+    clearTimeout(timeoutId)
+    if (error.name === 'AbortError') {
+      const timeoutError = new Error('Request timeout')
+      timeoutError.status = 408
+      throw timeoutError
+    }
     throw error
   }
 }
@@ -50,53 +57,53 @@ const buildQueryString = (params) => {
   return searchParams.toString()
 }
 
-// Get PyGuard statistics
-export const getPyGuardStatistics = async () => {
-  return pyguardApiCall('/statistics')
+// Get PkgGuard statistics
+export const getPkgGuardStatistics = async () => {
+  return pkgguardApiCall('/statistics')
 }
 
 // Get packages list with filters
-export const getPyGuardPackages = async (params = {}) => {
+export const getPkgGuardPackages = async (params = {}) => {
   const queryString = buildQueryString(params)
   const endpoint = queryString ? `/packages?${queryString}` : '/packages'
-  return pyguardApiCall(endpoint)
+  return pkgguardApiCall(endpoint)
 }
 
 // Get package detail report
-export const getPyGuardPackageDetail = async (packageName, version, packageManager = 'pypi') => {
+export const getPkgGuardPackageDetail = async (packageName, version, packageManager = 'pypi') => {
   if (!packageName || !version) {
     throw new Error('Package name and version are required')
   }
   const queryString = buildQueryString({ package_manager: packageManager })
-  return pyguardApiCall(`/packages/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}?${queryString}`)
+  return pkgguardApiCall(`/packages/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}?${queryString}`)
 }
 
 // Get all versions of a package
-export const getPyGuardPackageVersions = async (packageName, packageManager = 'pypi') => {
+export const getPkgGuardPackageVersions = async (packageName, packageManager = 'pypi') => {
   if (!packageName) {
     throw new Error('Package name is required')
   }
   const queryString = buildQueryString({ package_manager: packageManager })
-  return pyguardApiCall(`/packages/${encodeURIComponent(packageName)}?${queryString}`)
+  return pkgguardApiCall(`/packages/${encodeURIComponent(packageName)}?${queryString}`)
 }
 
 // Search packages
-export const searchPyGuardPackages = async (query, params = {}) => {
+export const searchPkgGuardPackages = async (query, params = {}) => {
   if (!query) {
     throw new Error('Search query is required')
   }
   const queryString = buildQueryString({ q: query, ...params })
-  return pyguardApiCall(`/search?${queryString}`)
+  return pkgguardApiCall(`/search?${queryString}`)
 }
 
 // Get malicious packages sorted by risk score
 export const getMaliciousPackages = async (limit = 100) => {
-  return pyguardApiCall(`/malicious?limit=${limit}`)
+  return pkgguardApiCall(`/malicious?limit=${limit}`)
 }
 
 // Get high risk packages (score >= 50)
 export const getHighRiskPackages = async (limit = 100) => {
-  return pyguardApiCall(`/high-risk?limit=${limit}`)
+  return pkgguardApiCall(`/high-risk?limit=${limit}`)
 }
 
 // Get detections by tool
@@ -104,20 +111,20 @@ export const getToolDetections = async (toolName) => {
   if (!toolName) {
     throw new Error('Tool name is required')
   }
-  return pyguardApiCall(`/tools/${encodeURIComponent(toolName)}/detections`)
+  return pkgguardApiCall(`/tools/${encodeURIComponent(toolName)}/detections`)
 }
 
 // Get recent detections
 export const getRecentDetections = async (hours = 24) => {
-  return pyguardApiCall(`/recent?hours=${hours}`)
+  return pkgguardApiCall(`/recent?hours=${hours}`)
 }
 
 export default {
-  getPyGuardStatistics,
-  getPyGuardPackages,
-  getPyGuardPackageDetail,
-  getPyGuardPackageVersions,
-  searchPyGuardPackages,
+  getPkgGuardStatistics,
+  getPkgGuardPackages,
+  getPkgGuardPackageDetail,
+  getPkgGuardPackageVersions,
+  searchPkgGuardPackages,
   getMaliciousPackages,
   getHighRiskPackages,
   getToolDetections,

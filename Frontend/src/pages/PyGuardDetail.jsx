@@ -34,7 +34,7 @@ import {
   ThunderboltOutlined,
   FileTextOutlined
 } from '@ant-design/icons'
-import { getPyGuardPackageDetail } from '../services/pyguardApi'
+import { getPkgGuardPackageDetail } from '../services/pkgguardApi'
 import './PyGuardDetail.css'
 
 const { Title, Text, Paragraph } = Typography
@@ -816,7 +816,7 @@ const PyGuardDetail = () => {
     setLoading(true)
     setError(null)
     try {
-      const data = await getPyGuardPackageDetail(packageName, version, packageManager)
+      const data = await getPkgGuardPackageDetail(packageName, version, packageManager)
       setPackageData(data)
     } catch (err) {
       console.error('Failed to fetch package detail:', err)
@@ -1111,7 +1111,7 @@ const PyGuardDetail = () => {
             {/* Other Tool Detection Results - Show all tools when pyguard fails, otherwise only malicious */}
             {packageData.tool_details && packageData.tool_details.filter(t => t.tool_name !== 'pyguard').length > 0 && (
             <Card
-              className="section-card"
+              className="section-card other-tools-card"
               title={
                 <Space>
                   <ThunderboltOutlined />
@@ -1175,22 +1175,24 @@ const PyGuardDetail = () => {
                               {tool.tool_name === 'ossgadget' && renderOSSGadgetReport(tool.report)}
                               {tool.tool_name === 'pypiwarehouse' && renderPyPIWarehouseReport(tool.report)}
                               {!['guarddog', 'bandit4mal', 'ossgadget', 'pypiwarehouse'].includes(tool.tool_name) && (
-                              <pre style={{
-                                background: '#1e1e1e',
-                                color: '#d4d4d4',
-                                padding: '12px',
-                                borderRadius: '4px',
-                                overflow: 'auto',
-                                maxHeight: '400px',
-                                fontSize: '12px',
-                                lineHeight: '1.5',
-                                whiteSpace: 'pre-wrap',
-                                wordBreak: 'break-word'
-                              }}>
+                              <pre className="tool-report-raw">
                                 {tool.report}
                               </pre>
                             )}
                           </div>
+                          <Collapse
+                            size="small"
+                            style={{ marginTop: 12 }}
+                            items={[{
+                              key: 'raw',
+                              label: <Text type="secondary" style={{ fontSize: '12px' }}>View Full Raw Report</Text>,
+                              children: (
+                                <pre className="tool-report-raw">
+                                  {tool.report}
+                                </pre>
+                              )
+                            }]}
+                          />
                         </>
                       )}
                     </Panel>

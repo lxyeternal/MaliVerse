@@ -23,13 +23,13 @@ async def get_dashboard_summary():
         collection = await db_manager.get_tasks_collection()
         
         cursor = collection.find({"start_time": {"$gte": today_start}})
-        today_tasks = await cursor.to_list(length=None)
+        today_tasks = await cursor.to_list(length=500)
         
         cursor = collection.find({"start_time": {"$gte": yesterday_start, "$lt": today_start}})
-        yesterday_tasks = await cursor.to_list(length=None)
+        yesterday_tasks = await cursor.to_list(length=500)
         
         cursor = collection.find({"start_time": {"$gte": week_start}})
-        week_tasks = await cursor.to_list(length=None)
+        week_tasks = await cursor.to_list(length=500)
         
         def get_task_timestamp(task):
             return (

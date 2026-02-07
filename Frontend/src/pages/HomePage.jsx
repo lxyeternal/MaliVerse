@@ -138,7 +138,7 @@ const HomePage = () => {
       dataIndex: 'package_manager',
       key: 'package_manager',
       render: (pm) => (
-        <Tag style={{ background: getPackageManagerColor(pm), color: 'white', border: 'none' }}>
+        <Tag className={`pm-tag pm-tag-${pm?.toLowerCase() || 'unknown'}`}>
           {pm?.toUpperCase()}
         </Tag>
       ),
@@ -361,7 +361,7 @@ const HomePage = () => {
                     </div>
                   ) : (
                     <Table
-                      dataSource={latestPackages.slice(0, 6)}
+                      dataSource={latestPackages.slice(0, 10)}
                       columns={latestColumns}
                       rowKey="id"
                       pagination={false}

@@ -5,6 +5,7 @@ import { Layout } from 'antd'
 import Navigation from './components/Navigation'
 import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
+import ErrorBoundary from './components/ErrorBoundary'
 import HomePage from './pages/HomePage'
 import ThreatDatabase from './pages/ThreatDatabase'
 import ThreatDetail from './pages/ThreatDetail'
@@ -20,6 +21,7 @@ import UserUploadDetail from './pages/UserUploadDetail'
 import AdminVerify from './pages/AdminVerify'
 import AuthPage from './pages/Auth'
 import About from './pages/About'
+import NotFound from './pages/NotFound'
 import './App.css'
 
 const { Content } = Layout
@@ -36,37 +38,40 @@ const queryClient = new QueryClient({
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <div className="App">
-        <Router>
-        <ScrollToTop />
-        <Layout className="app-layout">
-          <Navigation />
-          <Content className="app-content">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/database" element={<ThreatDatabase />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/statistics" element={<Statistics />} />
-              <Route path="/pipeline-monitor" element={<PipelineMonitor />} />
-              <Route path="/threats/:id" element={<ThreatDetail />} />
-              <Route path="/pyguard" element={<PyGuardDatabase />} />
-              <Route path="/pyguard/:packageName/:version" element={<PyGuardDetail />} />
-              <Route path="/skillguard" element={<SkillGuardDatabase />} />
-              <Route path="/skillguard/:sgId" element={<SkillGuardDetail />} />
-              <Route path="/userdetect" element={<UserUpload />} />
-              <Route path="/userdetect/:uploadId" element={<UserUploadDetail />} />
-              <Route path="/admin" element={<AdminVerify />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/login" element={<AuthPage />} />
-              <Route path="/register" element={<AuthPage />} />
-            </Routes>
-          </Content>
-          <Footer />
-        </Layout>
-      </Router>
-      </div>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <div className="App">
+          <Router>
+          <ScrollToTop />
+          <Layout className="app-layout">
+            <Navigation />
+            <Content className="app-content">
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/database" element={<ThreatDatabase />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/statistics" element={<Statistics />} />
+                <Route path="/pipeline-monitor" element={<PipelineMonitor />} />
+                <Route path="/threats/:id" element={<ThreatDetail />} />
+                <Route path="/pyguard" element={<PyGuardDatabase />} />
+                <Route path="/pyguard/:packageName/:version" element={<PyGuardDetail />} />
+                <Route path="/skillguard" element={<SkillGuardDatabase />} />
+                <Route path="/skillguard/:sgId" element={<SkillGuardDetail />} />
+                <Route path="/userdetect" element={<UserUpload />} />
+                <Route path="/userdetect/:uploadId" element={<UserUploadDetail />} />
+                <Route path="/admin" element={<AdminVerify />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/login" element={<AuthPage />} />
+                <Route path="/register" element={<AuthPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Content>
+            <Footer />
+          </Layout>
+        </Router>
+        </div>
+      </QueryClientProvider>
+    </ErrorBoundary>
   )
 }
 

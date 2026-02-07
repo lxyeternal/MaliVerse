@@ -3,10 +3,12 @@ import { message } from 'antd'
 import {
   loginUser,
   registerUser,
+  googleLogin,
   getCurrentUser,
   setAuthToken,
   clearAuthToken,
   refreshAuthToken,
+  setOnTokenExpired,
 } from '../services/api'
 
 const AuthContext = createContext(null)
@@ -71,19 +73,40 @@ export const AuthProvider = ({ children }) => {
     message.success('Registration successful. You can now log in.')
   }
 
-  const handleLogout = () => {
+  const handleGoogleLogin = async (credential) => {
+    const response = await googleLogin(credential)
+    if (response?.access_token) {
+      localStorage.setItem(STORAGE_KEY, response.access_token)
+      setToken(response.access_token)
+      await fetchCurrentUser(response.access_token)
+      message.success('Google login successful')
+    }
+    return response
+  }
+
+  const handleLogout = (showMessage = true) => {
     // Clear refresh timer
     if (refreshTimerRef.current) {
       clearInterval(refreshTimerRef.current)
       refreshTimerRef.current = null
     }
-    
+
     clearAuthToken()
     localStorage.removeItem(STORAGE_KEY)
     setToken(null)
     setUser(null)
-    message.success('Logged out successfully')
+    if (showMessage) {
+      message.success('Logged out successfully')
+    }
   }
+
+  // Register token expiry handler
+  useEffect(() => {
+    setOnTokenExpired(() => {
+      handleLogout(false)
+      message.warning('Session expired. Please log in again.')
+    })
+  }, [])
 
   const handleTokenRefresh = async () => {
     try {
@@ -92,7 +115,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem(STORAGE_KEY, response.access_token)
         setToken(response.access_token)
         setAuthToken(response.access_token)
-        console.log('Token refreshed successfully')
+        // Token refreshed successfully
       }
     } catch (error) {
       console.error('Token refresh failed:', error)
@@ -111,7 +134,7 @@ export const AuthProvider = ({ children }) => {
       
       // Set up new refresh timer (refresh every 50 minutes)
       refreshTimerRef.current = setInterval(() => {
-        console.log('Auto-refreshing token...')
+        // Auto-refresh token
         handleTokenRefresh()
       }, REFRESH_INTERVAL)
       
@@ -137,6 +160,7 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated: Boolean(token && user),
     login: handleLogin,
     register: handleRegister,
+    googleLogin: handleGoogleLogin,
     logout: handleLogout,
     refreshUser: fetchCurrentUser,
   }), [token, user, loading])

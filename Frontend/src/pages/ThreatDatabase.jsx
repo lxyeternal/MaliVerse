@@ -418,9 +418,8 @@ const ThreatDatabase = () => {
   return (
     <div className="threat-database">
       <div className="database-header">
-        <Title level={2} style={{ color: 'white', textAlign: 'center', margin: '40px 0' }}>
-          🛡️ MaliVerse Database
-        </Title>
+        <Title level={2}>🛡️ MaliVerse Database</Title>
+        <Text className="database-subtitle">Comprehensive threat intelligence across multiple package ecosystems</Text>
       </div>
 
       <div className="database-content">

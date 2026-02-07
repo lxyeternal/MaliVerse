@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import {
   Card,
   Row,
@@ -44,14 +44,14 @@ import {
   getLatestPipelineTasks,
   getRunningPipelineTasks,
   getPipelineTaskDetail,
-  getMonitorDashboardSummary,
-  getLatestMonitorTasks,
-  getRunningMonitorTasks,
-  getMonitorTaskDetail,
-  getSkillGuardDashboardSummary,
-  getLatestSkillGuardTasks,
-  getRunningSkillGuardTasks,
-  getSkillGuardTaskDetail
+  getPkgMonitorDashboardSummary,
+  getLatestPkgMonitorTasks,
+  getRunningPkgMonitorTasks,
+  getPkgMonitorTaskDetail,
+  getSkillMonitorDashboardSummary,
+  getLatestSkillMonitorTasks,
+  getRunningSkillMonitorTasks,
+  getSkillMonitorTaskDetail
 } from '../services/api'
 import './PipelineMonitor.css'
 
@@ -170,7 +170,8 @@ const PipelineMonitor = () => {
   }, [])
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const poll = () => {
+      if (document.hidden) return
       if (activeTab === 'intelliradar') {
         fetchIntelliradarRunningTasks()
       } else if (activeTab === 'monitor') {
@@ -178,8 +179,9 @@ const PipelineMonitor = () => {
       } else if (activeTab === 'skillguard') {
         fetchSkillguardRunningTasks()
       }
-    }, 5000)
+    }
 
+    const interval = setInterval(poll, 15000)
     return () => clearInterval(interval)
   }, [activeTab])
 
@@ -196,11 +198,13 @@ const PipelineMonitor = () => {
     }
   }, [intelliradarRunningTasks.length, monitorRunningTasks.length, skillguardRunningTasks.length, activeTab])
 
-  // IntelliRadar data fetching
+  // IntelliRadar data fetching (parallel)
   const fetchIntelliradarData = async () => {
-    await fetchIntelliradarDashboard()
-    await fetchIntelliradarLatestTasks()
-    await fetchIntelliradarRunningTasks()
+    await Promise.all([
+      fetchIntelliradarDashboard(),
+      fetchIntelliradarLatestTasks(),
+      fetchIntelliradarRunningTasks()
+    ])
     setIntelliradarLoading(false)
   }
 
@@ -231,17 +235,19 @@ const PipelineMonitor = () => {
     }
   }
 
-  // PyGuard Monitor data fetching
+  // PyGuard Monitor data fetching (parallel)
   const fetchMonitorData = async () => {
-    await fetchMonitorDashboard()
-    await fetchMonitorLatestTasks()
-    await fetchMonitorRunningTasks()
+    await Promise.all([
+      fetchMonitorDashboard(),
+      fetchMonitorLatestTasks(),
+      fetchMonitorRunningTasks()
+    ])
     setMonitorLoading(false)
   }
 
   const fetchMonitorDashboard = async () => {
     try {
-      const response = await getMonitorDashboardSummary()
+      const response = await getPkgMonitorDashboardSummary()
       setMonitorDashboard(response.data)
     } catch (error) {
       console.error('Failed to fetch Monitor dashboard:', error)
@@ -250,7 +256,7 @@ const PipelineMonitor = () => {
 
   const fetchMonitorLatestTasks = async () => {
     try {
-      const response = await getLatestMonitorTasks(10)
+      const response = await getLatestPkgMonitorTasks(10)
       setMonitorLatestTasks(response.data)
     } catch (error) {
       console.error('Failed to fetch Monitor tasks:', error)
@@ -259,24 +265,26 @@ const PipelineMonitor = () => {
 
   const fetchMonitorRunningTasks = async () => {
     try {
-      const response = await getRunningMonitorTasks()
+      const response = await getRunningPkgMonitorTasks()
       setMonitorRunningTasks(response.data)
     } catch (error) {
       console.error('Failed to fetch Monitor running tasks:', error)
     }
   }
 
-  // SkillGuard data fetching
+  // SkillGuard data fetching (parallel)
   const fetchSkillguardData = async () => {
-    await fetchSkillguardDashboard()
-    await fetchSkillguardLatestTasks()
-    await fetchSkillguardRunningTasks()
+    await Promise.all([
+      fetchSkillguardDashboard(),
+      fetchSkillguardLatestTasks(),
+      fetchSkillguardRunningTasks()
+    ])
     setSkillguardLoading(false)
   }
 
   const fetchSkillguardDashboard = async () => {
     try {
-      const response = await getSkillGuardDashboardSummary()
+      const response = await getSkillMonitorDashboardSummary()
       setSkillguardDashboard(response.data)
     } catch (error) {
       console.error('Failed to fetch SkillGuard dashboard:', error)
@@ -285,7 +293,7 @@ const PipelineMonitor = () => {
 
   const fetchSkillguardLatestTasks = async () => {
     try {
-      const response = await getLatestSkillGuardTasks(10)
+      const response = await getLatestSkillMonitorTasks(10)
       setSkillguardLatestTasks(response.data)
     } catch (error) {
       console.error('Failed to fetch SkillGuard tasks:', error)
@@ -294,7 +302,7 @@ const PipelineMonitor = () => {
 
   const fetchSkillguardRunningTasks = async () => {
     try {
-      const response = await getRunningSkillGuardTasks()
+      const response = await getRunningSkillMonitorTasks()
       setSkillguardRunningTasks(response.data)
     } catch (error) {
       console.error('Failed to fetch SkillGuard running tasks:', error)
@@ -303,7 +311,7 @@ const PipelineMonitor = () => {
 
   const showSkillguardTaskDetail = async (taskId) => {
     try {
-      const response = await getSkillGuardTaskDetail(taskId)
+      const response = await getSkillMonitorTaskDetail(taskId)
       setSelectedTask({ ...response.data, type: 'skillguard' })
       setDetailModalVisible(true)
     } catch (error) {
@@ -323,7 +331,7 @@ const PipelineMonitor = () => {
 
   const showMonitorTaskDetail = async (taskId) => {
     try {
-      const response = await getMonitorTaskDetail(taskId)
+      const response = await getPkgMonitorTaskDetail(taskId)
       setSelectedTask({ ...response.data, type: 'monitor' })
       setDetailModalVisible(true)
     } catch (error) {

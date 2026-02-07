@@ -14,7 +14,7 @@
 
 /* Detail Header - Unified Style */
 .detail-header {
-  background: linear-gradient(135deg, var(--color-primary-900) 0%, #1E3A5F 100%);
+  background: var(--gradient-hero);
   padding: var(--space-6) var(--page-padding-x);
   position: relative;
   overflow: hidden;

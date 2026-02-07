@@ -106,19 +106,25 @@
 }
 
 .nav-signin-btn {
-  color: #0F172A !important;
-  font-weight: 500 !important;
-  border: 1px solid #CBD5E1 !important;
+  color: var(--color-primary-900) !important;
+  font-weight: var(--font-medium) !important;
+  border: 1px solid var(--color-primary-300) !important;
   background: transparent !important;
-  padding: 4px 16px !important;
+  padding: var(--space-1) var(--space-4) !important;
   height: 36px !important;
-  border-radius: 8px !important;
+  border-radius: var(--rounded-lg) !important;
+  transition: all var(--transition-fast) var(--ease-in-out) !important;
 }
 
 .nav-signin-btn:hover {
-  color: #2563EB !important;
-  background: #EFF6FF !important;
-  border-color: #93C5FD !important;
+  color: var(--color-blue-600) !important;
+  background: var(--color-blue-50) !important;
+  border-color: var(--color-blue-300) !important;
+}
+
+.nav-signin-btn:focus-visible {
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: 2px;
 }
 
 .nav-signin-btn span {
@@ -136,7 +142,7 @@
 
 .nav-register-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3) !important;
+  box-shadow: var(--shadow-glow-blue) !important;
 }
 
 /* User Button */
@@ -179,7 +185,7 @@
 }
 
 .nav-user-arrow {
-  font-size: 10px;
+  font-size: var(--text-xs);
   color: var(--color-primary-400);
 }
 

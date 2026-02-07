@@ -109,11 +109,18 @@
   font-size: var(--text-sm);
   color: var(--color-primary-400);
   text-decoration: none;
-  transition: color var(--transition-fast) var(--ease-in-out);
+  transition: all var(--transition-fast) var(--ease-in-out);
 }
 
 .footer-links a:hover {
   color: var(--color-cyan-400);
+  transform: translateX(2px);
+}
+
+.footer-links a:focus-visible {
+  outline: 2px solid var(--color-cyan-500);
+  outline-offset: 2px;
+  border-radius: var(--rounded);
 }
 
 .footer-link-desc {

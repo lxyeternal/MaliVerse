@@ -82,6 +82,9 @@ class UserBase(BaseModel):
     is_active: bool = True
     view_limit: int = Field(default=500, ge=1, le=100000)
     role: str = Field(default="user")  # user / admin
+    auth_provider: str = Field(default="local")  # local / google / both
+    google_id: Optional[str] = None
+    avatar_url: Optional[str] = None
 
 
 class UserCreate(UserBase):
@@ -95,6 +98,11 @@ class UserRegisterRequest(BaseModel):
     password: str = Field(..., min_length=6)
     full_name: Optional[str] = None
     view_limit: Optional[int] = Field(default=500, ge=1, le=100000)
+
+
+class GoogleLoginRequest(BaseModel):
+    """Google login request"""
+    credential: str = Field(..., description="Google ID token (JWT)")
 
 
 class UserUpdate(BaseModel):
@@ -123,6 +131,7 @@ class User(UserBase):
     id: str
     created_at: datetime
     last_login: Optional[datetime] = None
+    avatar_url: Optional[str] = None
 
 
 class Token(BaseModel):

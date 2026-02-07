@@ -2,37 +2,44 @@
 
 const SKILLGUARD_API_BASE_URL = process.env.REACT_APP_SKILLGUARD_API_URL || '/api/skillguard'
 
+// Request timeout (30 seconds)
+const REQUEST_TIMEOUT = 30000
+
 // Generic API call function for SkillGuard
 const skillguardApiCall = async (endpoint, options = {}) => {
   const url = `${SKILLGUARD_API_BASE_URL}${endpoint}`
 
-  try {
-    console.log('SkillGuard API Call:', url, options)
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
 
+  try {
     const response = await fetch(url, {
       headers: {
         'Content-Type': 'application/json',
         ...options.headers,
       },
       ...options,
+      signal: controller.signal,
     })
 
-    console.log('SkillGuard API Response Status:', response.status)
+    clearTimeout(timeoutId)
 
     if (!response.ok) {
       const errorText = await response.text()
-      console.error('SkillGuard API Error Response:', errorText)
       const error = new Error(`HTTP error! status: ${response.status}`)
       error.status = response.status
       error.body = errorText
       throw error
     }
 
-    const data = await response.json()
-    console.log('SkillGuard API Response Data:', data)
-    return data
+    return await response.json()
   } catch (error) {
-    console.error('SkillGuard API call failed:', error)
+    clearTimeout(timeoutId)
+    if (error.name === 'AbortError') {
+      const timeoutError = new Error('Request timeout')
+      timeoutError.status = 408
+      throw timeoutError
+    }
     throw error
   }
 }

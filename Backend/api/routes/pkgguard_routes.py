@@ -1,5 +1,5 @@
 """
-PyGuard API Routes - Query detection results from database
+PkgGuard API Routes - Query detection results from database
 """
 
 import re
@@ -9,7 +9,7 @@ from datetime import datetime
 from ..database import db_manager
 from pydantic import BaseModel, Field
 
-router = APIRouter(prefix="/api/pyguard", tags=["PyGuard Detection"])
+router = APIRouter(prefix="/api/pkgguard", tags=["PkgGuard Detection"])
 
 
 def build_package_manager_filter(value: str) -> Dict[str, Any]:
@@ -98,56 +98,67 @@ class StatisticsResponse(BaseModel):
 
 # ==================== API Endpoints ====================
 
+def _facet_count(facet_result: dict, key: str) -> int:
+    """Extract count from a $facet sub-pipeline result."""
+    arr = facet_result.get(key, [])
+    return arr[0]["n"] if arr else 0
+
+
 @router.get("/statistics", response_model=StatisticsResponse)
 async def get_statistics():
     """
     Get overall PyGuard detection statistics
-    
+
     Returns statistics about:
     - Total packages scanned
     - Malicious/benign/timeout/error counts
     - Total detections across all tools
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
-        
-        # Calculate PyGuard-specific statistics
-        # For packages: count based on PyGuard tool's detection result (detection_results.pyguard)
-        total_packages = db.pyguard_threats.count_documents({})
-        
-        # Count packages where PyGuard tool detected as malicious (detection_results.pyguard = 1)
-        malicious_by_pyguard = db.pyguard_threats.count_documents({"detection_results.pyguard": 1})
-        
-        # Count packages where PyGuard tool detected as benign (detection_results.pyguard = 0)
-        benign_by_pyguard = db.pyguard_threats.count_documents({"detection_results.pyguard": 0})
-        
-        # Count packages where PyGuard had timeout (detection_results.pyguard = 2)
-        timeout_by_pyguard = db.pyguard_threats.count_documents({"detection_results.pyguard": 2})
-        
-        # Count packages where PyGuard had error (detection_results.pyguard = 3)
-        error_by_pyguard = db.pyguard_threats.count_documents({"detection_results.pyguard": 3})
-        
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
+        # Single aggregation for pyguard_threats counts (replaces 5 count_documents)
+        threats_facet = await db.pyguard_threats.aggregate([
+            {"$facet": {
+                "total": [{"$count": "n"}],
+                "malicious": [{"$match": {"detection_results.pyguard": 1}}, {"$count": "n"}],
+                "benign": [{"$match": {"detection_results.pyguard": 0}}, {"$count": "n"}],
+                "timeout": [{"$match": {"detection_results.pyguard": 2}}, {"$count": "n"}],
+                "error": [{"$match": {"detection_results.pyguard": 3}}, {"$count": "n"}],
+            }}
+        ]).to_list(length=1)
+        tf = threats_facet[0] if threats_facet else {}
+
+        # Single aggregation for pyguard_details counts (replaces 4 count_documents)
+        details_facet = await db.pyguard_details.aggregate([
+            {"$facet": {
+                "total": [{"$count": "n"}],
+                "malicious": [{"$match": {"result": 1}}, {"$count": "n"}],
+                "clean": [{"$match": {"result": 0}}, {"$count": "n"}],
+                "timeout": [{"$match": {"result": 2}}, {"$count": "n"}],
+                "error": [{"$match": {"result": 3}}, {"$count": "n"}],
+            }}
+        ]).to_list(length=1)
+        df = details_facet[0] if details_facet else {}
+
         stats = {
-            # Package statistics (from pyguard_threats, filtered by PyGuard tool's result)
-            "total_packages": total_packages,
-            "malicious_packages": malicious_by_pyguard,
-            "benign_packages": benign_by_pyguard,
-            "timeout_packages": timeout_by_pyguard,
-            "error_packages": error_by_pyguard,
-            
-            # Detection details statistics (from pyguard_details - all tools)
-            "total_detections": db.pyguard_details.count_documents({}),
-            "malicious_detections": db.pyguard_details.count_documents({"result": 1}),
-            "clean_detections": db.pyguard_details.count_documents({"result": 0}),
-            "timeout_detections": db.pyguard_details.count_documents({"result": 2}),
-            "error_detections": db.pyguard_details.count_documents({"result": 3}),
+            "total_packages": _facet_count(tf, "total"),
+            "malicious_packages": _facet_count(tf, "malicious"),
+            "benign_packages": _facet_count(tf, "benign"),
+            "timeout_packages": _facet_count(tf, "timeout"),
+            "error_packages": _facet_count(tf, "error"),
+            "total_detections": _facet_count(df, "total"),
+            "malicious_detections": _facet_count(df, "malicious"),
+            "clean_detections": _facet_count(df, "clean"),
+            "timeout_detections": _facet_count(df, "timeout"),
+            "error_detections": _facet_count(df, "error"),
         }
-        
+
         return stats
-        
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to get statistics: {str(e)}")
 
@@ -173,11 +184,11 @@ async def list_packages(
     - skip: Skip N results (for pagination)
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
-        
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
         # Build query filter
         query = {}
         if pyguard_result is not None:
@@ -186,15 +197,15 @@ async def list_packages(
             query["package_manager"] = build_package_manager_filter(package_manager)
         if min_risk_score is not None:
             query["risk_score"] = {"$gte": min_risk_score}
-        
+
         # Tool filter: only show packages detected as malicious by the specified tool
         if tool_filter:
             valid_tools = ["pyguard", "bandit4mal", "guarddog", "ossgadget", "pypiwarehouse"]
             if tool_filter in valid_tools:
-                query[f"detection_results.{tool_filter}"] = 1  # 1 = malicious
+                query[f"detection_results.{tool_filter}"] = 1
             else:
                 raise HTTPException(status_code=400, detail=f"Invalid tool_filter. Must be one of: {', '.join(valid_tools)}")
-        
+
         # Query database
         cursor = db.pyguard_threats.find(
             query,
@@ -214,8 +225,8 @@ async def list_packages(
                 "detection_results": 1
             }
         ).sort("detection_time", -1).skip(skip).limit(limit)
-        
-        packages = list(cursor)
+
+        packages = await cursor.to_list(length=limit)
         return packages
         
     except Exception as e:
@@ -237,13 +248,13 @@ async def get_package_report(
     - Detailed reports from each tool
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
-        
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
         # Get package record from pyguard_threats
-        package = db.pyguard_threats.find_one(
+        package = await db.pyguard_threats.find_one(
             {
                 "package_name": package_name,
                 "version": version,
@@ -251,13 +262,13 @@ async def get_package_report(
             },
             {"_id": 0}
         )
-        
+
         if not package:
             raise HTTPException(
                 status_code=404,
                 detail=f"Package {package_name}@{version} not found"
             )
-        
+
         # Get detailed detection results from pyguard_details
         details_cursor = db.pyguard_details.find(
             {
@@ -266,9 +277,9 @@ async def get_package_report(
             },
             {"_id": 0}
         )
-        
-        tool_details = list(details_cursor)
-        
+
+        tool_details = await details_cursor.to_list(length=100)
+
         # Sort tool_details: PYGUARD first, then others by tool_name
         def sort_tools(tool):
             if tool.get('tool_name', '').upper() == 'PYGUARD':
@@ -303,11 +314,11 @@ async def get_package_versions(
     Returns list of all versions that have been scanned for this package
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
-        
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
         cursor = db.pyguard_threats.find(
             {
                 "package_name": package_name,
@@ -328,8 +339,8 @@ async def get_package_versions(
                 "detection_source": 1
             }
         ).sort("detection_time", -1)
-        
-        versions = list(cursor)
+
+        versions = await cursor.to_list(length=200)
         
         if not versions:
             raise HTTPException(
@@ -358,16 +369,16 @@ async def get_malicious_packages(
     Sorted by risk score (highest first)
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
-        
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
         query = {
             "detection_flag": "malicious",
             "risk_score": {"$gte": min_risk_score}
         }
-        
+
         cursor = db.pyguard_threats.find(
             query,
             {
@@ -385,8 +396,8 @@ async def get_malicious_packages(
                 "detection_source": 1
             }
         ).sort("risk_score", -1).skip(skip).limit(limit)
-        
-        packages = list(cursor)
+
+        packages = await cursor.to_list(length=limit)
         return packages
         
     except Exception as e:
@@ -406,27 +417,27 @@ async def search_packages(
     Performs case-insensitive partial match on package names
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
-        
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
         # Build query with regex for partial matching
         query = {
             "package_name": {"$regex": q, "$options": "i"}
         }
-        
+
         if package_manager:
             query["package_manager"] = build_package_manager_filter(package_manager)
-        
+
         # Tool filter: only show packages detected as malicious by the specified tool
         if tool_filter:
             valid_tools = ["pyguard", "bandit4mal", "guarddog", "ossgadget", "pypiwarehouse"]
             if tool_filter in valid_tools:
-                query[f"detection_results.{tool_filter}"] = 1  # 1 = malicious
+                query[f"detection_results.{tool_filter}"] = 1
             else:
                 raise HTTPException(status_code=400, detail=f"Invalid tool_filter. Must be one of: {', '.join(valid_tools)}")
-        
+
         cursor = db.pyguard_threats.find(
             query,
             {
@@ -445,8 +456,8 @@ async def search_packages(
                 "detection_results": 1
             }
         ).sort("detection_time", -1).limit(limit)
-        
-        results = list(cursor)
+
+        results = await cursor.to_list(length=limit)
         return {
             "query": q,
             "total_results": len(results),
@@ -475,21 +486,21 @@ async def get_tool_detections(
     - guarddog
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
-        
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
         query = {"tool_name": tool_name}
         if result is not None:
             query["result"] = result
-        
+
         cursor = db.pyguard_details.find(
             query,
             {"_id": 0}
         ).sort("detection_time", -1).skip(skip).limit(limit)
-        
-        detections = list(cursor)
+
+        detections = await cursor.to_list(length=limit)
         
         return {
             "tool_name": tool_name,
@@ -513,22 +524,22 @@ async def get_recent_detections(
     Useful for monitoring new threats in real-time
     """
     try:
-        db = db_manager.sync_db
+        db = db_manager.async_db
         if db is None:
-            db_manager.connect_sync()
-            db = db_manager.sync_db
-        
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
         # Calculate timestamp for N hours ago
         from datetime import timedelta
         cutoff_time = (datetime.utcnow() - timedelta(hours=hours)).isoformat()
-        
+
         query = {
             "detection_time": {"$gte": cutoff_time}
         }
-        
+
         if detection_flag:
             query["detection_flag"] = detection_flag
-        
+
         cursor = db.pyguard_threats.find(
             query,
             {
@@ -546,8 +557,8 @@ async def get_recent_detections(
                 "detection_source": 1
             }
         ).sort("detection_time", -1).limit(limit)
-        
-        detections = list(cursor)
+
+        detections = await cursor.to_list(length=limit)
         
         return {
             "time_range_hours": hours,

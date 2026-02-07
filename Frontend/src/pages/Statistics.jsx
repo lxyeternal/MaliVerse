@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useQuery } from 'react-query'
 import { Card, Row, Col, Statistic, Typography, Spin, Progress, Tag } from 'antd'
 import {
@@ -29,7 +29,7 @@ import {
   Cell,
   Legend
 } from 'recharts'
-import { getStatistics, getPyGuardStatistics, getSkillGuardStatistics } from '../services/api'
+import { getStatistics, getPkgGuardStatistics, getSkillGuardStatistics } from '../services/api'
 import './Statistics.css'
 
 const { Title, Text } = Typography
@@ -68,7 +68,7 @@ const Statistics = () => {
   const {
     data: pyguardStats,
     isLoading: pyguardLoading
-  } = useQuery('pyguard-statistics', getPyGuardStatistics, {
+  } = useQuery('pyguard-statistics', getPkgGuardStatistics, {
     refetchInterval: 60000
   })
 
@@ -82,6 +82,49 @@ const Statistics = () => {
 
   const isLoading = intelliRadarLoading || pyguardLoading || skillguardLoading
 
+  // All useMemo hooks MUST be before any conditional return (Rules of Hooks)
+  const packageManagerData = useMemo(() =>
+    intelliRadarStats?.package_managers
+      ?.filter(pm => ['npm', 'pypi', 'maven', 'nuget'].includes(pm._id?.toLowerCase()))
+      ?.slice(0, 5)
+      ?.map(pm => ({
+        name: pm._id?.toUpperCase() || 'Unknown',
+        value: pm.count,
+        color: PACKAGE_MANAGER_COLORS[pm._id?.toLowerCase()] || '#64748b'
+      })) || []
+  , [intelliRadarStats?.package_managers])
+
+  const confidenceData = useMemo(() => [
+    { name: 'High', value: intelliRadarStats?.confidence_distribution?.high || 0, color: COLORS.success },
+    { name: 'Medium', value: intelliRadarStats?.confidence_distribution?.medium || 0, color: COLORS.warning },
+    { name: 'Low', value: intelliRadarStats?.confidence_distribution?.low || 0, color: COLORS.error }
+  ], [intelliRadarStats?.confidence_distribution])
+
+  const dataSourcesData = useMemo(() =>
+    intelliRadarStats?.data_sources?.slice(0, 8)?.map(ds => ({
+      name: ds._id,
+      count: ds.count
+    })) || []
+  , [intelliRadarStats?.data_sources])
+
+  const pyguardResultData = useMemo(() => [
+    { name: 'Benign', value: pyguardStats?.clean_detections || 0, color: COLORS.success },
+    { name: 'Malicious', value: pyguardStats?.malicious_detections || 0, color: COLORS.error },
+    { name: 'Timeout', value: pyguardStats?.timeout_detections || 0, color: COLORS.warning },
+    { name: 'Error', value: pyguardStats?.error_detections || 0, color: '#64748b' }
+  ], [pyguardStats])
+
+  const skillguardResultData = useMemo(() => [
+    { name: 'Benign', value: skillguardStats?.clean_detections || 0, color: COLORS.success },
+    { name: 'Malicious', value: skillguardStats?.malicious_detections || 0, color: COLORS.error },
+    { name: 'Timeout', value: skillguardStats?.timeout_detections || 0, color: COLORS.warning },
+    { name: 'Error', value: skillguardStats?.error_detections || 0, color: '#64748b' }
+  ], [skillguardStats])
+
+  const totalConfidence = useMemo(() => confidenceData.reduce((sum, d) => sum + d.value, 0), [confidenceData])
+  const totalPyguardDetections = useMemo(() => pyguardResultData.reduce((sum, d) => sum + d.value, 0), [pyguardResultData])
+  const totalSkillguardDetections = useMemo(() => skillguardResultData.reduce((sum, d) => sum + d.value, 0), [skillguardResultData])
+
   if (isLoading) {
     return (
       <div className="statistics-page">
@@ -91,47 +134,6 @@ const Statistics = () => {
       </div>
     )
   }
-
-  // Prepare IntelliRadar data
-  const packageManagerData = intelliRadarStats?.package_managers
-    ?.filter(pm => ['npm', 'pypi', 'maven', 'nuget'].includes(pm._id?.toLowerCase()))
-    ?.slice(0, 5)
-    ?.map(pm => ({
-      name: pm._id?.toUpperCase() || 'Unknown',
-      value: pm.count,
-      color: PACKAGE_MANAGER_COLORS[pm._id?.toLowerCase()] || '#64748b'
-    })) || []
-
-  const confidenceData = [
-    { name: 'High', value: intelliRadarStats?.confidence_distribution?.high || 0, color: COLORS.success },
-    { name: 'Medium', value: intelliRadarStats?.confidence_distribution?.medium || 0, color: COLORS.warning },
-    { name: 'Low', value: intelliRadarStats?.confidence_distribution?.low || 0, color: COLORS.error }
-  ]
-
-  const dataSourcesData = intelliRadarStats?.data_sources?.slice(0, 8)?.map(ds => ({
-    name: ds._id,
-    count: ds.count
-  })) || []
-
-  // Prepare PyGuard data
-  const pyguardResultData = [
-    { name: 'Benign', value: pyguardStats?.clean_detections || 0, color: COLORS.success },
-    { name: 'Malicious', value: pyguardStats?.malicious_detections || 0, color: COLORS.error },
-    { name: 'Timeout', value: pyguardStats?.timeout_detections || 0, color: COLORS.warning },
-    { name: 'Error', value: pyguardStats?.error_detections || 0, color: '#64748b' }
-  ]
-
-  // Prepare SkillGuard data
-  const skillguardResultData = [
-    { name: 'Benign', value: skillguardStats?.clean_detections || 0, color: COLORS.success },
-    { name: 'Malicious', value: skillguardStats?.malicious_detections || 0, color: COLORS.error },
-    { name: 'Timeout', value: skillguardStats?.timeout_detections || 0, color: COLORS.warning },
-    { name: 'Error', value: skillguardStats?.error_detections || 0, color: '#64748b' }
-  ]
-
-  const totalConfidence = confidenceData.reduce((sum, d) => sum + d.value, 0)
-  const totalPyguardDetections = pyguardResultData.reduce((sum, d) => sum + d.value, 0)
-  const totalSkillguardDetections = skillguardResultData.reduce((sum, d) => sum + d.value, 0)
 
   return (
     <div className="statistics-page">
@@ -394,7 +396,7 @@ const Statistics = () => {
           </Row>
 
           {/* PyGuard Tool Statistics */}
-          <Row gutter={[20, 20]} style={{ marginTop: 20 }}>
+          <Row gutter={[20, 20]} className="tool-row-extra">
             <Col xs={24}>
               <Card className="chart-card" title={<><ExperimentOutlined /> Detection Tool Performance</>}>
                 <div className="tool-stats-grid">
@@ -539,7 +541,7 @@ const Statistics = () => {
           </Row>
 
           {/* SkillGuard Tool Statistics */}
-          <Row gutter={[20, 20]} style={{ marginTop: 20 }}>
+          <Row gutter={[20, 20]} className="tool-row-extra">
             <Col xs={24}>
               <Card className="chart-card" title={<><ExperimentOutlined /> Detection Tool Performance</>}>
                 <div className="tool-stats-grid">
@@ -550,12 +552,12 @@ const Statistics = () => {
                   ].map((tool, index) => {
                     const ts = skillguardStats?.tool_stats?.[tool.key]
                     return (
-                      <div key={index} className="tool-stat-card" style={{ borderColor: tool.color, minWidth: 180 }}>
+                      <div key={index} className="tool-stat-card tool-stat-card-wide" style={{ borderColor: tool.color }}>
                         <div className="tool-icon" style={{ color: tool.color }}>
                           {tool.icon}
                         </div>
-                        <Text strong className="tool-name" style={{ whiteSpace: 'nowrap' }}>{tool.name}</Text>
-                        <Text type="secondary" className="tool-count" style={{ whiteSpace: 'nowrap' }}>
+                        <Text strong className="tool-name">{tool.name}</Text>
+                        <Text type="secondary" className="tool-count">
                           {ts ? `${ts.malicious} malicious / ${ts.total} total` : '0 detections'}
                         </Text>
                       </div>

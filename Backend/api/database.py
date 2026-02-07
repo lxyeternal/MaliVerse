@@ -1,31 +1,53 @@
 """Database connection and management"""
 
 import os
+import time
 from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import MongoClient, DESCENDING
+from pymongo import DESCENDING
 from typing import Optional, Dict, List
-import asyncio
 from loguru import logger
 from datetime import datetime, timedelta
 from collections import defaultdict
 
 
+# Simple TTL cache for statistics
+class _TTLCache:
+    """Lightweight in-memory cache with per-key TTL."""
+    def __init__(self, default_ttl: int = 300):
+        self._store: Dict[str, tuple] = {}  # key -> (value, expire_time)
+        self._default_ttl = default_ttl
+
+    def get(self, key: str):
+        entry = self._store.get(key)
+        if entry and time.time() < entry[1]:
+            return entry[0]
+        self._store.pop(key, None)
+        return None
+
+    def set(self, key: str, value, ttl: int = None):
+        self._store[key] = (value, time.time() + (ttl or self._default_ttl))
+
+    def invalidate(self, key: str = None):
+        if key:
+            self._store.pop(key, None)
+        else:
+            self._store.clear()
+
+
 class DatabaseManager:
     """Database manager"""
-    
+
     def __init__(self):
         self.mongodb_url = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
         self.database_name = os.getenv("DATABASE_NAME", "intelliradar")
         default_user_db = self.database_name
         self.user_database_name = os.getenv("USER_DATABASE_NAME", default_user_db)
-        
+
         self.async_client: Optional[AsyncIOMotorClient] = None
         self.async_db = None
         self.async_user_db = None
-        
-        self.sync_client: Optional[MongoClient] = None
-        self.sync_db = None
-        self.sync_user_db = None
+
+        self._cache = _TTLCache(default_ttl=300)  # 5-minute default
 
 
     async def connect_async(self):
@@ -34,29 +56,88 @@ class DatabaseManager:
             self.async_client = AsyncIOMotorClient(self.mongodb_url)
             self.async_db = self.async_client[self.database_name]
             self.async_user_db = self.async_client[self.user_database_name]
-            
+
             await self.async_client.admin.command('ping')
             logger.info(f"Async MongoDB connected successfully: {self.mongodb_url}")
-            
+
         except Exception as e:
             logger.error(f"Async MongoDB connection failed: {e}")
             raise
 
 
-    def connect_sync(self):
-        """Establish sync connection"""
+    async def ensure_indexes(self):
+        """Create indexes for frequently queried fields"""
         try:
-            self.sync_client = MongoClient(self.mongodb_url)
-            self.sync_db = self.sync_client[self.database_name]
-            self.sync_user_db = self.sync_client[self.user_database_name]
-            
-            self.sync_client.admin.command('ping')
-            logger.info(f"Sync MongoDB connected successfully: {self.mongodb_url}")
-            
-        except Exception as e:
-            logger.error(f"Sync MongoDB connection failed: {e}")
-            raise
+            db = self.async_db
+            # intelliradar_threat indexes
+            threat_col = db.intelliradar_threat
+            await threat_col.create_index("id", unique=True, sparse=True)
+            await threat_col.create_index("package_name")
+            await threat_col.create_index("package_manager")
+            await threat_col.create_index([("metadata.last_updated", DESCENDING)])
+            await threat_col.create_index([("metadata.created_at", DESCENDING)])
 
+            # intelliradar_tasks indexes
+            tasks_col = db.intelliradar_tasks
+            await tasks_col.create_index("task_id", unique=True)
+            await tasks_col.create_index([("start_time", DESCENDING)])
+            await tasks_col.create_index("status")
+
+            # pyguard_tasks indexes
+            pyguard_tasks = db.pyguard_tasks
+            await pyguard_tasks.create_index("task_id", unique=True, sparse=True)
+            await pyguard_tasks.create_index([("start_time", DESCENDING)])
+            await pyguard_tasks.create_index("status")
+
+            # pyguard_threats indexes
+            pyguard_threats = db.pyguard_threats
+            await pyguard_threats.create_index("package_name")
+            await pyguard_threats.create_index("package_manager")
+            await pyguard_threats.create_index([("detection_time", DESCENDING)])
+
+            # pyguard_details indexes
+            pyguard_details = db.pyguard_details
+            await pyguard_details.create_index("package_name")
+            await pyguard_details.create_index("package_manager")
+            await pyguard_details.create_index("id")
+            await pyguard_details.create_index([("package_name", 1), ("version", 1)])
+
+            # skillguard_tasks indexes
+            sg_tasks = db.skillguard_tasks
+            await sg_tasks.create_index("task_id", unique=True, sparse=True)
+            await sg_tasks.create_index([("start_time", DESCENDING)])
+            await sg_tasks.create_index("status")
+
+            # pyguard_threats compound index
+            pyguard_threats_col = db.pyguard_threats
+            await pyguard_threats_col.create_index([("package_name", 1), ("version", 1), ("package_manager", 1)])
+            await pyguard_threats_col.create_index("detection_flag")
+
+            # skillguard_threats index
+            sg_threats = db.skillguard_threats
+            await sg_threats.create_index("detection_flag")
+
+            # skillguard_details indexes
+            sg_details = db.skillguard_details
+            await sg_details.create_index("sg_id")
+            await sg_details.create_index("name")
+            await sg_details.create_index("tool_name")
+
+            # users indexes
+            user_db = self.async_user_db
+            users_col = user_db.users
+            await users_col.create_index("username", unique=True)
+            await users_col.create_index("email", unique=True)
+            await users_col.create_index("google_id", unique=True, sparse=True)
+
+            # login_history indexes
+            login_col = db.login_history
+            await login_col.create_index("username")
+            await login_col.create_index([("login_time", DESCENDING)])
+
+            logger.info("Database indexes ensured successfully")
+        except Exception as e:
+            logger.warning(f"Index creation warning (non-fatal): {e}")
 
     async def close_async(self):
         """Close async connection"""
@@ -65,25 +146,11 @@ class DatabaseManager:
             logger.info("Async MongoDB connection closed")
 
 
-    def close_sync(self):
-        """Close sync connection"""
-        if self.sync_client:
-            self.sync_client.close()
-            logger.info("Sync MongoDB connection closed")
-
-
     async def get_threats_collection(self):
         """Get threats collection (async)"""
         if self.async_db is None:
             await self.connect_async()
         return self.async_db.intelliradar_threat
-
-
-    def get_threats_collection_sync(self):
-        """Get threats collection (sync)"""
-        if self.sync_db is None:
-            self.connect_sync()
-        return self.sync_db.intelliradar_threat
 
 
     async def get_threat_by_id(self, threat_id: str):
@@ -98,7 +165,7 @@ class DatabaseManager:
                 if ObjectId.is_valid(threat_id):
                     threat = await collection.find_one({"_id": ObjectId(threat_id)})
             except Exception as e:
-                print(f"Failed to query by ObjectId: {e}")
+                logger.debug(f"Failed to query by ObjectId: {e}")
         
         if threat:
             if '_id' in threat:
@@ -139,18 +206,12 @@ class DatabaseManager:
         total = await collection.count_documents(filter_dict)
         
         processed_threats = []
-        print(f"PROCESSING {len(threats)} THREATS")
-        for i, threat in enumerate(threats):
-            print(f"THREAT {i}: _id type: {type(threat.get('_id'))}, value: {threat.get('_id')}")
-            print(f"THREAT {i}: id field: {threat.get('id')}")
-            print(f"THREAT {i}: package_versions type: {type(threat.get('package_versions'))}, value: {threat.get('package_versions')}")
-            
+        for threat in threats:
             if '_id' in threat:
                 if 'id' not in threat or not threat['id']:
                     threat['id'] = str(threat['_id'])
                 threat['mongo_id'] = str(threat['_id'])
                 del threat['_id']
-                print(f"THREAT {i}: Using id: {threat.get('id')}, mongo_id: {threat.get('mongo_id')}")
             
             if 'package_versions' in threat:
                 if isinstance(threat['package_versions'], str):
@@ -188,7 +249,7 @@ class DatabaseManager:
         if filters:
             search_filter.update(filters)
         
-        return await collection.find(search_filter).to_list(length=1000)
+        return await collection.find(search_filter).limit(500).to_list(length=500)
 
     async def get_latest_threats(self, limit: int = 10):
         """Get latest threats"""
@@ -209,14 +270,14 @@ class DatabaseManager:
             {"$limit": limit}
         ]
         
-        threats = await collection.aggregate(pipeline).to_list(length=None)
-        
+        threats = await collection.aggregate(pipeline).to_list(length=limit)
+
         processed_threats = []
         for threat in threats:
             if threat.get('_id'):
                 threat['_id'] = str(threat['_id'])
             processed_threats.append(threat)
-        
+
         return processed_threats
 
 
@@ -231,7 +292,7 @@ class DatabaseManager:
         
         logger.info(f"Querying package: {package_name} ({package_manager}) version: {package_versions}")
         
-        all_records = await collection.find(query).to_list(length=1000)
+        all_records = await collection.find(query).limit(500).to_list(length=500)
         
         if not all_records:
             logger.info(f"No matching package found: {package_name} ({package_manager})")
@@ -317,9 +378,13 @@ class DatabaseManager:
 
 
     async def get_statistics(self):
-        """Get statistics information"""
+        """Get statistics information (cached for 5 minutes)"""
+        cached = self._cache.get("intelliradar_statistics")
+        if cached is not None:
+            return cached
+
         collection = await self.get_threats_collection()
-        
+
         total_threats = await collection.count_documents({})
         
         package_managers_pipeline = [
@@ -327,13 +392,13 @@ class DatabaseManager:
             {"$sort": {"count": -1}},
             {"$limit": 15}
         ]
-        package_managers = await collection.aggregate(package_managers_pipeline).to_list(length=None)
+        package_managers = await collection.aggregate(package_managers_pipeline).to_list(length=50)
         
         confidence_pipeline = [
             {"$group": {"_id": "$metadata.confidence_level", "count": {"$sum": 1}}},
             {"$sort": {"count": -1}}
         ]
-        confidence_dist = await collection.aggregate(confidence_pipeline).to_list(length=None)
+        confidence_dist = await collection.aggregate(confidence_pipeline).to_list(length=20)
         confidence_distribution = {item["_id"]: item["count"] for item in confidence_dist}
         
         data_sources_pipeline = [
@@ -341,7 +406,7 @@ class DatabaseManager:
             {"$group": {"_id": "$credit.sources.data_source", "count": {"$sum": 1}}},
             {"$sort": {"count": -1}}
         ]
-        data_sources = await collection.aggregate(data_sources_pipeline).to_list(length=None)
+        data_sources = await collection.aggregate(data_sources_pipeline).to_list(length=50)
         
         recent_updates_cursor = collection.find(
             {},
@@ -374,7 +439,7 @@ class DatabaseManager:
             }},
             {"$sort": {"_id.year": 1, "_id.month": 1}}
         ]
-        monthly_trends = await collection.aggregate(monthly_trends_pipeline).to_list(length=None)
+        monthly_trends = await collection.aggregate(monthly_trends_pipeline).to_list(length=100)
         
         processed_monthly_trends = []
         for trend in monthly_trends:
@@ -407,7 +472,7 @@ class DatabaseManager:
         total_versions_result = await collection.aggregate(total_versions_pipeline).to_list(length=1)
         total_source_versions = total_versions_result[0]["total_versions"] if total_versions_result else 0
         
-        return {
+        result = {
             "total_threats": total_threats,
             "package_managers": package_managers,
             "confidence_distribution": confidence_distribution,
@@ -420,6 +485,8 @@ class DatabaseManager:
                 "total_versions": total_source_versions
             }
         }
+        self._cache.set("intelliradar_statistics", result)
+        return result
 
 
     async def get_users_collection(self):
@@ -470,6 +537,29 @@ class DatabaseManager:
         return user
 
 
+    async def get_user_by_google_id(self, google_id: str):
+        """Get user by Google sub ID"""
+        collection = await self.get_users_collection()
+        if google_id is None:
+            return None
+        user = await collection.find_one({"google_id": google_id})
+        if user and "_id" in user:
+            user["_id"] = str(user["_id"])
+        return user
+
+
+    async def link_google_to_user(self, email: str, google_id: str, avatar_url: str = None):
+        """Link Google account to existing user"""
+        collection = await self.get_users_collection()
+        update_fields = {"google_id": google_id, "auth_provider": "both"}
+        if avatar_url:
+            update_fields["avatar_url"] = avatar_url
+        await collection.update_one(
+            {"email": email.lower()},
+            {"$set": update_fields}
+        )
+
+
     async def update_user_login_time(self, username: str, login_time):
         """Update user last login time"""
         collection = await self.get_users_collection()
@@ -492,8 +582,6 @@ class DatabaseManager:
             "user_agent": user_agent
         }
         await collection.insert_one(login_record)
-        await collection.create_index("username")
-        await collection.create_index("login_time")
 
 
     async def create_session(self, session_data: dict):
@@ -583,7 +671,7 @@ class DatabaseManager:
                 }
             ])
             
-            result = await collection.aggregate(pipeline).to_list(None)
+            result = await collection.aggregate(pipeline).to_list(length=500)
             
             if result:
                 date_counts = {item['date']: item['count'] for item in result}
@@ -669,7 +757,7 @@ class DatabaseManager:
         collection = await self.get_tasks_collection()
         start = datetime.strptime(date, '%Y-%m-%d')
         end = datetime.strptime(date, '%Y-%m-%d').replace(hour=23, minute=59, second=59)
-        
+
         cursor = collection.find(
             {
                 "start_time": {
@@ -678,8 +766,8 @@ class DatabaseManager:
                 }
             },
             {"_id": 0}
-        ).sort("start_time", DESCENDING)
-        return await cursor.to_list(length=None)
+        ).sort("start_time", DESCENDING).limit(200)
+        return await cursor.to_list(length=200)
 
 
     async def get_running_tasks(self) -> List[Dict]:
@@ -688,53 +776,64 @@ class DatabaseManager:
         cursor = collection.find(
             {"status": "running"},
             {"_id": 0}
-        ).sort("start_time", DESCENDING)
-        return await cursor.to_list(length=None)
+        ).sort("start_time", DESCENDING).limit(50)
+        return await cursor.to_list(length=50)
 
 
     async def get_task_statistics(self, days: int = 7) -> Dict:
-        """Get task statistics for recent days"""
+        """Get task statistics for recent days (using MongoDB aggregation)"""
         collection = await self.get_tasks_collection()
         start_date = datetime.now() - timedelta(days=days)
-        
-        cursor = collection.find({
-            "start_time": {"$gte": start_date}
-        })
-        tasks = await cursor.to_list(length=None)
-        
-        total_tasks = len(tasks)
-        completed_tasks = len([t for t in tasks if t['status'] == 'completed'])
-        failed_tasks = len([t for t in tasks if t['status'] == 'failed'])
-        running_tasks = len([t for t in tasks if t['status'] == 'running'])
-        
-        total_sources_crawled = sum(t.get('total_sources', 0) for t in tasks)
-        total_success_sources = sum(t.get('success_sources', 0) for t in tasks)
-        total_failed_sources = sum(t.get('failed_sources', 0) for t in tasks)
-        
-        total_intelligence = sum(
-            t.get('merger_result', {}).get('merged_count', 0) 
-            for t in tasks if t.get('merger_result')
-        )
-        
-        total_packages_collected = sum(
-            t.get('collector_result', {}).get('collect_success', 0)
-            for t in tasks if t.get('collector_result')
-        )
-        
+
+        pipeline = [
+            {"$match": {"start_time": {"$gte": start_date}}},
+            {"$sort": {"start_time": -1}},
+            {"$limit": 1000},
+            {"$facet": {
+                "stats": [
+                    {"$group": {
+                        "_id": None,
+                        "total_tasks": {"$sum": 1},
+                        "completed_tasks": {"$sum": {"$cond": [{"$eq": ["$status", "completed"]}, 1, 0]}},
+                        "failed_tasks": {"$sum": {"$cond": [{"$eq": ["$status", "failed"]}, 1, 0]}},
+                        "running_tasks": {"$sum": {"$cond": [{"$eq": ["$status", "running"]}, 1, 0]}},
+                        "total_sources_crawled": {"$sum": {"$ifNull": ["$total_sources", 0]}},
+                        "total_success_sources": {"$sum": {"$ifNull": ["$success_sources", 0]}},
+                        "total_failed_sources": {"$sum": {"$ifNull": ["$failed_sources", 0]}},
+                        "total_intelligence_merged": {"$sum": {"$ifNull": ["$merger_result.merged_count", 0]}},
+                        "total_packages_collected": {"$sum": {"$ifNull": ["$collector_result.collect_success", 0]}}
+                    }}
+                ],
+                "latest": [
+                    {"$limit": 1},
+                    {"$project": {"_id": 0}}
+                ]
+            }}
+        ]
+
+        result = await collection.aggregate(pipeline).to_list(length=1)
+        facet = result[0] if result else {"stats": [], "latest": []}
+
+        s = facet["stats"][0] if facet["stats"] else {}
+        total_tasks = s.get("total_tasks", 0)
+        completed_tasks = s.get("completed_tasks", 0)
+        total_sources = s.get("total_sources_crawled", 0)
+        total_success = s.get("total_success_sources", 0)
+
         return {
             "period_days": days,
             "total_tasks": total_tasks,
             "completed_tasks": completed_tasks,
-            "failed_tasks": failed_tasks,
-            "running_tasks": running_tasks,
+            "failed_tasks": s.get("failed_tasks", 0),
+            "running_tasks": s.get("running_tasks", 0),
             "success_rate": round(completed_tasks / total_tasks * 100, 2) if total_tasks > 0 else 0,
-            "total_sources_crawled": total_sources_crawled,
-            "total_success_sources": total_success_sources,
-            "total_failed_sources": total_failed_sources,
-            "source_success_rate": round(total_success_sources / total_sources_crawled * 100, 2) if total_sources_crawled > 0 else 0,
-            "total_intelligence_merged": total_intelligence,
-            "total_packages_collected": total_packages_collected,
-            "latest_task": tasks[0] if tasks else None
+            "total_sources_crawled": total_sources,
+            "total_success_sources": total_success,
+            "total_failed_sources": s.get("total_failed_sources", 0),
+            "source_success_rate": round(total_success / total_sources * 100, 2) if total_sources > 0 else 0,
+            "total_intelligence_merged": s.get("total_intelligence_merged", 0),
+            "total_packages_collected": s.get("total_packages_collected", 0),
+            "latest_task": facet["latest"][0] if facet["latest"] else None
         }
 
 
@@ -746,8 +845,8 @@ class DatabaseManager:
         cursor = collection.find({
             "start_time": {"$gte": start_date},
             "status": {"$in": ["completed", "failed"]}
-        })
-        tasks = await cursor.to_list(length=None)
+        }).limit(1000)
+        tasks = await cursor.to_list(length=1000)
         
         source_stats = defaultdict(lambda: {
             "total_runs": 0,

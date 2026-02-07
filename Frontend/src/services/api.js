@@ -24,6 +24,15 @@ const buildQueryString = (params) => {
   return searchParams.toString()
 }
 
+// Request timeout (30 seconds)
+const REQUEST_TIMEOUT = 30000
+
+// Token expiry event - components can listen for this
+let onTokenExpired = null
+export const setOnTokenExpired = (callback) => {
+  onTokenExpired = callback
+}
+
 // Generic API call function
 const apiCall = async (endpoint, options = {}) => {
   let normalizedEndpoint = endpoint
@@ -33,10 +42,11 @@ const apiCall = async (endpoint, options = {}) => {
   }
 
   const url = `${API_BASE_URL}${normalizedEndpoint}`
-  
+
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
+
   try {
-    console.log('API Call:', url, options)
-    
     const headers = {
       'Content-Type': 'application/json',
       ...options.headers,
@@ -51,13 +61,19 @@ const apiCall = async (endpoint, options = {}) => {
         ...headers,
       },
       ...options,
+      signal: controller.signal,
     })
 
-    console.log('API Response Status:', response.status)
+    clearTimeout(timeoutId)
 
     if (!response.ok) {
       const errorText = await response.text()
-      console.error('API Error Response:', errorText)
+
+      // Handle token expiry - auto logout
+      if (response.status === 401 && onTokenExpired) {
+        onTokenExpired()
+      }
+
       const error = new Error(`HTTP error! status: ${response.status}, message: ${errorText}`)
       error.status = response.status
       error.body = errorText
@@ -65,10 +81,14 @@ const apiCall = async (endpoint, options = {}) => {
     }
 
     const data = await response.json()
-    console.log('API Response Data:', data)
     return data
   } catch (error) {
-    console.error('API call failed:', error)
+    clearTimeout(timeoutId)
+    if (error.name === 'AbortError') {
+      const timeoutError = new Error('Request timeout')
+      timeoutError.status = 408
+      throw timeoutError
+    }
     throw error
   }
 }
@@ -101,9 +121,9 @@ export const getStatistics = async () => {
   return apiCall('/api/statistics')
 }
 
-// Get PyGuard statistics
-export const getPyGuardStatistics = async () => {
-  return apiCall('/api/pyguard/statistics')
+// Get PkgGuard statistics
+export const getPkgGuardStatistics = async () => {
+  return apiCall('/api/pkgguard/statistics')
 }
 
 // Get latest threats for homepage
@@ -151,6 +171,13 @@ export const refreshAuthToken = async () => {
   })
 }
 
+export const googleLogin = async (credential) => {
+  return apiCall('/api/auth/google', {
+    method: 'POST',
+    body: JSON.stringify({ credential }),
+  })
+}
+
 // IntelliRadar task monitor endpoints
 export const getTaskDashboardSummary = async () => {
   return apiCall('/api/intelliradar/tasks/dashboard/summary')
@@ -177,51 +204,51 @@ export const getPipelineTaskDetail = async (taskId) => {
   return apiCall(`/api/intelliradar/tasks/${encodeURIComponent(taskId)}`)
 }
 
-// PyGuard Monitor task endpoints
-export const getMonitorDashboardSummary = async () => {
-  return apiCall('/api/monitor/tasks/dashboard/summary')
+// PkgMonitor task endpoints
+export const getPkgMonitorDashboardSummary = async () => {
+  return apiCall('/api/pkgmonitor/tasks/dashboard/summary')
 }
 
-export const getLatestMonitorTasks = async (limit = 10) => {
+export const getLatestPkgMonitorTasks = async (limit = 10) => {
   const query = limit ? `?limit=${encodeURIComponent(limit)}` : ''
-  return apiCall(`/api/monitor/tasks/latest${query}`)
+  return apiCall(`/api/pkgmonitor/tasks/latest${query}`)
 }
 
-export const getRunningMonitorTasks = async () => {
-  return apiCall('/api/monitor/tasks/running/current')
+export const getRunningPkgMonitorTasks = async () => {
+  return apiCall('/api/pkgmonitor/tasks/running/current')
 }
 
-export const getMonitorTaskDetail = async (taskId) => {
+export const getPkgMonitorTaskDetail = async (taskId) => {
   if (!taskId) {
     throw new Error('Task ID is required')
   }
-  return apiCall(`/api/monitor/tasks/${encodeURIComponent(taskId)}`)
+  return apiCall(`/api/pkgmonitor/tasks/${encodeURIComponent(taskId)}`)
 }
 
-export const getMonitorToolStatistics = async (days = 7) => {
+export const getPkgMonitorToolStatistics = async (days = 7) => {
   const query = days ? `?days=${encodeURIComponent(days)}` : ''
-  return apiCall(`/api/monitor/tasks/statistics/tools${query}`)
+  return apiCall(`/api/pkgmonitor/tasks/statistics/tools${query}`)
 }
 
-// SkillGuard Monitor task endpoints
-export const getSkillGuardDashboardSummary = async () => {
-  return apiCall('/api/skillguard/tasks/dashboard/summary')
+// SkillMonitor task endpoints
+export const getSkillMonitorDashboardSummary = async () => {
+  return apiCall('/api/skillmonitor/tasks/dashboard/summary')
 }
 
-export const getLatestSkillGuardTasks = async (limit = 10) => {
+export const getLatestSkillMonitorTasks = async (limit = 10) => {
   const query = limit ? `?limit=${encodeURIComponent(limit)}` : ''
-  return apiCall(`/api/skillguard/tasks/latest${query}`)
+  return apiCall(`/api/skillmonitor/tasks/latest${query}`)
 }
 
-export const getRunningSkillGuardTasks = async () => {
-  return apiCall('/api/skillguard/tasks/running/current')
+export const getRunningSkillMonitorTasks = async () => {
+  return apiCall('/api/skillmonitor/tasks/running/current')
 }
 
-export const getSkillGuardTaskDetail = async (taskId) => {
+export const getSkillMonitorTaskDetail = async (taskId) => {
   if (!taskId) {
     throw new Error('Task ID is required')
   }
-  return apiCall(`/api/skillguard/tasks/${encodeURIComponent(taskId)}`)
+  return apiCall(`/api/skillmonitor/tasks/${encodeURIComponent(taskId)}`)
 }
 
 // SkillGuard statistics (for Statistics page)
@@ -233,7 +260,7 @@ export const getPackageDetectionLogs = async (taskId) => {
   if (!taskId) {
     throw new Error('Task ID is required')
   }
-  return apiCall(`/api/monitor/tasks/package-logs/${encodeURIComponent(taskId)}`)
+  return apiCall(`/api/pkgmonitor/tasks/package-logs/${encodeURIComponent(taskId)}`)
 }
 
 export default {
@@ -241,7 +268,7 @@ export default {
   getThreatDetail,
   searchThreats,
   getStatistics,
-  getPyGuardStatistics,
+  getPkgGuardStatistics,
   getLatestThreats,
   healthCheck,
   getTaskDashboardSummary,
@@ -249,20 +276,22 @@ export default {
   getRunningPipelineTasks,
   getSourcePerformanceStats,
   getPipelineTaskDetail,
-  getMonitorDashboardSummary,
-  getLatestMonitorTasks,
-  getRunningMonitorTasks,
-  getMonitorTaskDetail,
-  getMonitorToolStatistics,
+  getPkgMonitorDashboardSummary,
+  getLatestPkgMonitorTasks,
+  getRunningPkgMonitorTasks,
+  getPkgMonitorTaskDetail,
+  getPkgMonitorToolStatistics,
   getPackageDetectionLogs,
-  getSkillGuardDashboardSummary,
-  getLatestSkillGuardTasks,
-  getRunningSkillGuardTasks,
-  getSkillGuardTaskDetail,
+  getSkillMonitorDashboardSummary,
+  getLatestSkillMonitorTasks,
+  getRunningSkillMonitorTasks,
+  getSkillMonitorTaskDetail,
   getSkillGuardStatistics,
   registerUser,
   loginUser,
+  googleLogin,
   getCurrentUser,
   setAuthToken,
   clearAuthToken,
+  setOnTokenExpired,
 }

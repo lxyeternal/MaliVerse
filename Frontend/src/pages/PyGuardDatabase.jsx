@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { 
   Table, 
   Card, 
@@ -25,11 +25,11 @@ import {
   ClockCircleOutlined,
   DatabaseOutlined
 } from '@ant-design/icons'
-import { 
-  getPyGuardPackages, 
-  getPyGuardStatistics,
-  searchPyGuardPackages 
-} from '../services/pyguardApi'
+import {
+  getPkgGuardPackages,
+  getPkgGuardStatistics,
+  searchPkgGuardPackages
+} from '../services/pkgguardApi'
 import './PyGuardDatabase.css'
 
 const { Title, Text } = Typography
@@ -59,6 +59,7 @@ const PyGuardDatabase = () => {
   // Pagination
   const [currentPage, setCurrentPage] = useState(getInitialPage())
   const [pageSize, setPageSize] = useState(getInitialPageSize())
+  const isInitialMount = useRef(true)
 
   // Update URL parameters
   const updateURLParams = (query = searchQuery, currentFilters = filters, page = currentPage, size = pageSize) => {
@@ -79,7 +80,7 @@ const PyGuardDatabase = () => {
   // Fetch statistics
   const fetchStatistics = async () => {
     try {
-      const stats = await getPyGuardStatistics()
+      const stats = await getPkgGuardStatistics()
       setStatistics(stats)
     } catch (error) {
       console.error('Failed to fetch statistics:', error)
@@ -109,7 +110,7 @@ const PyGuardDatabase = () => {
       })
 
       // 后端会直接返回过滤后的数据，前端不需要再过滤
-      const data = await getPyGuardPackages(params)
+      const data = await getPkgGuardPackages(params)
       setPackages(data)
     } catch (error) {
       console.error('Failed to fetch packages:', error)
@@ -142,7 +143,7 @@ const PyGuardDatabase = () => {
       }
       
       // 后端会直接返回过滤后的数据，前端不需要再过滤
-      const result = await searchPyGuardPackages(searchQuery, searchParams)
+      const result = await searchPkgGuardPackages(searchQuery, searchParams)
       const packages = result.packages || []
       
       setPackages(packages)
@@ -185,6 +186,11 @@ const PyGuardDatabase = () => {
   }, [])
 
   useEffect(() => {
+    // Skip the initial mount (already fetched in the [] useEffect above)
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
+    }
     if (!searchQuery) {
       updateURLParams('', filters, currentPage, pageSize)
       fetchPackages()
@@ -311,9 +317,8 @@ const PyGuardDatabase = () => {
   return (
     <div className="pyguard-database">
       <div className="database-header">
-        <Title level={2} style={{ color: 'white', textAlign: 'center', margin: '40px 0' }}>
-          🔍 PyPI Release Packages Monitor
-        </Title>
+        <Title level={2}>🔍 PyPI Release Packages Monitor</Title>
+        <Text className="database-subtitle">Real-time monitoring and analysis of PyPI and NPM package releases</Text>
       </div>
 
       <div className="database-content">
