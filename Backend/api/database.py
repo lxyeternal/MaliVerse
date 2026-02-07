@@ -130,6 +130,13 @@ class DatabaseManager:
             await users_col.create_index("email", unique=True)
             await users_col.create_index("google_id", unique=True, sparse=True)
 
+            # articles indexes
+            articles_col = db.articles
+            await articles_col.create_index("slug", unique=True)
+            await articles_col.create_index("status")
+            await articles_col.create_index([("created_at", DESCENDING)])
+            await articles_col.create_index("category")
+
             # login_history indexes
             login_col = db.login_history
             await login_col.create_index("username")

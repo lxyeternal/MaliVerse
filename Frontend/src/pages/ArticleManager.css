@@ -1,0 +1,52 @@
+/* ArticleManager page */
+
+.article-manager-page {
+  min-height: calc(100vh - var(--header-height));
+  background: var(--color-bg-primary);
+}
+
+.article-manager-header {
+  background: linear-gradient(135deg, var(--color-primary-900) 0%, #4338ca 100%);
+  padding: var(--space-10) var(--page-padding-x);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.article-manager-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.article-manager-header h2 {
+  position: relative;
+  color: white !important;
+  font-size: var(--text-3xl) !important;
+  font-weight: var(--font-bold) !important;
+  margin: 0 !important;
+}
+
+.article-manager-subtitle {
+  display: block;
+  position: relative;
+  color: var(--color-primary-300) !important;
+  font-size: var(--text-base) !important;
+  margin-top: var(--space-2);
+}
+
+.article-manager-content {
+  max-width: var(--container-7xl);
+  margin: 0 auto;
+  padding: var(--space-8) var(--page-padding-x);
+}
+
+.article-manager-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-4);
+}

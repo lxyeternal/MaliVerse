@@ -21,6 +21,10 @@ import UserUploadDetail from './pages/UserUploadDetail'
 import AdminVerify from './pages/AdminVerify'
 import AuthPage from './pages/Auth'
 import About from './pages/About'
+import Reports from './pages/Reports'
+import ReportDetail from './pages/ReportDetail'
+import ArticleManager from './pages/ArticleManager'
+import ArticleEditor from './pages/ArticleEditor'
 import NotFound from './pages/NotFound'
 import './App.css'
 
@@ -59,7 +63,12 @@ function App() {
                 <Route path="/skillguard/:sgId" element={<SkillGuardDetail />} />
                 <Route path="/userdetect" element={<UserUpload />} />
                 <Route path="/userdetect/:uploadId" element={<UserUploadDetail />} />
+                <Route path="/reports" element={<Reports />} />
+                <Route path="/reports/:slug" element={<ReportDetail />} />
                 <Route path="/admin" element={<AdminVerify />} />
+                <Route path="/admin/articles" element={<ArticleManager />} />
+                <Route path="/admin/articles/new" element={<ArticleEditor />} />
+                <Route path="/admin/articles/edit/:id" element={<ArticleEditor />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/login" element={<AuthPage />} />
                 <Route path="/register" element={<AuthPage />} />

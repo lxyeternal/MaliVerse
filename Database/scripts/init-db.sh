@@ -80,6 +80,21 @@ print('');
 print('SkillGuard collections ready!');
 "
 
+# Create articles collection and indexes
+echo ""
+echo "📦 Creating articles collection and indexes..."
+mongosh --host ${MONGO_HOST} intelliradar --quiet --eval "
+if (!db.getCollectionNames().includes('articles')) {
+  db.createCollection('articles');
+}
+db.articles.createIndex({ 'slug': 1 }, { unique: true });
+db.articles.createIndex({ 'status': 1 });
+db.articles.createIndex({ 'created_at': -1 });
+db.articles.createIndex({ 'published_at': -1 });
+db.articles.createIndex({ 'category': 1 });
+print('   - articles: OK');
+"
+
 echo ""
 echo "📊 All collections:"
 mongosh --host ${MONGO_HOST} intelliradar --quiet --eval "

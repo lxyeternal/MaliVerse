@@ -14,7 +14,8 @@ import {
   TeamOutlined,
   MenuOutlined,
   CloseOutlined,
-  ThunderboltOutlined
+  ThunderboltOutlined,
+  FileTextOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
 import './Navigation.css'
@@ -68,11 +69,14 @@ const Navigation = () => {
     },
   ]
 
-  // Add admin link if admin user
+  // Add admin links if admin user
   if (user?.role === 'admin') {
     userMenuItems.splice(1, 0, {
       key: 'admin',
       label: <Link to="/admin">Admin Panel</Link>,
+    }, {
+      key: 'articles',
+      label: <Link to="/admin/articles">Article Manager</Link>,
     })
   }
 
@@ -133,6 +137,14 @@ const Navigation = () => {
           >
             <BarChartOutlined className="nav-link-icon" />
             Statistics
+          </Link>
+
+          <Link
+            to="/reports"
+            className={`nav-link ${isActive('/reports') ? 'active' : ''}`}
+          >
+            <FileTextOutlined className="nav-link-icon" />
+            Reports
           </Link>
 
           <Link
@@ -212,6 +224,9 @@ const Navigation = () => {
         <div className="nav-mobile-section">
           <Link to="/statistics" className="nav-mobile-link">
             <BarChartOutlined /> Statistics
+          </Link>
+          <Link to="/reports" className="nav-mobile-link">
+            <FileTextOutlined /> Reports
           </Link>
           <Link to="/about" className="nav-mobile-link">
             <TeamOutlined /> Research

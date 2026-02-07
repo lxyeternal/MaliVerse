@@ -492,6 +492,7 @@ const UserUploadDetail = () => {
                                               marginTop: 8,
                                               padding: '12px',
                                               background: '#f5f5f5',
+                                              color: '#1f2937',
                                               border: '1px solid #d9d9d9',
                                               borderRadius: '4px',
                                               fontSize: '12px',

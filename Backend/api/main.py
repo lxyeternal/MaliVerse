@@ -22,6 +22,7 @@ from .routes.user_detect_routes import router as user_detect_router
 from .routes.admin_routes import router as admin_router
 from .routes.skillguard_routes import router as skillguard_router
 from .routes.skillmonitor_task_routes import router as skillmonitor_task_router
+from .routes.article_routes import router as article_router
 from loguru import logger
 
 # Rate limiter
@@ -115,6 +116,7 @@ app.include_router(user_detect_router)
 app.include_router(admin_router)
 app.include_router(skillguard_router)
 app.include_router(skillmonitor_task_router)
+app.include_router(article_router)
 
 
 @app.on_event("startup")
@@ -158,7 +160,8 @@ async def root():
             "user_detect": "/api/userdetect",
             "skillguard": "/api/skillguard",
             "skillmonitor_tasks": "/api/skillmonitor/tasks",
-            "admin": "/api/admin"
+            "admin": "/api/admin",
+            "articles": "/api/articles"
         }
     }
 
