@@ -21,7 +21,7 @@ class LLMAgent:
         project_root = os.path.dirname(os.path.dirname(current_file))
         config_paths = [
             os.path.join(project_root, 'configs', 'llm_config.json'),  # LLMService/configs/llm_config.json
-            '/app/configs/llm_config.json',  # Docker path
+            '/app/llmservice/configs/llm_config.json',  # Docker path
             os.path.join(os.path.dirname(current_file), '..', 'configs', 'llm_config.json'),
             os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(current_file))), "Configs", "config.json"),  # User's custom path
         ]

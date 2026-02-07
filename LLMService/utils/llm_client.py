@@ -14,12 +14,12 @@ logger = logging.getLogger(__name__)
 class LLMServiceClient:
     """Client for LLM Service API"""
     
-    def __init__(self, base_url: str = "http://llm-service:8002"):
+    def __init__(self, base_url: str = "http://llmservice:8002"):
         """
         Initialize LLM Service Client
         
         Args:
-            base_url: Base URL of LLM Service (default: http://llm-service:8002)
+            base_url: Base URL of LLM Service (default: http://llmservice:8002)
         """
         self.base_url = base_url.rstrip('/')
         self.session = requests.Session()

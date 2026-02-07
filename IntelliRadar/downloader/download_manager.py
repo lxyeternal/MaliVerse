@@ -53,8 +53,8 @@ class DownloadManager:
             
             if not os.path.isabs(base_dir):
                 if is_docker:
-                    # In Docker, use /app/packages (mounted from host Packages/IntelliRadar)
-                    storage_dir = '/app/packages'
+                    # In Docker, use /app/intelliradar/packages (mounted from host Packages/IntelliRadar)
+                    storage_dir = '/app/intelliradar/packages'
                 else:
                     # In local dev, resolve relative to project root
                     project_root = os.path.dirname(os.path.dirname(__file__))

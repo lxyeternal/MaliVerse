@@ -20,8 +20,8 @@ def setup_downloader_logger(log_dir: str = None):
     # Determine log directory
     if log_dir is None:
         # Default to /app/logs in Docker, or ./logs locally
-        if os.path.exists('/app'):
-            log_dir = '/app/logs'
+        if os.path.exists('/app/intelliradar'):
+            log_dir = '/app/intelliradar/logs'
         else:
             log_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'logs')
     

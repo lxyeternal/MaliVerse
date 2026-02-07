@@ -178,7 +178,7 @@ SOURCES = {
         "url_pattern": "https://www.xmirror.cn/dynamic?page={}",
         "max_pages": 66,
         "needs_selenium": True,
-        "starting_id": 3254,
+        "starting_id": 3270,
         "articles_per_page": 5
     }
 }

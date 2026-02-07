@@ -68,7 +68,7 @@ class CrawlerPipeline:
         """Setup logging configuration"""
         import os
         
-        log_dir = '/app/logs'
+        log_dir = '/app/intelliradar/logs'
         os.makedirs(log_dir, exist_ok=True)
         
         logging.basicConfig(
