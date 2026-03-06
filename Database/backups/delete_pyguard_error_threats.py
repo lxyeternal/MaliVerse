@@ -13,8 +13,8 @@ Location: /home/dev/MaliVerse/Database/backups/
 import sys
 import os
 
-# Add Monitor database directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../Monitor/database'))
+# Add PkgMonitor database directory to path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../PkgMonitor/database'))
 
 from mongo_client import PyGuardDBManager
 
