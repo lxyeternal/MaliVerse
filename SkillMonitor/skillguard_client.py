@@ -37,7 +37,7 @@ class SkillGuardClient:
         SkillMonitor uses: /app/skillmonitor/packages/...
         SkillGuard uses:   /app/skillguard/packages/...
 
-        Both mount the same host directory (./Packages/SkillGuard).
+        Both mount the same host directory (./Packages/SkillMonitor).
         """
         return path.replace("/app/skillmonitor/packages", "/app/skillguard/packages")
 

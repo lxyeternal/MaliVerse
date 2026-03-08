@@ -332,7 +332,7 @@ class SkillCollector:
         logger.info(f"Inserted threat record: {sg_id}")
 
         save_dir = str(self.packages_dir / skill_id / str(updated_at))
-        host_path = f"Packages/SkillGuard/{skill_id}/{updated_at}"
+        host_path = f"Packages/SkillMonitor/{skill_id}/{updated_at}"
 
         try:
             logger.info(f"Downloading {skill_id} from {github_url}")

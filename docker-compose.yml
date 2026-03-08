@@ -215,14 +215,14 @@ services:
     ports:
       - "${SKILLGUARD_PORT:-8004}:8004"
     volumes:
-      - ./Packages/SkillGuard:/app/skillguard/packages
+      - ./Packages/SkillMonitor:/app/skillguard/packages
       - ./Logs/SkillGuard:/app/skillguard/logs
     environment:
       - PYTHONPATH=/app/skillguard
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
       - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-true}
-      - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-true}
+      - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-false}
       - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.72.237.121:8000}
     networks:
       - app-network
@@ -242,8 +242,9 @@ services:
     container_name: ${SKILLMONITOR_CONTAINER_NAME:-MaliVerse-SkillMonitor}
     shm_size: '512m'
     volumes:
-      - ./Packages/SkillGuard:/app/skillmonitor/packages
+      - ./Packages/SkillMonitor:/app/skillmonitor/packages
       - ./Logs/SkillMonitor:/app/skillmonitor/logs
+      - ./SkillMonitor/skillsmp_data:/app/skillmonitor/skillsmp_data:ro
     environment:
       - PYTHONPATH=/app/skillmonitor
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}

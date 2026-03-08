@@ -84,6 +84,8 @@ def load_all_skills() -> list:
             if not skill_id or not updated_at:
                 continue
 
+            updated_at = int(updated_at)
+            skill["updatedAt"] = updated_at
             key = (skill_id, updated_at)
             if key not in seen:
                 seen.add(key)
@@ -125,7 +127,7 @@ def insert_and_download(db, skill: dict) -> tuple:
     sg_id, doc_id = db.insert_threat(skill)
 
     save_dir = str(SkillMonitorConfig.PACKAGES_DIR / skill_id / str(updated_at))
-    host_path = f"Packages/SkillGuard/{skill_id}/{updated_at}"
+    host_path = f"Packages/SkillMonitor/{skill_id}/{updated_at}"
 
     try:
         db.update_threat(sg_id, {"download_status": "downloading"})
@@ -147,6 +149,8 @@ def insert_and_download(db, skill: dict) -> tuple:
         db.update_threat(sg_id, {
             "download_status": "failed",
             "download_error": str(e),
+            "detection_status": "skipped",
+            "detection_flag": "download_failed",
         })
         raise
 
@@ -214,7 +218,7 @@ class PipelineStats:
 
 
 def main():
-    download_workers = SkillMonitorConfig.DOWNLOAD_WORKERS
+    download_workers = 2
 
     logger.info("=" * 70)
     logger.info("SkillMonitor Batch Processor - Pipeline Mode")

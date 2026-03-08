@@ -17,7 +17,7 @@ class SkillMonitorConfig:
     else:
         PROJECT_ROOT = Path(__file__).parent.parent.parent
         SKILLMONITOR_ROOT = PROJECT_ROOT / "SkillMonitor"
-        PACKAGES_DIR = PROJECT_ROOT / "Packages" / "SkillGuard"
+        PACKAGES_DIR = PROJECT_ROOT / "Packages" / "SkillMonitor"
         LOGS_DIR = PROJECT_ROOT / "Logs" / "SkillMonitor"
 
     # MongoDB configuration
