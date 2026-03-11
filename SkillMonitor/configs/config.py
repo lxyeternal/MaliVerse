@@ -49,8 +49,19 @@ class SkillMonitorConfig:
     # Parallel download configuration
     DOWNLOAD_WORKERS = int(os.getenv("DOWNLOAD_WORKERS", "4"))
 
+    # Parallel detection configuration
+    DETECTION_WORKERS = int(os.getenv("DETECTION_WORKERS", "3"))
+
     # SkillGuard API configuration (detection service)
     SKILLGUARD_API_URL = os.getenv("SKILLGUARD_API_URL", "http://skillguard:8004")
+
+    # Detection tools to use (comma-separated, or empty for all enabled tools on server)
+    # Available: skill_security_scan, llm_guard, skillguard_scan, clawdex
+    DETECT_TOOLS = [
+        t.strip() for t in os.getenv(
+            "DETECT_TOOLS", "skill_security_scan,llm_guard"
+        ).split(",") if t.strip()
+    ] or None
 
     # Report storage
     REPORTS_DIR = LOGS_DIR / "reports"

@@ -33,7 +33,7 @@ class SkillGuardConfig:
     GPU_SCANNER_TIMEOUT = int(os.getenv("GPU_SCANNER_TIMEOUT", "60"))
 
     # Clawdex API configuration
-    ENABLE_CLAWDEX = os.getenv("ENABLE_CLAWDEX", "true").lower() == "true"
+    ENABLE_CLAWDEX = os.getenv("ENABLE_CLAWDEX", "false").lower() == "true"
     CLAWDEX_API_URL = os.getenv("CLAWDEX_API_URL", "https://clawdex.koi.security")
     CLAWDEX_TIMEOUT = int(os.getenv("CLAWDEX_TIMEOUT", "30"))
     SCAN_EXTENSIONS = {'.md', '.txt', '.py', '.js', '.ts', '.json', '.yaml', '.yml', '.sh'}

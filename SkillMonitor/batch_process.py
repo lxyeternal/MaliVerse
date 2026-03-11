@@ -3,10 +3,11 @@
 Batch process skills from local JSON metadata files.
 
 Pipeline architecture:
-  Download threads (ThreadPool) → Queue → Detection consumer (single thread)
+  Download threads (ThreadPool) → Queue → Detection consumers (ThreadPool)
 
 Downloads and detection run concurrently via queue.Queue.
 As soon as a skill finishes downloading, it enters the detection queue.
+Multiple detection consumers process skills in parallel.
 """
 
 import json
@@ -217,116 +218,276 @@ class PipelineStats:
         logger.info("=" * 70)
 
 
+def detect_one_skill(detection_tools, db, skill, sg_id, save_dir, stats,
+                     detect_tools=None):
+    """
+    Run detection for a single skill. Called by detection consumer threads.
+    """
+    skill_id = skill.get("id", "")
+    name = skill.get("name", skill_id)
+    updated_at = skill.get("updatedAt", 0)
+
+    try:
+        db.update_threat(sg_id, {"detection_status": "running"})
+        detect_result = detection_tools.detect(save_dir, skill_id, detect_tools=detect_tools)
+
+        db.update_threat(sg_id, {
+            "detection_status": "completed",
+            "detection_flag": detect_result["detection_flag"],
+            "detection_results": detect_result["detection_results"],
+            "malicious_tool_count": detect_result["malicious_tool_count"],
+            "benign_tool_count": detect_result["benign_tool_count"],
+            "timeout_tool_count": detect_result["timeout_tool_count"],
+            "error_tool_count": detect_result["error_tool_count"],
+            "total_tool_count": detect_result["total_tool_count"],
+            "risk_score": detect_result["risk_score"],
+            "execution_times": detect_result["execution_times"],
+            "detected_at": datetime.utcnow().isoformat(),
+        })
+
+        for tool_name, tool_detail in detect_result["details"].items():
+            db.insert_detail(
+                sg_id=sg_id,
+                skill_id=skill_id,
+                updated_at_version=updated_at,
+                tool_name=tool_name,
+                result=tool_detail["flag"],
+                report=tool_detail["report"],
+                execution_time=tool_detail["execution_time"],
+            )
+
+        is_mal = detect_result["detection_flag"] == "malicious"
+        stats.inc_detect_ok(is_malicious=is_mal)
+        logger.info(
+            f"Detected {name}: flag={detect_result['detection_flag']}, "
+            f"risk={detect_result['risk_score']}"
+        )
+
+    except Exception as e:
+        stats.inc_detect_fail()
+        logger.error(f"Detection failed {name} ({skill_id}): {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+
+    # Progress log every 50
+    if stats.processed % 50 == 0:
+        stats.log_progress()
+
+
+def download_existing(db, doc: dict) -> tuple:
+    """
+    Re-download a skill that was previously interrupted (already in DB).
+    Unlike insert_and_download, does NOT insert — record already exists.
+
+    Returns:
+        (sg_id, save_dir)
+    """
+    sg_id = doc["sg_id"]
+    skill_id = doc["id"]
+    github_url = doc.get("github_url", "")
+    updated_at = doc["updated_at_version"]
+
+    save_dir = str(SkillMonitorConfig.PACKAGES_DIR / skill_id / str(updated_at))
+    host_path = f"Packages/SkillMonitor/{skill_id}/{updated_at}"
+
+    try:
+        db.update_threat(sg_id, {"download_status": "downloading"})
+        file_count, total_size = download_skill(github_url, save_dir)
+
+        db.update_threat(sg_id, {
+            "download_status": "completed",
+            "local_path": save_dir,
+            "host_path": host_path,
+            "file_count": file_count,
+            "total_size": total_size,
+            "downloaded_at": datetime.utcnow().isoformat(),
+        })
+        logger.info(f"Resumed download {skill_id}: {file_count} files, {total_size} bytes")
+        return sg_id, save_dir
+
+    except Exception as e:
+        logger.error(f"Resumed download failed {skill_id}: {e}")
+        db.update_threat(sg_id, {
+            "download_status": "failed",
+            "download_error": str(e),
+            "detection_status": "skipped",
+            "detection_flag": "download_failed",
+        })
+        raise
+
+
+def resume_unfinished_work(db, detect_queue):
+    """
+    Resume all unfinished work from previous run.
+
+    Handles 3 cases:
+      1. detection_status=running  → reset to pending, queue for detection
+      2. download=completed + detection=pending → queue for detection
+      3. download=pending/downloading → need re-download (returned for download phase)
+
+    Returns:
+        (pending_detect_count, pending_download_docs)
+    """
+    logger.info("Checking for unfinished work from previous run...")
+
+    # ── Step 1: Reset interrupted detection (running → pending) ──
+    # First, collect sg_ids of interrupted detections to clean up partial details
+    interrupted_sg_ids = [
+        doc["sg_id"] for doc in db.threats.find(
+            {"detection_status": "running"}, {"sg_id": 1, "_id": 0}
+        )
+    ]
+    if interrupted_sg_ids:
+        # Delete partial detail records so re-detection won't create duplicates
+        deleted = db.details.delete_many({"sg_id": {"$in": interrupted_sg_ids}})
+        logger.info(f"Cleaned up {deleted.deleted_count} partial detail records from {len(interrupted_sg_ids)} interrupted detections")
+
+    reset_running = db.threats.update_many(
+        {"detection_status": "running"},
+        {"$set": {"detection_status": "pending"}}
+    )
+    if reset_running.modified_count:
+        logger.info(f"Reset {reset_running.modified_count} interrupted detections to pending")
+
+    # ── Step 2: Reset interrupted downloads (downloading → pending) ──
+    reset_downloading = db.threats.update_many(
+        {"download_status": "downloading"},
+        {"$set": {"download_status": "pending"}}
+    )
+    if reset_downloading.modified_count:
+        logger.info(f"Reset {reset_downloading.modified_count} interrupted downloads to pending")
+
+    # ── Step 3: Queue downloaded-but-not-detected for detection ──
+    pending_detect_cursor = db.threats.find(
+        {"download_status": "completed", "detection_status": "pending"},
+        {"sg_id": 1, "id": 1, "name": 1, "updated_at_version": 1, "local_path": 1, "_id": 0}
+    )
+
+    pending_detect_count = 0
+    for doc in pending_detect_cursor:
+        skill_stub = {
+            "id": doc["id"],
+            "name": doc.get("name", doc["id"]),
+            "updatedAt": doc["updated_at_version"],
+        }
+        detect_queue.put((skill_stub, doc["sg_id"], doc["local_path"]))
+        pending_detect_count += 1
+
+    logger.info(f"Resume: queued {pending_detect_count} pending detections")
+
+    # ── Step 4: Collect skills needing re-download (download_status=pending) ──
+    pending_dl_cursor = db.threats.find(
+        {"download_status": "pending"},
+        {"sg_id": 1, "id": 1, "name": 1, "updated_at_version": 1,
+         "github_url": 1, "_id": 0}
+    )
+    pending_download_docs = list(pending_dl_cursor)
+    if pending_download_docs:
+        logger.info(f"Resume: found {len(pending_download_docs)} pending downloads to retry")
+
+    return pending_detect_count, pending_download_docs
+
+
 def main():
-    download_workers = 2
+    download_workers = SkillMonitorConfig.DOWNLOAD_WORKERS
+    detection_workers = SkillMonitorConfig.DETECTION_WORKERS
 
     logger.info("=" * 70)
     logger.info("SkillMonitor Batch Processor - Pipeline Mode")
     logger.info(f"Data directory: {DATA_DIR}")
     logger.info(f"Packages directory: {SkillMonitorConfig.PACKAGES_DIR}")
     logger.info(f"Download workers: {download_workers}")
+    logger.info(f"Detection workers: {detection_workers}")
     logger.info("=" * 70)
-
-    # Load & filter
-    all_skills = load_all_skills()
-    new_skills = filter_new_skills(all_skills)
-
-    if not new_skills:
-        logger.info("No new skills to process. All done.")
-        return
 
     db = get_db_manager()
     detection_tools = DetectionTools()
-    total = len(new_skills)
-    stats = PipelineStats(total)
 
     # Queue bridges download → detection
     detect_queue = queue.Queue()
 
-    # ── Detection consumer thread ──
+    # ── Phase 1: Resume unfinished work from previous run ──
+    resumed_detect_count, pending_download_docs = resume_unfinished_work(db, detect_queue)
+
+    # ── Phase 2: Load new skills from JSON ──
+    all_skills = load_all_skills()
+    new_skills = filter_new_skills(all_skills)
+
+    total = resumed_detect_count + len(pending_download_docs) + len(new_skills)
+    if total == 0:
+        logger.info("No pending work and no new skills. All done.")
+        return
+
+    logger.info(
+        f"Total to process: {total} "
+        f"({resumed_detect_count} detect-only + "
+        f"{len(pending_download_docs)} re-download + "
+        f"{len(new_skills)} new)"
+    )
+    stats = PipelineStats(total)
+
+    # ── Detection consumer threads ──
+    detect_tools_config = SkillMonitorConfig.DETECT_TOOLS
+    if detect_tools_config:
+        logger.info(f"Detection tools filter: {detect_tools_config}")
+    else:
+        logger.info("Detection tools filter: all enabled (server default)")
+
     def detection_consumer():
         while True:
             item = detect_queue.get()
             if item is _SENTINEL:
+                # Re-post sentinel so other consumers also stop
+                detect_queue.put(_SENTINEL)
                 break
-
             skill, sg_id, save_dir = item
-            skill_id = skill.get("id", "")
-            name = skill.get("name", skill_id)
-            updated_at = skill.get("updatedAt", 0)
+            detect_one_skill(detection_tools, db, skill, sg_id, save_dir, stats,
+                             detect_tools=detect_tools_config)
 
-            try:
-                db.update_threat(sg_id, {"detection_status": "running"})
-                detect_result = detection_tools.detect(save_dir, skill_id)
+    consumers = []
+    for i in range(detection_workers):
+        t = threading.Thread(target=detection_consumer, daemon=True, name=f"detector-{i}")
+        t.start()
+        consumers.append(t)
 
-                db.update_threat(sg_id, {
-                    "detection_status": "completed",
-                    "detection_flag": detect_result["detection_flag"],
-                    "detection_results": detect_result["detection_results"],
-                    "malicious_tool_count": detect_result["malicious_tool_count"],
-                    "benign_tool_count": detect_result["benign_tool_count"],
-                    "timeout_tool_count": detect_result["timeout_tool_count"],
-                    "error_tool_count": detect_result["error_tool_count"],
-                    "total_tool_count": detect_result["total_tool_count"],
-                    "risk_score": detect_result["risk_score"],
-                    "execution_times": detect_result["execution_times"],
-                    "detected_at": datetime.utcnow().isoformat(),
-                })
-
-                for tool_name, tool_detail in detect_result["details"].items():
-                    db.insert_detail(
-                        sg_id=sg_id,
-                        skill_id=skill_id,
-                        updated_at_version=updated_at,
-                        tool_name=tool_name,
-                        result=tool_detail["flag"],
-                        report=tool_detail["report"],
-                        execution_time=tool_detail["execution_time"],
-                    )
-
-                is_mal = detect_result["detection_flag"] == "malicious"
-                stats.inc_detect_ok(is_malicious=is_mal)
-                logger.info(
-                    f"Detected {name}: flag={detect_result['detection_flag']}, "
-                    f"risk={detect_result['risk_score']}"
-                )
-
-            except Exception as e:
-                stats.inc_detect_fail()
-                logger.error(f"Detection failed {name} ({skill_id}): {e}")
-                import traceback
-                logger.error(traceback.format_exc())
-
-            # Progress log every 50
-            if stats.processed % 50 == 0:
-                stats.log_progress()
-
-    consumer = threading.Thread(target=detection_consumer, daemon=True)
-    consumer.start()
-
-    # ── Download producers (thread pool) ──
+    # ── Download phase: re-downloads + new skills ──
     with ThreadPoolExecutor(max_workers=download_workers) as pool:
-        future_to_skill = {}
+        future_to_info = {}
+
+        # Submit re-downloads (already in DB, just need download)
+        for doc in pending_download_docs:
+            if SHUTDOWN:
+                break
+            future = pool.submit(download_existing, db, doc)
+            skill_stub = {
+                "id": doc["id"],
+                "name": doc.get("name", doc["id"]),
+                "updatedAt": doc["updated_at_version"],
+            }
+            future_to_info[future] = skill_stub
+
+        # Submit new skills (need insert + download)
         for skill in new_skills:
             if SHUTDOWN:
                 logger.warning("Shutdown requested, stopping new downloads")
                 break
             future = pool.submit(insert_and_download, db, skill)
-            future_to_skill[future] = skill
+            future_to_info[future] = skill
 
-        for future in as_completed(future_to_skill):
-            skill = future_to_skill[future]
+        for future in as_completed(future_to_info):
+            skill = future_to_info[future]
             try:
                 sg_id, save_dir = future.result()
                 stats.inc_download_ok()
                 detect_queue.put((skill, sg_id, save_dir))
             except Exception as e:
                 stats.inc_download_fail()
-                # Download error already logged in insert_and_download
+                # Download error already logged
 
-    # All downloads done → signal consumer, wait for it to drain queue
+    # All downloads done → signal consumers, wait for them to drain queue
     detect_queue.put(_SENTINEL)
-    consumer.join()
+    for t in consumers:
+        t.join()
 
     stats.summary()
 
