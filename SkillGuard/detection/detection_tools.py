@@ -7,6 +7,7 @@ from configs.config import SkillGuardConfig
 from .skill_security_scan import SkillSecurityScanner
 from .llm_guard import LLMGuard
 from .skillguard_scan import SkillGuardDetector
+from .clawdex import ClawdexScanner
 
 logger = logger.bind(detection=True)
 
@@ -23,6 +24,7 @@ class DetectionTools:
         self.security_scanner = None
         self.llm_guard = None
         self.skillguard_detector = None
+        self.clawdex_scanner = None
 
         if SkillGuardConfig.ENABLE_SECURITY_SCAN:
             self.security_scanner = SkillSecurityScanner()
@@ -35,6 +37,10 @@ class DetectionTools:
         if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
             self.skillguard_detector = SkillGuardDetector()
             logger.info("skillguard-scan: enabled")
+
+        if SkillGuardConfig.ENABLE_CLAWDEX:
+            self.clawdex_scanner = ClawdexScanner()
+            logger.info("clawdex: enabled")
 
     def detect(self, skill_path: str, skill_id: str) -> Dict:
         """
@@ -68,6 +74,11 @@ class DetectionTools:
             logger.info(f"Running skillguard-scan on {skill_id}")
             result = self.skillguard_detector.run(skill_path, skill_id)
             tool_results["skillguard_scan"] = result
+
+        if self.clawdex_scanner:
+            logger.info(f"Running clawdex on {skill_id}")
+            result = self.clawdex_scanner.run(skill_path, skill_id)
+            tool_results["clawdex"] = result
 
         return self._aggregate(tool_results)
 

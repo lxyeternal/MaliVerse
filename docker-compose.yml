@@ -223,6 +223,8 @@ services:
       - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
       - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-true}
       - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-false}
+      - ENABLE_CLAWDEX=${ENABLE_CLAWDEX:-true}
+      - CLAWDEX_API_URL=${CLAWDEX_API_URL:-https://clawdex.koi.security}
       - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.72.237.121:8000}
     networks:
       - app-network

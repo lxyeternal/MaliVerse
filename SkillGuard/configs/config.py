@@ -31,11 +31,16 @@ class SkillGuardConfig:
     ENABLE_LLM_GUARD = os.getenv("ENABLE_LLM_GUARD", "true").lower() == "true"
     GPU_SCANNER_URL = os.getenv("GPU_SCANNER_URL", "http://100.72.237.121:8000")
     GPU_SCANNER_TIMEOUT = int(os.getenv("GPU_SCANNER_TIMEOUT", "60"))
+
+    # Clawdex API configuration
+    ENABLE_CLAWDEX = os.getenv("ENABLE_CLAWDEX", "true").lower() == "true"
+    CLAWDEX_API_URL = os.getenv("CLAWDEX_API_URL", "https://clawdex.koi.security")
+    CLAWDEX_TIMEOUT = int(os.getenv("CLAWDEX_TIMEOUT", "30"))
     SCAN_EXTENSIONS = {'.md', '.txt', '.py', '.js', '.ts', '.json', '.yaml', '.yml', '.sh'}
     SCAN_FILENAMES = {'SKILL.md', 'README', 'Dockerfile'}
 
     # API server configuration
-    MAX_WORKERS = int(os.getenv("MAX_WORKERS", "3"))
+    MAX_WORKERS = int(os.getenv("MAX_WORKERS", "4"))
     API_PORT = int(os.getenv("API_PORT", "8004"))
 
     # Report storage

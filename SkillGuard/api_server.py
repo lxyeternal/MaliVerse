@@ -95,6 +95,11 @@ def run_tool_in_process(tool_name: str, skill_path: str, skill_id: str):
             scanner = SkillGuardDetector()
             result = scanner.run(skill_path, skill_id)
 
+        elif tool_name == "clawdex":
+            from detection.clawdex import ClawdexScanner
+            scanner = ClawdexScanner()
+            result = scanner.run(skill_path, skill_id)
+
         else:
             return tool_name, 3, f"Unknown tool: {tool_name}", 0.0
 
@@ -126,6 +131,7 @@ async def health_check():
             "skill_security_scan": "enabled" if SkillGuardConfig.ENABLE_SECURITY_SCAN else "disabled",
             "llm_guard": "enabled" if SkillGuardConfig.ENABLE_LLM_GUARD else "disabled",
             "skillguard_scan": "enabled" if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN else "disabled",
+            "clawdex": "enabled" if SkillGuardConfig.ENABLE_CLAWDEX else "disabled",
         }
     }
 
@@ -152,6 +158,8 @@ async def detect_skill(request: DetectionRequest):
         all_tools.append("llm_guard")
     if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
         all_tools.append("skillguard_scan")
+    if SkillGuardConfig.ENABLE_CLAWDEX:
+        all_tools.append("clawdex")
 
     if request.detect_tools:
         tools_to_run = [t for t in request.detect_tools if t in all_tools]
@@ -297,6 +305,7 @@ def main():
     logger.info(f"Security scan: {'enabled' if SkillGuardConfig.ENABLE_SECURITY_SCAN else 'disabled'}")
     logger.info(f"LLM Guard: {'enabled' if SkillGuardConfig.ENABLE_LLM_GUARD else 'disabled'}")
     logger.info(f"SkillGuard scan: {'enabled' if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN else 'disabled'}")
+    logger.info(f"Clawdex: {'enabled' if SkillGuardConfig.ENABLE_CLAWDEX else 'disabled'}")
     logger.info("=" * 80)
 
     uvicorn.run(
