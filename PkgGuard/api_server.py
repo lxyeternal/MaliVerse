@@ -17,8 +17,8 @@ import subprocess
 from pathlib import Path
 from datetime import datetime
 from loguru import logger
-from concurrent.futures import ProcessPoolExecutor, TimeoutError as FuturesTimeoutError
 import multiprocessing
+from multiprocessing import Process, Queue
 import signal
 import asyncio
 
@@ -80,21 +80,19 @@ class DetectionResponse(BaseModel):
     error: Optional[str] = None
 
 
-def run_tool_in_process(tool_name: str, package_path: str, compressed_path: str, package_manager: str = "pypi"):
+def _run_tool_worker(result_queue: multiprocessing.Queue, tool_name: str, package_path: str, compressed_path: str, package_manager: str = "pypi"):
     """
-    Wrapper function to run a tool in a separate process
-    This function must be picklable (top-level function)
-    
+    Worker function that runs a detection tool and puts result into a Queue.
+    Runs in a separate Process so it can be killed on timeout.
+
     Args:
+        result_queue: Queue to put results into
         tool_name: Name of the tool to run
         package_path: Path to unzipped package directory
         compressed_path: Path to compressed package file
         package_manager: Package manager type ("pypi" or "npm")
-    
-    Returns: (tool_name, flag, report, execution_time)
     """
     try:
-        # Map tool names to functions
         tool_functions = {
             "bandit4mal": lambda: bandit_tool(package_path),
             "pypiwarehouse": lambda: warehouse_tool(package_path),
@@ -102,17 +100,18 @@ def run_tool_in_process(tool_name: str, package_path: str, compressed_path: str,
             "guarddog": lambda: guarddog_tool(compressed_path, package_manager),
             "pyguard": lambda: pyguard_tool(package_path, package_manager)
         }
-        
+
         if tool_name not in tool_functions:
-            return tool_name, 3, f"Unknown tool: {tool_name}", 0.0
-        
+            result_queue.put((tool_name, 3, f"Unknown tool: {tool_name}", 0.0))
+            return
+
         flag, report, exec_time = tool_functions[tool_name]()
-        return tool_name, flag, report, exec_time
-        
+        result_queue.put((tool_name, flag, report, exec_time))
+
     except Exception as e:
         import traceback
         error_msg = f"Process error running {tool_name}: {str(e)}\n{traceback.format_exc()}"
-        return tool_name, 3, error_msg, 0.0
+        result_queue.put((tool_name, 3, error_msg, 0.0))
 
 
 @app.get("/")
@@ -206,80 +205,88 @@ async def detect_package(request: DetectionRequest):
                 detail=f"Compressed path not found: {request.compressed_path}"
             )
         
-        # Run detection tools in parallel using ProcessPoolExecutor
+        # Run detection tools in parallel using multiprocessing.Process
+        # Using Process directly (instead of ProcessPoolExecutor) so we can kill timed-out processes
         logger.info(f"Starting parallel execution of {len(tools_to_run)} tools with {max_workers} workers")
         results = {}
         timeout_per_tool = PyGuardConfig.TOOL_TIMEOUT
-        
-        # Use ProcessPoolExecutor for parallel execution
+
         loop = asyncio.get_running_loop()
-        with ProcessPoolExecutor(max_workers=max_workers) as executor:
-            # Submit all tool tasks
-            future_to_tool = {}
-            for tool_name in tools_to_run:
-                future = executor.submit(
-                    run_tool_in_process,
-                    tool_name,
-                    str(package_path),
-                    str(compressed_path),
-                    package_manager
+
+        # Start a Process for each tool
+        processes = {}  # tool_name -> (Process, Queue)
+        for tool_name in tools_to_run:
+            q = multiprocessing.Queue()
+            p = Process(
+                target=_run_tool_worker,
+                args=(q, tool_name, str(package_path), str(compressed_path), package_manager),
+                daemon=True
+            )
+            p.start()
+            processes[tool_name] = (p, q)
+            logger.info(f"Started process for {tool_name} (pid={p.pid})")
+
+        # Helper: wait for a single process with timeout (non-blocking to event loop)
+        async def wait_for_process(tool_name, process, queue, timeout):
+            try:
+                # Use run_in_executor to avoid blocking the event loop
+                result = await asyncio.wait_for(
+                    loop.run_in_executor(None, queue.get, True, timeout),
+                    timeout=timeout + 5  # small extra margin for queue.get
                 )
-                future_to_tool[future] = tool_name
-                logger.info(f"Submitted {tool_name} to process pool")
-            
-            # Helper function to wait for a future result asynchronously
-            async def wait_for_result(future, tool_name, timeout):
-                try:
-                    # Run the blocking future.result() in a thread pool to avoid blocking the event loop
-                    result = await asyncio.wait_for(
-                        loop.run_in_executor(None, future.result),
-                        timeout=timeout
-                    )
-                    return tool_name, result, None
-                except asyncio.TimeoutError:
-                    logger.warning(f"{tool_name} exceeded timeout of {timeout}s")
-                    future.cancel()
+                process.join(timeout=5)
+                return tool_name, result, None
+            except (asyncio.TimeoutError, Exception) as e:
+                is_timeout = isinstance(e, (asyncio.TimeoutError,))
+                if not is_timeout:
+                    # Check if it's a queue.Empty (from queue.get timeout)
+                    import queue as queue_module
+                    is_timeout = isinstance(e, queue_module.Empty)
+
+                if is_timeout:
+                    logger.warning(f"{tool_name} exceeded timeout of {timeout}s, killing process (pid={process.pid})")
+                    process.kill()
+                    process.join(timeout=5)
                     return tool_name, None, "timeout"
-                except Exception as e:
-                    logger.error(f"Error executing {tool_name}: {e}")
-                    import traceback
-                    logger.error(traceback.format_exc())
-                    return tool_name, None, str(e)
-            
-            # Wait for all results concurrently
-            tasks = [
-                wait_for_result(future, tool_name, timeout_per_tool)
-                for future, tool_name in future_to_tool.items()
-            ]
-            completed_results = await asyncio.gather(*tasks)
-            
-            # Process completed results
-            for tool_name, result, error in completed_results:
-                if error == "timeout":
-                    results[tool_name] = ToolResult(
-                        flag=2,
-                        report=f"Tool execution exceeded timeout of {timeout_per_tool} seconds",
-                        execution_time=timeout_per_tool
-                    )
-                elif error is not None:
-                    results[tool_name] = ToolResult(
-                        flag=3,
-                        report=f"Process execution error: {error}",
-                        execution_time=0.0
-                    )
                 else:
-                    tool_name_result, flag, report, exec_time = result
-                    results[tool_name] = ToolResult(
-                        flag=flag,
-                        report=report,
-                        execution_time=exec_time
-                    )
-                    if flag == 3:
-                        # Log error details for debugging
-                        error_preview = report[:500] if len(report) > 500 else report
-                        logger.error(f"{tool_name} failed: flag={flag}, time={exec_time:.2f}s, error_preview={error_preview}")
-                    else:
-                        logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
+                    logger.error(f"Error waiting for {tool_name}: {e}")
+                    process.kill()
+                    process.join(timeout=5)
+                    return tool_name, None, str(e)
+
+        # Wait for all processes concurrently
+        tasks = [
+            wait_for_process(tool_name, p, q, timeout_per_tool)
+            for tool_name, (p, q) in processes.items()
+        ]
+        completed_results = await asyncio.gather(*tasks)
+
+        # Process completed results
+        for tool_name, result, error in completed_results:
+            if error == "timeout":
+                results[tool_name] = ToolResult(
+                    flag=2,
+                    report=f"Tool execution exceeded timeout of {timeout_per_tool} seconds",
+                    execution_time=timeout_per_tool
+                )
+            elif error is not None:
+                results[tool_name] = ToolResult(
+                    flag=3,
+                    report=f"Process execution error: {error}",
+                    execution_time=0.0
+                )
+            else:
+                tool_name_result, flag, report, exec_time = result
+                results[tool_name] = ToolResult(
+                    flag=flag,
+                    report=report,
+                    execution_time=exec_time
+                )
+                if flag == 3:
+                    error_preview = report[:500] if len(report) > 500 else report
+                    logger.error(f"{tool_name} failed: flag={flag}, time={exec_time:.2f}s, error_preview={error_preview}")
+                else:
+                    logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
         
         # Ensure all requested tools have results (even if they failed to execute)
         # This guarantees that every tool always returns a result
@@ -292,7 +299,6 @@ async def detect_package(request: DetectionRequest):
                     execution_time=0.0
                 )
         
-        # Process pool is automatically cleaned up after 'with' block
         logger.info(f"All processes completed and cleaned up")
         logger.info(f"Detection completed for {request.package_name} {request.version}")
         result_summary = {tool: res.flag for tool, res in results.items()}
