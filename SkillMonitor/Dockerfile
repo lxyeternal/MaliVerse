@@ -1,24 +1,8 @@
 FROM python:3.11-slim
 
-# Install system dependencies and Chrome runtime deps
+# Install system dependencies for curl_cffi
 RUN apt-get update && apt-get install -y \
     curl \
-    wget \
-    unzip \
-    libnss3 \
-    libatk-bridge2.0-0 \
-    libxss1 \
-    libgtk-3-0 \
-    libasound2 \
-    libdrm2 \
-    libxdamage1 \
-    libxrandr2 \
-    libgl1 \
-    fonts-liberation \
-    libu2f-udev \
-    libvulkan1 \
-    libcups2 \
-    libgbm1 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -28,19 +12,9 @@ WORKDIR /app
 # Copy SkillMonitor application code
 COPY . /app/skillmonitor/
 
-# Install pinned Chrome
-COPY drivers/chrome-linux64.zip /tmp/chrome-linux64.zip
-RUN mkdir -p /opt/google \
-    && unzip -q /tmp/chrome-linux64.zip -d /opt/google \
-    && ln -sf /opt/google/chrome-linux64/chrome /usr/bin/google-chrome \
-    && rm -f /tmp/chrome-linux64.zip
-
-# Set ChromeDriver execution permissions
-RUN chmod +x /app/skillmonitor/drivers/linux/chromedriver
-
-# Install Python dependencies (no detection tools needed)
+# Install Python dependencies (no browser needed - curl_cffi handles TLS impersonation)
 RUN pip install --upgrade pip \
-    && pip install --no-cache-dir pymongo requests loguru selenium
+    && pip install --no-cache-dir pymongo requests loguru curl_cffi
 
 # Create necessary directories
 RUN mkdir -p /app/skillmonitor/packages \
@@ -60,7 +34,7 @@ ENV MONGO_DATABASE=intelliradar
 ENV SKILLGUARD_API_URL=http://skillguard:8004
 
 # SkillMonitor configuration
-ENV SKILLGUARD_SCAN_INTERVAL=600
+ENV SKILLGUARD_SCAN_INTERVAL=1800
 
 # Switch working directory
 WORKDIR /app/skillmonitor

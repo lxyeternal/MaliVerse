@@ -253,7 +253,7 @@ services:
       - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - SKILLGUARD_API_URL=http://skillguard:8004
-      - SKILLGUARD_SCAN_INTERVAL=${SKILLGUARD_SCAN_INTERVAL:-600}
+      - SKILLGUARD_SCAN_INTERVAL=${SKILLGUARD_SCAN_INTERVAL:-1800}
     depends_on:
       mongodb:
         condition: service_healthy

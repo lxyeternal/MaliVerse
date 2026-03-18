@@ -53,6 +53,8 @@ db.skillguard_threats.createIndex({ 'risk_score': -1 });
 db.skillguard_threats.createIndex({ 'discovered_at': -1 });
 db.skillguard_threats.createIndex({ 'download_status': 1 });
 db.skillguard_threats.createIndex({ 'detection_status': 1 });
+db.skillguard_threats.createIndex({ 'platform': 1 });
+db.skillguard_threats.createIndex({ 'category': 1 });
 print('   - skillguard_threats: OK');
 
 // skillguard_details

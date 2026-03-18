@@ -33,9 +33,9 @@ class SkillMonitorConfig:
     API_REQUEST_TIMEOUT = int(os.getenv("API_REQUEST_TIMEOUT", "30"))
 
     # Scan configuration
-    SCAN_INTERVAL = int(os.getenv("SKILLGUARD_SCAN_INTERVAL", "600"))
+    SCAN_INTERVAL = int(os.getenv("SKILLGUARD_SCAN_INTERVAL", "1800"))
     MAX_PAGES = int(os.getenv("MAX_PAGES", "100"))
-    API_PAGE_INTERVAL = int(os.getenv("API_PAGE_INTERVAL", "30"))
+    API_PAGE_INTERVAL = int(os.getenv("API_PAGE_INTERVAL", "5"))
 
     # GitHub download configuration (multiple tokens for auto-rotation)
     GITHUB_TOKENS = [

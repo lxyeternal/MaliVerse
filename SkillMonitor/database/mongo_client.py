@@ -35,6 +35,8 @@ class SkillGuardDBManager:
         self.threats.create_index([("discovered_at", DESCENDING)])
         self.threats.create_index([("download_status", ASCENDING)])
         self.threats.create_index([("detection_status", ASCENDING)])
+        self.threats.create_index([("platform", ASCENDING)])
+        self.threats.create_index([("category", ASCENDING)])
 
         # Details collection indexes
         self.details.create_index([("sg_id", ASCENDING)])
@@ -99,6 +101,10 @@ class SkillGuardDBManager:
             "branch": skill_data.get("branch", "main"),
             "stars": skill_data.get("stars", 0),
             "forks": skill_data.get("forks", 0),
+
+            # Source info
+            "platform": skill_data.get("platform", "SkillsMP"),
+            "category": skill_data.get("category", ""),
 
             # Download info
             "download_status": "pending",

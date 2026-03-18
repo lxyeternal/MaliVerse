@@ -2,7 +2,6 @@
 
 import json
 import time
-import os
 import queue
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -11,9 +10,7 @@ from typing import List, Dict, Optional, Tuple
 from pathlib import Path
 from loguru import logger
 
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.chrome.options import Options
+from curl_cffi import requests as curl_requests
 
 from configs.config import SkillMonitorConfig
 from database import get_db_manager, SkillGuardTaskLogger
@@ -22,6 +19,10 @@ from detection_tools import DetectionTools
 
 # Sentinel value to signal detection consumer to stop
 _SENTINEL = object()
+
+# Retry configuration for API requests
+_RETRY_COUNT = 3
+_RETRY_DELAY = 5
 
 
 class SkillCollector:
@@ -36,48 +37,52 @@ class SkillCollector:
         self.current_task_id = None
         self.detection_tools = DetectionTools()
 
-    # ─────────────────── API Scanning (Selenium) ───────────────────
+    # ─────────────────── API Scanning (curl_cffi) ───────────────────
 
-    def _get_driver(self) -> webdriver.Chrome:
-        """Create headless Chrome driver"""
-        options = Options()
-        options.add_argument("--headless")
-        options.add_argument("--disable-gpu")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--disable-blink-features=AutomationControlled")
-        options.add_argument(
-            "--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-        )
+    def _create_session(self) -> curl_requests.Session:
+        """Create HTTP session with TLS fingerprint impersonation to bypass Cloudflare"""
+        session = curl_requests.Session(impersonate="chrome")
+        session.headers.update({
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Referer": "https://skillsmp.com/",
+            "Origin": "https://skillsmp.com",
+        })
+        return session
 
-        chromedriver_path = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            "../drivers/linux/chromedriver"
-        )
-        service = Service(chromedriver_path)
-        driver = webdriver.Chrome(service=service, options=options)
-        driver.implicitly_wait(10)
-        return driver
+    def _fetch_page_json(self, session: curl_requests.Session, url: str) -> Optional[Dict]:
+        """Fetch API URL and parse JSON response with retry logic"""
+        for attempt in range(1, _RETRY_COUNT + 1):
+            try:
+                resp = session.get(url, timeout=SkillMonitorConfig.API_REQUEST_TIMEOUT)
 
-    def _fetch_page_json(self, driver: webdriver.Chrome, url: str) -> Optional[Dict]:
-        """Navigate to API URL and parse JSON from page body"""
-        try:
-            driver.get(url)
-            time.sleep(1)
+                if resp.status_code == 200 and resp.text:
+                    return json.loads(resp.text)
+                elif resp.status_code == 429:
+                    wait = _RETRY_DELAY * attempt * 2
+                    logger.warning(f"Rate limited (429), waiting {wait}s ({attempt}/{_RETRY_COUNT})")
+                    time.sleep(wait)
+                    continue
+                elif resp.status_code == 403:
+                    logger.warning(f"Blocked (403), retrying with new session ({attempt}/{_RETRY_COUNT})")
+                    session = self._create_session()
+                    time.sleep(_RETRY_DELAY)
+                    continue
+                else:
+                    logger.warning(f"HTTP {resp.status_code} from {url} ({attempt}/{_RETRY_COUNT})")
+                    time.sleep(_RETRY_DELAY)
+                    continue
 
-            body_text = driver.find_element("tag name", "body").text
-            if not body_text:
-                pre = driver.find_element("tag name", "pre")
-                body_text = pre.text
+            except json.JSONDecodeError:
+                logger.error(f"Failed to parse JSON from: {url} ({attempt}/{_RETRY_COUNT})")
+                time.sleep(_RETRY_DELAY)
+                continue
+            except Exception as e:
+                logger.error(f"Request failed: {url}, error: {e} ({attempt}/{_RETRY_COUNT})")
+                time.sleep(_RETRY_DELAY)
+                continue
 
-            return json.loads(body_text)
-        except json.JSONDecodeError:
-            logger.error(f"Failed to parse JSON from: {url}")
-            return None
-        except Exception as e:
-            logger.error(f"Failed to fetch page: {url}, error: {e}")
-            return None
+        return None
 
     def fetch_recent(self) -> List[Dict]:
         """
@@ -94,10 +99,9 @@ class SkillCollector:
 
         logger.info(f"Starting recent scan: {self.api_url}")
 
-        driver = None
+        session = self._create_session()
         try:
-            driver = self._get_driver()
-            logger.info("Chrome driver started for API scanning")
+            logger.info("HTTP session created for API scanning")
 
             while page <= self.max_pages:
                 url = (
@@ -105,14 +109,10 @@ class SkillCollector:
                     f"&sortBy=recent&source=home"
                 )
 
-                data = self._fetch_page_json(driver, url)
+                data = self._fetch_page_json(session, url)
                 if data is None:
-                    logger.warning(f"Retrying page {page}...")
-                    time.sleep(2)
-                    data = self._fetch_page_json(driver, url)
-                    if data is None:
-                        logger.error(f"Failed to fetch page {page} after retry, stopping.")
-                        break
+                    logger.error(f"Failed to fetch page {page} after retries, stopping.")
+                    break
 
                 skills = data.get("skills", [])
                 pagination = data.get("pagination", {})
@@ -162,10 +162,6 @@ class SkillCollector:
             logger.error(f"Error during API scan: {e}")
             import traceback
             logger.error(traceback.format_exc())
-        finally:
-            if driver:
-                driver.quit()
-                logger.info("Chrome driver stopped")
 
         logger.info(f"Recent scan complete: {len(new_skills)} new skills found across {page} pages")
         return new_skills
