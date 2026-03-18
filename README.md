@@ -71,7 +71,7 @@ MaliVerse/
 │   └── requirements.txt
 │
 ├── SkillMonitor/          # Skill file collection & monitoring service
-│   ├── crawler/           # Skill marketplace crawler (Selenium)
+│   ├── crawler/           # Skill marketplace crawler (curl_cffi)
 │   ├── database/          # Database operations
 │   ├── skillguard_client.py # SkillGuard API client
 │   ├── start_monitoring.py  # Main monitoring loop
@@ -180,7 +180,7 @@ Internal Container Network (maliverse-network):
 ├── SkillGuard:   fastapi:8004    → External:8004
 ├── IntelliRadar: python          (Internal only)
 ├── PkgMonitor:   python          (Internal only)
-├── SkillMonitor: python + chrome (Internal only)
+├── SkillMonitor: python          (Internal only)
 └── MongoDB:      mongo:27017     (Internal + External:27017)
 ```
 
@@ -197,7 +197,7 @@ Internal Container Network (maliverse-network):
 - **Framework**: FastAPI (Python 3.11)
 - **Database**: MongoDB 7.0
 - **Authentication**: JWT with bcrypt
-- **Web Scraping**: Selenium + BeautifulSoup
+- **Web Scraping**: curl_cffi + BeautifulSoup
 - **AI/ML**: OpenAI GPT-4 + RAG (FAISS)
 - **Containerization**: Docker + Docker Compose
 
@@ -236,12 +236,12 @@ cd MaliVerse
 
 **Step 2: Configure LLM API Keys**
 
-> **🎯 新架构说明**：现在所有 LLM 配置都集中在 `LLMService` 中，只需配置一次即可！
+> **🎯 Architecture Note**: All LLM configurations are centralized in `LLMService` — configure once and all services share it!
 
 Edit the LLM Service configuration file:
 
 ```bash
-# LLM Service Config (统一配置，所有服务共用)
+# LLM Service Config (centralized, shared by all services)
 nano LLMService/configs/llm_config.json
 ```
 
@@ -254,13 +254,13 @@ Update these fields:
 }
 ```
 
-**支持的 LLM 后端**：
+**Supported LLM Backends**:
 - `openai` - OpenAI API
 - `azure` - Azure OpenAI
-- `ollama` - Ollama (本地模型)
+- `ollama` - Ollama (local models)
 - `xinference` - Xinference
 
-**切换模型**：只需修改 `LLMService/configs/llm_config.json` 并重启 LLMService 容器即可，无需修改其他服务的代码！
+**Switching Models**: Simply edit `LLMService/configs/llm_config.json` and restart the LLMService container — no code changes needed in other services!
 
 **Step 3: Deploy Everything with One Command**
 
@@ -466,8 +466,8 @@ curl http://localhost:8001/health
 
 ### SkillGuard / SkillMonitor Configuration
 - **SkillGuard**: Detection API service (Port 8004), runs skill-security-scan, LLM Guard, SkillGuard scan
-- **SkillMonitor**: Collects skill files from marketplaces via Selenium, sends to SkillGuard API for detection
-- **Scan Interval**: 10 minutes (configurable via `SKILLGUARD_SCAN_INTERVAL`)
+- **SkillMonitor**: Collects skill files from marketplaces via curl_cffi (TLS fingerprint impersonation), sends to SkillGuard API for detection
+- **Scan Interval**: 30 minutes (configurable via `SKILLGUARD_SCAN_INTERVAL`)
 
 ## 🌐 Deployment Flexibility
 
