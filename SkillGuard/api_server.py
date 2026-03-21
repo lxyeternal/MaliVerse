@@ -13,6 +13,7 @@ import os
 import sys
 import time
 import signal
+import multiprocessing
 from pathlib import Path
 from datetime import datetime
 from loguru import logger
@@ -24,8 +25,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from configs.config import SkillGuardConfig
 
-# Auto-reap zombie child processes
-signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+# NOTE: Do NOT set signal.signal(signal.SIGCHLD, signal.SIG_IGN) here.
+# It conflicts with ProcessPoolExecutor which relies on waitpid() to
+# manage worker processes. Setting SIG_IGN causes the kernel to auto-reap
+# children before the executor can collect their status, leading to pipe
+# fd leaks (~16 fds per request, reaching ulimit after ~65k requests).
 
 # Setup logging
 SkillGuardConfig.ensure_dirs()
@@ -43,6 +47,32 @@ app = FastAPI(
     description="API for skill security detection - returns all tool results",
     version="1.0.0"
 )
+
+# Global process pool — reused across requests to avoid fd leaks from
+# repeated ProcessPoolExecutor creation/teardown.
+_executor: Optional[ProcessPoolExecutor] = None
+
+
+def _get_executor() -> ProcessPoolExecutor:
+    """Get or create the global ProcessPoolExecutor singleton."""
+    global _executor
+    if _executor is None or _executor._broken:
+        max_workers = SkillGuardConfig.MAX_WORKERS
+        # Use 'spawn' to avoid inheriting leaked fds into child processes
+        ctx = multiprocessing.get_context("spawn")
+        _executor = ProcessPoolExecutor(max_workers=max_workers, mp_context=ctx)
+        logger.info(f"Created process pool with {max_workers} workers (spawn)")
+    return _executor
+
+
+@app.on_event("shutdown")
+def _shutdown_executor():
+    """Clean up the global executor on server shutdown."""
+    global _executor
+    if _executor is not None:
+        _executor.shutdown(wait=False, cancel_futures=True)
+        _executor = None
+        logger.info("Process pool shut down")
 
 
 class DetectionRequest(BaseModel):
@@ -183,71 +213,70 @@ async def detect_skill(request: DetectionRequest):
                 detail=f"Skill path not found: {request.skill_path}"
             )
 
-        # Run detection tools in parallel using ProcessPoolExecutor
-        max_workers = SkillGuardConfig.MAX_WORKERS
+        # Run detection tools in parallel using global ProcessPoolExecutor
         timeout_per_tool = SkillGuardConfig.DETECTION_TIMEOUT
-        logger.info(f"Starting parallel execution of {len(tools_to_run)} tools with {max_workers} workers")
+        executor = _get_executor()
+        logger.info(f"Starting parallel execution of {len(tools_to_run)} tools")
 
         results = {}
         loop = asyncio.get_running_loop()
 
-        with ProcessPoolExecutor(max_workers=max_workers) as executor:
-            # Submit all tool tasks
-            future_to_tool = {}
-            for tool_name in tools_to_run:
-                future = executor.submit(
-                    run_tool_in_process,
-                    tool_name,
-                    str(skill_path),
-                    request.skill_id
+        # Submit all tool tasks to the shared pool
+        future_to_tool = {}
+        for tool_name in tools_to_run:
+            future = executor.submit(
+                run_tool_in_process,
+                tool_name,
+                str(skill_path),
+                request.skill_id
+            )
+            future_to_tool[future] = tool_name
+            logger.info(f"Submitted {tool_name} to process pool")
+
+        # Wait for results asynchronously with per-tool timeout
+        async def wait_for_result(future, tool_name, timeout):
+            try:
+                result = await asyncio.wait_for(
+                    loop.run_in_executor(None, future.result),
+                    timeout=timeout
                 )
-                future_to_tool[future] = tool_name
-                logger.info(f"Submitted {tool_name} to process pool")
+                return tool_name, result, None
+            except asyncio.TimeoutError:
+                logger.warning(f"{tool_name} exceeded timeout of {timeout}s")
+                future.cancel()
+                return tool_name, None, "timeout"
+            except Exception as e:
+                logger.error(f"Error executing {tool_name}: {e}")
+                return tool_name, None, str(e)
 
-            # Wait for results asynchronously
-            async def wait_for_result(future, tool_name, timeout):
-                try:
-                    result = await asyncio.wait_for(
-                        loop.run_in_executor(None, future.result),
-                        timeout=timeout
-                    )
-                    return tool_name, result, None
-                except asyncio.TimeoutError:
-                    logger.warning(f"{tool_name} exceeded timeout of {timeout}s")
-                    future.cancel()
-                    return tool_name, None, "timeout"
-                except Exception as e:
-                    logger.error(f"Error executing {tool_name}: {e}")
-                    return tool_name, None, str(e)
+        tasks = [
+            wait_for_result(future, tool_name, timeout_per_tool)
+            for future, tool_name in future_to_tool.items()
+        ]
+        completed_results = await asyncio.gather(*tasks)
 
-            tasks = [
-                wait_for_result(future, tool_name, timeout_per_tool)
-                for future, tool_name in future_to_tool.items()
-            ]
-            completed_results = await asyncio.gather(*tasks)
-
-            # Process completed results
-            for tool_name, result, error in completed_results:
-                if error == "timeout":
-                    results[tool_name] = ToolResult(
-                        flag=2,
-                        report=f"Tool execution exceeded timeout of {timeout_per_tool} seconds",
-                        execution_time=float(timeout_per_tool)
-                    )
-                elif error is not None:
-                    results[tool_name] = ToolResult(
-                        flag=3,
-                        report=f"Process execution error: {error}",
-                        execution_time=0.0
-                    )
-                else:
-                    tool_name_result, flag, report, exec_time = result
-                    results[tool_name] = ToolResult(
-                        flag=flag,
-                        report=report,
-                        execution_time=exec_time
-                    )
-                    logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
+        # Process completed results
+        for tool_name, result, error in completed_results:
+            if error == "timeout":
+                results[tool_name] = ToolResult(
+                    flag=2,
+                    report=f"Tool execution exceeded timeout of {timeout_per_tool} seconds",
+                    execution_time=float(timeout_per_tool)
+                )
+            elif error is not None:
+                results[tool_name] = ToolResult(
+                    flag=3,
+                    report=f"Process execution error: {error}",
+                    execution_time=0.0
+                )
+            else:
+                tool_name_result, flag, report, exec_time = result
+                results[tool_name] = ToolResult(
+                    flag=flag,
+                    report=report,
+                    execution_time=exec_time
+                )
+                logger.info(f"{tool_name} completed: flag={flag}, time={exec_time:.2f}s")
 
         # Ensure all requested tools have results
         for tool_name in tools_to_run:

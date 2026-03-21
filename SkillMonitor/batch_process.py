@@ -54,10 +54,23 @@ signal.signal(signal.SIGTERM, _signal_handler)
 # Sentinel
 _SENTINEL = object()
 
-# Files to skip
+# Files to skip (already processed or superseded by Ultimate_SkillsMP_580k)
 SKIP_FILES = {
     "all_skills_complete.json",
     "all_unique_skills_final.json",
+    "blockchain_data.json",
+    "business_data.json",
+    "content-media_data.json",
+    "data-ai_data.json",
+    "databases_data.json",
+    "development_data.json",
+    "devops_data.json",
+    "documentation_data.json",
+    "lifestyle_data.json",
+    "research_data.json",
+    "skillsmp_380k.json",
+    "testing-security_data.json",
+    "tools_data.json",
 }
 
 DATA_DIR = Path(__file__).parent / "skillsmp_data"
@@ -76,13 +89,36 @@ def load_all_skills() -> list:
     for filename in json_files:
         filepath = DATA_DIR / filename
         with open(filepath, "r") as f:
-            data = json.load(f)
+            content = f.read()
+
+        try:
+            data = json.loads(content, strict=False)
+        except json.JSONDecodeError:
+            # Handle truncated JSON: find last complete record
+            last_good = content.rfind('},')
+            if last_good > 0:
+                try:
+                    data = json.loads(content[:last_good + 1] + ']', strict=False)
+                    logger.warning(
+                        f"{filename}: truncated JSON, recovered {len(data)} records"
+                    )
+                except json.JSONDecodeError:
+                    logger.error(f"{filename}: cannot recover truncated JSON, skipping")
+                    continue
+            else:
+                logger.error(f"{filename}: invalid JSON, skipping")
+                continue
 
         file_count = 0
         for skill in data:
             skill_id = skill.get("id")
             updated_at = skill.get("updatedAt")
             if not skill_id or not updated_at:
+                continue
+
+            # Skip ClawHub repo skills — handled by ClawHub collector
+            github_url = skill.get("githubUrl", "")
+            if github_url.startswith("https://github.com/openclaw/skills/"):
                 continue
 
             updated_at = int(updated_at)

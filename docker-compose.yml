@@ -247,13 +247,14 @@ services:
       - ./Packages/SkillMonitor:/app/skillmonitor/packages
       - ./Logs/SkillMonitor:/app/skillmonitor/logs
       - ./SkillMonitor/skillsmp_data:/app/skillmonitor/skillsmp_data:ro
+      - skillmonitor_clawhub_repo:/app/skillmonitor/clawhub_repo
     environment:
       - PYTHONPATH=/app/skillmonitor
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - SKILLGUARD_API_URL=http://skillguard:8004
-      - SKILLGUARD_SCAN_INTERVAL=${SKILLGUARD_SCAN_INTERVAL:-1800}
+      - SKILLGUARD_SCAN_INTERVAL=${SKILLGUARD_SCAN_INTERVAL:-7200}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -296,3 +297,5 @@ volumes:
     name: ${MONGODB_LOGS_VOLUME:-maliverse-mongodb-logs}
   pkgguard_claude_auth:
     name: ${PKGGUARD_CLAUDE_AUTH_VOLUME:-maliverse-pkgguard-claude-auth}
+  skillmonitor_clawhub_repo:
+    name: maliverse-skillmonitor-clawhub-repo

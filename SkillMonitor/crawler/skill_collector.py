@@ -133,6 +133,11 @@ class SkillCollector:
                     if not skill_id or not updated_at:
                         continue
 
+                    # Skip skills from ClawHub repo — ClawHub collector handles these
+                    github_url = skill.get("githubUrl", "")
+                    if github_url.startswith("https://github.com/openclaw/skills/"):
+                        continue
+
                     existing = db.find_existing(skill_id, updated_at)
                     if existing:
                         logger.info(

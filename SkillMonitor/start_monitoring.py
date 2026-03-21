@@ -11,6 +11,7 @@ signal.signal(signal.SIGCHLD, signal.SIG_IGN)
 
 from configs.config import SkillMonitorConfig
 from crawler.skill_collector import SkillCollector
+from crawler.clawhub_collector import ClawHubCollector
 from database import SkillGuardTaskLogger
 
 SkillMonitorConfig.ensure_dirs()
@@ -42,6 +43,7 @@ class SkillMonitorService:
         self.check_interval = check_interval or SkillMonitorConfig.SCAN_INTERVAL
         self.task_logger = SkillGuardTaskLogger()
         self.collector = SkillCollector(task_logger=self.task_logger)
+        self.clawhub_collector = ClawHubCollector(task_logger=self.task_logger)
         self.running = False
 
     def start(self):
@@ -50,7 +52,8 @@ class SkillMonitorService:
         logger.info("=" * 80)
         logger.info("MaliVerse SkillMonitor Service Started")
         logger.info(f"Check Interval: {self.check_interval} seconds ({self.check_interval / 60:.0f} minutes)")
-        logger.info(f"API URL: {SkillMonitorConfig.SKILLSMP_API_URL}")
+        logger.info(f"SkillsMP API: {SkillMonitorConfig.SKILLSMP_API_URL}")
+        logger.info(f"ClawHub repo: github.com/openclaw/skills")
         logger.info(f"Packages dir: {SkillMonitorConfig.PACKAGES_DIR}")
         logger.info(f"SkillGuard API: {SkillMonitorConfig.SKILLGUARD_API_URL}")
         logger.info("=" * 80)
@@ -67,15 +70,23 @@ class SkillMonitorService:
                         trigger_source="cron",
                     )
 
-                    # Phase 1: Fetch from API
-                    skills = self.collector.fetch_recent()
+                    # ── Source 1: ClawHub (priority — run first) ──
+                    logger.info("[ClawHub] Fetching new skills...")
+                    clawhub_skills = self.clawhub_collector.fetch_recent()
+                    if clawhub_skills:
+                        self.clawhub_collector.parse_data(clawhub_skills, task_id=task_id)
+                        logger.info(f"[ClawHub] {len(clawhub_skills)} new skills processed")
+                    else:
+                        logger.info("[ClawHub] No new skills")
 
-                    # Phase 2: Process skills (download + detect via SkillGuard API)
+                    # ── Source 2: SkillsMP (skips openclaw/skills URLs) ──
+                    logger.info("[SkillsMP] Fetching new skills...")
+                    skills = self.collector.fetch_recent()
                     if skills:
                         self.collector.parse_data(skills, task_id=task_id)
-                        logger.info(f"Scan cycle completed: {len(skills)} new skills processed")
+                        logger.info(f"[SkillsMP] {len(skills)} new skills processed")
                     else:
-                        logger.info("No new skills found, all up to date")
+                        logger.info("[SkillsMP] No new skills")
 
                     # Complete task
                     self.task_logger.complete_task(task_id, status="completed")

@@ -1,8 +1,9 @@
 FROM python:3.11-slim
 
-# Install system dependencies for curl_cffi
+# Install system dependencies (curl_cffi + git for ClawHub collector)
 RUN apt-get update && apt-get install -y \
     curl \
+    git \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -34,7 +35,7 @@ ENV MONGO_DATABASE=intelliradar
 ENV SKILLGUARD_API_URL=http://skillguard:8004
 
 # SkillMonitor configuration
-ENV SKILLGUARD_SCAN_INTERVAL=1800
+ENV SKILLGUARD_SCAN_INTERVAL=7200
 
 # Switch working directory
 WORKDIR /app/skillmonitor
