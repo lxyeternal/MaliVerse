@@ -25,7 +25,8 @@ import {
   ClockCircleOutlined,
   DatabaseOutlined,
   GithubOutlined,
-  StarOutlined
+  StarOutlined,
+  CloudOutlined
 } from '@ant-design/icons'
 import {
   getSkillGuardSkills,
@@ -47,6 +48,7 @@ const SkillGuardDatabase = () => {
   const getInitialFilters = () => ({
     detection_result: searchParams.get('result') || null,
     selected_tool: searchParams.get('tool') || null,
+    platform: searchParams.get('platform') || null,
   })
   const getInitialPage = () => parseInt(searchParams.get('page')) || 1
   const getInitialPageSize = () => parseInt(searchParams.get('page_size')) || 20
@@ -61,6 +63,7 @@ const SkillGuardDatabase = () => {
     if (query) params.search = query
     if (currentFilters.detection_result) params.result = currentFilters.detection_result
     if (currentFilters.selected_tool) params.tool = currentFilters.selected_tool
+    if (currentFilters.platform) params.platform = currentFilters.platform
     if (page !== 1) params.page = page.toString()
     if (size !== 20) params.page_size = size.toString()
     setSearchParams(params)
@@ -87,6 +90,9 @@ const SkillGuardDatabase = () => {
       }
       if (filters.selected_tool) {
         params.tool_filter = filters.selected_tool
+      }
+      if (filters.platform) {
+        params.platform = filters.platform
       }
 
       const data = await getSkillGuardSkills(params)
@@ -133,6 +139,7 @@ const SkillGuardDatabase = () => {
     const resetFilters = {
       detection_result: null,
       selected_tool: null,
+      platform: null,
     }
     setFilters(resetFilters)
     setCurrentPage(1)
@@ -189,6 +196,26 @@ const SkillGuardDatabase = () => {
       render: (author) => (
         <Text type="secondary">{author || '-'}</Text>
       ),
+    },
+    {
+      title: 'Platform',
+      dataIndex: 'platform',
+      key: 'platform',
+      width: 110,
+      align: 'center',
+      render: (platform) => {
+        const color = platform === 'ClawHub' ? 'purple' : 'cyan'
+        return (
+          <Tag color={color} icon={<CloudOutlined />}>
+            {platform || 'Unknown'}
+          </Tag>
+        )
+      },
+      filters: [
+        { text: 'SkillsMP', value: 'SkillsMP' },
+        { text: 'ClawHub', value: 'ClawHub' },
+      ],
+      onFilter: (value, record) => record.platform === value,
     },
     {
       title: 'GitHub',
@@ -350,7 +377,20 @@ const SkillGuardDatabase = () => {
                 <Option value="benign">Benign</Option>
               </Select>
             </Col>
-            <Col xs={24} md={12} lg={12}>
+            <Col xs={24} sm={12} md={6} lg={4}>
+              <Select
+                size="large"
+                placeholder="Platform"
+                value={filters.platform}
+                onChange={(value) => setFilters({ ...filters, platform: value })}
+                allowClear
+                style={{ width: '100%' }}
+              >
+                <Option value="SkillsMP">SkillsMP</Option>
+                <Option value="ClawHub">ClawHub</Option>
+              </Select>
+            </Col>
+            <Col xs={24} md={12} lg={8}>
               <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
                 <Button
                   size="large"
@@ -394,7 +434,7 @@ const SkillGuardDatabase = () => {
                 updateURLParams(searchQuery, filters, page, size)
               },
             }}
-            scroll={{ x: 1100 }}
+            scroll={{ x: 1210 }}
           />
         </Card>
       </div>

@@ -35,7 +35,8 @@ import {
   StarOutlined,
   ForkOutlined,
   FolderOutlined,
-  CloudDownloadOutlined
+  CloudDownloadOutlined,
+  CloudOutlined
 } from '@ant-design/icons'
 import { getSkillGuardSkillDetail } from '../services/skillguardApi'
 import './SkillGuardDetail.css'
@@ -685,6 +686,11 @@ const SkillGuardDetail = () => {
                     <Tag color={getFlagColor(skillData.detection_flag)} style={{ fontSize: '14px' }}>
                       {skillData.detection_flag?.toUpperCase() || 'UNKNOWN'}
                     </Tag>
+                    {skillData.platform && (
+                      <Tag color={skillData.platform === 'ClawHub' ? 'purple' : 'cyan'} icon={<CloudOutlined />} style={{ fontSize: '14px' }}>
+                        {skillData.platform}
+                      </Tag>
+                    )}
                     {skillData.author && (
                       <Space size={4}>
                         {skillData.author_avatar && (
@@ -706,6 +712,11 @@ const SkillGuardDetail = () => {
               <Descriptions column={1} bordered size="small">
                 <Descriptions.Item label="Skill ID">
                   <Text code>{skillData.sg_id}</Text>
+                </Descriptions.Item>
+                <Descriptions.Item label="Platform">
+                  <Tag color={skillData.platform === 'ClawHub' ? 'purple' : 'cyan'} icon={<CloudOutlined />}>
+                    {skillData.platform || 'Unknown'}
+                  </Tag>
                 </Descriptions.Item>
                 {skillData.description && (
                   <Descriptions.Item label="Description">

@@ -21,6 +21,7 @@ class SkillDetectionSummary(BaseModel):
     github_url: Optional[str] = ""
     stars: int = 0
     forks: int = 0
+    platform: Optional[str] = ""
     detection_flag: Optional[str] = Field(None, description="malicious/benign/timeout/error")
     risk_score: int = Field(0, ge=0, le=100)
     malicious_tool_count: int = 0
@@ -140,6 +141,7 @@ async def get_statistics():
 @router.get("/skills", response_model=List[SkillDetectionSummary])
 async def list_skills(
     detection_result: Optional[str] = Query(None, description="Filter by detection result: malicious/benign"),
+    platform: Optional[str] = Query(None, description="Filter by platform: SkillsMP/ClawHub"),
     tool_filter: Optional[str] = Query(None, description="Filter by specific tool, shows only malicious results"),
     min_risk_score: Optional[int] = Query(None, ge=0, le=100, description="Minimum risk score"),
     limit: int = Query(500, ge=1, le=1000, description="Maximum number of results"),
@@ -157,6 +159,8 @@ async def list_skills(
         query = {}
         if detection_result:
             query["detection_flag"] = detection_result
+        if platform:
+            query["platform"] = platform
         if min_risk_score is not None:
             query["risk_score"] = {"$gte": min_risk_score}
         if tool_filter:
@@ -169,6 +173,7 @@ async def list_skills(
                 "sg_id": 1,
                 "name": 1,
                 "author": 1,
+                "platform": 1,
                 "github_url": 1,
                 "stars": 1,
                 "forks": 1,
@@ -219,6 +224,7 @@ async def search_skills(
                 "sg_id": 1,
                 "name": 1,
                 "author": 1,
+                "platform": 1,
                 "github_url": 1,
                 "stars": 1,
                 "forks": 1,
@@ -271,6 +277,7 @@ async def get_malicious_skills(
                 "sg_id": 1,
                 "name": 1,
                 "author": 1,
+                "platform": 1,
                 "github_url": 1,
                 "stars": 1,
                 "forks": 1,
@@ -323,6 +330,7 @@ async def get_recent_detections(
                 "sg_id": 1,
                 "name": 1,
                 "author": 1,
+                "platform": 1,
                 "github_url": 1,
                 "stars": 1,
                 "forks": 1,
