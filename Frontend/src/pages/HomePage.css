@@ -703,6 +703,35 @@
   margin-top: var(--space-1);
 }
 
+/* ===== DETECTION OVERVIEW SECTION ===== */
+
+.detection-overview-section {
+  padding: 0 0 var(--space-16);
+  background: var(--color-bg-primary);
+}
+
+.detection-overview-card {
+  min-height: 220px;
+}
+
+.detection-stat {
+  text-align: center;
+  padding: var(--space-3) 0;
+}
+
+.detection-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+
+.detection-stat-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}
+
 /* ===== ECOSYSTEM SECTION ===== */
 
 .ecosystem-section {

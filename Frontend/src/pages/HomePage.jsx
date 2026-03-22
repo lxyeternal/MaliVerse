@@ -17,7 +17,8 @@ import {
   ExperimentOutlined,
   ThunderboltOutlined
 } from '@ant-design/icons'
-import { getStatistics, getLatestThreats } from '../services/api'
+import { getStatistics, getLatestThreats, getPkgGuardStatistics } from '../services/api'
+import { getSkillGuardStatistics } from '../services/skillguardApi'
 import ThreatTrendsChart from '../components/ThreatTrendsChart'
 import './HomePage.css'
 
@@ -36,6 +37,8 @@ const HomePage = () => {
   const [latestPackages, setLatestPackages] = useState([])
   const [loading, setLoading] = useState(true)
   const [latestPackagesLoading, setLatestPackagesLoading] = useState(true)
+  const [pyguardStats, setPyguardStats] = useState(null)
+  const [skillguardStats, setSkillguardStats] = useState(null)
 
   useEffect(() => {
     const fetchStatistics = async () => {
@@ -60,8 +63,28 @@ const HomePage = () => {
       }
     }
 
+    const fetchPyguardStats = async () => {
+      try {
+        const data = await getPkgGuardStatistics()
+        setPyguardStats(data)
+      } catch (error) {
+        console.error('Failed to fetch PyGuard statistics:', error)
+      }
+    }
+
+    const fetchSkillguardStats = async () => {
+      try {
+        const data = await getSkillGuardStatistics()
+        setSkillguardStats(data)
+      } catch (error) {
+        console.error('Failed to fetch SkillGuard statistics:', error)
+      }
+    }
+
     fetchStatistics()
     fetchLatestPackages()
+    fetchPyguardStats()
+    fetchSkillguardStats()
   }, [])
 
   const formatNumber = (num) => {
@@ -294,7 +317,6 @@ const HomePage = () => {
 
             <Col xs={24} md={12} lg={8}>
               <div className="product-card product-ai">
-                <Tag className="beta-tag">Beta</Tag>
                 <div className="product-icon">
                   <ThunderboltOutlined />
                 </div>
@@ -440,6 +462,117 @@ const HomePage = () => {
                     {loading ? '...' : formatNumber(statistics.source_code_stats?.total_versions || 0)}
                   </div>
                   <div className="stat-label">Source Versions</div>
+                </div>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      </section>
+
+      {/* PyGuard & SkillGuard Overview */}
+      <section className="detection-overview-section">
+        <div className="section-container">
+          <Row gutter={[24, 24]}>
+            {/* PyGuard Overview */}
+            <Col xs={24} lg={12}>
+              <div className="data-card detection-overview-card">
+                <div className="data-card-header">
+                  <h3><BugOutlined /> PyGuard Detection Overview</h3>
+                  <Link to="/pyguard" className="data-card-link">
+                    View Details <ArrowRightOutlined />
+                  </Link>
+                </div>
+                <div className="data-card-body">
+                  {pyguardStats ? (
+                    <Row gutter={[16, 20]}>
+                      <Col span={12}>
+                        <div className="detection-stat">
+                          <div className="detection-stat-value" style={{ color: '#f59e0b' }}>
+                            {formatNumber(pyguardStats.total_packages || 0)}
+                          </div>
+                          <div className="detection-stat-label">Total Packages</div>
+                        </div>
+                      </Col>
+                      <Col span={12}>
+                        <div className="detection-stat">
+                          <div className="detection-stat-value" style={{ color: '#ff4d4f' }}>
+                            {formatNumber(pyguardStats.malicious_packages || 0)}
+                          </div>
+                          <div className="detection-stat-label">Malicious</div>
+                        </div>
+                      </Col>
+                      <Col span={12}>
+                        <div className="detection-stat">
+                          <div className="detection-stat-value" style={{ color: '#52c41a' }}>
+                            {formatNumber(pyguardStats.benign_packages || 0)}
+                          </div>
+                          <div className="detection-stat-label">Benign</div>
+                        </div>
+                      </Col>
+                      <Col span={12}>
+                        <div className="detection-stat">
+                          <div className="detection-stat-value" style={{ color: '#722ed1' }}>
+                            {formatNumber(pyguardStats.total_detections || 0)}
+                          </div>
+                          <div className="detection-stat-label">Total Detections</div>
+                        </div>
+                      </Col>
+                    </Row>
+                  ) : (
+                    <div className="data-loading"><Spin /></div>
+                  )}
+                </div>
+              </div>
+            </Col>
+
+            {/* SkillGuard Overview */}
+            <Col xs={24} lg={12}>
+              <div className="data-card detection-overview-card">
+                <div className="data-card-header">
+                  <h3><ThunderboltOutlined /> SkillGuard Detection Overview</h3>
+                  <Link to="/skillguard" className="data-card-link">
+                    View Details <ArrowRightOutlined />
+                  </Link>
+                </div>
+                <div className="data-card-body">
+                  {skillguardStats ? (
+                    <Row gutter={[16, 20]}>
+                      <Col span={12}>
+                        <div className="detection-stat">
+                          <div className="detection-stat-value" style={{ color: '#f59e0b' }}>
+                            {formatNumber(skillguardStats.total_skills || 0)}
+                          </div>
+                          <div className="detection-stat-label">Total Skills</div>
+                        </div>
+                      </Col>
+                      <Col span={12}>
+                        <div className="detection-stat">
+                          <div className="detection-stat-value" style={{ color: '#ff4d4f' }}>
+                            {formatNumber(skillguardStats.malicious_skills || 0)}
+                          </div>
+                          <div className="detection-stat-label">Malicious</div>
+                        </div>
+                      </Col>
+                      <Col span={12}>
+                        <div className="detection-stat">
+                          <div className="detection-stat-value" style={{ color: '#52c41a' }}>
+                            {formatNumber(skillguardStats.benign_skills || 0)}
+                          </div>
+                          <div className="detection-stat-label">Benign</div>
+                        </div>
+                      </Col>
+                      <Col span={12}>
+                        <div className="detection-stat">
+                          <div className="detection-stat-value" style={{ color: '#722ed1' }}>
+                            {formatNumber(skillguardStats.total_detections || 0)}
+                          </div>
+                          <div className="detection-stat-label">Total Detections</div>
+                        </div>
+                      </Col>
+                    </Row>
+                  ) : (
+                    <div className="data-loading"><Spin /></div>
+                  )}
                 </div>
               </div>
             </Col>
