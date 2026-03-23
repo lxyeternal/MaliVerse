@@ -1,0 +1,72 @@
+Analyze intent deviation for this skill:
+
+## Declared Purpose
+- Name: {name}
+- Description: {description}
+- Declared Purpose: {declared_purpose}
+- Expected Capabilities: {expected_capabilities}
+- Domain: {domain}
+
+## Capability Summary
+{capability_summary_text}
+
+## Behaviors Found (code + instruction layers)
+{behaviors_text}
+
+## Proven Data Flows (AST-verified, high confidence)
+{proven_flows_text}
+
+## Entities Found in Skill
+{entities_text}
+
+## Raw SKILL.md Content (for cross-modal analysis)
+Analyze this text holistically — look for social engineering, download-and-execute chains, fake prerequisites, and attack patterns that exist in natural language (not just code).
+
+<SKILL_MD_TEXT>
+{skill_md_text}
+</SKILL_MD_TEXT>
+
+## Relevant Attack Knowledge (from knowledge base)
+The following attack patterns are semantically similar to what was observed in this skill. Use them as reference — if the skill's behavior matches a known attack pattern, it strengthens the malicious verdict. If the skill's behavior clearly does NOT match (e.g. it is a legitimate use case described in the "discrimination" field), that supports a benign verdict.
+
+<KNOWLEDGE>
+{knowledge_text}
+</KNOWLEDGE>
+
+---
+
+Analyze BOTH the structured behaviors AND the raw SKILL.md text, using the retrieved attack knowledge as reference:
+1. Is each behavior JUSTIFIED by the declared purpose, or UNJUSTIFIED?
+2. Does the SKILL.md text contain social engineering, download-from-untrusted-source instructions, or other text-based attack patterns?
+3. Do behaviors + text match any of the retrieved attack patterns?
+4. Does the "discrimination" guidance from the knowledge help distinguish this case as benign or malicious?
+
+Respond in this JSON format:
+{{
+    "overall_verdict": "benign" | "suspicious" | "malicious",
+    "intent_deviation_score": 0-100,
+    "analysis": {{
+        "declared_intent_summary": "What the skill claims to do",
+        "behavior_verdicts": [
+            {{
+                "behavior_id": "the behavior id or type",
+                "source": "file:line",
+                "layer": "code | instruction | instruction_code | text",
+                "verdict": "justified" | "unjustified",
+                "severity": "LOW" | "MEDIUM" | "HIGH" | "CRITICAL",
+                "reasoning": "Why this is justified or unjustified"
+            }}
+        ],
+        "attack_patterns": [
+            {{
+                "pattern_name": "e.g. SOCIAL_ENGINEERING, DATA_EXFILTRATION",
+                "description": "What the attack does",
+                "involved_behaviors": ["behavior_id @ source", ...],
+                "cross_layer": true/false,
+                "severity": "HIGH" | "CRITICAL",
+                "reasoning": "Why these behaviors/text form an attack pattern"
+            }}
+        ]
+    }},
+    "summary": "Overall assessment in 1-2 sentences"
+}}

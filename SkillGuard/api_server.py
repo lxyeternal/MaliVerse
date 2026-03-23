@@ -181,20 +181,26 @@ async def detect_skill(request: DetectionRequest):
     logger.info(f"Skill path: {request.skill_path}")
 
     # Determine which tools to run
-    all_tools = []
-    if SkillGuardConfig.ENABLE_SECURITY_SCAN:
-        all_tools.append("skill_security_scan")
-    if SkillGuardConfig.ENABLE_LLM_GUARD:
-        all_tools.append("llm_guard")
-    if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
-        all_tools.append("skillguard_scan")
-    if SkillGuardConfig.ENABLE_CLAWDEX:
-        all_tools.append("clawdex")
+    # All supported tools that can be requested
+    SUPPORTED_TOOLS = {
+        "skill_security_scan", "llm_guard", "skillguard_scan",
+        "clawdex",
+    }
 
     if request.detect_tools:
-        tools_to_run = [t for t in request.detect_tools if t in all_tools]
+        # Client specifies tools directly — no ENABLE_* gating
+        tools_to_run = [t for t in request.detect_tools if t in SUPPORTED_TOOLS]
     else:
-        tools_to_run = all_tools
+        # No tools specified — fall back to ENABLE_* defaults
+        tools_to_run = []
+        if SkillGuardConfig.ENABLE_SECURITY_SCAN:
+            tools_to_run.append("skill_security_scan")
+        if SkillGuardConfig.ENABLE_LLM_GUARD:
+            tools_to_run.append("llm_guard")
+        if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
+            tools_to_run.append("skillguard_scan")
+        if SkillGuardConfig.ENABLE_CLAWDEX:
+            tools_to_run.append("clawdex")
 
     if not tools_to_run:
         raise HTTPException(

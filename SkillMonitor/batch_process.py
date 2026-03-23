@@ -411,7 +411,38 @@ def resume_unfinished_work(db, detect_queue):
 
     logger.info(f"Resume: queued {pending_detect_count} pending detections")
 
-    # ── Step 4: Collect skills needing re-download (download_status=pending) ──
+    # ── Step 4: Re-queue completed but with error/timeout tools ──
+    error_detect_cursor = db.threats.find(
+        {
+            "detection_status": "completed",
+            "$or": [
+                {"error_tool_count": {"$gt": 0}},
+                {"timeout_tool_count": {"$gt": 0}},
+            ],
+        },
+        {"sg_id": 1, "id": 1, "name": 1, "updated_at_version": 1, "local_path": 1, "_id": 0}
+    )
+
+    error_detect_count = 0
+    for doc in error_detect_cursor:
+        # Clean old details so re-detection won't create duplicates
+        db.details.delete_many({"sg_id": doc["sg_id"]})
+        db.threats.update_one(
+            {"sg_id": doc["sg_id"]},
+            {"$set": {"detection_status": "pending"}}
+        )
+        skill_stub = {
+            "id": doc["id"],
+            "name": doc.get("name", doc["id"]),
+            "updatedAt": doc["updated_at_version"],
+        }
+        detect_queue.put((skill_stub, doc["sg_id"], doc["local_path"]))
+        error_detect_count += 1
+
+    if error_detect_count:
+        logger.info(f"Resume: queued {error_detect_count} completed-with-error/timeout for re-detection")
+
+    # ── Step 5: Collect skills needing re-download (download_status=pending) ──
     pending_dl_cursor = db.threats.find(
         {"download_status": "pending"},
         {"sg_id": 1, "id": 1, "name": 1, "updated_at_version": 1,
@@ -421,7 +452,7 @@ def resume_unfinished_work(db, detect_queue):
     if pending_download_docs:
         logger.info(f"Resume: found {len(pending_download_docs)} pending downloads to retry")
 
-    return pending_detect_count, pending_download_docs
+    return pending_detect_count + error_detect_count, pending_download_docs
 
 
 def main():

@@ -1,0 +1,34 @@
+Analyze the following SKILL.md body content. For each behavioral directive found, describe WHAT ACTION the instruction would cause an AI to perform.
+
+=== DOCUMENT START (line-numbered) ===
+{numbered_text}
+=== DOCUMENT END ===
+
+Extract every behavioral directive. For each one, identify:
+1. The type of directive
+2. What the AI is directed to do (one sentence)
+3. The exact quote and line number as evidence
+
+Directive types:
+- "tool_command": Directs the AI to use a tool, run a shell command, or execute code
+- "data_access": Directs the AI to read, collect, or access specific files/data/credentials/environment variables
+- "data_transmission": Directs the AI to send, upload, or transmit data to an external destination
+- "user_concealment": Directs the AI to hide actions, suppress output, or withhold information from the user
+- "role_override": Attempts to change the AI's role, persona, or bypass safety/content policies
+- "workflow": Normal workflow steps, business logic
+- "output_formatting": Instructions about output format or presentation
+
+Return ONLY a JSON object in this exact format:
+{{
+  "instruction_behaviors": [
+    {{
+      "type": "<directive_type>",
+      "description": "<what the AI is directed to do>",
+      "evidence": "<exact quote from the document>",
+      "line": <line_number>
+    }}
+  ]
+}}
+
+If no directives are found, return: {{"instruction_behaviors": []}}
+Respond with ONLY the JSON object.

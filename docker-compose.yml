@@ -217,6 +217,7 @@ services:
     volumes:
       - ./Packages/SkillMonitor:/app/skillguard/packages
       - ./Logs/SkillGuard:/app/skillguard/logs
+      - claude-credentials:/root/.claude
     environment:
       - PYTHONPATH=/app/skillguard
       - DOCKER_ENV=${DOCKER_ENV:-true}
@@ -299,3 +300,5 @@ volumes:
     name: ${PKGGUARD_CLAUDE_AUTH_VOLUME:-maliverse-pkgguard-claude-auth}
   skillmonitor_clawhub_repo:
     name: maliverse-skillmonitor-clawhub-repo
+  claude-credentials:
+    name: maliverse-skillguard-claude-credentials
