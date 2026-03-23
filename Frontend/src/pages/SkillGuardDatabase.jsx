@@ -380,6 +380,21 @@ const SkillGuardDatabase = () => {
             <Col xs={24} sm={12} md={6} lg={4}>
               <Select
                 size="large"
+                placeholder="Detection Tool"
+                value={filters.selected_tool}
+                onChange={(value) => setFilters({ ...filters, selected_tool: value })}
+                allowClear
+                style={{ width: '100%' }}
+              >
+                <Option value="skill_security_scan">Security Scan</Option>
+                <Option value="llm_guard">LLM Guard</Option>
+                <Option value="clawdex">Clawdex</Option>
+                <Option value="skillguard_scan">SkillGuard Scan</Option>
+              </Select>
+            </Col>
+            <Col xs={24} sm={12} md={6} lg={4}>
+              <Select
+                size="large"
                 placeholder="Platform"
                 value={filters.platform}
                 onChange={(value) => setFilters({ ...filters, platform: value })}
@@ -390,7 +405,7 @@ const SkillGuardDatabase = () => {
                 <Option value="ClawHub">ClawHub</Option>
               </Select>
             </Col>
-            <Col xs={24} md={12} lg={8}>
+            <Col xs={24} md={12} lg={4}>
               <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
                 <Button
                   size="large"
