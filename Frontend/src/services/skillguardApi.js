@@ -96,6 +96,11 @@ export const getRecentSkillDetections = async (hours = 24) => {
   return skillguardApiCall(`/recent?hours=${hours}`)
 }
 
+// Get ClawHub-specific analytics
+export const getClawHubStatistics = async () => {
+  return skillguardApiCall('/clawhub/statistics')
+}
+
 export default {
   getSkillGuardStatistics,
   getSkillGuardSkills,
@@ -103,4 +108,5 @@ export default {
   searchSkillGuardSkills,
   getMaliciousSkills,
   getRecentSkillDetections,
+  getClawHubStatistics,
 }

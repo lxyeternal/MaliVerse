@@ -50,7 +50,7 @@ class SkillMonitorConfig:
     DOWNLOAD_WORKERS = int(os.getenv("DOWNLOAD_WORKERS", "4"))
 
     # Parallel detection configuration
-    DETECTION_WORKERS = int(os.getenv("DETECTION_WORKERS", "3"))
+    DETECTION_WORKERS = int(os.getenv("DETECTION_WORKERS", "8"))
 
     # SkillGuard API configuration (detection service)
     SKILLGUARD_API_URL = os.getenv("SKILLGUARD_API_URL", "http://skillguard:8004")

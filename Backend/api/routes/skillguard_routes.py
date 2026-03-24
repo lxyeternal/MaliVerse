@@ -358,6 +358,145 @@ async def get_recent_detections(
         raise HTTPException(status_code=500, detail=f"Failed to get recent detections: {str(e)}")
 
 
+@router.get("/clawhub/statistics")
+async def get_clawhub_statistics():
+    """
+    Get ClawHub statistics focused on skillguard_scan (our own tool).
+    Other tools (skill_security_scan, llm_guard, clawdex) have high false
+    positive rates, so the primary view shows skillguard_scan results only.
+    """
+    try:
+        db = db_manager.async_db
+        if db is None:
+            await db_manager.connect_async()
+            db = db_manager.async_db
+
+        platform_filter = {"platform": "ClawHub"}
+
+        # Deduplicate by skill id (keep latest version per skill)
+        dedup_stage = [
+            {"$sort": {"updated_at_version": -1}},
+            {"$group": {
+                "_id": "$id",
+                "doc": {"$first": "$$ROOT"},
+            }},
+            {"$replaceRoot": {"newRoot": "$doc"}},
+        ]
+
+        # 1. Overall ClawHub counts + skillguard_scan-focused breakdowns
+        threats_facet = await db.skillguard_threats.aggregate([
+            {"$match": platform_filter},
+            *dedup_stage,
+            {"$facet": {
+                "total": [{"$count": "n"}],
+                # Skills that have skillguard_scan results
+                "scanned": [
+                    {"$match": {"detection_results.skillguard_scan": {"$exists": True}}},
+                    {"$count": "n"}
+                ],
+                # skillguard_scan result breakdown
+                "sg_malicious": [
+                    {"$match": {"detection_results.skillguard_scan": 1}},
+                    {"$count": "n"}
+                ],
+                "sg_benign": [
+                    {"$match": {"detection_results.skillguard_scan": 0}},
+                    {"$count": "n"}
+                ],
+                "sg_error": [
+                    {"$match": {"detection_results.skillguard_scan": 3}},
+                    {"$count": "n"}
+                ],
+                "sg_timeout": [
+                    {"$match": {"detection_results.skillguard_scan": 2}},
+                    {"$count": "n"}
+                ],
+                # Not yet scanned by skillguard_scan
+                "not_scanned": [
+                    {"$match": {"detection_results.skillguard_scan": {"$exists": False}}},
+                    {"$count": "n"}
+                ],
+                # Download failed (never downloadable)
+                "download_failed": [
+                    {"$match": {"download_status": "failed"}},
+                    {"$count": "n"}
+                ],
+                # Top malicious authors by skillguard_scan
+                "top_malicious_authors": [
+                    {"$match": {"detection_results.skillguard_scan": 1}},
+                    {"$group": {"_id": "$author", "count": {"$sum": 1}}},
+                    {"$sort": {"count": -1}},
+                    {"$limit": 15}
+                ],
+            }}
+        ]).to_list(length=1)
+        tf = threats_facet[0] if threats_facet else {}
+
+        # 2. skillguard_scan detail records: risk score distribution + report analysis
+        sg_details_facet = await db.skillguard_details.aggregate([
+            {"$match": {"id": {"$regex": "^clawhub-"}, "tool_name": "skillguard_scan"}},
+            {"$facet": {
+                "total": [{"$count": "n"}],
+                "result_breakdown": [
+                    {"$group": {"_id": "$result", "count": {"$sum": 1}}}
+                ],
+            }}
+        ]).to_list(length=1)
+        sf = sg_details_facet[0] if sg_details_facet else {}
+
+        # 3. Risk score distribution for skillguard_scan-scanned skills (deduplicated)
+        risk_facet = await db.skillguard_threats.aggregate([
+            {"$match": {
+                "platform": "ClawHub",
+                "detection_results.skillguard_scan": {"$exists": True},
+            }},
+            *dedup_stage,
+            {"$facet": {
+                "risk_distribution": [
+                    {"$bucket": {
+                        "groupBy": "$risk_score",
+                        "boundaries": [0, 1, 20, 40, 60, 80, 101],
+                        "default": "other",
+                        "output": {"count": {"$sum": 1}}
+                    }}
+                ],
+            }}
+        ]).to_list(length=1)
+        rf = risk_facet[0] if risk_facet else {}
+
+        # Build risk distribution
+        risk_labels = {0: "0 (Safe)", 1: "1-19 (Low)", 20: "20-39 (Medium)",
+                       40: "40-59 (High)", 60: "60-79 (Critical)", 80: "80-100 (Severe)"}
+        risk_distribution = []
+        for bucket in rf.get("risk_distribution", []):
+            label = risk_labels.get(bucket["_id"], str(bucket["_id"]))
+            risk_distribution.append({"range": label, "count": bucket["count"]})
+
+        # Top malicious authors
+        top_authors = [{"author": r["_id"] or "unknown", "count": r["count"]}
+                       for r in tf.get("top_malicious_authors", [])]
+
+        return {
+            # Overall ClawHub
+            "total_skills": _facet_count(tf, "total"),
+            "download_failed": _facet_count(tf, "download_failed"),
+            # SkillGuard Scan specific
+            "scanned": _facet_count(tf, "scanned"),
+            "not_scanned": _facet_count(tf, "not_scanned"),
+            "sg_malicious": _facet_count(tf, "sg_malicious"),
+            "sg_benign": _facet_count(tf, "sg_benign"),
+            "sg_error": _facet_count(tf, "sg_error"),
+            "sg_timeout": _facet_count(tf, "sg_timeout"),
+            # Analysis
+            "risk_distribution": risk_distribution,
+            "top_malicious_authors": top_authors,
+            "total_sg_detections": _facet_count(sf, "total"),
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to get ClawHub statistics: {str(e)}")
+
+
 @router.get("/skills/{sg_id}")
 async def get_skill_detail(sg_id: str):
     """

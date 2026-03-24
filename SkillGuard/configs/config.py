@@ -40,7 +40,7 @@ class SkillGuardConfig:
     SCAN_FILENAMES = {'SKILL.md', 'README', 'Dockerfile'}
 
     # API server configuration
-    MAX_WORKERS = int(os.getenv("MAX_WORKERS", "4"))
+    MAX_WORKERS = int(os.getenv("MAX_WORKERS", "10"))
     API_PORT = int(os.getenv("API_PORT", "8004"))
 
     # Report storage

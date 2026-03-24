@@ -201,16 +201,23 @@ class SkillCollector:
             f"{download_workers} download workers"
         )
 
-        # Queue bridges download threads → detection consumer
+        # Queue bridges download threads → detection workers
         detect_queue = queue.Queue()
+        detection_workers = SkillMonitorConfig.DETECTION_WORKERS
 
-        # ── Detection consumer thread ──
-        consumer = threading.Thread(
-            target=self._detection_consumer,
-            args=(db, detect_queue),
-            daemon=True,
-        )
-        consumer.start()
+        # ── Detection consumer pool ──
+        consumers = []
+        for i in range(detection_workers):
+            t = threading.Thread(
+                target=self._detection_consumer,
+                args=(db, detect_queue),
+                daemon=True,
+                name=f"detect-worker-{i}",
+            )
+            t.start()
+            consumers.append(t)
+
+        logger.info(f"Started {detection_workers} detection workers")
 
         # ── Download producers (thread pool) ──
         with ThreadPoolExecutor(max_workers=download_workers) as pool:
@@ -248,16 +255,18 @@ class SkillCollector:
                             skill_id=skill_id,
                         )
 
-        # All downloads done → signal consumer to finish
-        detect_queue.put(_SENTINEL)
-        consumer.join()
+        # All downloads done → signal all consumers to finish
+        for _ in range(detection_workers):
+            detect_queue.put(_SENTINEL)
+        for t in consumers:
+            t.join()
 
         logger.info("Pipeline complete")
 
     def _detection_consumer(self, db, detect_queue: queue.Queue):
         """
-        Consumer thread: pulls downloaded skills from queue, runs detection
-        one at a time (SkillGuard API already parallelizes 3 tools internally).
+        Detection worker: pulls downloaded skills from queue and runs detection.
+        Multiple instances run in parallel (configured by DETECTION_WORKERS).
         """
         while True:
             item = detect_queue.get()

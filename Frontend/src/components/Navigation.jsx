@@ -15,7 +15,8 @@ import {
   MenuOutlined,
   CloseOutlined,
   ThunderboltOutlined,
-  FileTextOutlined
+  FileTextOutlined,
+  BranchesOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
 import './Navigation.css'
@@ -116,6 +117,14 @@ const Navigation = () => {
           </Link>
 
           <Link
+            to="/clawhub"
+            className={`nav-link ${isActive('/clawhub') ? 'active' : ''}`}
+          >
+            <BranchesOutlined className="nav-link-icon" />
+            ClawHub
+          </Link>
+
+          <Link
             to="/pipeline-monitor"
             className={`nav-link ${isActive('/pipeline-monitor') ? 'active' : ''}`}
           >
@@ -212,6 +221,9 @@ const Navigation = () => {
           </Link>
           <Link to="/skillguard" className="nav-mobile-link">
             <ThunderboltOutlined /> SkillGuard
+          </Link>
+          <Link to="/clawhub" className="nav-mobile-link">
+            <BranchesOutlined /> ClawHub
           </Link>
           <Link to="/pipeline-monitor" className="nav-mobile-link">
             <RocketOutlined /> Pipeline Monitor

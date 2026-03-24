@@ -25,6 +25,7 @@ import Reports from './pages/Reports'
 import ReportDetail from './pages/ReportDetail'
 import ArticleManager from './pages/ArticleManager'
 import ArticleEditor from './pages/ArticleEditor'
+import ClawHubAnalysis from './pages/ClawHubAnalysis'
 import NotFound from './pages/NotFound'
 import './App.css'
 
@@ -61,6 +62,7 @@ function App() {
                 <Route path="/pyguard/:packageName/:version" element={<PyGuardDetail />} />
                 <Route path="/skillguard" element={<SkillGuardDatabase />} />
                 <Route path="/skillguard/:sgId" element={<SkillGuardDetail />} />
+                <Route path="/clawhub" element={<ClawHubAnalysis />} />
                 <Route path="/userdetect" element={<UserUpload />} />
                 <Route path="/userdetect/:uploadId" element={<UserUploadDetail />} />
                 <Route path="/reports" element={<Reports />} />

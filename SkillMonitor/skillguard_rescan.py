@@ -34,7 +34,7 @@ logger.add(
 )
 
 SHUTDOWN = False
-WORKERS = int(os.getenv("RESCAN_WORKERS", "3"))
+WORKERS = int(os.getenv("RESCAN_WORKERS", "8"))
 
 
 def _signal_handler(sig, frame):
