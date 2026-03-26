@@ -96,7 +96,7 @@ def rescan_one(doc, stats):
     skill_path = doc["local_path"]
 
     skillguard_path = skill_path.replace(
-        "/app/skillmonitor/packages", "/app/skillguard/packages"
+        "/app/skillmonitor/packages", "/app/skillguard/packages/SkillMonitor"
     )
 
     try:

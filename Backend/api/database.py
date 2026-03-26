@@ -518,9 +518,30 @@ class DatabaseManager:
         if user_data.get("username"):
             user_data["username"] = user_data["username"].lower()
         user_data.setdefault("view_limit", 500)
+        user_data.setdefault("detection_quota", 10)
         result = await collection.insert_one(user_data)
         return result.inserted_id
 
+
+    async def decrement_detection_quota(self, user_id: str) -> bool:
+        """Atomically decrement detection_quota by 1. Returns True if successful."""
+        collection = await self.get_users_collection()
+        result = await collection.update_one(
+            {"_id": ObjectId(user_id), "detection_quota": {"$gt": 0}},
+            {"$inc": {"detection_quota": -1}}
+        )
+        return result.modified_count > 0
+
+    async def get_detection_quota(self, user_id: str) -> int:
+        """Get remaining detection quota for user"""
+        collection = await self.get_users_collection()
+        user = await collection.find_one(
+            {"_id": ObjectId(user_id)},
+            {"detection_quota": 1}
+        )
+        if not user:
+            return 0
+        return user.get("detection_quota", 0)
 
     async def get_user_by_username(self, username: str):
         """Get user by username"""

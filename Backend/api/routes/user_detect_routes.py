@@ -12,6 +12,7 @@ from loguru import logger
 
 from ..auth import get_current_active_user
 from ..models import UserInDB
+from ..database import db_manager
 
 router = APIRouter(prefix="/api/userdetect", tags=["User Detection"])
 
@@ -35,6 +36,14 @@ async def upload_file(
     logger.info(f"User {current_user.username} uploading file: {file.filename}")
 
     try:
+        # Check detection quota
+        remaining_quota = await db_manager.get_detection_quota(current_user.id)
+        if remaining_quota <= 0:
+            raise HTTPException(
+                status_code=403,
+                detail="Detection quota exhausted. You have used all your free detection attempts."
+            )
+
         # Read file content
         file_content = await file.read()
 
@@ -63,6 +72,9 @@ async def upload_file(
                     status_code=response.status_code,
                     detail=response.json().get("detail", "Detection service error")
                 )
+
+            # Decrement detection quota on successful upload
+            await db_manager.decrement_detection_quota(current_user.id)
 
             return response.json()
 
@@ -214,7 +226,10 @@ async def get_user_statistics(
                     detail=response.json().get("detail", "Service error")
                 )
 
-            return response.json()
+            stats = response.json()
+            quota = await db_manager.get_detection_quota(current_user.id)
+            stats["detection_quota"] = quota
+            return stats
 
     except httpx.ConnectError:
         raise HTTPException(status_code=503, detail="Detection service unavailable")

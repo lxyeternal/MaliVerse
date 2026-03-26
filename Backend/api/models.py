@@ -81,6 +81,7 @@ class UserBase(BaseModel):
     full_name: Optional[str] = None
     is_active: bool = True
     view_limit: int = Field(default=500, ge=1, le=100000)
+    detection_quota: int = Field(default=10, ge=0)
     role: str = Field(default="user")  # user / admin
     auth_provider: str = Field(default="local")  # local / google / both
     google_id: Optional[str] = None

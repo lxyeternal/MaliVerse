@@ -75,18 +75,13 @@ RUN PBR_VERSION=1.0.0 pip install --no-cache-dir .
 # Return to pkgguard directory
 WORKDIR /app/pkgguard
 
-# Install Node.js (required for Claude CLI)
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install Claude CLI globally
-RUN npm install -g @anthropic-ai/claude-code
+# Install Claude Code CLI
+RUN curl -fsSL https://claude.ai/install.sh | bash
 
 # Set Python path to include pkgguard directory for relative imports
 ENV PYTHONPATH=/app/pkgguard
 ENV DOCKER_ENV=true
+ENV PATH="/root/.local/bin:$PATH"
 
 # Set MongoDB connection (can be overridden)
 ENV MONGODB_URL=mongodb://mongodb:27017

@@ -32,6 +32,10 @@ class UserDetectConfig:
     NPM_UPLOADS_DIR = NPM_PACKAGES_DIR / "uploads"
     NPM_UNZIP_DIR = NPM_PACKAGES_DIR / "unzip"
 
+    SKILL_PACKAGES_DIR = PACKAGES_DIR / "skill"
+    SKILL_UPLOADS_DIR = SKILL_PACKAGES_DIR / "uploads"
+    SKILL_UNZIP_DIR = SKILL_PACKAGES_DIR / "unzip"
+
     # File upload configuration
     MAX_FILE_SIZE = int(os.getenv("MAX_FILE_SIZE", 50 * 1024 * 1024))  # 50MB
     ALLOWED_EXTENSIONS = {'.tar.gz', '.tgz', '.zip', '.whl', '.py'}
@@ -40,9 +44,14 @@ class UserDetectConfig:
     PYGUARD_API_URL = os.getenv("PKGGUARD_API_URL", "http://pkgguard:8001")
     PYGUARD_TIMEOUT = int(os.getenv("PKGGUARD_TIMEOUT", 900))  # 15 minutes
 
+    # SkillGuard API configuration
+    SKILLGUARD_API_URL = os.getenv("SKILLGUARD_API_URL", "http://skillguard:8004")
+    SKILLGUARD_TIMEOUT = int(os.getenv("SKILLGUARD_TIMEOUT", 1800))  # 30 minutes
+
     # Detection tools per package manager
     PYPI_DETECT_TOOLS = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
     NPM_DETECT_TOOLS = ["pyguard", "ossgadget", "guarddog"]
+    SKILL_DETECT_TOOLS = ["skillguard_scan", "skill_security_scan", "llm_guard", "clawdex"]
 
     # API configuration
     API_HOST = os.getenv("API_HOST", "0.0.0.0")
@@ -59,6 +68,9 @@ class UserDetectConfig:
             cls.NPM_PACKAGES_DIR,
             cls.NPM_UPLOADS_DIR,
             cls.NPM_UNZIP_DIR,
+            cls.SKILL_PACKAGES_DIR,
+            cls.SKILL_UPLOADS_DIR,
+            cls.SKILL_UNZIP_DIR,
             cls.LOGS_DIR
         ]
         for dir_path in dirs:
@@ -67,20 +79,29 @@ class UserDetectConfig:
     @classmethod
     def get_uploads_dir(cls, package_manager: str) -> Path:
         """Get uploads directory for package manager"""
-        if package_manager.lower() == "npm":
+        pm = package_manager.lower()
+        if pm == "npm":
             return cls.NPM_UPLOADS_DIR
+        elif pm == "skill":
+            return cls.SKILL_UPLOADS_DIR
         return cls.PYPI_UPLOADS_DIR
 
     @classmethod
     def get_unzip_dir(cls, package_manager: str) -> Path:
         """Get unzip directory for package manager"""
-        if package_manager.lower() == "npm":
+        pm = package_manager.lower()
+        if pm == "npm":
             return cls.NPM_UNZIP_DIR
+        elif pm == "skill":
+            return cls.SKILL_UNZIP_DIR
         return cls.PYPI_UNZIP_DIR
 
     @classmethod
     def get_detect_tools(cls, package_manager: str) -> list:
         """Get detection tools for package manager"""
-        if package_manager.lower() == "npm":
+        pm = package_manager.lower()
+        if pm == "npm":
             return cls.NPM_DETECT_TOOLS
+        elif pm == "skill":
+            return cls.SKILL_DETECT_TOOLS
         return cls.PYPI_DETECT_TOOLS

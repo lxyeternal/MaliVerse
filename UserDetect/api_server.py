@@ -24,6 +24,7 @@ from configs.config import UserDetectConfig
 from database.mongo_client import get_db_manager
 from utils.file_handler import FileHandler
 from pyguard_client import get_pyguard_client
+from skillguard_client import get_skillguard_client
 
 # Ensure directories exist
 UserDetectConfig.ensure_dirs()
@@ -150,11 +151,14 @@ async def health_check():
     """Detailed health check"""
     pyguard_client = get_pyguard_client()
     pyguard_healthy = pyguard_client.check_health()
+    skillguard_client = get_skillguard_client()
+    skillguard_healthy = skillguard_client.check_health()
 
     return {
         "status": "healthy",
         "timestamp": datetime.now().isoformat(),
         "pyguard_api": "available" if pyguard_healthy else "unavailable",
+        "skillguard_api": "available" if skillguard_healthy else "unavailable",
         "max_file_size_mb": UserDetectConfig.MAX_FILE_SIZE / (1024 * 1024),
         "allowed_extensions": list(UserDetectConfig.ALLOWED_EXTENSIONS)
     }
@@ -239,6 +243,73 @@ def run_detection_task(
         )
 
 
+def run_skill_detection_task(
+    upload_id: str,
+    file_hash: str,
+    unzip_path: str,
+    skill_name: str
+):
+    """
+    Background task to run SkillGuard detection for MCP skills
+    """
+    logger.info(f"[Background] Starting skill detection for {upload_id}")
+
+    db_manager = get_db_manager()
+    skillguard_client = get_skillguard_client()
+
+    try:
+        success, results = skillguard_client.detect_skill(
+            skill_path=unzip_path,
+            skill_id=skill_name
+        )
+
+        if not success and not results:
+            db_manager.update_upload_status(
+                upload_id=upload_id,
+                status="failed",
+                detection_flag="error"
+            )
+            logger.error(f"[Background] Skill detection failed for {upload_id}: SkillGuard API unavailable")
+            return
+
+        processed = skillguard_client.process_results(results)
+
+        for tool_name, tool_result in results.items():
+            db_manager.insert_detection_detail(
+                upload_id=upload_id,
+                file_hash=file_hash,
+                tool_name=tool_name,
+                result=tool_result.get("flag", 3),
+                report=tool_result.get("report", ""),
+                execution_time=tool_result.get("execution_time", 0.0)
+            )
+
+        db_manager.update_upload_status(
+            upload_id=upload_id,
+            status="completed",
+            detection_flag=processed["detection_flag"],
+            detection_results=processed["detection_results"],
+            risk_score=processed["risk_score"],
+            malicious_tool_count=processed["malicious_tool_count"],
+            benign_tool_count=processed["benign_tool_count"],
+            timeout_tool_count=processed["timeout_tool_count"],
+            error_tool_count=processed["error_tool_count"],
+            total_tool_count=processed["total_tool_count"]
+        )
+
+        logger.info(f"[Background] Skill detection completed for {upload_id}: {processed['detection_flag']}")
+
+    except Exception as e:
+        logger.error(f"[Background] Skill detection error for {upload_id}: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        db_manager.update_upload_status(
+            upload_id=upload_id,
+            status="failed",
+            detection_flag="error"
+        )
+
+
 @app.post("/detect", response_model=UploadResponse)
 async def detect_file(
     file: UploadFile = File(...),
@@ -311,7 +382,7 @@ async def detect_file(
             logger.info(f"Found existing detection for hash {file_hash} with same package manager ({package_manager}), reusing results")
 
             # Create duplicate record
-            upload_id = db_manager.generate_upload_id(file_hash)
+            upload_id = db_manager.generate_upload_id(file_hash, package_manager)
             # Make upload_id unique by adding timestamp suffix
             upload_id = f"{upload_id}-{int(datetime.utcnow().timestamp())}"
 
@@ -358,7 +429,7 @@ async def detect_file(
             )
 
         # New file - save and detect
-        upload_id = db_manager.generate_upload_id(file_hash)
+        upload_id = db_manager.generate_upload_id(file_hash, package_manager)
 
         # Save file
         compressed_path = FileHandler.save_file(
@@ -398,11 +469,18 @@ async def detect_file(
         db_manager.update_upload_status(upload_id, "processing")
 
         # Start background detection task
-        detection_thread = threading.Thread(
-            target=run_detection_task,
-            args=(upload_id, file_hash, unzip_path, compressed_path, package_name, package_version, package_manager),
-            daemon=True
-        )
+        if package_manager.lower() == "skill":
+            detection_thread = threading.Thread(
+                target=run_skill_detection_task,
+                args=(upload_id, file_hash, unzip_path, package_name),
+                daemon=True
+            )
+        else:
+            detection_thread = threading.Thread(
+                target=run_detection_task,
+                args=(upload_id, file_hash, unzip_path, compressed_path, package_name, package_version, package_manager),
+                daemon=True
+            )
         detection_thread.start()
 
         logger.info(f"Detection task started in background for {upload_id}")

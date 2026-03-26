@@ -43,14 +43,15 @@ class UserDetectDBManager:
 
     # ==================== ID Generation ====================
 
-    def generate_upload_id(self, file_hash: str) -> str:
+    def generate_upload_id(self, file_hash: str, package_manager: str = "pypi") -> str:
         """
         Generate unique upload ID
-        Format: UD-{YYYYMMDD}-{hash8}
+        Format: UD-{YYYYMMDD}-{pm}-{hash8}
         """
         date_str = datetime.utcnow().strftime("%Y%m%d")
         hash_part = file_hash[:8]
-        return f"UD-{date_str}-{hash_part}"
+        pm = package_manager.lower()[:5]
+        return f"UD-{date_str}-{pm}-{hash_part}"
 
     # ==================== Hash Duplicate Check ====================
 

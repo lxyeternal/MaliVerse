@@ -284,6 +284,375 @@ const UserUploadDetail = () => {
     }
   }
 
+  // ==================== Skill Detection Report Renderers ====================
+
+  const getRiskColor = (score) => {
+    if (score >= 60) return '#ff4d4f'
+    if (score >= 40) return '#faad14'
+    if (score >= 20) return '#1890ff'
+    return '#52c41a'
+  }
+
+  const renderSecurityScanReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') {
+      return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    }
+    try {
+      const report = typeof reportStr === 'string' ? JSON.parse(reportStr) : reportStr
+      return (
+        <div style={{ padding: '12px' }}>
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Row gutter={[16, 16]}>
+              <Col span={6}>
+                <Statistic
+                  title="Risk Level"
+                  value={report.risk_level?.toUpperCase() || 'N/A'}
+                  valueStyle={{
+                    color: report.risk_level === 'high' ? '#ff4d4f' : report.risk_level === 'medium' ? '#faad14' : '#52c41a',
+                    fontSize: '18px', fontWeight: 'bold'
+                  }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Risk Score"
+                  value={report.risk_score || 0}
+                  suffix="/ 100"
+                  valueStyle={{ fontSize: '18px', color: getRiskColor(report.risk_score || 0) }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Issues Found"
+                  value={report.issues?.length || 0}
+                  valueStyle={{ fontSize: '18px', color: (report.issues?.length || 0) > 0 ? '#ff4d4f' : '#52c41a' }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Scan Time"
+                  value={report.scan_time ? `${report.scan_time.toFixed(2)}s` : 'N/A'}
+                  valueStyle={{ fontSize: '18px' }}
+                />
+              </Col>
+            </Row>
+          </Card>
+          {report.recommendation && (
+            <Alert
+              message="Recommendation"
+              description={report.recommendation}
+              type={report.risk_level === 'high' ? 'error' : report.risk_level === 'medium' ? 'warning' : 'info'}
+              showIcon
+              style={{ marginBottom: 16 }}
+            />
+          )}
+          {report.issues && report.issues.length > 0 && (
+            <div>
+              <Title level={5} style={{ marginBottom: 12 }}>Security Issues ({report.issues.length})</Title>
+              {report.issues.map((issue, idx) => (
+                <Card
+                  key={idx}
+                  size="small"
+                  style={{ marginBottom: 12, borderColor: issue.severity === 'high' ? '#ff4d4f' : issue.severity === 'medium' ? '#faad14' : '#d9d9d9' }}
+                  title={
+                    <Space>
+                      <WarningOutlined style={{ color: issue.severity === 'high' ? '#ff4d4f' : '#faad14' }} />
+                      <Text strong>{issue.type || issue.title || `Issue #${idx + 1}`}</Text>
+                      <Tag color={issue.severity === 'high' ? 'red' : issue.severity === 'medium' ? 'orange' : 'blue'}>
+                        {issue.severity?.toUpperCase() || 'INFO'}
+                      </Tag>
+                    </Space>
+                  }
+                >
+                  {issue.description && <Paragraph style={{ marginBottom: 8 }}>{issue.description}</Paragraph>}
+                  {issue.detail && (
+                    <pre style={{ background: '#f5f5f5', padding: '8px', borderRadius: '4px', fontSize: '12px', margin: 0, overflow: 'auto', maxHeight: '300px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                      {typeof issue.detail === 'string' ? issue.detail : JSON.stringify(issue.detail, null, 2)}
+                    </pre>
+                  )}
+                  {issue.location && (
+                    <div style={{ marginTop: 8 }}>
+                      <Text type="secondary" style={{ fontSize: '12px' }}>
+                        Location: <Text code style={{ fontSize: '11px' }}>{issue.location}</Text>
+                      </Text>
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
+          {(!report.issues || report.issues.length === 0) && (
+            <Alert message="No security issues detected" type="success" showIcon />
+          )}
+        </div>
+      )
+    } catch (e) {
+      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+  }
+
+  const renderLLMGuardReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') {
+      return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    }
+    try {
+      const report = typeof reportStr === 'string' ? JSON.parse(reportStr) : reportStr
+      const riskLevelColor = { critical: '#ff4d4f', high: '#ff4d4f', medium: '#faad14', low: '#1890ff', safe: '#52c41a' }
+      return (
+        <div style={{ padding: '12px' }}>
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Row gutter={[16, 16]}>
+              <Col span={6}>
+                <Statistic
+                  title="Risk Level"
+                  value={report.risk_level?.toUpperCase() || 'N/A'}
+                  valueStyle={{ color: riskLevelColor[report.risk_level] || '#52c41a', fontSize: '18px', fontWeight: 'bold' }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Risk Score"
+                  value={report.risk_score != null ? (report.risk_score * 100).toFixed(0) : 0}
+                  suffix="/ 100"
+                  valueStyle={{ fontSize: '18px', color: getRiskColor((report.risk_score || 0) * 100) }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Issues Found"
+                  value={report.issues?.length || 0}
+                  valueStyle={{ fontSize: '18px', color: (report.issues?.length || 0) > 0 ? '#ff4d4f' : '#52c41a' }}
+                />
+              </Col>
+              <Col span={6}>
+                <Statistic
+                  title="Scan Time"
+                  value={report.scan_time_ms != null ? `${(report.scan_time_ms / 1000).toFixed(2)}s` : 'N/A'}
+                  valueStyle={{ fontSize: '18px' }}
+                />
+              </Col>
+            </Row>
+          </Card>
+          {report.is_safe === true && (
+            <Alert message="No security issues detected" type="success" showIcon style={{ marginBottom: 16 }} />
+          )}
+          {report.is_safe === false && (
+            <Alert
+              message="Malicious content detected"
+              description={`LLM Guard identified ${report.issues?.length || 0} security issue(s) in this skill.`}
+              type="error" showIcon style={{ marginBottom: 16 }}
+            />
+          )}
+          {report.issues && report.issues.length > 0 && (
+            <div>
+              <Title level={5} style={{ marginBottom: 12 }}>Security Issues ({report.issues.length})</Title>
+              {report.issues.map((issue, idx) => (
+                <Card
+                  key={idx}
+                  size="small"
+                  style={{ marginBottom: 12, borderColor: issue.risk_score >= 0.7 ? '#ff4d4f' : '#faad14' }}
+                  title={
+                    <Space>
+                      <WarningOutlined style={{ color: issue.risk_score >= 0.7 ? '#ff4d4f' : '#faad14' }} />
+                      <Text strong>{issue.scanner?.replace(/_/g, ' ').toUpperCase() || `Issue #${idx + 1}`}</Text>
+                      <Tag color={issue.risk_score >= 0.7 ? 'red' : 'orange'}>Score: {(issue.risk_score * 100).toFixed(0)}</Tag>
+                    </Space>
+                  }
+                >
+                  {issue.source && (
+                    <div style={{ marginBottom: 8 }}>
+                      <Text type="secondary" style={{ fontSize: '12px' }}>
+                        Source: <Text code style={{ fontSize: '11px' }}>{issue.source}</Text>
+                      </Text>
+                    </div>
+                  )}
+                  {issue.snippet && (
+                    <pre style={{ background: '#f5f5f5', color: '#333', padding: '8px', borderRadius: '4px', fontSize: '12px', margin: 0, overflow: 'auto', maxHeight: '200px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                      {issue.snippet}
+                    </pre>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    } catch (e) {
+      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+  }
+
+  const renderSkillGuardScanReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') {
+      return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    }
+    try {
+      const report = typeof reportStr === 'string' ? JSON.parse(reportStr) : reportStr
+      const riskColors = { CRITICAL: '#ff4d4f', HIGH: '#ff4d4f', MEDIUM: '#faad14', LOW: '#1890ff', SAFE: '#52c41a' }
+      const severityTagColor = (sev) => {
+        const s = (sev || '').toUpperCase()
+        if (s === 'CRITICAL') return 'red'
+        if (s === 'HIGH') return 'volcano'
+        if (s === 'MEDIUM') return 'orange'
+        if (s === 'LOW') return 'blue'
+        return 'default'
+      }
+      const isAgentFormat = report.verdict !== undefined
+      if (isAgentFormat) {
+        const riskLevel = (report.risk_level || 'SAFE').toUpperCase()
+        const verdict = report.verdict || 'unknown'
+        const findings = report.findings || []
+        const reasoning = report.reasoning || ''
+        const attackPatterns = report.attack_patterns || []
+        const verdictColor = verdict === 'malicious' ? 'red' : verdict === 'suspicious' ? 'orange' : 'green'
+        return (
+          <div style={{ padding: '12px' }}>
+            <Card size="small" style={{ marginBottom: 16 }}>
+              <Row gutter={[16, 16]}>
+                <Col span={6}><Statistic title="Risk Level" value={riskLevel} valueStyle={{ color: riskColors[riskLevel] || '#52c41a', fontSize: '18px', fontWeight: 'bold' }} /></Col>
+                <Col span={6}><Statistic title="Risk Score" value={report.risk_score || 0} suffix="/ 100" valueStyle={{ fontSize: '18px', color: getRiskColor(report.risk_score || 0) }} /></Col>
+                <Col span={6}><Statistic title="Verdict" value={verdict.toUpperCase()} valueStyle={{ fontSize: '18px', color: verdictColor === 'red' ? '#ff4d4f' : verdictColor === 'orange' ? '#faad14' : '#52c41a' }} /></Col>
+                <Col span={6}><Statistic title="Findings" value={findings.length} valueStyle={{ fontSize: '18px', color: findings.length > 0 ? '#ff4d4f' : '#52c41a' }} /></Col>
+              </Row>
+            </Card>
+            {report.is_safe === true && <Alert message="No security issues detected" type="success" showIcon style={{ marginBottom: 16 }} />}
+            {report.is_safe === false && <Alert message="Security threats detected" description={report.summary || `Found ${findings.length} issue(s)`} type="error" showIcon style={{ marginBottom: 16 }} />}
+            {findings.length > 0 && (
+              <Card size="small" style={{ marginBottom: 16, borderColor: '#ff4d4f' }} title={<Space><Tag color="red">FINDINGS</Tag><Text strong>{findings.length} issue(s) detected</Text></Space>}>
+                {findings.map((finding, idx) => (
+                  <Card key={idx} size="small" style={{ marginBottom: idx < findings.length - 1 ? 10 : 0, borderLeft: `3px solid ${riskColors[(finding.severity || '').toUpperCase()] || '#d9d9d9'}` }}>
+                    <Space style={{ marginBottom: 6 }} wrap>
+                      <Tag color={severityTagColor(finding.severity)}>{(finding.severity || 'INFO').toUpperCase()}</Tag>
+                      {finding.category && <Tag color="purple">{finding.category}</Tag>}
+                      {finding.type && <Tag>{finding.type}</Tag>}
+                      {finding.source && <Text code style={{ fontSize: '11px' }}>{finding.source}</Text>}
+                    </Space>
+                    <Paragraph style={{ margin: '6px 0 0 0', fontSize: '13px' }}>{finding.description}</Paragraph>
+                    {finding.evidence && (
+                      <pre style={{ background: '#fff2f0', color: '#333', padding: '8px', borderRadius: '4px', fontSize: '12px', margin: '8px 0 0 0', overflow: 'auto', maxHeight: '150px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', borderLeft: '3px solid #ff4d4f' }}>
+                        {finding.evidence}
+                      </pre>
+                    )}
+                  </Card>
+                ))}
+              </Card>
+            )}
+            {attackPatterns.length > 0 && (
+              <Card size="small" style={{ marginBottom: 16 }} title={<Space><Tag color="volcano">ATTACK PATTERNS</Tag><Text strong>{attackPatterns.length} pattern(s) matched</Text></Space>}>
+                {attackPatterns.map((pattern, idx) => (
+                  <div key={idx} style={{ marginBottom: idx < attackPatterns.length - 1 ? 12 : 0 }}>
+                    <Space><Text strong>{pattern.pattern_name}</Text>{pattern.cross_layer && <Tag color="magenta">CROSS-LAYER</Tag>}</Space>
+                    <Paragraph type="secondary" style={{ margin: '4px 0 0 0', fontSize: '13px' }}>{pattern.description}</Paragraph>
+                  </div>
+                ))}
+              </Card>
+            )}
+            {reasoning && (
+              <Card size="small" title={<Text strong>Analysis Reasoning</Text>}>
+                <Paragraph style={{ fontSize: '13px', whiteSpace: 'pre-wrap' }}>{reasoning}</Paragraph>
+              </Card>
+            )}
+          </div>
+        )
+      }
+      // Legacy format
+      const riskLevel = report.risk_level || 'SAFE'
+      const lineA = report.prompt_injection || {}
+      const lineB = report.malicious_code || {}
+      const lineAFindings = lineA.findings || []
+      const lineBFindings = lineB.findings || []
+      return (
+        <div style={{ padding: '12px' }}>
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Row gutter={[16, 16]}>
+              <Col span={6}><Statistic title="Risk Level" value={riskLevel} valueStyle={{ color: riskColors[riskLevel] || '#52c41a', fontSize: '18px', fontWeight: 'bold' }} /></Col>
+              <Col span={6}><Statistic title="Risk Score" value={report.risk_score || 0} suffix="/ 100" valueStyle={{ fontSize: '18px', color: getRiskColor(report.risk_score || 0) }} /></Col>
+              <Col span={6}><Statistic title="Findings" value={report.findings_count || 0} valueStyle={{ fontSize: '18px', color: (report.findings_count || 0) > 0 ? '#ff4d4f' : '#52c41a' }} /></Col>
+              <Col span={6}><Statistic title="Files Scanned" value={(lineA.files_scanned?.length || 0) + (lineB.files_scanned?.length || 0)} valueStyle={{ fontSize: '18px' }} /></Col>
+            </Row>
+          </Card>
+          {report.is_safe === true && <Alert message="No security issues detected" type="success" showIcon style={{ marginBottom: 16 }} />}
+          {report.is_safe === false && <Alert message="Security threats detected" description={report.summary || `Found ${report.findings_count || 0} issue(s)`} type="error" showIcon style={{ marginBottom: 16 }} />}
+          <Card size="small" style={{ marginBottom: 16, borderColor: lineAFindings.length > 0 ? '#ff4d4f' : '#d9d9d9' }}
+            title={<Space><Tag color={lineAFindings.length > 0 ? 'red' : 'green'}>{lineAFindings.length > 0 ? 'THREATS FOUND' : 'CLEAN'}</Tag><Text strong>Line A: Prompt Injection Scan</Text></Space>}>
+            {lineAFindings.length === 0 ? <Text type="secondary">No prompt injection threats detected.</Text> :
+              lineAFindings.map((finding, idx) => (
+                <Card key={idx} size="small" style={{ marginBottom: idx < lineAFindings.length - 1 ? 10 : 0, borderLeft: `3px solid ${riskColors[(finding.severity || '').toUpperCase()] || '#d9d9d9'}` }}>
+                  <Space style={{ marginBottom: 6 }}><Tag color={severityTagColor(finding.severity)}>{(finding.severity || 'INFO').toUpperCase()}</Tag><Tag>{finding.category || 'UNKNOWN'}</Tag>{finding.file && <Text code style={{ fontSize: '11px' }}>{finding.file}</Text>}</Space>
+                  <Paragraph style={{ margin: '6px 0 0 0', fontSize: '13px' }}>{finding.description}</Paragraph>
+                  {finding.evidence && (<pre style={{ background: '#fff2f0', color: '#333', padding: '8px', borderRadius: '4px', fontSize: '12px', margin: '8px 0 0 0', overflow: 'auto', maxHeight: '150px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', borderLeft: '3px solid #ff4d4f' }}>{finding.evidence}</pre>)}
+                </Card>
+              ))}
+          </Card>
+          <Card size="small" style={{ borderColor: lineBFindings.length > 0 ? '#ff4d4f' : '#d9d9d9' }}
+            title={<Space><Tag color={lineBFindings.length > 0 ? 'red' : 'green'}>{lineBFindings.length > 0 ? 'THREATS FOUND' : 'CLEAN'}</Tag><Text strong>Line B: Malicious Code Scan</Text></Space>}>
+            {lineBFindings.length === 0 ? <Text type="secondary">No malicious code patterns detected.</Text> :
+              lineBFindings.map((finding, idx) => (
+                <Card key={idx} size="small" style={{ marginBottom: idx < lineBFindings.length - 1 ? 10 : 0, borderLeft: `3px solid ${riskColors[(finding.severity || '').toUpperCase()] || '#d9d9d9'}` }}>
+                  <Space style={{ marginBottom: 6 }}><Tag color={severityTagColor(finding.severity)}>{(finding.severity || 'INFO').toUpperCase()}</Tag><Tag color="purple">{finding.rule || 'UNKNOWN'}</Tag>{finding.location && <Text code style={{ fontSize: '11px' }}>{finding.location}</Text>}</Space>
+                  <Paragraph style={{ margin: '6px 0 0 0', fontSize: '13px' }}>{finding.description}</Paragraph>
+                  {finding.code && (<pre style={{ background: '#f6ffed', color: '#333', padding: '8px', borderRadius: '4px', fontSize: '12px', margin: '8px 0 0 0', overflow: 'auto', maxHeight: '150px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', borderLeft: '3px solid #faad14' }}>{finding.code}</pre>)}
+                </Card>
+              ))}
+          </Card>
+        </div>
+      )
+    } catch (e) {
+      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+  }
+
+  const renderClawdexReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') {
+      return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    }
+    try {
+      const report = typeof reportStr === 'string' ? JSON.parse(reportStr) : reportStr
+      return (
+        <div style={{ padding: '12px' }}>
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Row gutter={[16, 16]}>
+              <Col span={8}>
+                <Statistic
+                  title="Status"
+                  value={report.is_malicious ? 'MALICIOUS' : 'BENIGN'}
+                  valueStyle={{ color: report.is_malicious ? '#ff4d4f' : '#52c41a', fontSize: '18px', fontWeight: 'bold' }}
+                  prefix={report.is_malicious ? <WarningOutlined /> : <SafetyCertificateOutlined />}
+                />
+              </Col>
+              <Col span={8}>
+                <Statistic
+                  title="Score"
+                  value={report.score != null ? report.score : 'N/A'}
+                  valueStyle={{ fontSize: '18px' }}
+                />
+              </Col>
+              <Col span={8}>
+                <Statistic
+                  title="Category"
+                  value={report.category || 'N/A'}
+                  valueStyle={{ fontSize: '16px' }}
+                />
+              </Col>
+            </Row>
+          </Card>
+          {report.reason && (
+            <Alert
+              message="Analysis"
+              description={report.reason}
+              type={report.is_malicious ? 'error' : 'success'}
+              showIcon
+            />
+          )}
+        </div>
+      )
+    } catch (e) {
+      return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+  }
+
+  // ==================== PyGuard Report Renderers ====================
+
   const renderOSSGadgetReport = (reportStr) => {
     if (!reportStr || reportStr.trim() === '') return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
     return <pre style={{ background: '#f5f5f5', padding: '12px', borderRadius: '4px', overflow: 'auto', maxHeight: '400px', fontSize: '12px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
@@ -951,23 +1320,27 @@ const UserUploadDetail = () => {
             {/* Detection Results - PyGuard Main */}
             {uploadData.status === 'completed' && uploadData.detection_details && (
               <>
-                {uploadData.detection_details.tool_details?.find(t => t.tool_name === 'pyguard') && (
+                {(() => {
+                  const primaryToolName = uploadData.package_manager === 'skill' ? 'skillguard_scan' : 'pyguard'
+                  const primaryTool = uploadData.detection_details.tool_details?.find(t => t.tool_name === primaryToolName)
+                  if (!primaryTool) return null
+                  return (
                   <Card
                     className="section-card pyguard-main-card"
                     title={
                       <Space>
                         <BugOutlined style={{ fontSize: '18px' }} />
                         <Text strong style={{ fontSize: '16px' }}>Our Tool Detection Results</Text>
-                        {uploadData.detection_details.detection_results?.pyguard !== undefined && (
-                          <Tag color={getToolResultColor(uploadData.detection_details.detection_results.pyguard)} style={{ fontSize: '14px' }}>
-                            {getToolResultText(uploadData.detection_details.detection_results.pyguard)}
+                        {uploadData.detection_details.detection_results?.[primaryToolName] !== undefined && (
+                          <Tag color={getToolResultColor(uploadData.detection_details.detection_results[primaryToolName])} style={{ fontSize: '14px' }}>
+                            {getToolResultText(uploadData.detection_details.detection_results[primaryToolName])}
                           </Tag>
                         )}
                       </Space>
                     }
                   >
                     {(() => {
-                      const pyguardTool = uploadData.detection_details.tool_details.find(t => t.tool_name === 'pyguard')
+                      const pyguardTool = primaryTool
                       return (
                         <div>
                           <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
@@ -1004,17 +1377,25 @@ const UserUploadDetail = () => {
 
                           {pyguardTool.report && (
                             <div className="pyguard-report">
-                              {renderPyGuardReport(pyguardTool.report)}
+                              {primaryToolName === 'skillguard_scan'
+                                ? renderSkillGuardScanReport(pyguardTool.report)
+                                : renderPyGuardReport(pyguardTool.report)
+                              }
                             </div>
                           )}
                         </div>
                       )
                     })()}
                   </Card>
-                )}
+                  )
+                })()}
 
                 {/* Other Tools - Show ALL other tools, not just malicious ones */}
-                {uploadData.detection_details.tool_details?.filter(t => t.tool_name !== 'pyguard').length > 0 && (
+                {(() => {
+                  const primaryToolName = uploadData.package_manager === 'skill' ? 'skillguard_scan' : 'pyguard'
+                  const otherToolsList = uploadData.detection_details.tool_details?.filter(t => t.tool_name !== primaryToolName) || []
+                  if (otherToolsList.length === 0) return null
+                  return (
                   <Card
                     className="section-card"
                     title={
@@ -1022,7 +1403,7 @@ const UserUploadDetail = () => {
                         <ThunderboltOutlined />
                         <Text>Other Detection Tools</Text>
                         {(() => {
-                          const otherTools = uploadData.detection_details.tool_details.filter(t => t.tool_name !== 'pyguard')
+                          const otherTools = otherToolsList
                           const maliciousCount = otherTools.filter(t => t.result === 1).length
                           const benignCount = otherTools.filter(t => t.result === 0).length
                           return (
@@ -1036,8 +1417,7 @@ const UserUploadDetail = () => {
                     }
                   >
                     <Collapse accordion>
-                      {uploadData.detection_details.tool_details
-                        .filter(t => t.tool_name !== 'pyguard')
+                      {otherToolsList
                         .sort((a, b) => b.result - a.result) // Malicious first
                         .map((tool, index) => (
                           <Panel
@@ -1081,7 +1461,11 @@ const UserUploadDetail = () => {
                                   {tool.tool_name === 'bandit4mal' && renderBanditReport(tool.report)}
                                   {tool.tool_name === 'ossgadget' && renderOSSGadgetReport(tool.report)}
                                   {tool.tool_name === 'pypiwarehouse' && renderPyPIWarehouseReport(tool.report)}
-                                  {!['guarddog', 'bandit4mal', 'ossgadget', 'pypiwarehouse'].includes(tool.tool_name) && (
+                                  {tool.tool_name === 'skillguard_scan' && renderSkillGuardScanReport(tool.report)}
+                                  {tool.tool_name === 'skill_security_scan' && renderSecurityScanReport(tool.report)}
+                                  {tool.tool_name === 'llm_guard' && renderLLMGuardReport(tool.report)}
+                                  {tool.tool_name === 'clawdex' && renderClawdexReport(tool.report)}
+                                  {!['guarddog', 'bandit4mal', 'ossgadget', 'pypiwarehouse', 'skillguard_scan', 'skill_security_scan', 'llm_guard', 'clawdex'].includes(tool.tool_name) && (
                                     <pre style={{
                                       background: '#f5f5f5',
                                       padding: '12px',
@@ -1103,7 +1487,8 @@ const UserUploadDetail = () => {
                         ))}
                     </Collapse>
                   </Card>
-                )}
+                  )
+                })()}
               </>
             )}
           </Col>

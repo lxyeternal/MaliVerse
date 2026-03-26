@@ -59,7 +59,8 @@ async def register(request: Request, user: UserRegisterRequest):
             "hashed_password": hashed_password,
             "is_active": True,
             "created_at": datetime.now(timezone.utc),
-            "view_limit": view_limit
+            "view_limit": view_limit,
+            "detection_quota": 10
         }
         
         user_id = await db_manager.create_user(user_data)
@@ -160,6 +161,7 @@ async def google_login(request: Request, body: GoogleLoginRequest):
                 "is_active": True,
                 "created_at": datetime.now(timezone.utc),
                 "view_limit": DEFAULT_AUTH_VIEW_LIMIT,
+                "detection_quota": 10,
                 "role": "user",
                 "auth_provider": "google",
                 "google_id": google_id,

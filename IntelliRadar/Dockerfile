@@ -27,6 +27,9 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# Install Claude Code CLI
+RUN curl -fsSL https://claude.ai/install.sh | bash
+
 # Set working directory
 WORKDIR /app
 
@@ -61,6 +64,7 @@ RUN groupadd -r chrome && useradd -r -g chrome -G audio,video chrome \
 ENV MONGODB_URL=mongodb://mongodb:27017
 ENV DATABASE_NAME=intelliradar
 ENV PYTHONPATH=/app/intelliradar
+ENV PATH="/root/.local/bin:$PATH"
 
 # Switch working directory
 WORKDIR /app/intelliradar

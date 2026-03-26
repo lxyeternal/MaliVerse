@@ -286,7 +286,11 @@ const UserUpload = () => {
       dataIndex: 'package_manager',
       key: 'package_manager',
       width: 100,
-      render: (pm) => <Tag color="blue">{pm?.toUpperCase()}</Tag>
+      render: (pm) => {
+        const colorMap = { pypi: 'blue', npm: 'green', skill: 'purple' }
+        const labelMap = { pypi: 'PYPI', npm: 'NPM', skill: 'MCP SKILL' }
+        return <Tag color={colorMap[pm] || 'blue'}>{labelMap[pm] || pm?.toUpperCase()}</Tag>
+      }
     },
     {
       title: 'Status',
@@ -502,10 +506,10 @@ const UserUpload = () => {
             <Col xs={24} sm={12} md={6}>
               <Card className="stat-card">
                 <Statistic
-                  title="Pending"
-                  value={statistics.pending_count}
+                  title="Remaining Quota"
+                  value={statistics.detection_quota ?? '-'}
                   prefix={<ClockCircleOutlined />}
-                  valueStyle={{ color: '#f59e0b' }}
+                  valueStyle={{ color: (statistics.detection_quota ?? 0) > 0 ? '#3b82f6' : '#ef4444' }}
                 />
               </Card>
             </Col>
@@ -564,6 +568,7 @@ const UserUpload = () => {
                   <Select size="large">
                     <Option value="pypi">PyPI (Python)</Option>
                     <Option value="npm">NPM (JavaScript)</Option>
+                    <Option value="skill">MCP Skill</Option>
                   </Select>
                 </Form.Item>
               </Col>

@@ -190,6 +190,7 @@ services:
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - MONGO_DATABASE=${DATABASE_NAME:-intelliradar}
       - PKGGUARD_API_URL=${PKGGUARD_API_URL:-http://pkgguard:8001}
+      - SKILLGUARD_API_URL=${SKILLGUARD_API_URL:-http://skillguard:8004}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - API_HOST=0.0.0.0
       - API_PORT=8003
@@ -215,7 +216,7 @@ services:
     ports:
       - "${SKILLGUARD_PORT:-8004}:8004"
     volumes:
-      - ./Packages/SkillMonitor:/app/skillguard/packages
+      - ./Packages:/app/skillguard/packages
       - ./Logs/SkillGuard:/app/skillguard/logs
       - claude-credentials:/root/.claude
     environment:

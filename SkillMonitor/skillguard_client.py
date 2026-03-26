@@ -35,11 +35,11 @@ class SkillGuardClient:
         Convert SkillMonitor container path to SkillGuard container path.
 
         SkillMonitor uses: /app/skillmonitor/packages/...
-        SkillGuard uses:   /app/skillguard/packages/...
+        SkillGuard uses:   /app/skillguard/packages/SkillMonitor/...
 
-        Both mount the same host directory (./Packages/SkillMonitor).
+        SkillGuard mounts the entire ./Packages directory.
         """
-        return path.replace("/app/skillmonitor/packages", "/app/skillguard/packages")
+        return path.replace("/app/skillmonitor/packages", "/app/skillguard/packages/SkillMonitor")
 
     def detect_skill(
         self,

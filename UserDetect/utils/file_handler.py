@@ -200,6 +200,16 @@ class FileHandler:
         return path.replace("/app/userdetect/packages", "/app/pkgguard/packages/UserDetect")
 
     @staticmethod
+    def convert_path_for_skillguard(path: str) -> str:
+        """
+        Convert UserDetect container path to SkillGuard container path
+
+        UserDetect uses: /app/userdetect/packages/...
+        SkillGuard uses:  /app/skillguard/packages/UserDetect/...
+        """
+        return path.replace("/app/userdetect/packages", "/app/skillguard/packages/UserDetect")
+
+    @staticmethod
     def get_file_size_mb(size_bytes: int) -> float:
         """Convert bytes to MB"""
         return round(size_bytes / (1024 * 1024), 2)

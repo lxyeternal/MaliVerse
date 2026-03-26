@@ -1,5 +1,5 @@
 # 前端Docker - 多阶段构建
-FROM node:18-alpine as builder
+FROM node:20-alpine as builder
 
 # 设置工作目录
 WORKDIR /app
@@ -23,7 +23,8 @@ RUN npm run build
 # 生产阶段 - 使用nginx
 FROM nginx:alpine
 
-# 复制nginx配置
+# 复制nginx配置（删除默认配置避免冲突）
+RUN rm -f /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/nginx.conf
 
 # 复制构建产物
