@@ -54,44 +54,56 @@ class ClaudeLLMAgent:
             "final result:", "output:", "response:", "solution:"
         ]
 
-
     def extract_json_from_reasoning_output(self, text: str) -> str:
-        """Extract JSON from LLM output text."""
+        """Extract JSON from LLM output text. Handles both JSON arrays and objects."""
         if not text or not isinstance(text, str):
             return text
 
+        # Try JSON array in ```json ``` blocks first
+        array_code_block = re.findall(r'```json\s*(\[.*?\])\s*```', text, re.DOTALL)
+        if array_code_block:
+            for candidate in reversed(array_code_block):
+                try:
+                    json.loads(candidate.strip())
+                    return candidate.strip()
+                except json.JSONDecodeError:
+                    continue
+
+        # Try JSON object in code blocks
         for pattern in self.json_patterns:
             matches = re.findall(pattern, text, re.DOTALL | re.IGNORECASE)
             if matches:
                 json_candidate = matches[-1].strip()
                 try:
                     json.loads(json_candidate)
-                    self.logger.info("Successfully extracted JSON from output using pattern")
                     return json_candidate
                 except json.JSONDecodeError:
                     continue
 
-        text_lower = text.lower()
-        best_start = -1
-        for indicator in self.reasoning_end_indicators:
-            pos = text_lower.rfind(indicator)
-            if pos > best_start:
-                best_start = pos + len(indicator)
+        # Bracket matching for arrays [...]
+        try:
+            bracket_count = 0
+            start_pos = -1
+            for i, char in enumerate(text):
+                if char == '[':
+                    if bracket_count == 0:
+                        start_pos = i
+                    bracket_count += 1
+                elif char == ']':
+                    bracket_count -= 1
+                    if bracket_count == 0 and start_pos >= 0:
+                        json_candidate = text[start_pos:i+1]
+                        try:
+                            parsed = json.loads(json_candidate)
+                            if isinstance(parsed, list):
+                                return json_candidate
+                        except json.JSONDecodeError:
+                            pass
+                        start_pos = -1
+        except Exception:
+            pass
 
-        if best_start > 0:
-            remaining_text = text[best_start:].strip()
-            for pattern in self.json_patterns:
-                matches = re.findall(pattern, remaining_text, re.DOTALL)
-                if matches:
-                    json_candidate = matches[0].strip()
-                    try:
-                        json.loads(json_candidate)
-                        self.logger.info("Successfully extracted JSON after reasoning indicators")
-                        return json_candidate
-                    except json.JSONDecodeError:
-                        continue
-
-        # Brace matching fallback
+        # Brace matching for objects {...}
         try:
             brace_count = 0
             start_pos = -1
@@ -114,7 +126,6 @@ class ClaudeLLMAgent:
                         start_pos = -1
 
             if json_objects:
-                self.logger.info("Successfully extracted JSON using brace matching")
                 return json_objects[-1]
 
         except Exception as e:
@@ -123,14 +134,12 @@ class ClaudeLLMAgent:
         self.logger.warning("Could not extract JSON from output, returning original text")
         return text
 
-
     async def _query_async(
         self,
         prompt: str,
         system_prompt: Optional[str] = None,
         require_json: bool = True
     ) -> str:
-        """Async query to Claude Code."""
         full_prompt = prompt
         if require_json:
             full_prompt += "\n\nIMPORTANT: Output ONLY valid JSON. No explanation before or after the JSON."
@@ -158,11 +167,13 @@ class ClaudeLLMAgent:
                     else:
                         result = str(content)
         except Exception as e:
-            self.logger.error(f"Claude Code query failed: {e}")
-            return ""
+            if result:
+                self.logger.warning(f"Claude Code stream ended with non-fatal error (result preserved): {e}")
+            else:
+                self.logger.error(f"Claude Code query failed: {e}")
+                return ""
 
         return result or ""
-
 
     def perform_query(
         self,
@@ -177,10 +188,8 @@ class ClaudeLLMAgent:
         reasoning_effort: str = None,
         extract_json: bool = None
     ) -> str:
-        """
-        Execute LLM query. Compatible with LLMAgent.perform_query interface.
-        Extra parameters (max_tokens, temperature, etc.) are kept for compatibility but not used.
-        """
+        """Execute LLM query. Compatible with LLMAgent.perform_query interface.
+        Extra parameters (max_tokens, temperature, etc.) are kept for compatibility but unused."""
         system_prompt = None
         user_content_parts = []
 

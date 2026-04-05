@@ -78,6 +78,7 @@ services:
     volumes:
       - ./Logs/IntelliRadar:/app/intelliradar/logs
       - ./Packages/IntelliRadar:/app/intelliradar/packages
+      - ./IntelliRadar/configs:/app/intelliradar/configs
     environment:
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
@@ -90,10 +91,8 @@ services:
     networks:
       - app-network
     restart: unless-stopped
-    # Auto start (OpenAI API mode):
-    # command: ["python3", "main.py", "schedule"]
-    # Manual start (Claude Code mode - need login first):
-    command: ["tail", "-f", "/dev/null"]
+    # Crawl + Merge every 6 hours (no source code download)
+    command: ["python3", "main.py", "schedule"]
 
   llmservice:
     build:

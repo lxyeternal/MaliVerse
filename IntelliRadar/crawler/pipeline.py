@@ -27,6 +27,13 @@ from .sources.bleepingcomputer import BleepingcomputerCrawler
 from .sources.osv import create_osv_crawler
 from .sources.snykdb import SnykDBCrawler
 from .sources.xmirror import XMirrorCrawler
+from .sources.aikido import AikidoCrawler
+from .sources.invariantlabs import InvariantLabsCrawler
+from .sources.datadogseclabs import DatadogSecLabsCrawler
+from .sources.backslash import BackslashCrawler
+from .sources.koisecurity import KoiSecurityCrawler
+from .sources.adversaai import AdversaAICrawler
+from .sources.thehackernews import TheHackerNewsCrawler
 from database.mongodb_manager import MongoDBStorageManager
 
 
@@ -61,6 +68,13 @@ class CrawlerPipeline:
             'osv': create_osv_crawler,
             'snykdb': SnykDBCrawler,
             'xmirror': XMirrorCrawler,
+            'aikido': AikidoCrawler,
+            'invariantlabs': InvariantLabsCrawler,
+            'datadogseclabs': DatadogSecLabsCrawler,
+            'backslash': BackslashCrawler,
+            'koisecurity': KoiSecurityCrawler,
+            'adversaai': AdversaAICrawler,
+            'thehackernews': TheHackerNewsCrawler,
         }
 
 

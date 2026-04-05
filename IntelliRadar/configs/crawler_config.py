@@ -102,8 +102,8 @@ SOURCES = {
         "needs_selenium": False
     },
     "phylum": {
-        "name": "Phylum Blog",
-        "url_pattern": "https://blog.phylum.io/page/{}/",
+        "name": "Veracode/Phylum Blog",
+        "url": "https://www.veracode.com/blog/?_blog_category=research%2Csecurity-news%2Cmalware%2Csoftware-supply-chain",
         "max_pages": 10,
         "needs_selenium": True
     },
@@ -180,6 +180,44 @@ SOURCES = {
         "needs_selenium": True,
         "starting_id": 3270,
         "articles_per_page": 5
+    },
+    "invariantlabs": {
+        "name": "Invariant Labs Blog",
+        "url": "https://invariantlabs.ai/blog",
+        "needs_selenium": False,
+        "type": "blog"
+    },
+    "datadogseclabs": {
+        "name": "Datadog Security Labs",
+        "url": "https://securitylabs.datadoghq.com/articles/",
+        "needs_selenium": False,
+        "type": "blog"
+    },
+    "backslash": {
+        "name": "Backslash Security Blog",
+        "url_pattern": "https://www.backslash.security/blog",
+        "max_pages": 5,
+        "needs_selenium": False,
+        "type": "blog"
+    },
+    "koisecurity": {
+        "name": "Koi Security Blog",
+        "url": "https://www.koi.ai/blog",
+        "needs_selenium": True,
+        "type": "blog"
+    },
+    "adversaai": {
+        "name": "Adversa AI Blog",
+        "url": "https://adversa.ai/blog",
+        "needs_selenium": True,
+        "type": "blog"
+    },
+    "thehackernews": {
+        "name": "The Hacker News",
+        "url": "https://thehackernews.com/",
+        "needs_selenium": True,
+        "type": "news",
+        "cutoff_date": "2026-02-26"
     }
 }
 

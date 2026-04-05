@@ -1,7 +1,7 @@
 【entity_items】:
 {
-    "Package Name": "The specific name of the malicious package as identified in the registry.",
-    "Package Manager": "The package manager used to install the malicious package. (pypi, npm,maven, etc.)",
+    "Package Name": "The specific name of the malicious package/tool/extension/skill as identified in the registry or marketplace.",
+    "Package Manager": "The ecosystem or registry. Supported values: pypi, npm, maven, nuget, rubygem, go, vscode (VS Code extensions), mcp (Model Context Protocol servers/tools), skill (AI agent skills including Claude skills, SkillsMP, ClawHub, OpenAI plugins).",
     "Package Version": "The version number of the malicious package, if available.",
     "Discovery Date": "The date on which the malicious package was first identified or reported.",
     "Repository URL": "The URL of the repository where the malicious package is located, if available.",
@@ -9,5 +9,5 @@
     "Discoverer": "The individual or organization responsible for discovering the malicious package.",
     "Impacted Systems": "A list of systems, software, or platforms known to be affected by the malicious package.",
     "Attack Vector": "The pathway or method used by the malicious package to gain access to a system or network.",
-    "Indicators of Compromise": "Observable data points such as reported URLs, IPs, and other evidence that indicate a security breach related to the malicious package."
+    "Indicators of Compromise": "Observable data points such as reported URLs, IPs, domains, file hashes, and other evidence that indicate a security breach related to the malicious package."
 }

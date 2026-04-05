@@ -1,50 +1,71 @@
 """
-Phylum crawler - integrated link collection, content extraction and LLM analysis
-Uses ContentExtractor base class for content extraction functionality
-Integrates IntelligenceAnalyzer for threat intelligence analysis
+Veracode/Phylum blog crawler - software supply chain security research
+Phylum was acquired by Veracode, blog.phylum.io redirects to veracode.com/blog.
+Selenium required (JS rendered). Integrated link collection, content extraction and LLM analysis.
+
+Source: https://www.veracode.com/blog/?_blog_category=research,security-news,malware,software-supply-chain
+Focus: Malicious npm/PyPI packages, supply chain attacks, software security research
+
+Page structure:
+  div.bs-posts > div.bs-posts__list > div.bs-post (9 per page)
+    > a.bs-post__trigger (href)
+      > div.bs-post__details
+        > div.bs-post__date > span ("Sep 9, 2025")
+        > div.bs-post__title > p ("Article Title")
 """
 
 import time
-import json
-import os
-from pathlib import Path
+from datetime import datetime
 from typing import Optional
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from ..base import RequestsCrawler
 from configs.crawler_config import SOURCES
 from ..content_extractor import ContentExtractor
 from analysis.intelligence_analyzer import IntelligenceAnalyzer
-from utils.time_utils import normalize_datetime, get_date_only
+from utils.time_utils import get_date_only
 
 
 class PhylumCrawler(RequestsCrawler, ContentExtractor):
-    """Integrated crawler for Phylum blog with link collection, content extraction and LLM analysis"""
-    
+    """Crawler for Veracode blog (formerly Phylum) - supply chain security research"""
+
     def __init__(self):
         RequestsCrawler.__init__(self, "phylum")
         ContentExtractor.__init__(self)
         self.config = SOURCES["phylum"]
-        self.name = "phylum"  # Add name attribute for compatibility
+        self.name = "phylum"
         self._content_driver = None
-        # Statistics tracking
+        self._list_driver = None
+        self.base_url = "https://www.veracode.com"
+        self.listing_url = "https://www.veracode.com/blog/?_blog_category=research%2Csecurity-news%2Cmalware%2Csoftware-supply-chain"
+        self.max_pages = self.config.get("max_pages", 10)
         self.stats = {
             'links_discovered': 0,
             'content_saved': 0,
             'links_processed': 0,
             'links_failed': 0
         }
-    
+
+    def get_list_driver(self):
+        if self._list_driver is None:
+            self._list_driver = super().get_content_driver()
+            self._list_driver.implicitly_wait(5)
+        return self._list_driver
+
     def get_content_driver(self):
-        """Get or create a dedicated WebDriver for content extraction"""
         if self._content_driver is None:
             self._content_driver = super().get_content_driver()
             self._content_driver.implicitly_wait(5)
         return self._content_driver
-    
+
+    def close_list_driver(self):
+        if self._list_driver:
+            try:
+                self._list_driver.quit()
+            except Exception:
+                pass
+            self._list_driver = None
+
     def close_content_driver(self):
-        """Close the dedicated content driver"""
         if self._content_driver:
             try:
                 self._content_driver.quit()
@@ -53,163 +74,143 @@ class PhylumCrawler(RequestsCrawler, ContentExtractor):
             self._content_driver = None
 
     def convert_date_format(self, date_str: str) -> str:
-        """Convert Phylum date format using unified time_utils function"""
+        """Convert 'Sep 9, 2025' to 'YYYY-MM-DD'"""
         try:
-            # Use unified time_utils function to normalize date
-            formatted_date = get_date_only(date_str)
-            return formatted_date
+            d = get_date_only(date_str)
+            if d and d != "None":
+                return d
+            dt = datetime.strptime(date_str.strip(), "%b %d, %Y")
+            return dt.strftime("%Y-%m-%d")
         except Exception:
             return "None"
-    
+
     def collect_links(self):
-        """Collect links from Phylum blog pages"""
-        
-        # Iterate through pages 1-10 based on original logic
-        base_url = self.config["url_pattern"]
-        max_pages = self.config["max_pages"]
-        for page_index in range(1, max_pages + 1):
-            # Use url_pattern from config
-            page_url = base_url.format(page_index)
-            soup = self.get_soup(page_url)
-            if not soup:
-                continue
-            
-            try:
-                # Find article blocks using exact selectors from original working code
-                latest_news_block = soup.find_all("article", class_=["post tag-research", "post tag-insights", "post tag-research featured"])
-                
-                if not latest_news_block:
-                    self.logger.info(f"No more articles found on page {page_index}, stopping")
+        """Collect blog post links from Veracode blog using Selenium.
+        Targets div.bs-post elements inside div.bs-posts (9 per page)."""
+        try:
+            driver = self.get_list_driver()
+
+            for page_num in range(1, self.max_pages + 1):
+                if page_num == 1:
+                    page_url = self.listing_url
+                else:
+                    page_url = f"{self.listing_url}&_paged={page_num}"
+
+                driver.get(page_url)
+                time.sleep(6)
+
+                post_cards = driver.find_elements(By.CSS_SELECTOR, ".bs-posts .bs-post")
+
+                if not post_cards:
+                    self.logger.info(f"No posts on page {page_num}, stopping")
                     break
-                
-                # Process articles (skip first one like in original code)
-                for article in latest_news_block[1:]:
+
+                self.logger.info(f"Page {page_num}: {len(post_cards)} posts")
+
+                page_stopped = False
+                for card in post_cards:
                     try:
-                        # Extract article link using original selector
-                        link_elem = article.find("a", class_="post-title-link")
-                        if not link_elem:
+                        link_elem = card.find_element(By.CSS_SELECTOR, "a.bs-post__trigger")
+                        href = link_elem.get_attribute("href") or ""
+                        if not href:
                             continue
-                            
-                        article_link = link_elem.get('href')
-                        if not article_link:
-                            continue
-                        
-                        # Extract date
-                        time_element = article.find("time")
-                        if time_element:
-                            date_info = time_element.get('datetime') or time_element.get_text(strip=True)
-                            formatted_date = self.convert_date_format(date_info)
-                        else:
-                            formatted_date = "None"
-                        
-                        # Make URL absolute
-                        if not article_link.startswith('http'):
-                            full_link = "https://blog.phylum.io" + article_link
-                        else:
-                            full_link = article_link
-                        
-                        # Use enhanced pipeline processing method with LLM analysis
-                        if not self.process_discovered_link_with_analysis(formatted_date, full_link):
-                            # Found duplicate, stop this page
-                            return
-                        
-                        # Print progress
-                        print("phylum", formatted_date, full_link)
-                    
+
+                        post_date = ""
+                        try:
+                            date_elem = card.find_element(By.CSS_SELECTOR, ".bs-post__date span")
+                            post_date = self.convert_date_format(date_elem.text.strip())
+                        except Exception:
+                            pass
+
+                        try:
+                            title_elem = card.find_element(By.CSS_SELECTOR, ".bs-post__title")
+                            title = title_elem.text.strip()[:60]
+                        except Exception:
+                            title = href.split("/")[-2] if "/" in href else href
+
+                        if not self.process_discovered_link_with_analysis(post_date, href):
+                            self.logger.info(f"Duplicate found at {title}, stopping collection")
+                            page_stopped = True
+                            break
+
                     except Exception as e:
-                        self.logger.warning(f"Error parsing Phylum item: {e}")
-            
-            except Exception as e:
-                self.logger.error(f"Error processing Phylum page {page_index}: {e}")
-            
-            self.delay()
-    
+                        self.logger.warning(f"Error parsing Veracode post card: {e}")
+
+                if page_stopped:
+                    return
+
+                self.delay()
+
+        except Exception as e:
+            self.logger.error(f"Error collecting Veracode links: {e}")
+
     def process_discovered_link_with_analysis(self, post_date: str, url: str) -> bool:
-        """
-        Enhanced link processing with LLM analysis using unified StorageManager
-        Returns False if duplicate found (should stop), True to continue
-        """
-        # Check if already processed
+        """Process link with content extraction and LLM analysis.
+        Returns False if duplicate (should stop), True to continue."""
         if self.storage.is_duplicate(url):
             self.logger.info(f"Duplicate found: {url}")
             return False
-        
-        # Update statistics
+
         self.stats['links_discovered'] += 1
         self.stats['links_processed'] += 1
-        
-        # Extract content
+
         content = self.extract_content(url)
         if not content:
             self.logger.warning(f"Failed to extract content from {url}")
-            # Still save the link even if content extraction failed
             self.storage.save_link_entry(self.name, url, post_date)
             self.stats['links_failed'] += 1
             return True
-        
+
         self.stats['content_saved'] += 1
-        
-        # Perform LLM analysis
+
         self.logger.info(f"Performing LLM analysis for {url}...")
         analyzer = IntelligenceAnalyzer()
         analysis_result = analyzer.analyze_content(content)
-        
-        # Save link with content and analysis results using unified storage
+
         timestamp = self.storage.save_link_with_analysis(
             self.name, url, post_date, content, analysis_result
         )
-        
-        self.logger.info(f"Successfully processed and analyzed: {url} (timestamp: {timestamp})")
+
+        self.logger.info(f"Successfully processed: {url} (timestamp: {timestamp})")
         return True
-    
+
     def extract_content(self, url: str) -> Optional[str]:
-        """Extract content from Phylum blog article using Ghost CMS structure"""
+        """Extract article content using Selenium"""
         try:
             driver = self.get_content_driver()
-            driver.implicitly_wait(5)
             driver.get(url)
-            
-            # Scroll to load all content
+            time.sleep(3)
             driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-            
-            # Wait for main content to load using exact selector from original code
-            WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.CSS_SELECTOR, ".gh-content.gh-canvas")))
-            article_content = driver.find_element(By.CSS_SELECTOR, ".gh-content.gh-canvas")
-            
-            if article_content:
-                content = self.parse_elements(driver, article_content)
-                return content
-            
+            time.sleep(1)
+
+            for selector in ["article", ".blog-content", ".post-content",
+                             ".entry-content", "main", ".content-area"]:
+                try:
+                    elem = driver.find_element(By.CSS_SELECTOR, selector)
+                    if elem and len(elem.text) > 100:
+                        return self.parse_elements(driver, elem)
+                except Exception:
+                    continue
+
+            try:
+                body = driver.find_element(By.TAG_NAME, "body")
+                return self.parse_elements(driver, body)
+            except Exception:
+                pass
+
             return None
-            
+
         except Exception as e:
-            self.logger.error(f"Error extracting Phylum content from {url}: {e}")
+            self.logger.error(f"Error extracting content from {url}: {e}")
             return None
-    
+
     def run(self) -> dict:
-        """
-        Main method to execute the complete Phylum crawling pipeline:
-        1. Collect links from Phylum blog pages
-        2. Extract content from each link
-        3. Perform LLM analysis on content
-        4. Save everything to storage
-        
-        Returns:
-            dict: Summary of the crawling results
-        """
         from datetime import datetime
         start_time = datetime.now()
-        
         try:
-            self.logger.info("🚀 Starting Phylum crawler pipeline...")
-            
-            # Step 1: Collect links with integrated content extraction and analysis
+            self.logger.info("Starting Veracode/Phylum crawler...")
             self.collect_links()
-            
-            # Calculate duration
             duration = (datetime.now() - start_time).total_seconds()
-            
-            # Generate summary with correct field names for TaskLogger
             result = {
                 'source': self.name,
                 'status': 'success',
@@ -220,15 +221,14 @@ class PhylumCrawler(RequestsCrawler, ContentExtractor):
                 'duration': duration,
                 'pipeline_mode': True
             }
-            
-            self.logger.info(f"✅ Phylum crawler completed: {self.stats['links_discovered']} discovered, "
-                           f"{self.stats['content_saved']} content saved, {self.stats['links_failed']} failed")
+            self.logger.info(
+                f"Veracode/Phylum crawler completed: {self.stats['links_discovered']} discovered, "
+                f"{self.stats['content_saved']} saved, {self.stats['links_failed']} failed"
+            )
             return result
-            
         except Exception as e:
             duration = (datetime.now() - start_time).total_seconds()
-            error_msg = f"❌ Phylum crawler failed: {e}"
-            self.logger.error(error_msg)
+            self.logger.error(f"Veracode/Phylum crawler failed: {e}")
             return {
                 'source': self.name,
                 'status': 'failed',
@@ -239,10 +239,9 @@ class PhylumCrawler(RequestsCrawler, ContentExtractor):
                 'duration': duration,
                 'error': str(e)
             }
-        
         finally:
             self.cleanup()
-    
+
     def cleanup(self):
-        """Clean up resources after crawling"""
+        self.close_list_driver()
         self.close_content_driver()

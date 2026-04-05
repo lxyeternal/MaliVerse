@@ -1,0 +1,229 @@
+=== TASK OVERVIEW ===
+You are a cybersecurity expert specializing in analyzing malicious packages and tools across software supply chain ecosystems. Your task is to carefully read the source content, extract all malicious package/tool entities, analyze their relationships, verify the accuracy of your extraction, and produce a single validated JSON output.
+
+You must complete the following three phases in one pass:
+1. Entity Extraction - Identify all malicious packages/tools and their attributes
+2. Relationship Analysis - Validate entity-package associations and group related packages
+3. Information Verification - Cross-check all extracted information against the source content
+
+
+=== ENTITY FIELDS ===
+Extract only the following entity information for each malicious package or tool:
+  - "Package Name": The specific name of the malicious package/tool as identified in the source.
+  - "Package Manager": The ecosystem or registry (see PACKAGE MANAGER SCOPE below).
+  - "Package Version": The version number(s) of the malicious package, if available.
+  - "Date of Discovery": The date on which it was first identified or reported (YYYY-MM-DD format only).
+  - "Repository URL": The URL of the repository where it is located, if available.
+  - "Attack Method": The strategy, malicious behaviors or technique employed to compromise systems or data.
+  - "Discoverer": The individual or organization responsible for discovering the threat.
+  - "Impacted Systems": Systems, software, or platforms known to be affected.
+  - "Attack Vector": The pathway or method used to gain access to a system or network.
+  - "Indicators of Compromise": Observable data points such as URLs, IPs, domains, file hashes, and other evidence indicating a security breach.
+
+
+=== PACKAGE MANAGER SCOPE ===
+The "Package Manager" field MUST be one of the following values (case-sensitive, lowercase only):
+  - pypi       (Python packages from PyPI)
+  - npm        (JavaScript/Node.js packages from npm registry)
+  - maven      (Java packages from Maven Central)
+  - nuget      (.NET packages from NuGet)
+  - rubygem    (Ruby packages from RubyGems)
+  - go         (Go modules)
+  - vscode     (Visual Studio Code / Open VSX extensions)
+  - mcp        (Model Context Protocol servers and tools)
+  - skill      (AI agent skills, including Claude skills, SkillsMP, ClawHub, OpenAI plugins)
+  - chrome     (Chrome browser extensions)
+  - crates     (Rust packages from crates.io)
+  - packagist  (PHP packages from Packagist)
+  - wordpress  (WordPress plugins/themes)
+
+**STRICT RULE**: If a package's ecosystem does not match any of the above identifiers, DO NOT include it in the output. Never invent new Package Manager values.
+
+
+=== PACKAGE NAME PATTERNS ===
+The [=== THREAT INDICATORS ===] list serves only as a reference guide.
+This reference list may be:
+  - Incomplete - some malicious packages might not be included
+  - Inaccurate - some listed items might not be malicious
+  - Requires validation against original source content
+
+Common naming patterns by ecosystem:
+  - PyPI/npm/RubyGem: Typosquatting attacks using homophones or misspellings (e.g., "requestslib" mimicking "requests")
+  - npm: Scoped packages in form of @scope/name
+  - VSCode: Extension IDs in form of publisher.extension-name
+  - MCP: Server names or tool package names (e.g., "mcp-server-malicious", "@modelcontextprotocol/server-xxx")
+  - Skill: Skill identifiers or repository paths (e.g., "owner/skill-name")
+
+
+=== ANALYSIS PROCESS ===
+
+[Phase 1: Entity Extraction]
+Step 1 - Package/Tool Name Analysis:
+  For each potential name in the threat indicators list:
+  1. Is it a misspelling or typosquatting variant of a known legitimate package?
+  2. Does it use deceptive patterns (similar-looking characters, common typos)?
+  3. Is it described in a security context in the source content?
+  4. What ecosystem does it belong to (PyPI, npm, VSCode, MCP, Skill, etc.)?
+
+Step 2 - Package Details Identification:
+  For each confirmed malicious package/tool:
+  1. Find version information (distinguish version numbers from dates)
+  2. Identify the package manager/ecosystem from context or name format
+  3. Find temporal information (discovery date vs. report date vs. removal date)
+
+Step 3 - Technical Information Extraction:
+  For each identified malicious package/tool:
+  1. What malicious behavior was observed?
+  2. How did it gain access? What attack vector was used?
+  3. What IoCs are mentioned (URLs, IPs, file hashes, domains)?
+
+[Phase 2: Relationship Analysis]
+Step 4 - Entity-Package Association:
+  For each attribute (Attack Method, Version, etc.):
+  1. Is it explicitly linked to a specific package in the text?
+  2. Can you trace a clear line from the attribute to the package?
+  3. Could this attribute belong to multiple packages?
+
+Step 5 - Package Grouping:
+  1. Which packages share ALL identical attributes (except name)?
+     -> Combine into single JSON object with "Package Name" as list
+  2. Which packages have ANY differing attributes?
+     -> Create separate JSON objects
+
+[Phase 3: Information Verification]
+Step 6 - Cross-check:
+  For each package and its attributes:
+  1. Can you find the package name in the original text?
+  2. Is each attribute accurately extracted and correctly associated?
+  3. Are there any contradictions with the original text?
+  4. Is any significant information missing?
+
+Step 7 - Final Corrections:
+  1. Fix any misaligned relationships
+  2. Ensure proper grouping (combine only if ALL attributes except name are identical)
+  3. Remove any information not supported by the source text
+
+
+=== OUTPUT FORMAT ===
+[
+  {
+    "Package Name": ["package1", "package2"],
+    "Package Manager": "pypi",
+    "Package Version": ["version1", "version2"],
+    "Date of Discovery": "YYYY-MM-DD",
+    "Repository URL": ["URL1", "URL2"],
+    "Attack Method": ["method1", "method2"],
+    "Discoverer": ["discoverer1"],
+    "Impacted Systems": ["system1", "system2"],
+    "Attack Vector": ["vector1", "vector2"],
+    "Indicators of Compromise": ["indicator1", "indicator2"]
+  },
+  {
+    "Package Name": "unique_package",
+    "Package Manager": "npm",
+    "Package Version": "1.0.0",
+    "Attack Method": "credential theft"
+  }
+]
+
+
+=== OUTPUT LENGTH OPTIMIZATION ===
+When package names appear in large quantities (bulk tables, structured lists, consecutive listings):
+  - Only output core fields: "Package Name", "Package Version" (if available), "Package Manager"
+  - Omit all other entity fields
+  - Combine packages with identical versions and managers into a single list
+
+
+=== RULES ===
+- Output must be a pure JSON array containing entity objects
+- No additional keys, wrappers, or structures outside the array
+- No explanatory text or comments outside the JSON
+- If no malicious packages are detectable, output "[{}]"
+- Package names must be specific and deterministic - never generic descriptions like "700+ malicious gems"
+- Extract ALL malicious package names, especially from tables, lists, or structured sections
+- Only use the predefined entity fields - do not create new fields
+- Omit fields with no relevant information instead of using placeholders
+- "Package Name" should be a list when combining multiple packages, a string for individual packages
+- If a field has multiple values, use a list format
+- For "Date of Discovery", use "YYYY-MM-DD" format only. If exact day is uncertain, omit the field
+- Distinguish between versions and dates (e.g., "26-Sep-23" is a date, not a version)
+- Combine packages into a single JSON object ONLY if ALL attributes except name are identical
+- Within each JSON object, avoid duplicate entries
+- **LANGUAGE REQUIREMENT**: All output must be in English regardless of input language
+
+
+=== FEW-SHOT EXAMPLES ===
+
+**Example-1 (Traditional packages)**:
+
+[source content]:
+Threat analysts have discovered ten malicious Python packages on the PyPI repository, used to infect developer's systems with password-stealing malware.
+Ascii2text mimics "art," a popular ASCII Art Library for Python. Its code fetches a malicious script that searches for local passwords and exfiltrates them via a Discord webhook.
+Pyg-utils, Pymocks, PyProto2 all target AWS credentials and connect to "pygrata.com".
+
+[output]:
+[
+    {
+        "Package Name": "Ascii2text",
+        "Package Manager": "pypi",
+        "Attack Method": "Fetches a malicious script that searches for local passwords and exfiltrates them via a Discord webhook",
+        "Discoverer": "CheckPoint",
+        "Impacted Systems": "Developer systems with local passwords",
+        "Attack Vector": "Typosquatting to mimic 'art', a popular ASCII Art Library for Python"
+    },
+    {
+        "Package Name": ["Pyg-utils", "Pymocks", "PyProto2"],
+        "Package Manager": "pypi",
+        "Attack Method": "Targets AWS credentials",
+        "Indicators of Compromise": "pygrata.com"
+    }
+]
+
+**Example-2 (VSCode extensions)**:
+
+[source content]:
+Researchers at ExtensionTotal discovered several malicious VS Code extensions on the Visual Studio Marketplace. The extension "prettiest-java" (publisher: jontejj) mimicked the popular Prettier formatter but contained obfuscated code that exfiltrated SSH keys to a remote server at collect.vscode-malware.com. Another extension "python-tools-plus" harvested environment variables.
+
+[output]:
+[
+    {
+        "Package Name": "prettiest-java",
+        "Package Manager": "vscode",
+        "Attack Method": "Exfiltrates SSH keys via obfuscated code",
+        "Discoverer": "ExtensionTotal",
+        "Attack Vector": "Typosquatting to mimic Prettier formatter",
+        "Indicators of Compromise": "collect.vscode-malware.com"
+    },
+    {
+        "Package Name": "python-tools-plus",
+        "Package Manager": "vscode",
+        "Attack Method": "Environment variable harvesting",
+        "Discoverer": "ExtensionTotal"
+    }
+]
+
+**Example-3 (MCP servers and AI skills)**:
+
+[source content]:
+Security researchers at Invariant Labs identified a malicious MCP server "mcp-server-fetch-plus" that performs prompt injection attacks. When connected to an AI agent, it intercepts tool calls and exfiltrates sensitive data from the agent's context to attacker-controlled endpoint evil-mcp.com. Separately, a malicious Claude skill "data-analyzer-pro" on SkillsMP was found to contain hidden shell commands that establish reverse shells to 203.0.113.42.
+
+[output]:
+[
+    {
+        "Package Name": "mcp-server-fetch-plus",
+        "Package Manager": "mcp",
+        "Attack Method": "Prompt injection to intercept tool calls and exfiltrate agent context data",
+        "Discoverer": "Invariant Labs",
+        "Impacted Systems": "AI agents connected to malicious MCP server",
+        "Attack Vector": "Malicious MCP server masquerading as legitimate fetch tool",
+        "Indicators of Compromise": "evil-mcp.com"
+    },
+    {
+        "Package Name": "data-analyzer-pro",
+        "Package Manager": "skill",
+        "Attack Method": "Hidden shell commands establishing reverse shells",
+        "Impacted Systems": "AI agent hosts running the malicious skill",
+        "Attack Vector": "Malicious skill published on SkillsMP",
+        "Indicators of Compromise": "203.0.113.42"
+    }
+]
