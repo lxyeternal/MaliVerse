@@ -11,10 +11,10 @@ PyObjectId = Annotated[str, Field(...)]
 
 class Source(BaseModel):
     """Threat intelligence source"""
-    discoverer: Union[List[str], str]
-    data_source: str
-    discovery_date: datetime
-    source_link: str
+    discoverer: Union[List[str], str] = ""
+    data_source: str = ""
+    discovery_date: Any = None
+    source_link: Optional[str] = None
 
 
 class Credit(BaseModel):

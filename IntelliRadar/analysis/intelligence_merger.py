@@ -8,7 +8,7 @@ IntelliRadar Intelligence Merger
 
 import json
 from datetime import datetime
-from typing import Dict, List, Any, Set, Tuple
+from typing import Dict, List, Any, Set, Tuple, Optional
 from collections import defaultdict
 import hashlib
 
@@ -39,63 +39,87 @@ class IntelligenceMerger:
         
     def merge_intelligence_data(self) -> List[Dict]:
         """
-        主合并函数：从数据库获取verify步骤的数据并进行合并
+        Incremental merge: only re-aggregate packages mentioned in new analysis
+        records (created after the last merge time).
         """
-        print("🔄 开始威胁情报合并...")
-        
-        # 1. 从数据库获取所有verify步骤的数据
-        raw_data = self._fetch_verify_data()
-        print(f"📊 获取到 {len(raw_data)} 条原始数据")
-        
-        # 2. 数据拆分和规范化
-        normalized_data = self._split_and_normalize_data(raw_data)
-        print(f"📊 拆分后得到 {len(normalized_data)} 条标准化数据")
-        
-        # 3. 按包名和管理器分组
-        grouped_data = self._group_by_package(normalized_data)
-        print(f"📊 分组后得到 {len(grouped_data)} 个包")
-        
-        # 4. 对每个包进行合并
+        print("Starting incremental threat intelligence merge...")
+
+        # 1. Get the last merge time from threat table
+        last_merge_time = self._get_last_merge_time()
+        print(f"Last merge time: {last_merge_time or 'never (first run)'}")
+
+        # 2. Fetch only NEW analysis records since last merge
+        if last_merge_time:
+            new_data = self._fetch_verify_data_since(last_merge_time)
+        else:
+            new_data = self._fetch_verify_data()
+        print(f"New analysis records since last merge: {len(new_data)}")
+
+        if not new_data:
+            print("No new data to merge.")
+            return []
+
+        # 3. Find which packages are affected by new data
+        new_normalized = self._split_and_normalize_data(new_data)
+        new_grouped = self._group_by_package(new_normalized)
+        affected_keys = set(new_grouped.keys())
+        print(f"Affected packages: {len(affected_keys)}")
+
+        # 4. For affected packages, fetch ALL their analysis data (not just new)
+        #    to do a complete re-aggregation
+        all_data = self._fetch_verify_data()
+        all_normalized = self._split_and_normalize_data(all_data)
+        all_grouped = self._group_by_package(all_normalized)
+
+        # 5. Re-aggregate only affected packages
         merged_results = []
-        for package_key, package_data in grouped_data.items():
+        for package_key in affected_keys:
+            package_data = all_grouped.get(package_key)
+            if not package_data:
+                continue
+
             merged_package = self._merge_single_package(package_key, package_data)
+
+            versions = merged_package.get('package_versions', [])
+            merged_package['package_versions'] = self._normalize_package_versions(versions)
+            merged_package = self._deduplicate_data(merged_package)
+
             merged_results.append(merged_package)
-        
-        print(f"✅ 合并完成，生成 {len(merged_results)} 个合并后的威胁情报")
-        
-        # 5. 标准化包版本信息
-        print("🔧 开始标准化包版本信息...")
-        normalized_count = 0
-        for package in merged_results:
-            original_versions = package.get('package_versions', [])
-            normalized_versions = self._normalize_package_versions(original_versions)
-            if normalized_versions != original_versions:
-                package['package_versions'] = normalized_versions
-                normalized_count += 1
-        
-        if normalized_count > 0:
-            print(f"✅ 已标准化 {normalized_count} 个包的版本信息")
-        else:
-            print("ℹ️  所有包的版本信息已是标准格式")
-        
-        # 6. 对所有合并结果进行列表字段去重
-        print("🧹 开始对列表字段进行去重...")
-        deduplication_count = 0
-        for i, package in enumerate(merged_results):
-            original_package = package.copy()
-            deduplicated_package = self._deduplicate_data(package)
-            
-            # 检查是否有变化
-            if deduplicated_package != original_package:
-                merged_results[i] = deduplicated_package
-                deduplication_count += 1
-        
-        if deduplication_count > 0:
-            print(f"✅ 已对 {deduplication_count} 个包的列表字段进行去重")
-        else:
-            print("ℹ️  所有列表字段已无重复项")
-        
+
+        print(f"Merge complete: {len(merged_results)} packages to update/insert")
         return merged_results
+
+    def _get_last_merge_time(self) -> Optional[str]:
+        """Get MAX(last_updated) from threat table = last merge time."""
+        try:
+            result = self.db.intelliradar_threat.find_one(
+                {},
+                {'metadata.last_updated': 1, '_id': 0},
+                sort=[('metadata.last_updated', -1)]
+            )
+            if result:
+                return result.get('metadata', {}).get('last_updated')
+        except Exception as e:
+            print(f"Error getting last merge time: {e}")
+        return None
+
+    def _fetch_verify_data_since(self, since_time: str) -> List[Dict]:
+        """Fetch verify-step records created after the given time."""
+        try:
+            from datetime import datetime as dt
+            if isinstance(since_time, str):
+                since_dt = dt.fromisoformat(since_time.replace('Z', '+00:00'))
+            else:
+                since_dt = since_time
+
+            cursor = self.db.intelliradar_analysis.find({
+                "step": "verify",
+                "created_at": {"$gt": since_dt}
+            })
+            return list(cursor)
+        except Exception as e:
+            print(f"Error fetching new verify data: {e}")
+            return []
     
     def _deduplicate_data(self, data: Dict) -> Dict:
         """
@@ -251,7 +275,7 @@ class IntelligenceMerger:
             
             "credit": {
                 "sources": credit_sources,
-                "collected_at": datetime.utcnow().isoformat() + "Z"
+                "collected_at": ""
             },
             
             "references": references,
@@ -528,26 +552,29 @@ class IntelligenceMerger:
         else:
             return "Unknown"
     
-    def _normalize_date(self, date_str: str) -> str:
-        """标准化日期格式为ISO格式"""
-        if not date_str:
-            return ""
-        
+    def _normalize_date(self, date_str):
+        """Normalize date to ISO format. Returns None for invalid/missing dates."""
+        if not date_str or date_str == "None":
+            return None
+
         try:
-            # 尝试解析不同格式的日期
-            if '/' in date_str:  # MM/DD/YYYY format
+            if '/' in date_str:
                 parts = date_str.split('/')
                 if len(parts) == 3:
                     month, day, year = parts
                     return f"{year}-{month.zfill(2)}-{day.zfill(2)}T00:00:00Z"
-            elif '-' in date_str and 'T' not in date_str:  # YYYY-MM-DD format
+            elif '-' in date_str and 'T' not in date_str:
                 return f"{date_str}T00:00:00Z"
-            elif 'T' in date_str:  # Already ISO format
+            elif 'T' in date_str:
                 return date_str if date_str.endswith('Z') else f"{date_str}Z"
-        except:
+        except Exception:
             pass
-        
-        return date_str
+
+        import re
+        if re.match(r'^\d{4}-\d{2}-\d{2}', str(date_str)):
+            return str(date_str)
+
+        return None
     
     def _merge_references(self, package_data: List[Dict]) -> List[Dict]:
         """合并引用链接 - 兼容 OSV 对象数组格式"""
@@ -760,112 +787,61 @@ class IntelligenceMerger:
             return "low"
     
     def save_merged_results(self, merged_results: List[Dict]) -> int:
-        """保存合并结果到数据库 - 支持增量更新"""
+        """Save merged results. Only items that passed the incremental filter
+        (i.e., have new source data) are in merged_results."""
         if not merged_results:
+            print("No packages to update.")
             return 0
-        
+
         try:
-            collection_name = "intelliradar_threat"
-            collection = self.db[collection_name]
-            
+            collection = self.db["intelliradar_threat"]
+
             inserted_count = 0
             updated_count = 0
-            unchanged_count = 0
-            
+            current_time = datetime.utcnow().isoformat() + "Z"
+
             for merged_item in merged_results:
                 package_name = merged_item['package_name']
                 package_manager = merged_item['package_manager']
-                
-                # 查询是否已存在相同的包
+
                 existing_record = collection.find_one({
                     'package_name': package_name,
                     'package_manager': package_manager
                 })
-                
-                current_time = datetime.utcnow().isoformat() + "Z"
-                
+
                 if existing_record:
-                    # 字段级别合并更新
-                    update_fields = {}
-                    has_changes = False
-                    
-                    # 保持不变的字段
-                    preserved_fields = {
-                        'id': existing_record.get('id'),
-                        '_id': existing_record.get('_id'),
-                        'metadata': {
-                            **merged_item.get('metadata', {}),
-                            'created_at': existing_record.get('metadata', {}).get('created_at') or current_time,
-                            'last_updated': current_time  # 总是更新这个字段
-                        }
-                    }
-                    
-                    # 逐字段比较和合并
-                    for key, new_value in merged_item.items():
-                        if key in ['id', '_id', 'metadata']:
-                            continue  # 这些字段特殊处理
-                            
-                        existing_value = existing_record.get(key)
-                        if existing_value != new_value:
-                            update_fields[key] = new_value
-                            has_changes = True
-                    
-                    # 处理metadata字段（除了created_at）
-                    existing_metadata = existing_record.get('metadata', {})
-                    new_metadata = merged_item.get('metadata', {})
-                    
-                    for meta_key, meta_value in new_metadata.items():
-                        if meta_key == 'created_at':
-                            continue  # created_at保持不变
-                        
-                        existing_meta_value = existing_metadata.get(meta_key)
-                        if existing_meta_value != meta_value:
-                            has_changes = True
-                    
-                    # 如果有变化，执行更新
-                    if has_changes:
-                        # 构建完整的更新数据
-                        final_update_data = {**merged_item}
-                        final_update_data.update(preserved_fields)
-                        final_update_data.pop('_id', None)  # 移除_id，避免更新冲突
-                        
-                        collection.update_one(
-                            {
-                                'package_name': package_name,
-                                'package_manager': package_manager
-                            },
-                            {'$set': final_update_data}
-                        )
-                        updated_count += 1
-                    else:
-                        unchanged_count += 1
-                    
+                    # Preserve id and created_at, update last_updated
+                    merged_item['id'] = existing_record.get('id', merged_item.get('id'))
+                    merged_item['metadata']['created_at'] = (
+                        existing_record.get('metadata', {}).get('created_at') or current_time
+                    )
+                    merged_item['metadata']['last_updated'] = current_time
+                    merged_item['credit']['collected_at'] = current_time
+
+                    merged_item.pop('_id', None)
+                    collection.update_one(
+                        {'package_name': package_name, 'package_manager': package_manager},
+                        {'$set': merged_item}
+                    )
+                    updated_count += 1
                 else:
-                    # 插入新记录：created_at和last_updated都是当前时间
                     merged_item['metadata']['created_at'] = current_time
                     merged_item['metadata']['last_updated'] = current_time
-                    
+                    merged_item['credit']['collected_at'] = current_time
+
                     collection.insert_one(merged_item)
                     inserted_count += 1
-            
-            # 统计信息输出
+
             print(f"\n{'='*60}")
-            print(f"📊 聚合结果统计")
+            print(f"Merge results")
             print(f"{'='*60}")
-            print(f"➕ 新增包数量: {inserted_count}")
-            print(f"🔄 更新包数量: {updated_count}")
-            print(f"⚪ 不变包数量: {unchanged_count}")
-            print(f"📦 处理总数量: {inserted_count + updated_count + unchanged_count}")
+            print(f"  New packages: {inserted_count}")
+            print(f"  Updated packages: {updated_count}")
+            print(f"  Total processed: {inserted_count + updated_count}")
             print(f"{'='*60}")
-            
-            if inserted_count > 0:
-                print(f"✨ 发现 {inserted_count} 个新的恶意包")
-            if updated_count > 0:
-                print(f"🔄 更新了 {updated_count} 个已存在包的信息")
-            
-            print(f"✅ 聚合完成！")
-            return inserted_count + updated_count + unchanged_count
-            
+
+            return inserted_count + updated_count
+
         except Exception as e:
-            print(f"❌ 保存合并结果时出错: {e}")
+            print(f"Error saving merged results: {e}")
             return 0
