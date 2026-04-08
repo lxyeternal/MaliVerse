@@ -515,10 +515,10 @@ const ClawHubAnalysis = () => {
               </Row>
             </Card>
 
-            {/* Charts Row 1: Scan Results + Risk Score */}
+            {/* Charts Row 1: Scan Results + Scan Coverage */}
             <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-              <Col xs={24} lg={12}>
-                <Card className="clawhub-chart-card" title={<><PieChartOutlined /> SkillGuard Scan Results</>}>
+              <Col xs={24} lg={12} style={{ display: 'flex' }}>
+                <Card className="clawhub-chart-card" style={{ flex: 1 }} title={<><PieChartOutlined /> SkillGuard Scan Results</>}>
                   <div className="chart-container" style={{ height: 320 }}>
                     {scanResultPieData.length > 0 ? (
                       <ResponsiveContainer width="100%" height={320}>
@@ -545,17 +545,38 @@ const ClawHubAnalysis = () => {
                       <Empty description="No scan data yet" />
                     )}
                   </div>
-                  {/* Key insight */}
-                  <div className="chart-insight">
-                    <SafetyCertificateOutlined style={{ color: '#10B981' }} />
-                    <Text type="secondary">
-                      SkillGuard Scan identified <Text strong style={{ color: '#EF4444' }}>{statistics.sg_malicious.toLocaleString()}</Text> malicious
-                      out of <Text strong>{statistics.scanned.toLocaleString()}</Text> scanned skills
-                      ({maliciousRate}% threat rate)
-                    </Text>
+                </Card>
+              </Col>
+              <Col xs={24} lg={12} style={{ display: 'flex' }}>
+                <Card className="clawhub-chart-card" style={{ flex: 1 }} title={<><FundOutlined /> Scan Coverage</>}>
+                  <div className="chart-container" style={{ height: 320 }}>
+                    <ResponsiveContainer width="100%" height={320}>
+                      <PieChart>
+                        <Pie
+                          data={progressPieData}
+                          cx="50%"
+                          cy="50%"
+                          outerRadius={110}
+                          innerRadius={60}
+                          dataKey="value"
+                          label={renderPieLabel}
+                          labelLine={true}
+                        >
+                          {progressPieData.map((entry, index) => (
+                            <Cell key={index} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <RechartsTooltip content={<CustomTooltip />} />
+                        <Legend />
+                      </PieChart>
+                    </ResponsiveContainer>
                   </div>
                 </Card>
               </Col>
+            </Row>
+
+            {/* Charts Row 2: Risk Score + Top Authors */}
+            <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
               <Col xs={24} lg={12}>
                 <Card className="clawhub-chart-card" title={<><BarChartOutlined /> Risk Score Distribution</>}>
                   <div className="chart-container" style={{ height: 320 }}>
@@ -577,45 +598,9 @@ const ClawHubAnalysis = () => {
                       <Empty description="No risk data yet" />
                     )}
                   </div>
-                  <div className="chart-insight">
-                    <WarningOutlined style={{ color: '#F59E0B' }} />
-                    <Text type="secondary">
-                      Risk scores reflect the proportion of detection tools flagging a skill as malicious
-                    </Text>
-                  </div>
                 </Card>
               </Col>
-            </Row>
-
-            {/* Charts Row 2: Scan Coverage + Top Authors */}
-            <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-              <Col xs={24} lg={10}>
-                <Card className="clawhub-chart-card" title={<><FundOutlined /> Scan Coverage</>}>
-                  <div className="chart-container" style={{ height: 300 }}>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie
-                          data={progressPieData}
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={100}
-                          innerRadius={55}
-                          dataKey="value"
-                          label={renderPieLabel}
-                          labelLine={true}
-                        >
-                          {progressPieData.map((entry, index) => (
-                            <Cell key={index} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <RechartsTooltip content={<CustomTooltip />} />
-                        <Legend />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                </Card>
-              </Col>
-              <Col xs={24} lg={14}>
+              <Col xs={24} lg={12}>
                 <Card className="clawhub-chart-card" title={<><UserOutlined /> Top Threat Authors (by SkillGuard Scan)</>}>
                   <div className="top-authors-list">
                     {topAuthorsData.length > 0 ? topAuthorsData.map((author, index) => (
