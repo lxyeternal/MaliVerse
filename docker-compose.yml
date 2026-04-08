@@ -247,7 +247,7 @@ services:
     volumes:
       - ./Packages/SkillMonitor:/app/skillmonitor/packages
       - ./Logs/SkillMonitor:/app/skillmonitor/logs
-      - ./SkillMonitor/skillsmp_data:/app/skillmonitor/skillsmp_data:ro
+      - ./SkillMonitor/skillsmp_data:/app/skillmonitor/skillsmp_data
       - skillmonitor_clawhub_repo:/app/skillmonitor/clawhub_repo
     environment:
       - PYTHONPATH=/app/skillmonitor

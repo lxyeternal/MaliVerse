@@ -251,10 +251,7 @@ def main():
     # Ensure repo is cloned
     collector._ensure_repo()
 
-    # ── Phase 1: Resume unfinished work from previous run ──
-    resumed, resume_failed, resume_malicious = resume_unfinished(db, collector)
-
-    # ── Phase 2: Scan repo for new (missing) skills ──
+    # ── Phase 1: Scan repo for all skills ──
     skills_dir = collector.repo_dir / "skills"
     all_pairs = []
     for owner_dir in sorted(skills_dir.iterdir()):
@@ -267,16 +264,52 @@ def main():
 
     logger.info(f"Total skills in repo: {len(all_pairs)}")
 
-    existing_ids = set()
-    cursor = db.threats.find({"id": {"$regex": "^clawhub-"}}, {"id": 1, "_id": 0})
+    # Load existing records with their current updated_at_version
+    existing = {}
+    cursor = db.threats.find(
+        {"id": {"$regex": "^clawhub-"}},
+        {"id": 1, "sg_id": 1, "updated_at_version": 1, "_id": 0}
+    )
     for doc in cursor:
-        existing_ids.add(doc["id"])
-    logger.info(f"Existing clawhub- records in DB: {len(existing_ids)}")
+        existing[doc["id"]] = doc
+    logger.info(f"Existing clawhub- records in DB: {len(existing)}")
 
+    # ── Phase 2a: Migrate existing records to version format ──
+    migrated = 0
+    for owner, slug in all_pairs:
+        cid = f"clawhub-{owner}-{slug}"
+        if cid not in existing:
+            continue
+
+        record = existing[cid]
+        db_version = str(record.get("updated_at_version", ""))
+
+        # Read version from repo _meta.json
+        skill_data = collector._build_skill_data(owner, slug)
+        repo_version = skill_data.get("version", "")
+
+        if not repo_version:
+            continue
+
+        # Skip if already using version format (not a timestamp)
+        if db_version == repo_version:
+            continue
+
+        # Check if db_version is a timestamp (all digits, > 10 chars)
+        if db_version.isdigit() and len(db_version) > 10:
+            db.update_threat(record["sg_id"], {
+                "updated_at_version": repo_version,
+                "version_history": skill_data.get("version_history", []),
+            })
+            migrated += 1
+
+    logger.info(f"Migrated {migrated} records from timestamp to version format")
+
+    # ── Phase 2b: Find missing skills ──
     missing = []
     for owner, slug in all_pairs:
         cid = f"clawhub-{owner}-{slug}"
-        if cid not in existing_ids:
+        if cid not in existing:
             missing.append((owner, slug))
 
     logger.info(f"Missing skills to process: {len(missing)}")
@@ -285,7 +318,7 @@ def main():
         logger.info("All ClawHub skills are already in DB. Done.")
         return
 
-    # ── Phase 3: Process new missing skills ──
+    # ── Phase 3: Process new missing skills (v{version} format) ──
     total = len(missing)
     success = 0
     failed = 0
@@ -296,24 +329,31 @@ def main():
         skill_id = f"clawhub-{owner}-{slug}"
         try:
             skill_data = collector._build_skill_data(owner, slug)
+            version = skill_data.get("version", str(skill_data["updatedAt"]))
+            version_dir = f"v{version}"
             sg_id, doc_id = db.insert_threat(skill_data)
 
-            updated_at = skill_data["updatedAt"]
-            save_dir = str(collector.packages_dir / skill_id / str(updated_at))
-            host_path = f"Packages/SkillMonitor/{skill_id}/{updated_at}"
+            # Store version string and history
+            db.update_threat(sg_id, {
+                "updated_at_version": version,
+                "version_history": skill_data.get("version_history", []),
+            })
+
+            save_dir = str(collector.packages_dir / skill_id / version_dir)
+            host_path = f"Packages/SkillMonitor/{skill_id}/{version_dir}"
             local_src = skill_data["_local_src"]
 
             db.update_threat(sg_id, {"download_status": "downloading"})
             _copy_and_mark_downloaded(db, sg_id, skill_id, local_src, save_dir, host_path)
 
-            flag, risk = _detect_skill(collector, db, sg_id, skill_id, updated_at, save_dir)
+            flag, risk = _detect_skill(collector, db, sg_id, skill_id, version, save_dir)
             success += 1
             if flag == "malicious":
                 malicious += 1
 
             if (i + 1) % 50 == 0:
                 elapsed = time.time() - start_time
-                rate = success / elapsed if elapsed > 0 else 0
+                rate = (i + 1) / elapsed if elapsed > 0 else 0
                 remaining = (total - i - 1) / rate / 60 if rate > 0 else 0
                 logger.info(
                     f"Progress: {i+1}/{total} ({(i+1)/total*100:.1f}%) | "
@@ -331,9 +371,8 @@ def main():
     logger.info("=" * 60)
     logger.info("ClawHub Batch Complete")
     logger.info(f"Duration: {elapsed:.0f}s ({elapsed/60:.1f}min)")
+    logger.info(f"Migrated versions: {migrated}")
     logger.info(f"New skills: {total} (ok:{success}, fail:{failed}, mal:{malicious})")
-    if resumed or resume_failed:
-        logger.info(f"Resumed: ok:{resumed}, fail:{resume_failed}, mal:{resume_malicious}")
     logger.info("=" * 60)
 
 

@@ -95,13 +95,9 @@ def rescan_one(doc, stats):
     updated_at = doc["updated_at_version"]
     skill_path = doc["local_path"]
 
-    skillguard_path = skill_path.replace(
-        "/app/skillmonitor/packages", "/app/skillguard/packages/SkillMonitor"
-    )
-
     try:
         success, results = client.detect_skill(
-            skillguard_path, skill_id, detect_tools=["skillguard_scan"]
+            skill_path, skill_id, detect_tools=["skillguard_scan"]
         )
 
         if not results or "skillguard_scan" not in results:

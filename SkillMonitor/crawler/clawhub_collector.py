@@ -135,13 +135,15 @@ class ClawHubCollector:
     def _build_skill_data(self, owner: str, slug: str) -> Dict:
         """
         Build a normalized skill dict from the local repo files.
-        Reads _meta.json if present for metadata.
+        Reads _meta.json for version info and metadata.
         """
         skill_dir = self.repo_dir / "skills" / owner / slug
         meta_path = skill_dir / "_meta.json"
 
         display_name = slug
+        version = "1.0.0"
         version_ts = int(datetime.utcnow().timestamp() * 1000)
+        version_history = []
 
         if meta_path.exists():
             try:
@@ -149,8 +151,11 @@ class ClawHubCollector:
                     meta = json.load(f)
                 display_name = meta.get("displayName", slug)
                 latest = meta.get("latest", {})
+                if latest.get("version"):
+                    version = latest["version"]
                 if latest.get("publishedAt"):
                     version_ts = int(latest["publishedAt"])
+                version_history = meta.get("history", [])
             except (json.JSONDecodeError, KeyError):
                 pass
 
@@ -159,10 +164,12 @@ class ClawHubCollector:
         return {
             "id": skill_id,
             "updatedAt": version_ts,
-            "name": display_name,
+            "version": version,
+            "version_history": version_history,
+            "name": slug,
             "author": owner,
             "authorAvatar": "",
-            "description": "",
+            "description": display_name,
             "githubUrl": f"https://github.com/openclaw/skills/tree/main/skills/{owner}/{slug}",
             "path": "SKILL.md",
             "branch": "main",
@@ -170,7 +177,6 @@ class ClawHubCollector:
             "forks": 0,
             "platform": "ClawHub",
             "category": "",
-            # Internal: local path to copy from
             "_local_src": str(skill_dir),
         }
 
@@ -195,28 +201,48 @@ class ClawHubCollector:
         logger.info(f"ClawHub: {len(skill_pairs)} skills to check")
 
         new_skills = []
+        updated_skills = []
         for owner, slug in skill_pairs:
             skill_id = f"clawhub-{owner}-{slug}"
-
-            # Dedup 1: check our own ClawHub ID format
-            if db.threats.find_one({"id": skill_id}, {"_id": 1}):
-                continue
-
-            # Dedup 2: check SkillsMP legacy ID format (openclaw-skills-skills-{owner}-{slug}-skill-md)
-            legacy_id = f"openclaw-skills-skills-{owner}-{slug}-skill-md"
-            if db.threats.find_one({"id": legacy_id}, {"_id": 1}):
-                continue
-
-            # Dedup 3: check by githubUrl (catches any other ID format)
-            github_url = f"https://github.com/openclaw/skills/tree/main/skills/{owner}/{slug}"
-            if db.threats.find_one({"github_url": github_url}, {"_id": 1}):
-                continue
-
             skill_data = self._build_skill_data(owner, slug)
-            new_skills.append(skill_data)
+            current_version = skill_data["version"]
 
-        logger.info(f"ClawHub: {len(new_skills)} new skills after dedup")
-        return new_skills
+            # Check if skill exists in DB
+            existing = db.threats.find_one(
+                {"id": skill_id},
+                {"_id": 1, "updated_at_version": 1}
+            )
+
+            if not existing:
+                # Also check legacy ID format
+                legacy_id = f"openclaw-skills-skills-{owner}-{slug}-skill-md"
+                existing = db.threats.find_one(
+                    {"id": legacy_id},
+                    {"_id": 1, "updated_at_version": 1}
+                )
+
+            if not existing:
+                # Also check by githubUrl
+                github_url = f"https://github.com/openclaw/skills/tree/main/skills/{owner}/{slug}"
+                existing = db.threats.find_one(
+                    {"github_url": github_url},
+                    {"_id": 1, "updated_at_version": 1}
+                )
+
+            if not existing:
+                new_skills.append(skill_data)
+            else:
+                # Skill exists — check if version changed
+                db_version = str(existing.get("updated_at_version", ""))
+                if db_version != current_version and db_version != str(skill_data["updatedAt"]):
+                    updated_skills.append(skill_data)
+
+        all_skills = new_skills + updated_skills
+        logger.info(
+            f"ClawHub: {len(new_skills)} new, {len(updated_skills)} updated, "
+            f"{len(all_skills)} total to process"
+        )
+        return all_skills
 
     # ─────────────────── Pipeline: Copy → Detect ───────────────────
 
@@ -287,7 +313,7 @@ class ClawHubCollector:
             skill, sg_id, save_dir = item
             skill_id = skill.get("id", "")
             name = skill.get("name", "")
-            updated_at = skill.get("updatedAt", 0)
+            version = skill.get("version", str(skill.get("updatedAt", 0)))
             detect_start = datetime.now()
 
             try:
@@ -296,7 +322,7 @@ class ClawHubCollector:
                 detect_end = datetime.now()
                 duration = (detect_end - detect_start).total_seconds()
 
-                record = db.get_threat_by_skill(skill_id, updated_at)
+                record = db.get_threat(sg_id)
                 detection_results = record.get("detection_results", {}) if record else {}
 
                 if self.task_logger and self.current_task_id:
@@ -304,7 +330,7 @@ class ClawHubCollector:
                         self.current_task_id,
                         skill_id=skill_id,
                         name=name,
-                        version=updated_at,
+                        version=version,
                         status="success",
                         detection_results=detection_results,
                         start_time=detect_start,
@@ -322,7 +348,7 @@ class ClawHubCollector:
                         self.current_task_id,
                         skill_id=skill_id,
                         name=name,
-                        version=updated_at,
+                        version=version,
                         status="failed",
                         error=str(e),
                     )
@@ -330,15 +356,24 @@ class ClawHubCollector:
     # ─────────────────── Atomic operations ───────────────────
 
     def _insert_and_copy(self, db, skill: Dict) -> Tuple[str, str]:
-        """Insert threat record + copy files from local repo clone."""
+        """Insert threat record + copy files from local repo clone.
+        Saves to {skill_id}/v{version}/ directory."""
         skill_id = skill["id"]
         updated_at = skill["updatedAt"]
+        version = skill.get("version", str(updated_at))
+        version_dir = f"v{version}"
         local_src = skill.get("_local_src", "")
 
         sg_id, doc_id = db.insert_threat(skill)
 
-        save_dir = str(self.packages_dir / skill_id / str(updated_at))
-        host_path = f"Packages/SkillMonitor/{skill_id}/{updated_at}"
+        # Store version string instead of timestamp for new records
+        db.update_threat(sg_id, {
+            "updated_at_version": version,
+            "version_history": skill.get("version_history", []),
+        })
+
+        save_dir = str(self.packages_dir / skill_id / version_dir)
+        host_path = f"Packages/SkillMonitor/{skill_id}/{version_dir}"
 
         try:
             db.update_threat(sg_id, {"download_status": "downloading"})
@@ -380,7 +415,7 @@ class ClawHubCollector:
     def _run_detection(self, db, skill: Dict, sg_id: str, save_dir: str):
         """Run detection via SkillGuard API."""
         skill_id = skill["id"]
-        updated_at = skill["updatedAt"]
+        version = skill.get("version", str(skill.get("updatedAt", 0)))
 
         logger.info(f"ClawHub detecting {skill_id}")
         db.update_threat(sg_id, {"detection_status": "running"})
@@ -405,7 +440,7 @@ class ClawHubCollector:
             db.insert_detail(
                 sg_id=sg_id,
                 skill_id=skill_id,
-                updated_at_version=updated_at,
+                updated_at_version=version,
                 tool_name=tool_name,
                 result=tool_detail["flag"],
                 report=tool_detail["report"],
