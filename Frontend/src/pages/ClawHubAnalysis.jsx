@@ -330,9 +330,14 @@ const ClawHubAnalysis = () => {
       key: 'detection_flag',
       width: 110,
       align: 'center',
-      render: (flag) => {
+      render: (flag, record) => {
+        const sgResult = record.detection_results?.skillguard_scan
+        let effectiveFlag = flag
+        if (sgResult !== undefined) {
+          effectiveFlag = sgResult === 1 ? 'malicious' : sgResult === 0 ? 'benign' : sgResult === 2 ? 'timeout' : 'error'
+        }
         const colorMap = { malicious: 'red', benign: 'green', timeout: 'orange', error: 'volcano' }
-        return <Tag color={colorMap[flag] || 'default'}>{flag?.toUpperCase() || 'PENDING'}</Tag>
+        return <Tag color={colorMap[effectiveFlag] || 'default'}>{effectiveFlag?.toUpperCase() || 'PENDING'}</Tag>
       },
     },
     {

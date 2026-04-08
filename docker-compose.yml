@@ -237,6 +237,37 @@ services:
       retries: 3
       start_period: 30s
 
+  skillguard2:
+    build:
+      context: ./SkillGuard
+      dockerfile: Dockerfile
+    image: maliverse_skillguard:latest
+    container_name: ${SKILLGUARD2_CONTAINER_NAME:-MaliVerse-SkillGuard-2}
+    ports:
+      - "${SKILLGUARD2_PORT:-8005}:8004"
+    volumes:
+      - ./Packages:/app/skillguard/packages
+      - ./Logs/SkillGuard2:/app/skillguard/logs
+      - claude-credentials-2:/root/.claude
+    environment:
+      - PYTHONPATH=/app/skillguard
+      - DOCKER_ENV=${DOCKER_ENV:-true}
+      - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
+      - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-true}
+      - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-false}
+      - ENABLE_CLAWDEX=${ENABLE_CLAWDEX:-true}
+      - CLAWDEX_API_URL=${CLAWDEX_API_URL:-https://clawdex.koi.security}
+      - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.72.237.121:8000}
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
   skillmonitor:
     build:
       context: ./SkillMonitor
@@ -302,3 +333,5 @@ volumes:
     name: maliverse-skillmonitor-clawhub-repo
   claude-credentials:
     name: maliverse-skillguard-claude-credentials
+  claude-credentials-2:
+    name: maliverse-skillguard-claude-credentials-2

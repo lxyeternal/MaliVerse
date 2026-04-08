@@ -548,7 +548,7 @@ const HomePage = () => {
                       <Col span={12}>
                         <div className="detection-stat">
                           <div className="detection-stat-value" style={{ color: '#ff4d4f' }}>
-                            {formatNumber(skillguardStats.malicious_skills || 0)}
+                            {formatNumber(skillguardStats.tool_stats?.skillguard_scan?.malicious || 0)}
                           </div>
                           <div className="detection-stat-label">Malicious</div>
                         </div>
@@ -556,7 +556,7 @@ const HomePage = () => {
                       <Col span={12}>
                         <div className="detection-stat">
                           <div className="detection-stat-value" style={{ color: '#52c41a' }}>
-                            {formatNumber(skillguardStats.benign_skills || 0)}
+                            {formatNumber(skillguardStats.tool_stats?.skillguard_scan?.benign || 0)}
                           </div>
                           <div className="detection-stat-label">Benign</div>
                         </div>
@@ -564,7 +564,7 @@ const HomePage = () => {
                       <Col span={12}>
                         <div className="detection-stat">
                           <div className="detection-stat-value" style={{ color: '#722ed1' }}>
-                            {formatNumber(skillguardStats.total_detections || 0)}
+                            {formatNumber(skillguardStats.tool_stats?.skillguard_scan?.total || 0)}
                           </div>
                           <div className="detection-stat-label">Total Detections</div>
                         </div>

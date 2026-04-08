@@ -35,9 +35,30 @@ async def get_threats(
 ):
     """Get threat intelligence list"""
     try:
+        # Map frontend filter values to regex patterns covering all DB variants
+        _PM_PATTERNS = {
+            "npm": "^npm$",
+            "pypi": "^(pypi|pip)$",
+            "rubygems": "^(rubygems?|gem)$",
+            "nuget": "^nuget$",
+            "skill": "^(skill|skills\\.sh|clawhub|openclaw)$",
+            "maven": "^(maven|maven central)$",
+            "vscode": "^(vscode|vsix|vsc|vs\\s*code|open\\s*vsx).*",
+            "github": "^github",
+            "go": "^go$",
+            "docker": "^docker",
+            "crates.io": "^(crates\\.io|rust\\s*crate)$",
+            "composer": "^(composer|packagist)",
+            "mcp": "^mcp$",
+        }
+
         filter_dict = {}
         if package_manager:
-            filter_dict["package_manager"] = {"$regex": f"^{package_manager}$", "$options": "i"}
+            pattern = _PM_PATTERNS.get(package_manager.lower())
+            if pattern:
+                filter_dict["package_manager"] = {"$regex": pattern, "$options": "i"}
+            else:
+                filter_dict["package_manager"] = {"$regex": f"^{package_manager}$", "$options": "i"}
         if confidence_level:
             filter_dict["metadata.confidence_level"] = {"$regex": f"^{confidence_level}$", "$options": "i"}
         if package_name:
@@ -172,10 +193,14 @@ async def get_threat_trends(
 ):
     """Get threat discovery trends by month from 2020 to present"""
     try:
-        if package_manager and package_manager.lower() not in ['pypi', 'npm']:
+        valid_managers = [
+            'npm', 'pypi', 'rubygems', 'nuget', 'skill', 'maven',
+            'vscode', 'github', 'go', 'docker', 'crates.io', 'composer', 'mcp',
+        ]
+        if package_manager and package_manager.lower() not in valid_managers:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid package_manager. Must be one of: pypi, npm"
+                detail=f"Invalid package_manager. Must be one of: {', '.join(valid_managers)}"
             )
         
         trends = await db_manager.get_threat_trends(

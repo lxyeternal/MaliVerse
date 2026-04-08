@@ -72,12 +72,19 @@ const ThreatDatabase = () => {
   const [pagination, setPagination] = useState(getInitialPagination())
 
   const packageManagerOptions = [
-    { value: 'pypi', label: 'PyPI', color: '#3776ab' },
     { value: 'npm', label: 'NPM', color: '#cb3837' },
-    { value: 'maven', label: 'Maven', color: '#f89820' },
+    { value: 'pypi', label: 'PyPI', color: '#3776ab' },
+    { value: 'rubygems', label: 'RubyGems', color: '#701516' },
     { value: 'nuget', label: 'NuGet', color: '#004880' },
-    { value: 'gem', label: 'RubyGems', color: '#701516' },
+    { value: 'skill', label: 'Skill', color: '#722ed1' },
+    { value: 'maven', label: 'Maven', color: '#f89820' },
+    { value: 'vscode', label: 'VSCode', color: '#007acc' },
+    { value: 'github', label: 'GitHub', color: '#333333' },
     { value: 'go', label: 'Go', color: '#00add8' },
+    { value: 'docker', label: 'Docker', color: '#2496ed' },
+    { value: 'crates.io', label: 'Crates.io', color: '#dea584' },
+    { value: 'composer', label: 'Composer', color: '#885630' },
+    { value: 'mcp', label: 'MCP', color: '#eb2f96' },
   ]
 
   const confidenceLevels = [

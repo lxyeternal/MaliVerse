@@ -703,6 +703,16 @@ const SkillGuardDetail = () => {
 
   const riskScore = skillData?.risk_score || 0
 
+  // Determine effective detection flag: skillguard_scan result takes priority
+  const sgScanResult = skillData?.detection_results?.skillguard_scan
+  const effectiveFlag = sgScanResult !== undefined
+    ? (sgScanResult === 1 ? 'malicious' : sgScanResult === 0 ? 'benign' : sgScanResult === 2 ? 'timeout' : 'error')
+    : skillData?.detection_flag
+
+  // Split tool_details: Our Tool vs Baseline Tools
+  const ourTool = skillData?.tool_details?.filter(t => t.tool_name === 'skillguard_scan') || []
+  const baselineTools = skillData?.tool_details?.filter(t => t.tool_name !== 'skillguard_scan') || []
+
   return (
     <div className="skillguard-detail">
       {/* Header */}
@@ -744,8 +754,8 @@ const SkillGuardDetail = () => {
                     {skillData.name}
                   </Title>
                   <Space style={{ marginTop: 8 }} wrap>
-                    <Tag color={getFlagColor(skillData.detection_flag)} style={{ fontSize: '14px' }}>
-                      {skillData.detection_flag?.toUpperCase() || 'UNKNOWN'}
+                    <Tag color={getFlagColor(effectiveFlag)} style={{ fontSize: '14px' }}>
+                      {effectiveFlag?.toUpperCase() || 'UNKNOWN'}
                     </Tag>
                     {skillData.platform && (
                       <Tag color={skillData.platform === 'ClawHub' ? 'purple' : 'cyan'} icon={<CloudOutlined />} style={{ fontSize: '14px' }}>
@@ -832,31 +842,67 @@ const SkillGuardDetail = () => {
               </Descriptions>
             </Card>
 
-            {/* Detection Results */}
-            {skillData.tool_details && skillData.tool_details.length > 0 && (
+            {/* Our Tool - SkillGuard Scan */}
+            {ourTool.length > 0 && (
+              <Card
+                className="section-card"
+                title={
+                  <Space>
+                    <SafetyCertificateOutlined style={{ fontSize: '18px', color: '#1890ff' }} />
+                    <Text strong style={{ fontSize: '16px' }}>Our Tool</Text>
+                    <Tag color={getFlagColor(effectiveFlag)}>
+                      {effectiveFlag?.toUpperCase()}
+                    </Tag>
+                  </Space>
+                }
+              >
+                <Collapse defaultActiveKey={['0']}>
+                  {ourTool.map((tool, index) => (
+                    <Panel
+                      key={String(index)}
+                      header={
+                        <Space>
+                          {getResultIcon(tool.result)}
+                          <Text strong>SKILLGUARD SCAN</Text>
+                          <Tag color={getResultColor(tool.result)}>
+                            {getResultText(tool.result)}
+                          </Tag>
+                          <Text type="secondary" style={{ fontSize: '12px' }}>
+                            {tool.execution_time ? `${tool.execution_time.toFixed(2)}s` : ''}
+                          </Text>
+                        </Space>
+                      }
+                    >
+                      {tool.report && (
+                        <div className="tool-report">
+                          {renderSkillGuardScanReport(tool.report)}
+                        </div>
+                      )}
+                    </Panel>
+                  ))}
+                </Collapse>
+              </Card>
+            )}
+
+            {/* Baseline Tools */}
+            {baselineTools.length > 0 && (
               <Card
                 className="section-card"
                 title={
                   <Space>
                     <ThunderboltOutlined style={{ fontSize: '18px' }} />
-                    <Text strong style={{ fontSize: '16px' }}>Detection Tool Results</Text>
-                    <Tag color={skillData.detection_flag === 'malicious' ? 'red' : 'green'}>
-                      {skillData.detection_flag?.toUpperCase()}
-                    </Tag>
+                    <Text strong style={{ fontSize: '16px' }}>Baseline Tools</Text>
                   </Space>
                 }
               >
                 <Collapse
                   defaultActiveKey={
-                    skillData.tool_details
-                      .filter(t => t.result === 1)
-                      .map((_, i) => skillData.tool_details.findIndex(t => t.result === 1) === _ ? i : i)
-                      .length > 0
-                      ? skillData.tool_details.map((t, i) => t.result === 1 ? String(i) : null).filter(Boolean)
+                    baselineTools.some(t => t.result === 1)
+                      ? baselineTools.map((t, i) => t.result === 1 ? String(i) : null).filter(Boolean)
                       : ['0']
                   }
                 >
-                  {skillData.tool_details.map((tool, index) => (
+                  {baselineTools.map((tool, index) => (
                     <Panel
                       key={String(index)}
                       header={
@@ -878,24 +924,22 @@ const SkillGuardDetail = () => {
                             ? renderSecurityScanReport(tool.report)
                             : tool.tool_name === 'llm_guard'
                               ? renderLLMGuardReport(tool.report)
-                              : tool.tool_name === 'skillguard_scan'
-                                ? renderSkillGuardScanReport(tool.report)
-                                : (
-                                  <pre style={{
-                                    background: '#f5f5f5',
-                                    color: '#333',
-                                    padding: '12px',
-                                    borderRadius: '4px',
-                                    overflow: 'auto',
-                                    maxHeight: '400px',
-                                    fontSize: '12px',
-                                    lineHeight: '1.5',
-                                    whiteSpace: 'pre-wrap',
-                                    wordBreak: 'break-word'
-                                  }}>
-                                    {typeof tool.report === 'string' ? tool.report : JSON.stringify(tool.report, null, 2)}
-                                  </pre>
-                                )
+                              : (
+                                <pre style={{
+                                  background: '#f5f5f5',
+                                  color: '#333',
+                                  padding: '12px',
+                                  borderRadius: '4px',
+                                  overflow: 'auto',
+                                  maxHeight: '400px',
+                                  fontSize: '12px',
+                                  lineHeight: '1.5',
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word'
+                                }}>
+                                  {typeof tool.report === 'string' ? tool.report : JSON.stringify(tool.report, null, 2)}
+                                </pre>
+                              )
                           }
                         </div>
                       )}
@@ -988,17 +1032,36 @@ const SkillGuardDetail = () => {
                   </Space>
                 }
               >
-                {Object.entries(skillData.detection_results).map(([tool, result]) => (
-                  <div key={tool} style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Space>
-                      {getResultIcon(result)}
-                      <Text strong>{tool.toUpperCase()}</Text>
-                    </Space>
-                    <Tag color={getResultColor(result)}>
-                      {getResultText(result)}
-                    </Tag>
-                  </div>
-                ))}
+                {skillData.detection_results.skillguard_scan !== undefined && (
+                  <>
+                    <Text type="secondary" style={{ fontSize: '12px', fontWeight: 'bold' }}>OUR TOOL</Text>
+                    <div style={{ marginTop: 6, marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Space>
+                        {getResultIcon(skillData.detection_results.skillguard_scan)}
+                        <Text strong>SKILLGUARD SCAN</Text>
+                      </Space>
+                      <Tag color={getResultColor(skillData.detection_results.skillguard_scan)}>
+                        {getResultText(skillData.detection_results.skillguard_scan)}
+                      </Tag>
+                    </div>
+                    <Divider style={{ margin: '8px 0' }} />
+                  </>
+                )}
+                <Text type="secondary" style={{ fontSize: '12px', fontWeight: 'bold' }}>BASELINE TOOLS</Text>
+                {Object.entries(skillData.detection_results)
+                  .filter(([tool]) => tool !== 'skillguard_scan')
+                  .map(([tool, result]) => (
+                    <div key={tool} style={{ marginTop: 6, marginBottom: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Space>
+                        {getResultIcon(result)}
+                        <Text strong>{tool.toUpperCase()}</Text>
+                      </Space>
+                      <Tag color={getResultColor(result)}>
+                        {getResultText(result)}
+                      </Tag>
+                    </div>
+                  ))
+                }
               </Card>
             )}
           </Col>
