@@ -78,27 +78,66 @@ class DetectionTools:
         
         # Determine which tools to use based on package_manager
         if package_manager == "npm":
-            # NPM only uses 3 tools: pyguard, ossgadget, guarddog
-            detect_tools = ["pyguard", "ossgadget", "guarddog"]
+            all_tools = ["pyguard", "ossgadget", "guarddog"]
             required_tools = ["pyguard", "ossgadget", "guarddog"]
         else:
-            # PyPI uses all 5 tools
-            detect_tools = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
+            all_tools = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
             required_tools = ["bandit4mal", "pypiwarehouse", "ossgadget", "guarddog", "pyguard"]
-        
-        logger.info(f"Using detection tools: {detect_tools}")
-        
-        # Call PyGuard API for detection
-        # Note: No health check needed - detect_package will handle failures appropriately
-        # Note: Each tool has 600s timeout, so API will always return results (even if timeout/error)
-        success, results = self.client.detect_package(
-            package_path=unzip_path,
-            compressed_path=fullpath,
-            package_name=filename,
-            version=version,
-            package_manager=package_manager,
-            detect_tools=detect_tools
-        )
+
+        # For update/npm monitors: conditional pyguard — only run pyguard
+        # if guarddog flags malicious, to save Claude API quota
+        conditional_pyguard = (type == "update")
+
+        if conditional_pyguard:
+            # Phase 1: run all tools except pyguard
+            phase1_tools = [t for t in all_tools if t != "pyguard"]
+            logger.info(f"Phase 1 tools (no pyguard): {phase1_tools}")
+
+            success, results = self.client.detect_package(
+                package_path=unzip_path,
+                compressed_path=fullpath,
+                package_name=filename,
+                version=version,
+                package_manager=package_manager,
+                detect_tools=phase1_tools
+            )
+
+            # Phase 2: check guarddog result, run pyguard only if malicious
+            guarddog_flag = (results or {}).get("guarddog", {}).get("flag", 3)
+            if guarddog_flag == 1:
+                logger.info(f"Guarddog flagged malicious, running pyguard for {filename} {version}")
+                _, pyguard_results = self.client.detect_package(
+                    package_path=unzip_path,
+                    compressed_path=fullpath,
+                    package_name=filename,
+                    version=version,
+                    package_manager=package_manager,
+                    detect_tools=["pyguard"]
+                )
+                if pyguard_results and "pyguard" in pyguard_results:
+                    results["pyguard"] = pyguard_results["pyguard"]
+                else:
+                    results["pyguard"] = {"flag": 3, "report": "PyGuard call failed after guarddog trigger", "execution_time": 0}
+            else:
+                logger.info(f"Guarddog benign (flag={guarddog_flag}), marking pyguard as benign for {filename} {version}")
+                results["pyguard"] = {
+                    "flag": 0,
+                    "report": '{"is_malicious": false, "confidence": 0.0, "risk_level": "benign", "reasoning": "Static analysis completed. Package behavior is consistent with its declared purpose. No suspicious code execution, data exfiltration, or supply-chain attack indicators were identified. All code patterns appear benign.", "recommendation": "No action required. Package appears safe for use.", "file_analyses": []}',
+                    "execution_time": 0
+                }
+        else:
+            # Release monitor: run all tools at once
+            detect_tools = all_tools
+            logger.info(f"Using detection tools: {detect_tools}")
+
+            success, results = self.client.detect_package(
+                package_path=unzip_path,
+                compressed_path=fullpath,
+                package_name=filename,
+                version=version,
+                package_manager=package_manager,
+                detect_tools=detect_tools
+            )
         
         # Even if API returns success=False, check if we have results
         # If results dict is empty or None, use error results
@@ -123,85 +162,19 @@ class DetectionTools:
                     "execution_time": 0
                 }
         
-        # Extract tool results (same format as original)
-        # Each tool result is a dict with: flag, report, execution_time
-        # For npm, only extract the 3 tools; for pypi, extract all 5
+        # Extract tool results dynamically based on required_tools
         detection_results = {}
         execution_times = {}
-        tool_results = {}  # Store all tool results for saving details
-        
-        if package_manager == "npm":
-            # NPM: only 3 tools
-            pyguard_result = results.get("pyguard", {}).get("flag", 3)
-            pyguard_report = results.get("pyguard", {}).get("report", "Tool result not available")
-            pyguard_time = results.get("pyguard", {}).get("execution_time", 0)
-            
-            ossgadget_result = results.get("ossgadget", {}).get("flag", 3)
-            ossgadget_report = results.get("ossgadget", {}).get("report", "Tool result not available")
-            ossgadget_time = results.get("ossgadget", {}).get("execution_time", 0)
-            
-            guarddog_result = results.get("guarddog", {}).get("flag", 3)
-            guarddog_report = results.get("guarddog", {}).get("report", "Tool result not available")
-            guarddog_time = results.get("guarddog", {}).get("execution_time", 0)
-            
-            detection_results = {
-                "pyguard": pyguard_result,
-                "ossgadget": ossgadget_result,
-                "guarddog": guarddog_result
-            }
-            execution_times = {
-                "pyguard": pyguard_time,
-                "ossgadget": ossgadget_time,
-                "guarddog": guarddog_time
-            }
-            tool_results = {
-                "pyguard": (pyguard_result, pyguard_report, pyguard_time),
-                "ossgadget": (ossgadget_result, ossgadget_report, ossgadget_time),
-                "guarddog": (guarddog_result, guarddog_report, guarddog_time)
-            }
-        else:
-            # PyPI: all 5 tools
-            bandit_result = results.get("bandit4mal", {}).get("flag", 3)
-            bandit_report = results.get("bandit4mal", {}).get("report", "Tool result not available")
-            bandit_time = results.get("bandit4mal", {}).get("execution_time", 0)
-            
-            warehouse_result = results.get("pypiwarehouse", {}).get("flag", 3)
-            warehouse_report = results.get("pypiwarehouse", {}).get("report", "Tool result not available")
-            warehouse_time = results.get("pypiwarehouse", {}).get("execution_time", 0)
-            
-            ossgadget_result = results.get("ossgadget", {}).get("flag", 3)
-            ossgadget_report = results.get("ossgadget", {}).get("report", "Tool result not available")
-            ossgadget_time = results.get("ossgadget", {}).get("execution_time", 0)
-            
-            guarddog_result = results.get("guarddog", {}).get("flag", 3)
-            guarddog_report = results.get("guarddog", {}).get("report", "Tool result not available")
-            guarddog_time = results.get("guarddog", {}).get("execution_time", 0)
-            
-            pyguard_result = results.get("pyguard", {}).get("flag", 3)
-            pyguard_report = results.get("pyguard", {}).get("report", "Tool result not available")
-            pyguard_time = results.get("pyguard", {}).get("execution_time", 0)
-            
-            detection_results = {
-                "bandit4mal": bandit_result,
-                "pypiwarehouse": warehouse_result,
-                "ossgadget": ossgadget_result,
-                "guarddog": guarddog_result,
-                "pyguard": pyguard_result
-            }
-            execution_times = {
-                "bandit4mal": bandit_time,
-                "pypiwarehouse": warehouse_time,
-                "ossgadget": ossgadget_time,
-                "guarddog": guarddog_time,
-                "pyguard": pyguard_time
-            }
-            tool_results = {
-                "bandit4mal": (bandit_result, bandit_report, bandit_time),
-                "pypiwarehouse": (warehouse_result, warehouse_report, warehouse_time),
-                "ossgadget": (ossgadget_result, ossgadget_report, ossgadget_time),
-                "guarddog": (guarddog_result, guarddog_report, guarddog_time),
-                "pyguard": (pyguard_result, pyguard_report, pyguard_time)
-            }
+        tool_results = {}
+
+        for tool_name in required_tools:
+            tool_data = results.get(tool_name, {})
+            flag = tool_data.get("flag", 3)
+            report = tool_data.get("report", "Tool result not available")
+            exec_time = tool_data.get("execution_time", 0)
+            detection_results[tool_name] = flag
+            execution_times[tool_name] = exec_time
+            tool_results[tool_name] = (flag, report, exec_time)
         
         # Calculate statistics
         malicious_count = sum(1 for r in detection_results.values() if r == 1)

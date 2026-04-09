@@ -270,12 +270,19 @@ const PyGuardDatabase = () => {
       key: 'tool_detection',
       width: 120,
       render: (_, record) => {
-        // 如果选择了工具，显示该工具的结果；否则默认显示 Our Method 的结果
         const selectedTool = filters.selected_tool || 'pyguard'
         const toolResult = record.detection_results?.[selectedTool]
+        if (toolResult !== undefined) {
+          return (
+            <Tag color={getPyGuardResultColor(toolResult)}>
+              {getPyGuardResultText(toolResult)}
+            </Tag>
+          )
+        }
+        const flag = record.detection_flag || 'unknown'
         return (
-          <Tag color={getPyGuardResultColor(toolResult)}>
-            {getPyGuardResultText(toolResult)}
+          <Tag color={getDetectionFlagColor(flag)}>
+            {flag.toUpperCase()}
           </Tag>
         )
       },

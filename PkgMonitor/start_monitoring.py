@@ -8,8 +8,8 @@ from pathlib import Path
 from loguru import logger
 
 from crawler.pypi_release import ReleaseCollector
-# from crawler.pypi_update import UpdateCollector
-# from crawler.npm_update import NPMCollector
+from crawler.pypi_update import UpdateCollector
+from crawler.npm_update import NPMCollector
 from configs.config import MonitorConfig
 from database import PyGuardTaskLogger
 
@@ -36,24 +36,24 @@ class MonitoringService:
         self.check_interval = check_interval
         self.running = False
 
-        # Task logger
+        # Task loggers
         self.pypi_release_logger = PyGuardTaskLogger(task_type="pypi-release")
-        # self.pypi_update_logger = PyGuardTaskLogger(task_type="pypi-update")
-        # self.npm_update_logger = PyGuardTaskLogger(task_type="npm-update")
+        self.pypi_update_logger = PyGuardTaskLogger(task_type="pypi-update")
+        self.npm_update_logger = PyGuardTaskLogger(task_type="npm-update")
 
-        # Monitor: only PyPI Release
+        # Monitors
         self.pypi_release_monitor = ReleaseCollector(
             "https://pypi.org/rss/packages.xml",
             task_logger=self.pypi_release_logger
         )
-        # self.pypi_update_monitor = UpdateCollector(
-        #     "https://pypi.org/rss/updates.xml",
-        #     task_logger=self.pypi_update_logger
-        # )
-        # self.npm_update_monitor = NPMCollector(
-        #     "https://registry.npmjs.org/-/rss",
-        #     task_logger=self.npm_update_logger
-        # )
+        self.pypi_update_monitor = UpdateCollector(
+            "https://pypi.org/rss/updates.xml",
+            task_logger=self.pypi_update_logger
+        )
+        self.npm_update_monitor = NPMCollector(
+            "https://registry.npmjs.org/-/rss",
+            task_logger=self.npm_update_logger
+        )
 
     def _run_monitor_loop(self, name: str, monitor, package_dir: Path):
         """
@@ -98,29 +98,28 @@ class MonitoringService:
         logger.info("=" * 80)
         logger.info("MaliVerse Monitoring Service Started")
         logger.info(f"Check Interval: {self.check_interval} seconds ({self.check_interval/60:.1f} minutes)")
-        logger.info(f"Mode: PyPI Release Monitor Only")
+        logger.info(f"Mode: Full Monitor (PyPI Release + PyPI Update + NPM)")
         logger.info(f"  - PyPI Release: {MonitorConfig.PYPI_RELEASE_DIR}")
-        # logger.info(f"  - PyPI Update:  {MonitorConfig.PYPI_UPDATE_DIR}")
-        # logger.info(f"  - NPM Update:   {MonitorConfig.NPM_UPDATE_DIR}")
+        logger.info(f"  - PyPI Update:  {MonitorConfig.PYPI_UPDATE_DIR}")
+        logger.info(f"  - NPM Update:   {MonitorConfig.NPM_UPDATE_DIR}")
         logger.info("=" * 80)
 
-        # Only PyPI Release monitor thread
         threads = [
             threading.Thread(
                 target=self._run_monitor_loop,
                 args=("pypi-release", self.pypi_release_monitor, MonitorConfig.PYPI_RELEASE_DIR),
                 name="PyPI-Release-Monitor"
             ),
-            # threading.Thread(
-            #     target=self._run_monitor_loop,
-            #     args=("pypi-update", self.pypi_update_monitor, MonitorConfig.PYPI_UPDATE_DIR),
-            #     name="PyPI-Update-Monitor"
-            # ),
-            # threading.Thread(
-            #     target=self._run_monitor_loop,
-            #     args=("npm-update", self.npm_update_monitor, MonitorConfig.NPM_UPDATE_DIR),
-            #     name="NPM-Update-Monitor"
-            # ),
+            threading.Thread(
+                target=self._run_monitor_loop,
+                args=("pypi-update", self.pypi_update_monitor, MonitorConfig.PYPI_UPDATE_DIR),
+                name="PyPI-Update-Monitor"
+            ),
+            threading.Thread(
+                target=self._run_monitor_loop,
+                args=("npm-update", self.npm_update_monitor, MonitorConfig.NPM_UPDATE_DIR),
+                name="NPM-Update-Monitor"
+            ),
         ]
 
         # Start all threads
