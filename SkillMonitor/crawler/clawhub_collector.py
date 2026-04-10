@@ -32,10 +32,11 @@ class ClawHubCollector:
 
     def __init__(self, task_logger: SkillGuardTaskLogger = None):
         self.packages_dir = SkillMonitorConfig.PACKAGES_DIR
-        # Local clone lives next to packages
+        # Local clone lives next to packages (on a persistent named volume)
         self.repo_dir = self.packages_dir.parent / "clawhub_repo"
-        # Persist last processed commit here (independent of HEAD / work tree)
-        self.state_file = self.packages_dir.parent / "clawhub_last_sha"
+        # Persist last processed commit INSIDE the repo volume so it survives
+        # container recreation. Prefixed with '.' so git commands ignore it.
+        self.state_file = self.repo_dir / ".clawhub_last_sha"
 
         self.task_logger = task_logger
         self.current_task_id = None
@@ -93,14 +94,16 @@ class ClawHubCollector:
     def _purge_working_tree(self) -> None:
         """Delete all non-.git content from the repo dir.
 
-        Safe to call repeatedly. The repo's .git object database is preserved,
-        so no network re-clone is required.
+        Safe to call repeatedly. The repo's .git object database and any
+        dotfiles (e.g. .clawhub_last_sha state file) are preserved, so no
+        network re-clone is required and persistent state is not lost.
         """
         if not self.repo_dir.exists():
             return
         removed = 0
         for entry in self.repo_dir.iterdir():
-            if entry.name == ".git":
+            # Preserve .git and any dotfile we stash alongside it
+            if entry.name.startswith("."):
                 continue
             try:
                 if entry.is_dir() and not entry.is_symlink():
@@ -546,7 +549,15 @@ class ClawHubCollector:
         logger.info(f"ClawHub detecting {skill_id}")
         db.update_threat(sg_id, {"detection_status": "running"})
 
-        detect_result = self.detection_tools.detect(save_dir, skill_id)
+        # ClawHub incremental pipeline runs the three standard tools plus
+        # skillguard_scan (our own LLM-based detector) so every newly ingested
+        # ClawHub version gets the full picture on first pass — no follow-up
+        # rescan required. SkillsMP deliberately stays on the server defaults.
+        detect_result = self.detection_tools.detect(
+            save_dir,
+            skill_id,
+            detect_tools=["skill_security_scan", "llm_guard", "clawdex", "skillguard_scan"],
+        )
 
         db.update_threat(sg_id, {
             "detection_status": "completed",
