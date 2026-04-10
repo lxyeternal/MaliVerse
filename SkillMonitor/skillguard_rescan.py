@@ -48,9 +48,10 @@ WORKERS = int(os.getenv("RESCAN_WORKERS", "8"))
 RATE_LIMIT_PATTERNS = [
     "rate limit", "too many requests", "overloaded", "usage limit",
     "capacity", "quota", "try again later", "429", "throttl",
+    "hit your limit", "resets",
 ]
-RATE_LIMIT_PROBE_INTERVAL = 600  # 10 min between probes
-MAX_CONSECUTIVE_ERRORS = 5  # Treat as rate limit after N consecutive errors
+RATE_LIMIT_PROBE_INTERVAL = 1800  # 30 min between probes
+MAX_CONSECUTIVE_ERRORS = 3  # Treat as rate limit after N consecutive errors
 
 
 def _signal_handler(sig, frame):
@@ -65,7 +66,7 @@ signal.signal(signal.SIGTERM, _signal_handler)
 class RateLimiter:
     """Detects Claude Code session limits and pauses/resumes workers."""
 
-    def __init__(self, probe_interval: int = RATE_LIMIT_PROBE_INTERVAL):
+    def __init__(self, probe_interval: int = RATE_LIMIT_PROBE_INTERVAL, skillguard_url: str = None):
         self._gate = threading.Event()
         self._gate.set()  # Start open
         self._handle_lock = threading.Lock()
@@ -73,6 +74,7 @@ class RateLimiter:
         self._error_lock = threading.Lock()
         self.probe_interval = probe_interval
         self.paused_count = 0
+        self._skillguard_url = skillguard_url
 
     def wait(self):
         """Block until rate limit clears. Called by each worker before scanning."""
@@ -83,7 +85,7 @@ class RateLimiter:
         with self._error_lock:
             self._consecutive_errors = 0
 
-    def check_and_pause(self, flag: int, report: str) -> bool:
+    def check_and_pause(self, flag: int, report: str, execution_time: float = 0) -> bool:
         """
         Check if scan result indicates rate limiting.
         Returns True if rate limited (caller should skip saving to DB).
@@ -93,6 +95,11 @@ class RateLimiter:
             return False
 
         is_limited = self._is_rate_limit_error(report)
+
+        # Fast failure with exit code 1 is a strong signal of rate limiting
+        # Normal scan errors take 30-600s; rate limit returns in <10s
+        if not is_limited and flag == 3 and execution_time < 15:
+            is_limited = "exit code 1" in (report or "").lower()
 
         with self._error_lock:
             self._consecutive_errors += 1
@@ -133,16 +140,49 @@ class RateLimiter:
 
             while not SHUTDOWN:
                 time.sleep(self.probe_interval)
-                logger.info("Probing: attempting resume...")
-                # Reset error counter and let workers try again
-                with self._error_lock:
-                    self._consecutive_errors = 0
-                break
 
-            logger.info("Resuming all workers")
+                # Probe: send a real request to check if limit has reset
+                logger.info("Probing: sending test request...")
+                probe_ok = self._probe_skillguard()
+                if probe_ok:
+                    logger.info("Probe succeeded, resuming all workers")
+                    with self._error_lock:
+                        self._consecutive_errors = 0
+                    break
+                else:
+                    logger.warning(
+                        f"Probe failed, still rate limited. "
+                        f"Waiting another {self.probe_interval // 60} min..."
+                    )
+
             self._gate.set()
         finally:
             self._handle_lock.release()
+
+    def _probe_skillguard(self) -> bool:
+        """Send a real detection request to check if Claude quota has reset."""
+        try:
+            from skillguard_client import SkillGuardClient
+            client = SkillGuardClient(api_url=self._skillguard_url)
+            # Use a known skill for probing
+            success, results = client.detect_skill(
+                "/app/skillguard/packages/SkillMonitor/clawhub-mathHelper-math-calculator/v1.0.0",
+                "probe-test",
+                detect_tools=["skillguard_scan"]
+            )
+            if results and "skillguard_scan" in results:
+                flag = results["skillguard_scan"].get("flag", 3)
+                report = results["skillguard_scan"].get("report", "")
+                if flag in (0, 1):
+                    return True
+                if self._is_rate_limit_error(report):
+                    return False
+                # flag=3 but not rate limit pattern — might be transient error, try anyway
+                return True
+            return False
+        except Exception as e:
+            logger.warning(f"Probe request failed: {e}")
+            return False
 
 
 class RescanStats:
@@ -221,7 +261,7 @@ def rescan_one(doc, stats, skillguard_url=None):
         execution_time = tool_data["execution_time"]
 
         # Check rate limit — if hit, don't save (skill stays pending for retry)
-        if _rate_limiter.check_and_pause(flag, report):
+        if _rate_limiter.check_and_pause(flag, report, execution_time):
             stats.inc_skipped()
             logger.warning(f"[{stats.done}/{stats.total}] {skill_id}: skipped (rate limit)")
             return
@@ -325,7 +365,7 @@ def main():
 
     skillguard_url = args.skillguard_url
     workers = args.workers or WORKERS
-    _rate_limiter = RateLimiter(probe_interval=args.probe_interval)
+    _rate_limiter = RateLimiter(probe_interval=args.probe_interval, skillguard_url=skillguard_url)
 
     shard_index, shard_total = 0, 1
     if args.shard:
@@ -339,11 +379,11 @@ def main():
         logger.error(f"SkillGuard API not available at {client.api_url}, exiting")
         return
 
-    # Find all clawhub skills that are completed but don't have skillguard_scan yet
+    # Find all ClawHub platform skills that are completed but don't have skillguard_scan yet
     # Sort by discovered_at descending so newest skills get scanned first
     pending = list(db.threats.find(
         {
-            "id": {"$regex": "^clawhub-"},
+            "platform": "ClawHub",
             "detection_status": "completed",
             "detection_results.skillguard_scan": {"$exists": False},
         },

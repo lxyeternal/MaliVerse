@@ -120,16 +120,11 @@ def collect_retry_targets(db, dry_run=False):
     cat1 = list(cat1_cursor)
     logger.info(f"Category 1 (pending detection, downloaded): {len(cat1)}")
 
-    # ── Category 2: All tools errored with Errno 24 ──
-    # These have detection_status=completed but all tool results are error (flag=3)
-    # and reports contain "Errno 24"
+    # ── Category 2: All error records (empty results or all tools errored) ──
     cat2_cursor = db.threats.find(
         {
-            "detection_status": "completed",
+            "download_status": "completed",
             "detection_flag": "error",
-            "error_tool_count": {"$gt": 0},
-            "malicious_tool_count": 0,
-            "benign_tool_count": 0,
         },
         {"sg_id": 1, "id": 1, "name": 1, "updated_at_version": 1, "local_path": 1,
          "detection_results": 1, "_id": 0}
@@ -137,11 +132,11 @@ def collect_retry_targets(db, dry_run=False):
 
     cat2 = []
     for doc in cat2_cursor:
-        # Verify all results are error (3)
         results = doc.get("detection_results", {})
-        if results and all(v == 3 for v in results.values()):
+        # Include if: empty results, or all tools errored
+        if not results or all(v == 3 for v in results.values()):
             cat2.append(doc)
-    logger.info(f"Category 2 (all tools errored, likely Errno 24): {len(cat2)}")
+    logger.info(f"Category 2 (error/empty detection results): {len(cat2)}")
 
     # ── Category 3: Stuck downloading ──
     cat3_count = db.threats.update_many(
