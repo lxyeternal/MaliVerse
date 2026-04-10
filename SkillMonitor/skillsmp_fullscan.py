@@ -10,8 +10,7 @@ Pipeline:
   Phase 1: This script collects all skill metadata to JSON files
   Phase 2: batch_process.py reads JSON, downloads, and runs detection
 
-Output: skillsmp_data/{YYYY-MM-DD}/parts/{category}.json
-        skillsmp_data/{YYYY-MM-DD}/all_skills.json (merged)
+Output: skillsmp_data/{YYYY-MM-DD}/{category}.json
 
 Schedule: Weekly via cron or manual execution.
 """
@@ -57,9 +56,9 @@ BASE_DATA_DIR = Path(__file__).parent / "skillsmp_data"
 
 def get_output_dir():
     today = datetime.utcnow().strftime("%Y-%m-%d")
-    output_dir = BASE_DATA_DIR / today / "parts"
+    output_dir = BASE_DATA_DIR / today
     output_dir.mkdir(parents=True, exist_ok=True)
-    return BASE_DATA_DIR / today
+    return output_dir
 
 
 def load_existing_ids(output_dir):
@@ -147,7 +146,7 @@ def extract_total(data):
 
 def process_category(category, core_words, full_words, existing_ids, output_dir):
     cat_name = category if category else "global_pool"
-    output_file = output_dir / "parts" / f"{cat_name}.json"
+    output_file = output_dir / f"{cat_name}.json"
 
     if output_file.exists():
         print(f"[skip] {cat_name} already exists")
@@ -296,7 +295,7 @@ def main():
                 print(f"[error] {cat}: {e}")
 
     print(f"\nFull scan complete: {total_new} new skills")
-    print(f"Data saved to: {output_dir / 'parts'}/")
+    print(f"Data saved to: {output_dir}/")
 
     if total_new > 0:
         print(f"Run batch processing: python batch_process.py")

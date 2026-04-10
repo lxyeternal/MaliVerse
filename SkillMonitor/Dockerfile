@@ -44,5 +44,5 @@ WORKDIR /app/skillmonitor
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
     CMD python -c "import pymongo; import requests; print('OK')" || exit 1
 
-# Run monitoring service
-CMD ["python", "start_monitoring.py"]
+# Run both pipelines: incremental monitoring (foreground) + weekly fullscan (background)
+CMD ["bash", "-c", "python start_fullscan.py >> /app/skillmonitor/logs/fullscan_loop.log 2>&1 & exec python start_monitoring.py"]

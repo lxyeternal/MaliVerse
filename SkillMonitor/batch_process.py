@@ -76,18 +76,48 @@ SKIP_FILES = {
 DATA_DIR = Path(__file__).parent / "skillsmp_data"
 
 
+def _resolve_scan_dir() -> Path:
+    """Pick the data directory to load from.
+
+    Priority:
+      1. $FULLSCAN_DATA_DIR (absolute or relative path to a folder of JSONs)
+      2. Newest dated subdir under skillsmp_data/ (e.g. 2026-04-07/)
+      3. skillsmp_data/ itself (legacy flat layout)
+    """
+    override = os.getenv("FULLSCAN_DATA_DIR")
+    if override:
+        p = Path(override)
+        if not p.is_absolute():
+            p = DATA_DIR / p
+        if p.is_dir():
+            return p
+
+    dated = sorted(
+        (d for d in DATA_DIR.iterdir() if d.is_dir()),
+        key=lambda d: d.name,
+        reverse=True,
+    )
+    if dated:
+        return dated[0]
+
+    return DATA_DIR
+
+
 def load_all_skills() -> list:
     """Load and deduplicate skills from all JSON files."""
     seen = set()
     skills = []
 
+    scan_dir = _resolve_scan_dir()
+    logger.info(f"Loading skills from: {scan_dir}")
+
     json_files = sorted(
-        f for f in os.listdir(DATA_DIR)
+        f for f in os.listdir(scan_dir)
         if f.endswith(".json") and f not in SKIP_FILES
     )
 
     for filename in json_files:
-        filepath = DATA_DIR / filename
+        filepath = scan_dir / filename
         with open(filepath, "r") as f:
             content = f.read()
 
