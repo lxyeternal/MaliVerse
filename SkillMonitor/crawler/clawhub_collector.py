@@ -1,14 +1,20 @@
-"""ClawHub collector - git clone/pull openclaw/skills repo, detect changes, process new skills"""
+"""ClawHub collector - git fetch/diff openclaw/skills repo, detect changes, process new skills.
+
+Uses a bare-style workflow: the repo's working tree is never populated.
+All file reads go through git plumbing (git show / git archive) against
+origin/main, which keeps operations O(changes) instead of O(repo size).
+"""
 
 import json
 import os
 import queue
 import shutil
 import subprocess
+import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
-from typing import List, Dict, Tuple
+from typing import List, Dict, Tuple, Optional
 from pathlib import Path
 from loguru import logger
 
@@ -19,6 +25,7 @@ from detection_tools import DetectionTools
 _SENTINEL = object()
 
 CLAWHUB_REPO_URL = "https://github.com/openclaw/skills.git"
+CLAWHUB_REF = "origin/main"
 
 
 class ClawHubCollector:
@@ -27,6 +34,8 @@ class ClawHubCollector:
         self.packages_dir = SkillMonitorConfig.PACKAGES_DIR
         # Local clone lives next to packages
         self.repo_dir = self.packages_dir.parent / "clawhub_repo"
+        # Persist last processed commit here (independent of HEAD / work tree)
+        self.state_file = self.packages_dir.parent / "clawhub_last_sha"
 
         self.task_logger = task_logger
         self.current_task_id = None
@@ -34,53 +43,123 @@ class ClawHubCollector:
 
     # ─────────────────── Git operations ───────────────────
 
-    def _git_run(self, *args, cwd=None) -> str:
-        """Run a git command, return stdout."""
+    def _git_run(self, *args, cwd=None, timeout: int = 1800) -> str:
+        """Run a git command, return stdout.
+
+        All commands run with GIT_WORK_TREE pointing at a scratch dir so git
+        never walks the (unused) working tree. This keeps operations fast
+        even if stale files remain on disk from a previous layout.
+        """
         cmd = ["git"] + list(args)
+        env = os.environ.copy()
+        # Point work tree at a tmp dir so any accidental work-tree lookup is empty
+        env["GIT_WORK_TREE"] = tempfile.gettempdir()
         result = subprocess.run(
             cmd,
             cwd=cwd or str(self.repo_dir),
             capture_output=True,
             text=True,
-            timeout=1800,
+            timeout=timeout,
+            env=env,
         )
         if result.returncode != 0:
             raise RuntimeError(f"git {' '.join(args)} failed: {result.stderr.strip()}")
-        return result.stdout.strip()
+        return result.stdout
+
+    def _read_last_sha(self) -> Optional[str]:
+        try:
+            sha = self.state_file.read_text().strip() or None
+            if sha:
+                return sha
+        except FileNotFoundError:
+            pass
+
+        # Migration path: fall back to HEAD if the repo was previously managed
+        # via `git reset --hard`. Prevents treating an upgrade as a full rescan.
+        try:
+            head = self._git_run("rev-parse", "HEAD").strip()
+            if head and head != "HEAD":
+                logger.info(f"ClawHub: seeding last_sha from HEAD ({head[:8]})")
+                self._write_last_sha(head)
+                return head
+        except RuntimeError:
+            pass
+        return None
+
+    def _write_last_sha(self, sha: str) -> None:
+        self.state_file.parent.mkdir(parents=True, exist_ok=True)
+        self.state_file.write_text(sha)
+
+    def _purge_working_tree(self) -> None:
+        """Delete all non-.git content from the repo dir.
+
+        Safe to call repeatedly. The repo's .git object database is preserved,
+        so no network re-clone is required.
+        """
+        if not self.repo_dir.exists():
+            return
+        removed = 0
+        for entry in self.repo_dir.iterdir():
+            if entry.name == ".git":
+                continue
+            try:
+                if entry.is_dir() and not entry.is_symlink():
+                    shutil.rmtree(entry)
+                else:
+                    entry.unlink()
+                removed += 1
+            except Exception as e:
+                logger.warning(f"Failed to remove {entry}: {e}")
+        if removed:
+            logger.info(f"ClawHub: purged {removed} stale work-tree entries")
 
     def _ensure_repo(self) -> bool:
         """
-        Clone repo if not exists, pull if exists.
+        Clone repo if not exists, otherwise reuse the existing object database.
         Returns True if this is the first clone (need full scan).
         """
         if not (self.repo_dir / ".git").exists():
-            logger.info(f"Cloning ClawHub repo to {self.repo_dir} ...")
+            logger.info(f"Cloning ClawHub repo (bare-style) to {self.repo_dir} ...")
             self.repo_dir.mkdir(parents=True, exist_ok=True)
-            self._git_run("clone", "--depth=1", CLAWHUB_REPO_URL, str(self.repo_dir), cwd="/tmp")
+            # Clone without populating the work tree — we only need objects
+            self._git_run(
+                "clone", "--no-checkout", CLAWHUB_REPO_URL, str(self.repo_dir),
+                cwd="/tmp",
+            )
             logger.info("ClawHub repo cloned")
             return True
+
+        # Existing repo: make sure there's no stale work tree slowing git down
+        self._purge_working_tree()
         return False
 
     def _pull_and_diff(self) -> List[str]:
         """
-        Pull latest changes and return list of changed paths (A/M only).
-        Paths are relative to repo root, e.g. 'skills/owner/slug/SKILL.md'
+        Fetch latest commits and return list of changed paths (A/M only).
+        Paths are relative to repo root, e.g. 'skills/owner/slug/SKILL.md'.
+
+        Uses a persisted last_sha (not HEAD) so we never touch the working tree.
         """
-        # Record current HEAD
-        old_head = self._git_run("rev-parse", "HEAD")
+        old_sha = self._read_last_sha()
 
-        # Fetch + reset to match remote (shallow repo)
+        # Fetch only — no checkout, no reset --hard
         self._git_run("fetch", "origin", "main")
-        self._git_run("reset", "--hard", "origin/main")
+        new_sha = self._git_run("rev-parse", CLAWHUB_REF).strip()
 
-        new_head = self._git_run("rev-parse", "HEAD")
+        if not old_sha:
+            # First incremental run after migration: record current head and
+            # fall back to a full scan via caller.
+            logger.info(
+                f"ClawHub: no prior sha recorded, marking {new_sha[:8]} as baseline"
+            )
+            self._write_last_sha(new_sha)
+            return []
 
-        if old_head == new_head:
+        if old_sha == new_sha:
             logger.info("ClawHub repo: no new commits")
             return []
 
-        # Get changed files between old and new HEAD
-        diff_output = self._git_run("diff", "--name-status", old_head, new_head)
+        diff_output = self._git_run("diff", "--name-status", old_sha, new_sha)
         changed = []
         for line in diff_output.splitlines():
             if not line:
@@ -93,27 +172,33 @@ class ClawHubCollector:
             if status in ("A", "M") and path.startswith("skills/"):
                 changed.append(path)
 
-        logger.info(f"ClawHub repo: {len(changed)} files changed ({old_head[:8]}..{new_head[:8]})")
+        logger.info(
+            f"ClawHub repo: {len(changed)} files changed ({old_sha[:8]}..{new_sha[:8]})"
+        )
+        self._write_last_sha(new_sha)
         return changed
 
     def _full_scan_skills(self) -> List[Tuple[str, str]]:
         """
-        First-time clone: scan all skills/{owner}/{slug}/ directories.
-        Returns list of (owner, slug) tuples.
+        Enumerate all skills/{owner}/{slug} paths from the tip of origin/main.
+        Uses git ls-tree against the object database — no work tree needed.
         """
-        skills_dir = self.repo_dir / "skills"
-        if not skills_dir.exists():
+        try:
+            output = self._git_run(
+                "ls-tree", "-r", "-d", "--name-only", CLAWHUB_REF, "skills/"
+            )
+        except RuntimeError as e:
+            logger.warning(f"ClawHub ls-tree failed: {e}")
             return []
 
-        pairs = []
-        for owner_dir in skills_dir.iterdir():
-            if not owner_dir.is_dir():
-                continue
-            for slug_dir in owner_dir.iterdir():
-                if not slug_dir.is_dir():
-                    continue
-                pairs.append((owner_dir.name, slug_dir.name))
+        seen = set()
+        for line in output.splitlines():
+            parts = line.strip().split("/")
+            # We want exactly "skills/{owner}/{slug}"
+            if len(parts) == 3 and parts[0] == "skills":
+                seen.add((parts[1], parts[2]))
 
+        pairs = list(seen)
         logger.info(f"ClawHub full scan: {len(pairs)} skills found")
         return pairs
 
@@ -132,23 +217,29 @@ class ClawHubCollector:
 
     # ─────────────────── Build skill dicts ───────────────────
 
+    def _git_show(self, path: str) -> Optional[str]:
+        """Read a file from origin/main via git cat-file. Returns None if missing."""
+        try:
+            return self._git_run("show", f"{CLAWHUB_REF}:{path}")
+        except RuntimeError:
+            return None
+
     def _build_skill_data(self, owner: str, slug: str) -> Dict:
         """
-        Build a normalized skill dict from the local repo files.
-        Reads _meta.json for version info and metadata.
+        Build a normalized skill dict by reading _meta.json from origin/main
+        via git plumbing (no working tree access).
         """
-        skill_dir = self.repo_dir / "skills" / owner / slug
-        meta_path = skill_dir / "_meta.json"
+        git_path = f"skills/{owner}/{slug}"
+        meta_content = self._git_show(f"{git_path}/_meta.json")
 
         display_name = slug
         version = "1.0.0"
         version_ts = int(datetime.utcnow().timestamp() * 1000)
         version_history = []
 
-        if meta_path.exists():
+        if meta_content:
             try:
-                with open(meta_path, "r") as f:
-                    meta = json.load(f)
+                meta = json.loads(meta_content)
                 display_name = meta.get("displayName", slug)
                 latest = meta.get("latest", {})
                 if latest.get("version"):
@@ -177,7 +268,7 @@ class ClawHubCollector:
             "forks": 0,
             "platform": "ClawHub",
             "category": "",
-            "_local_src": str(skill_dir),
+            "_git_path": git_path,
         }
 
     # ─────────────────── Fetch new skills ───────────────────
@@ -355,14 +446,49 @@ class ClawHubCollector:
 
     # ─────────────────── Atomic operations ───────────────────
 
+    def _export_skill_tree(self, git_path: str, dst_dir: Path) -> None:
+        """Export a skill subdirectory from origin/main into dst_dir.
+
+        Uses `git archive` piped into `tar -x` so files come straight from the
+        object database without touching the repo work tree.
+        """
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        env = os.environ.copy()
+        env["GIT_WORK_TREE"] = tempfile.gettempdir()
+
+        archive = subprocess.Popen(
+            ["git", "archive", "--format=tar", CLAWHUB_REF, git_path],
+            cwd=str(self.repo_dir),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+        )
+        # Strip the "skills/{owner}/{slug}/" prefix so files land directly in dst_dir
+        strip_components = git_path.count("/") + 1
+        tar = subprocess.Popen(
+            ["tar", "-x", f"--strip-components={strip_components}", "-C", str(dst_dir)],
+            stdin=archive.stdout,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        archive.stdout.close()
+        tar_out, tar_err = tar.communicate(timeout=600)
+        arc_err = archive.stderr.read().decode("utf-8", "replace")
+        archive.wait(timeout=10)
+
+        if archive.returncode != 0:
+            raise RuntimeError(f"git archive failed: {arc_err.strip()}")
+        if tar.returncode != 0:
+            raise RuntimeError(f"tar extract failed: {tar_err.decode('utf-8', 'replace').strip()}")
+
     def _insert_and_copy(self, db, skill: Dict) -> Tuple[str, str]:
-        """Insert threat record + copy files from local repo clone.
+        """Insert threat record + export files from git object database.
         Saves to {skill_id}/v{version}/ directory."""
         skill_id = skill["id"]
         updated_at = skill["updatedAt"]
         version = skill.get("version", str(updated_at))
         version_dir = f"v{version}"
-        local_src = skill.get("_local_src", "")
+        git_path = skill.get("_git_path", "")
 
         sg_id, doc_id = db.insert_threat(skill)
 
@@ -378,11 +504,11 @@ class ClawHubCollector:
         try:
             db.update_threat(sg_id, {"download_status": "downloading"})
 
-            # Copy from local repo clone to packages dir
+            # Export from git object database to packages dir
             save_path = Path(save_dir)
             if save_path.exists():
                 shutil.rmtree(save_path)
-            shutil.copytree(local_src, save_dir)
+            self._export_skill_tree(git_path, save_path)
 
             # Count files and size
             file_count = 0
