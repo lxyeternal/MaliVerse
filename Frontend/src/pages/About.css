@@ -30,6 +30,7 @@
   position: relative;
   max-width: 900px;
   margin: 0 auto;
+  text-align: center;
 }
 
 .about-hero-tags {
@@ -55,6 +56,7 @@
   font-weight: var(--font-extrabold) !important;
   margin-bottom: var(--space-4) !important;
   letter-spacing: var(--tracking-tight);
+  text-align: center;
 }
 
 .about-hero-description {
@@ -63,6 +65,7 @@
   line-height: var(--leading-relaxed) !important;
   max-width: 700px;
   margin: 0 auto;
+  text-align: center;
 }
 
 /* Section Styles */
@@ -108,7 +111,7 @@
 
 .publication-card {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   padding: var(--space-8) !important;
@@ -116,7 +119,7 @@
 }
 
 .publication-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-xl) !important;
 }
 
@@ -183,7 +186,7 @@
 /* Achievement Cards */
 .achievement-card {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   padding: var(--space-8) var(--space-6) !important;
@@ -208,7 +211,7 @@
 .achievement-icon {
   width: 72px;
   height: 72px;
-  border-radius: var(--rounded-2xl);
+  border-radius: var(--rounded-xl);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -241,7 +244,7 @@
 
 .opensource-card-horizontal {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   padding: var(--space-8) !important;
@@ -249,7 +252,7 @@
 }
 
 .opensource-card-horizontal:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-xl) !important;
 }
 
@@ -261,8 +264,8 @@
 .opensource-icon {
   width: 72px;
   height: 72px;
-  border-radius: var(--rounded-2xl);
-  background: linear-gradient(135deg, #24292e 0%, #40484f 100%);
+  border-radius: var(--rounded-xl);
+  background: var(--color-primary-900);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -309,13 +312,13 @@
   border-radius: var(--rounded-xl) !important;
   font-weight: var(--font-semibold) !important;
   font-size: var(--text-base) !important;
-  background: linear-gradient(135deg, #24292e 0%, #40484f 100%) !important;
+  background: var(--color-primary-900) !important;
   border: none !important;
 }
 
 .opensource-button:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(36, 41, 46, 0.3) !important;
+  box-shadow: none;
 }
 
 @media (max-width: 767px) {
@@ -337,7 +340,7 @@
 
 .letter-card {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   overflow: hidden;
@@ -365,7 +368,7 @@
 }
 
 .letter-card:hover .letter-image {
-  transform: scale(1.05);
+  transform: scale(1.01);
 }
 
 .letter-overlay {
@@ -407,7 +410,7 @@
 
 /* Modal */
 .letter-modal .ant-modal-content {
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   overflow: hidden;
 }
 
@@ -503,7 +506,7 @@
 
   .research-card {
     padding: var(--space-4) !important;
-    border-radius: var(--rounded-2xl) !important;
+    border-radius: var(--rounded-xl) !important;
   }
 
   .letters-grid {

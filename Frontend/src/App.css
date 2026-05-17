@@ -1,4 +1,5 @@
-/* App.css - Global App Styles */
+/* App.css — Sentinel global theme over Ant Design.
+   Token-driven; no hard-coded colors. */
 
 .App {
   min-height: 100vh;
@@ -21,219 +22,628 @@
 
 /* ===== ANT DESIGN GLOBAL OVERRIDES ===== */
 
-/* Layout */
-.ant-layout {
-  background: transparent !important;
-}
-
+/* Layout — let our own page chrome breathe through. */
+.ant-layout,
 .ant-layout-content {
   background: transparent !important;
 }
 
-/* Cards */
+/* Cards — hairline border, no shadow halo. */
 .ant-card {
-  border-radius: var(--rounded-2xl) !important;
-  box-shadow: var(--shadow-card) !important;
-  border: none !important;
-  transition: all var(--transition-slow) var(--ease-in-out) !important;
+  border-radius: var(--rounded-xl) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+  background: var(--color-bg-surface) !important;
+  transition: border-color var(--transition-base) var(--ease-out),
+              box-shadow var(--transition-base) var(--ease-out) !important;
 }
 
 .ant-card:hover {
-  box-shadow: var(--shadow-card-hover) !important;
+  border-color: var(--color-border-strong) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
 .ant-card-head {
-  border-bottom: 1px solid var(--color-primary-100) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  min-height: 48px !important;
+  padding: 0 var(--space-5) !important;
 }
 
 .ant-card-head-title {
   font-weight: var(--font-semibold) !important;
+  font-size: var(--text-sm) !important;
+  letter-spacing: -0.01em !important;
+  color: var(--color-primary-900) !important;
 }
 
-/* Buttons */
+.ant-card-body {
+  padding: var(--space-5) !important;
+}
+
+/* Buttons — flat, sharp, controlled. */
 .ant-btn {
-  border-radius: var(--rounded-lg) !important;
+  border-radius: var(--rounded-md) !important;
   font-weight: var(--font-medium) !important;
-  transition: all var(--transition-fast) var(--ease-in-out) !important;
+  font-size: var(--text-sm) !important;
+  letter-spacing: -0.005em !important;
+  height: var(--input-height) !important;
+  padding: 0 var(--space-4) !important;
+  transition: all var(--transition-fast) var(--ease-out) !important;
+  box-shadow: none !important;
 }
 
 .ant-btn-primary {
-  background: var(--gradient-blue) !important;
-  border: none !important;
+  background: var(--color-primary-900) !important;
+  border-color: var(--color-primary-900) !important;
+  color: #fff !important;
 }
 
 .ant-btn-primary:hover:not(:disabled) {
-  background: var(--gradient-blue) !important;
-  opacity: 0.9;
-  transform: translateY(-1px);
+  background: var(--color-primary-800) !important;
+  border-color: var(--color-primary-800) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.ant-btn-primary:focus-visible {
   box-shadow: var(--shadow-glow-blue) !important;
 }
 
+.ant-btn-default {
+  background: var(--color-bg-surface) !important;
+  border-color: var(--color-border-strong) !important;
+  color: var(--color-primary-900) !important;
+}
+
 .ant-btn-default:hover:not(:disabled) {
-  border-color: var(--color-blue-500) !important;
+  border-color: var(--color-primary-900) !important;
+  color: var(--color-primary-900) !important;
+  background: var(--color-bg-surface) !important;
+}
+
+.ant-btn-link {
   color: var(--color-blue-500) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  height: auto !important;
+}
+
+.ant-btn-link:hover:not(:disabled) {
+  color: var(--color-blue-700) !important;
+  text-decoration: underline !important;
+}
+
+.ant-btn-text {
+  color: var(--color-primary-700) !important;
+}
+
+.ant-btn-text:hover:not(:disabled) {
+  background: var(--color-primary-100) !important;
+  color: var(--color-primary-900) !important;
+}
+
+.ant-btn-dangerous.ant-btn-primary {
+  background: var(--color-danger-600) !important;
+  border-color: var(--color-danger-600) !important;
+}
+
+.ant-btn-dangerous.ant-btn-primary:hover:not(:disabled) {
+  background: var(--color-danger-700) !important;
+  border-color: var(--color-danger-700) !important;
+}
+
+.ant-btn-sm {
+  height: var(--input-height-sm) !important;
+  font-size: var(--text-xs) !important;
+  padding: 0 var(--space-3) !important;
+}
+
+.ant-btn-lg {
+  height: 44px !important;
+  font-size: var(--text-base) !important;
+  padding: 0 var(--space-5) !important;
 }
 
 /* Inputs */
-.ant-input {
-  border-radius: var(--rounded-lg) !important;
-  border-color: var(--color-primary-200) !important;
-  transition: all var(--transition-fast) var(--ease-in-out) !important;
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-input-number-input {
+  border-radius: var(--rounded-md) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  background: var(--color-bg-surface) !important;
+  font-size: var(--text-sm) !important;
+  transition: all var(--transition-fast) var(--ease-out) !important;
+  box-sizing: border-box !important;
 }
 
-.ant-input:hover {
-  border-color: var(--color-blue-400) !important;
+.ant-input,
+.ant-input-affix-wrapper {
+  padding: 0 var(--space-3) !important;
+  height: var(--input-height) !important;
+  line-height: calc(var(--input-height) - 2px) !important;
+}
+
+/* Affix wrapper holds prefix icon + input; align children to vertical center
+   so the inner input doesn't collapse the outer wrapper's visual height. */
+.ant-input-affix-wrapper {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px;
+}
+
+.ant-input-affix-wrapper > .ant-input {
+  height: auto !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  line-height: 1.5 !important;
+  flex: 1;
+}
+
+.ant-input-affix-wrapper .ant-input-prefix,
+.ant-input-affix-wrapper .ant-input-suffix {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-primary-400);
+}
+
+.ant-input:hover,
+.ant-input-affix-wrapper:hover,
+.ant-input-number:hover {
+  border-color: var(--color-primary-700) !important;
 }
 
 .ant-input:focus,
-.ant-input-focused {
+.ant-input-focused,
+.ant-input-affix-wrapper:focus,
+.ant-input-affix-wrapper-focused,
+.ant-input-number-focused {
   border-color: var(--color-blue-500) !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
+  box-shadow: var(--shadow-glow-blue) !important;
+}
+
+textarea.ant-input {
+  height: auto !important;
+  padding: var(--space-2) var(--space-3) !important;
+  line-height: var(--leading-normal) !important;
 }
 
 /* Select */
+.ant-select {
+  font-size: var(--text-sm) !important;
+}
+
 .ant-select .ant-select-selector {
-  border-radius: var(--rounded-lg) !important;
-  border-color: var(--color-primary-200) !important;
-  transition: all var(--transition-fast) var(--ease-in-out) !important;
+  border-radius: var(--rounded-md) !important;
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-bg-surface) !important;
+  height: var(--input-height) !important;
+  align-items: center;
+  transition: all var(--transition-fast) var(--ease-out) !important;
+}
+
+.ant-select-single .ant-select-selector .ant-select-selection-search-input,
+.ant-select-single .ant-select-selector .ant-select-selection-item,
+.ant-select-single .ant-select-selector .ant-select-selection-placeholder {
+  line-height: var(--input-height) !important;
 }
 
 .ant-select:not(.ant-select-disabled):hover .ant-select-selector {
-  border-color: var(--color-blue-400) !important;
+  border-color: var(--color-primary-700) !important;
 }
 
-.ant-select-focused .ant-select-selector {
+.ant-select-focused .ant-select-selector,
+.ant-select-open .ant-select-selector {
   border-color: var(--color-blue-500) !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
+  box-shadow: var(--shadow-glow-blue) !important;
 }
 
-/* Tables */
+.ant-select-dropdown {
+  border-radius: var(--rounded-lg) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: var(--space-1) !important;
+}
+
+.ant-select-item {
+  border-radius: var(--rounded) !important;
+  font-size: var(--text-sm) !important;
+}
+
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background: var(--color-blue-50) !important;
+  color: var(--color-blue-700) !important;
+  font-weight: var(--font-medium) !important;
+}
+
+/* Tables — denser, mono headers, hairline rows. */
 .ant-table {
-  border-radius: var(--rounded-xl) !important;
-  overflow: hidden;
+  border-radius: var(--rounded-lg) !important;
+  background: var(--color-bg-surface) !important;
+  font-size: var(--text-sm) !important;
 }
 
 .ant-table-thead > tr > th {
-  background: var(--color-primary-50) !important;
-  font-weight: var(--font-semibold) !important;
-  color: var(--color-primary-900) !important;
-  border-bottom: 2px solid var(--color-primary-100) !important;
+  background: var(--color-bg-secondary) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: var(--font-medium) !important;
+  letter-spacing: var(--tracking-wider) !important;
+  text-transform: uppercase !important;
+  color: var(--color-primary-500) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: var(--space-3) var(--space-4) !important;
+}
+
+.ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+  padding: var(--space-3) var(--space-4) !important;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
 }
 
 .ant-table-tbody > tr:hover > td {
   background: var(--color-blue-50) !important;
 }
 
-.ant-table-tbody > tr > td {
-  border-bottom: 1px solid var(--color-primary-100) !important;
+.ant-table-tbody > tr.ant-table-row-selected > td {
+  background: var(--color-blue-50) !important;
 }
 
 /* Pagination */
-.ant-pagination-item {
-  border-radius: var(--rounded-md) !important;
+.ant-pagination .ant-pagination-item {
+  border-radius: var(--rounded) !important;
+  border-color: var(--color-border) !important;
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-xs) !important;
+  font-weight: var(--font-medium) !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  line-height: 28px !important;
 }
 
 .ant-pagination-item-active {
-  background: var(--gradient-blue) !important;
-  border-color: var(--color-blue-500) !important;
+  background: var(--color-primary-900) !important;
+  border-color: var(--color-primary-900) !important;
 }
 
 .ant-pagination-item-active a {
-  color: white !important;
+  color: #fff !important;
 }
 
 .ant-pagination-item:hover:not(.ant-pagination-item-active) {
-  border-color: var(--color-blue-500) !important;
+  border-color: var(--color-primary-700) !important;
 }
 
 .ant-pagination-item:hover:not(.ant-pagination-item-active) a {
-  color: var(--color-blue-500) !important;
+  color: var(--color-primary-900) !important;
 }
 
-/* Tags */
+.ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination-next .ant-pagination-item-link {
+  border-radius: var(--rounded) !important;
+  border-color: var(--color-border) !important;
+}
+
+/* Tags — flat tinted blocks, no shadow. */
 .ant-tag {
-  border-radius: var(--rounded-md) !important;
+  border-radius: var(--rounded) !important;
+  font-size: 11px !important;
   font-weight: var(--font-medium) !important;
-  border: none !important;
+  font-family: var(--font-mono) !important;
+  letter-spacing: var(--tracking-wide) !important;
+  text-transform: uppercase !important;
+  padding: 2px var(--space-2) !important;
+  line-height: 18px !important;
+  border: 1px solid transparent !important;
+  background: var(--color-primary-100) !important;
+  color: var(--color-primary-700) !important;
+}
+
+.ant-tag-success,
+.ant-tag-green {
+  background: var(--color-success-100) !important;
+  color: var(--color-success-700) !important;
+  border-color: var(--color-success-200) !important;
+}
+
+.ant-tag-warning,
+.ant-tag-orange,
+.ant-tag-gold,
+.ant-tag-yellow {
+  background: var(--color-warning-100) !important;
+  color: var(--color-warning-800) !important;
+  border-color: var(--color-warning-100) !important;
+}
+
+.ant-tag-error,
+.ant-tag-red {
+  background: var(--color-danger-100) !important;
+  color: var(--color-danger-700) !important;
+  border-color: var(--color-danger-100) !important;
+}
+
+.ant-tag-processing,
+.ant-tag-blue,
+.ant-tag-cyan,
+.ant-tag-geekblue {
+  background: var(--color-blue-100) !important;
+  color: var(--color-blue-700) !important;
+  border-color: var(--color-blue-200) !important;
+}
+
+.ant-tag-default {
+  background: var(--color-primary-100) !important;
+  color: var(--color-primary-700) !important;
+}
+
+.ant-tag-purple,
+.ant-tag-magenta,
+.ant-tag-pink {
+  background: var(--color-primary-100) !important;
+  color: var(--color-primary-700) !important;
 }
 
 /* Alerts */
 .ant-alert {
-  border-radius: var(--rounded-xl) !important;
-  border: none !important;
+  border-radius: var(--rounded-md) !important;
+  border: 1px solid var(--color-border) !important;
+  padding: var(--space-3) var(--space-4) !important;
+}
+
+.ant-alert-info {
+  background: var(--color-blue-50) !important;
+  border-color: var(--color-blue-200) !important;
+}
+
+.ant-alert-success {
+  background: var(--color-success-100) !important;
+  border-color: var(--color-success-200) !important;
+}
+
+.ant-alert-warning {
+  background: var(--color-warning-50) !important;
+  border-color: var(--color-warning-100) !important;
+}
+
+.ant-alert-error {
+  background: var(--color-danger-100) !important;
+  border-color: var(--color-danger-100) !important;
 }
 
 /* Modal */
 .ant-modal-content {
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--shadow-2xl) !important;
   overflow: hidden;
 }
 
 .ant-modal-header {
-  border-bottom: 1px solid var(--color-primary-100) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: var(--space-4) var(--space-6) !important;
+}
+
+.ant-modal-title {
+  font-weight: var(--font-semibold) !important;
+  font-size: var(--text-base) !important;
+  letter-spacing: -0.01em !important;
+}
+
+.ant-modal-body {
+  padding: var(--space-6) !important;
 }
 
 .ant-modal-footer {
-  border-top: 1px solid var(--color-primary-100) !important;
+  border-top: 1px solid var(--color-border) !important;
+  padding: var(--space-3) var(--space-6) !important;
 }
 
-/* Message */
+/* Message + Notification */
 .ant-message-notice-content {
-  border-radius: var(--rounded-lg) !important;
+  border-radius: var(--rounded-md) !important;
+  border: 1px solid var(--color-border) !important;
   box-shadow: var(--shadow-lg) !important;
+  font-size: var(--text-sm) !important;
+}
+
+.ant-notification-notice {
+  border-radius: var(--rounded-lg) !important;
+  border: 1px solid var(--color-border) !important;
 }
 
 /* Dropdown */
 .ant-dropdown-menu {
-  border-radius: var(--rounded-xl) !important;
+  border-radius: var(--rounded-lg) !important;
+  border: 1px solid var(--color-border) !important;
   box-shadow: var(--shadow-lg) !important;
-  padding: var(--space-2) !important;
+  padding: var(--space-1) !important;
 }
 
 .ant-dropdown-menu-item {
-  border-radius: var(--rounded-lg) !important;
+  border-radius: var(--rounded) !important;
+  font-size: var(--text-sm) !important;
+}
+
+.ant-dropdown-menu-item:hover {
+  background: var(--color-primary-100) !important;
 }
 
 /* Tooltip */
 .ant-tooltip-inner {
-  border-radius: var(--rounded-lg) !important;
+  border-radius: var(--rounded-md) !important;
+  background: var(--color-primary-900) !important;
+  font-size: var(--text-xs) !important;
+  font-family: var(--font-mono) !important;
+  letter-spacing: 0.02em !important;
+  padding: var(--space-1) var(--space-2) !important;
+  min-height: 24px !important;
+}
+
+.ant-tooltip-arrow::before {
+  background: var(--color-primary-900) !important;
 }
 
 /* DatePicker */
 .ant-picker {
-  border-radius: var(--rounded-lg) !important;
-  border-color: var(--color-primary-200) !important;
+  border-radius: var(--rounded-md) !important;
+  border-color: var(--color-border-strong) !important;
+  height: var(--input-height) !important;
 }
 
 .ant-picker:hover {
-  border-color: var(--color-blue-400) !important;
+  border-color: var(--color-primary-700) !important;
 }
 
 .ant-picker-focused {
   border-color: var(--color-blue-500) !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
+  box-shadow: var(--shadow-glow-blue) !important;
 }
 
-/* Progress */
+/* Progress — flat bar, mono percentage. */
 .ant-progress-bg {
-  border-radius: var(--rounded-full) !important;
+  border-radius: 0 !important;
 }
 
 .ant-progress-inner {
-  border-radius: var(--rounded-full) !important;
+  border-radius: 0 !important;
+  background: var(--color-primary-100) !important;
+}
+
+.ant-progress-text {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-xs) !important;
+  font-weight: var(--font-medium) !important;
+  color: var(--color-primary-700) !important;
 }
 
 /* Statistic */
 .ant-statistic-title {
   color: var(--color-primary-500) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
   font-weight: var(--font-medium) !important;
+  letter-spacing: var(--tracking-wider) !important;
+  text-transform: uppercase !important;
+  margin-bottom: var(--space-2) !important;
 }
 
 .ant-statistic-content {
-  font-weight: var(--font-bold) !important;
+  font-weight: var(--font-semibold) !important;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.025em !important;
+  color: var(--color-primary-900) !important;
 }
 
-/* ===== WORD WRAP FIX ===== */
+/* Tabs */
+.ant-tabs-tab {
+  font-size: var(--text-sm) !important;
+  font-weight: var(--font-medium) !important;
+  padding: var(--space-3) 0 !important;
+  color: var(--color-primary-500) !important;
+}
+
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--color-primary-900) !important;
+  font-weight: var(--font-semibold) !important;
+}
+
+.ant-tabs-ink-bar {
+  background: var(--color-primary-900) !important;
+  height: 2px !important;
+}
+
+.ant-tabs-tab:hover {
+  color: var(--color-primary-900) !important;
+}
+
+/* Switch */
+.ant-switch-checked {
+  background: var(--color-primary-900) !important;
+}
+
+/* Checkbox + Radio */
+.ant-checkbox-checked .ant-checkbox-inner,
+.ant-radio-checked .ant-radio-inner {
+  background-color: var(--color-primary-900) !important;
+  border-color: var(--color-primary-900) !important;
+}
+
+.ant-checkbox-wrapper:hover .ant-checkbox-inner,
+.ant-checkbox:hover .ant-checkbox-inner {
+  border-color: var(--color-primary-700) !important;
+}
+
+/* Spin */
+.ant-spin-dot-item {
+  background-color: var(--color-blue-500) !important;
+}
+
+/* Empty */
+.ant-empty-description {
+  color: var(--color-primary-500) !important;
+  font-size: var(--text-sm) !important;
+}
+
+/* Descriptions */
+.ant-descriptions-item-label {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-xs) !important;
+  letter-spacing: var(--tracking-wide) !important;
+  text-transform: uppercase !important;
+  color: var(--color-primary-500) !important;
+  font-weight: var(--font-medium) !important;
+}
+
+.ant-descriptions-item-content {
+  font-size: var(--text-sm) !important;
+  color: var(--color-primary-900) !important;
+}
+
+/* Breadcrumb */
+.ant-breadcrumb {
+  font-size: var(--text-xs) !important;
+  font-family: var(--font-mono) !important;
+  letter-spacing: var(--tracking-wide) !important;
+}
+
+.ant-breadcrumb a {
+  color: var(--color-primary-500) !important;
+}
+
+.ant-breadcrumb a:hover {
+  color: var(--color-primary-900) !important;
+}
+
+/* Drawer */
+.ant-drawer-header {
+  border-bottom: 1px solid var(--color-border) !important;
+}
+
+.ant-drawer-title {
+  font-weight: var(--font-semibold) !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Divider */
+.ant-divider {
+  border-color: var(--color-border) !important;
+}
+
+.ant-divider-with-text {
+  color: var(--color-primary-500) !important;
+  font-size: var(--text-xs) !important;
+  font-family: var(--font-mono) !important;
+  letter-spacing: var(--tracking-wide) !important;
+  text-transform: uppercase !important;
+}
+
+/* ===== TYPOGRAPHY GUARDRAILS ===== */
 
 p, span, div, td, th, li, h1, h2, h3, h4, h5, h6 {
   word-wrap: break-word;

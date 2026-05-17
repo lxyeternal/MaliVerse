@@ -100,7 +100,7 @@
 .risk-card,
 .summary-card {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   margin-bottom: var(--space-6);
@@ -298,13 +298,13 @@
 
 .user-upload-detail .ant-btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: var(--shadow-glow-blue) !important;
+  box-shadow: 0 0 0 3px rgba(61, 123, 253, 0.14);
 }
 
 /* Auth Required Card */
 .detail-auth-card {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-xl) !important;
   border: none !important;
   max-width: 500px;

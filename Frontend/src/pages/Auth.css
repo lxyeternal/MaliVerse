@@ -82,7 +82,7 @@
 .auth-brand-icon {
   width: 64px;
   height: 64px;
-  border-radius: var(--rounded-2xl);
+  border-radius: var(--rounded-xl);
   background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
   border: 1px solid rgba(59, 130, 246, 0.3);
   display: flex;
@@ -141,7 +141,7 @@
 
 .auth-form-inner {
   background: white;
-  border-radius: var(--rounded-3xl);
+  border-radius: var(--rounded-xl);
   padding: var(--space-10) var(--space-8);
   box-shadow:
     0 25px 50px -12px rgba(0, 0, 0, 0.25),
@@ -301,7 +301,7 @@
 
 .auth-submit-btn:hover:not(:disabled) {
   transform: translateY(-1px) !important;
-  box-shadow: var(--shadow-glow-blue) !important;
+  box-shadow: 0 0 0 3px rgba(61, 123, 253, 0.14);
 }
 
 .auth-submit-btn:active:not(:disabled) {
@@ -394,7 +394,7 @@
   }
 
   .auth-form-inner {
-    border-radius: var(--rounded-2xl);
+    border-radius: var(--rounded-xl);
     padding: var(--space-6) var(--space-5);
   }
 

@@ -4,6 +4,7 @@ All detection tool implementations in one place to avoid code duplication
 """
 
 import os
+import glob
 import time
 import json
 import subprocess
@@ -12,6 +13,56 @@ import signal
 from pathlib import Path
 
 from configs.config import PyGuardConfig
+
+
+def _collect_descendants(pid: int) -> list:
+    """Recursively collect all descendant PIDs of `pid` via /proc.
+
+    Uses /proc/<pid>/task/*/children which lists direct children regardless of
+    process group. This bypasses setsid() tricks that child processes (like
+    pysemgrep/semgrep-core spawned by guarddog) use to escape their parent's
+    process group.
+
+    Returns descendants in BFS order (parents before children).
+    """
+    result = []
+    stack = [pid]
+    while stack:
+        current = stack.pop()
+        for children_file in glob.glob(f"/proc/{current}/task/*/children"):
+            try:
+                with open(children_file) as f:
+                    for token in f.read().split():
+                        try:
+                            child_pid = int(token)
+                        except ValueError:
+                            continue
+                        result.append(child_pid)
+                        stack.append(child_pid)
+            except (FileNotFoundError, ProcessLookupError, PermissionError):
+                continue
+    return result
+
+
+def kill_process_tree(pid: int, sig=signal.SIGKILL) -> None:
+    """SIGKILL `pid` and every descendant. Safe to call on already-dead pids.
+
+    Kills descendants first (leaves before root) so grandchildren can't be
+    reparented to PID 1 mid-kill.
+    """
+    try:
+        descendants = _collect_descendants(pid)
+    except Exception:
+        descendants = []
+    for child_pid in reversed(descendants):
+        try:
+            os.kill(child_pid, sig)
+        except (ProcessLookupError, PermissionError):
+            pass
+    try:
+        os.kill(pid, sig)
+    except (ProcessLookupError, PermissionError):
+        pass
 
 
 def run_with_timeout(cmd, timeout=None):
@@ -43,15 +94,13 @@ def run_with_timeout(cmd, timeout=None):
         
     except subprocess.TimeoutExpired:
         execution_time = time.time() - start_time
-        # Kill entire process group to ensure cleanup
+        # Kill the entire descendant tree (including grandchildren like
+        # pysemgrep/semgrep-core that escape guarddog's process group).
         if process:
-            try:
-                os.killpg(os.getpgid(process.pid), signal.SIGKILL)
-            except:
-                process.kill()
+            kill_process_tree(process.pid)
             try:
                 process.wait(timeout=5)
-            except:
+            except Exception:
                 pass
         return subprocess.CompletedProcess(
             args=cmd,
@@ -59,35 +108,22 @@ def run_with_timeout(cmd, timeout=None):
             stdout=f"Command execution timed out, terminated after {timeout} seconds",
             stderr=""
         ), execution_time
-        
+
     except Exception as e:
         execution_time = time.time() - start_time
-        # Cleanup on any error
         if process:
-            try:
-                os.killpg(os.getpgid(process.pid), signal.SIGKILL)
-            except:
-                try:
-                    process.kill()
-                except:
-                    pass
+            kill_process_tree(process.pid)
         return subprocess.CompletedProcess(
             args=cmd,
             returncode=-1,
             stdout="",
             stderr=f"Process error: {str(e)}"
         ), execution_time
-        
+
     finally:
-        # Final cleanup - ensure process is terminated
+        # Final cleanup - ensure process and all descendants are terminated
         if process and process.poll() is None:
-            try:
-                os.killpg(os.getpgid(process.pid), signal.SIGKILL)
-            except:
-                try:
-                    process.kill()
-                except:
-                    pass
+            kill_process_tree(process.pid)
 
 
 def bandit_tool(unzip_path: str):
@@ -199,7 +235,7 @@ def guarddog_tool(zip_filepath: str, package_manager: str = "pypi"):
 
 def pyguard_tool(unzip_path: str, package_manager: str = "pypi"):
     """
-    Run PyGuard package-level analysis tool (Claude Agent SDK backend)
+    Run PyGuard package-level analysis tool (OpenAI/Azure backend via PackageAnalyzer)
 
     Args:
         unzip_path: Path to unzipped package directory
@@ -208,6 +244,7 @@ def pyguard_tool(unzip_path: str, package_manager: str = "pypi"):
     Returns:
         (flag, report, execution_time)
         flag: 0=benign, 1=malicious, 2=timeout, 3=error
+        report: JSON string of PackageAnalysisResult (legacy schema, Frontend-compatible)
     """
     # Validate package_manager
     if package_manager.lower() not in ["pypi", "npm"]:
@@ -215,8 +252,27 @@ def pyguard_tool(unzip_path: str, package_manager: str = "pypi"):
 
     print(f"PyGuard tool analyzing package: {unzip_path} (package_manager: {package_manager})")
 
-    from tools.claude_detector import run_analysis
-    flag, report, execution_time = run_analysis(unzip_path, package_manager.lower())
+    start_time = time.time()
+    try:
+        from core.package_analyzer import PackageAnalyzer
+        from dataclasses import asdict
 
-    print(f"PyGuard tool detection completed: flag={flag}, time={execution_time:.2f}s")
-    return flag, report, execution_time
+        analyzer = PackageAnalyzer()
+        result = analyzer.analyze_package(
+            package_path=unzip_path,
+            package_manager=package_manager.lower(),
+        )
+
+        execution_time = time.time() - start_time
+        flag = 1 if result.is_package_malicious else 0
+        report = json.dumps(asdict(result), ensure_ascii=False, default=str)
+
+        print(f"PyGuard tool detection completed: flag={flag}, time={execution_time:.2f}s")
+        return flag, report, execution_time
+
+    except Exception as e:
+        import traceback
+        execution_time = time.time() - start_time
+        error_report = f"PyGuard analysis failed: {e}\n{traceback.format_exc()}"
+        print(f"PyGuard tool detection error: {error_report[:500]}")
+        return 3, error_report, execution_time

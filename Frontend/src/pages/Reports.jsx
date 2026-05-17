@@ -81,23 +81,13 @@ const Reports = () => {
   return (
     <div className="reports-page">
       {/* Hero Header */}
-      <div className="reports-hero">
-        <div className="reports-hero-bg">
-          <div className="reports-hero-grid" />
-          <div className="reports-hero-orb reports-hero-orb-1" />
-          <div className="reports-hero-orb reports-hero-orb-2" />
-        </div>
-        <div className="reports-hero-content">
-          <div className="reports-hero-badge">
-            <ReadOutlined /> Security Intelligence
-          </div>
-          <h1>
-            Reports & <span className="text-gradient">Articles</span>
-          </h1>
-          <p className="reports-hero-subtitle">
-            In-depth security research, threat analysis reports, and platform updates from the MaliVerse team
-          </p>
-        </div>
+      <div className="unified-hero">
+        <h2 className="unified-hero-title">
+          <ReadOutlined /> Reports &amp; Articles
+        </h2>
+        <p className="unified-hero-subtitle">
+          In-depth security research, threat analysis reports, and platform updates from the MaliVerse team
+        </p>
       </div>
 
       {/* Content */}

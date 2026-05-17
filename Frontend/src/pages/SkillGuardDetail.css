@@ -13,7 +13,7 @@
 
 /* Detail Header */
 .skillguard-detail .detail-header {
-  background: linear-gradient(135deg, #78350f 0%, #92400e 50%, #b45309 100%);
+  background: var(--color-primary-900);
   padding: var(--space-6) var(--page-padding-x);
   position: relative;
   overflow: hidden;
@@ -40,6 +40,21 @@
 
 .skillguard-detail .detail-header-inner .ant-space {
   width: 100%;
+}
+
+/* Back button on dark hero — keep white text legible in default/hover/focus */
+.skillguard-detail .detail-header-inner .ant-btn-text {
+  color: #fff !important;
+  background: transparent !important;
+}
+.skillguard-detail .detail-header-inner .ant-btn-text:hover,
+.skillguard-detail .detail-header-inner .ant-btn-text:focus,
+.skillguard-detail .detail-header-inner .ant-btn-text:active {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+.skillguard-detail .detail-header-inner .ant-btn-text .anticon {
+  color: #fff !important;
 }
 
 .skillguard-detail .detail-header h2 {
@@ -73,7 +88,7 @@
 .skillguard-detail .risk-card,
 .skillguard-detail .summary-card {
   margin-bottom: var(--space-6);
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   background: white !important;
@@ -93,7 +108,7 @@
 .skillguard-detail .summary-card .ant-card-head {
   background: #fffbeb !important;
   border-bottom: 1px solid rgba(245, 158, 11, 0.15) !important;
-  border-radius: var(--rounded-2xl) var(--rounded-2xl) 0 0 !important;
+  border-radius: var(--rounded-xl) var(--rounded-2xl) 0 0 !important;
 }
 
 .skillguard-detail .overview-card .ant-card-head-title,

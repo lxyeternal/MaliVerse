@@ -197,7 +197,7 @@ def main():
             "local_path": 1, "unzip_path": 1,
             "package_manager": 1, "_id": 0,
         },
-    ))
+    ).sort("created_at", -1))
 
     total = len(pending)
     logger.info("=" * 60)

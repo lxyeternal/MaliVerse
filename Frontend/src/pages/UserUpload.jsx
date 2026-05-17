@@ -375,14 +375,16 @@ const UserUpload = () => {
   if (authLoading) {
     return (
       <div className="user-upload">
-        <div className="upload-hero">
-          <div className="upload-hero-content">
-            <Title level={2} className="upload-hero-title">
-              <CloudUploadOutlined /> User Upload Detection
-            </Title>
-            <Text className="upload-hero-subtitle">
-              Upload your packages for malware detection analysis
-            </Text>
+        <div className="unified-hero">
+          <h2 className="unified-hero-title">
+            <CloudUploadOutlined /> User Upload Detection
+          </h2>
+          <p className="unified-hero-subtitle">
+            Upload your packages for malware detection analysis
+          </p>
+          <div className="unified-hero-badge">
+            <span className="unified-hero-badge-label">Powered by</span>
+            <span className="unified-hero-badge-value">PyGuard + SkillGuard</span>
           </div>
         </div>
         <div className="upload-content">
@@ -399,14 +401,16 @@ const UserUpload = () => {
   if (!isAuthenticated && !token) {
     return (
       <div className="user-upload">
-        <div className="upload-hero">
-          <div className="upload-hero-content">
-            <Title level={2} className="upload-hero-title">
-              <CloudUploadOutlined /> User Upload Detection
-            </Title>
-            <Text className="upload-hero-subtitle">
-              Upload your packages for malware detection analysis
-            </Text>
+        <div className="unified-hero">
+          <h2 className="unified-hero-title">
+            <CloudUploadOutlined /> User Upload Detection
+          </h2>
+          <p className="unified-hero-subtitle">
+            Upload your packages for malware detection analysis
+          </p>
+          <div className="unified-hero-badge">
+            <span className="unified-hero-badge-label">Powered by</span>
+            <span className="unified-hero-badge-value">PyGuard + SkillGuard</span>
           </div>
         </div>
         <div className="upload-content">
@@ -458,14 +462,16 @@ const UserUpload = () => {
 
   return (
     <div className="user-upload">
-      <div className="upload-hero">
-        <div className="upload-hero-content">
-          <Title level={2} className="upload-hero-title">
-            <CloudUploadOutlined /> User Upload Detection
-          </Title>
-          <Text className="upload-hero-subtitle">
-            Upload your packages for multi-tool malware detection analysis
-          </Text>
+      <div className="unified-hero">
+        <h2 className="unified-hero-title">
+          <CloudUploadOutlined /> User Upload Detection
+        </h2>
+        <p className="unified-hero-subtitle">
+          Upload your packages for multi-tool malware detection analysis
+        </p>
+        <div className="unified-hero-badge">
+          <span className="unified-hero-badge-label">Powered by</span>
+          <span className="unified-hero-badge-value">PyGuard + SkillGuard</span>
         </div>
       </div>
 

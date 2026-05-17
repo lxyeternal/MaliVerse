@@ -374,23 +374,16 @@ const ClawHubAnalysis = () => {
   return (
     <div className="clawhub-analysis">
       {/* Header */}
-      <div className="clawhub-header">
-        <div className="clawhub-header-content">
-          <div className="clawhub-header-left">
-            <Title level={2}>
-              <BranchesOutlined /> ClawHub Security Analysis
-            </Title>
-            <Text className="clawhub-subtitle">
-              SkillGuard deep security scanning of the ClawHub open-source skill ecosystem
-            </Text>
-          </div>
-          <div className="clawhub-header-badge">
-            <div className="badge-icon"><ExperimentOutlined /></div>
-            <div className="badge-text">
-              <span className="badge-label">Powered by</span>
-              <span className="badge-value">SkillGuard Scan</span>
-            </div>
-          </div>
+      <div className="unified-hero">
+        <h2 className="unified-hero-title">
+          <BranchesOutlined /> ClawHub Security Analysis
+        </h2>
+        <p className="unified-hero-subtitle">
+          SkillGuard deep security scanning of the ClawHub open-source skill ecosystem
+        </p>
+        <div className="unified-hero-badge">
+          <span className="unified-hero-badge-label">Powered by</span>
+          <span className="unified-hero-badge-value">SkillGuard Scan</span>
         </div>
       </div>
 

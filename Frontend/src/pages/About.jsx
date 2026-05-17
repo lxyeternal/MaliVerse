@@ -54,35 +54,33 @@ const About = () => {
   return (
     <div className="about-page">
       {/* Hero Section */}
-      <div className="about-hero">
-        <div className="about-hero-content">
-          <Space size={[8, 8]} wrap className="about-hero-tags">
-            <Tag color="#13c2c2" className="about-hero-tag">
-              <TrophyOutlined /> ICECCS 2025
-            </Tag>
-            <Tag color="#722ed1" className="about-hero-tag">
-              <TrophyOutlined /> ICSE 2026
-            </Tag>
-            <Tag color="#eb2f96" className="about-hero-tag">
-              <TrophyOutlined /> USENIX Security 2026
-            </Tag>
-            <Tag color="#1890ff" className="about-hero-tag">
-              <TrophyOutlined /> WWW 2026
-            </Tag>
-            <Tag color="#f5222d" className="about-hero-tag">
-              <TrophyOutlined /> FSE 2025
-            </Tag>
-            <Tag color="#52c41a" className="about-hero-tag">
-              <TrophyOutlined /> ASE 2023
-            </Tag>
-          </Space>
-          <Title level={1} className="about-hero-title">
-            About MaliVerse
-          </Title>
-          <Paragraph className="about-hero-description">
-            A comprehensive malicious package intelligence platform powered by Honeywen with real-world impact in software supply chain security
-          </Paragraph>
-        </div>
+      <div className="unified-hero">
+        <Space size={[8, 8]} wrap className="about-hero-tags" style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
+          <Tag color="#13c2c2" className="about-hero-tag">
+            <TrophyOutlined /> ICECCS 2025
+          </Tag>
+          <Tag color="#722ed1" className="about-hero-tag">
+            <TrophyOutlined /> ICSE 2026
+          </Tag>
+          <Tag color="#eb2f96" className="about-hero-tag">
+            <TrophyOutlined /> USENIX Security 2026
+          </Tag>
+          <Tag color="#1890ff" className="about-hero-tag">
+            <TrophyOutlined /> WWW 2026
+          </Tag>
+          <Tag color="#f5222d" className="about-hero-tag">
+            <TrophyOutlined /> FSE 2025
+          </Tag>
+          <Tag color="#52c41a" className="about-hero-tag">
+            <TrophyOutlined /> ASE 2023
+          </Tag>
+        </Space>
+        <h2 className="unified-hero-title">
+          About MaliVerse
+        </h2>
+        <p className="unified-hero-subtitle">
+          A comprehensive malicious package intelligence platform powered by Honeywen with real-world impact in software supply chain security
+        </p>
       </div>
 
       {/* Research Publications Section */}

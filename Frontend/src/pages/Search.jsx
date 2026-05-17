@@ -221,16 +221,18 @@ const Search = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="search-page-header"
+        className="unified-hero"
       >
-        <div className="search-header-content">
-          <Title level={1} className="search-page-title">
-            <SearchOutlined className="search-title-icon" />
-            Advanced Search
-          </Title>
-          <Paragraph className="search-page-description">
-            Search threat intelligence data precisely through multi-dimensional conditions, quickly locate security threat information you care about
-          </Paragraph>
+        <h2 className="unified-hero-title">
+          <SearchOutlined />
+          Advanced Search
+        </h2>
+        <p className="unified-hero-subtitle">
+          Search threat intelligence data precisely through multi-dimensional conditions, quickly locate security threat information you care about
+        </p>
+        <div className="unified-hero-badge">
+          <span className="unified-hero-badge-label">Powered by</span>
+          <span className="unified-hero-badge-value">MaliVerse Database</span>
         </div>
       </motion.div>
 

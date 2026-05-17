@@ -138,14 +138,16 @@ const Statistics = () => {
   return (
     <div className="statistics-page">
       {/* Header */}
-      <div className="statistics-header">
-        <div className="statistics-header-content">
-          <Title level={1} className="statistics-title">
-            <BarChartOutlined /> Statistics Dashboard
-          </Title>
-          <Text className="statistics-subtitle">
-            Comprehensive analytics for threat intelligence and malicious package detection
-          </Text>
+      <div className="unified-hero">
+        <h2 className="unified-hero-title">
+          <BarChartOutlined /> Statistics Dashboard
+        </h2>
+        <p className="unified-hero-subtitle">
+          Comprehensive analytics for threat intelligence and malicious package detection
+        </p>
+        <div className="unified-hero-badge">
+          <span className="unified-hero-badge-label">Powered by</span>
+          <span className="unified-hero-badge-value">All Engines</span>
         </div>
       </div>
 

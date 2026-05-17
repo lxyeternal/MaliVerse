@@ -359,9 +359,14 @@ const PipelineMonitor = () => {
 
   const getTaskTypeTag = (type) => {
     const config = {
-      scheduled: { color: 'blue', text: 'SCHEDULED' },
-      manual: { color: 'purple', text: 'MANUAL' },
-      full: { color: 'cyan', text: 'FULL' }
+      // IntelliRadar
+      scheduled:      { color: 'blue',    text: 'SCHEDULED' },
+      manual:         { color: 'purple',  text: 'MANUAL' },
+      full:           { color: 'cyan',    text: 'FULL' },
+      // PyGuard / PkgMonitor
+      'pypi-release': { color: 'cyan',    text: 'PYPI RELEASE' },
+      'pypi-update':  { color: 'blue',    text: 'PYPI UPDATE' },
+      'npm-update':   { color: 'magenta', text: 'NPM UPDATE' },
     }
     const conf = config[type] || { color: 'default', text: type?.toUpperCase() }
     return <Tag color={conf.color}>{conf.text}</Tag>
@@ -1323,7 +1328,16 @@ const PipelineMonitor = () => {
               <Text code copyable>{metadata.task_id}</Text>
             </Descriptions.Item>
             <Descriptions.Item label="Task Type">
-              <Tag color="cyan">RELEASE MONITOR</Tag>
+              {(() => {
+                const t = selectedTask.task_type || metadata.task_type
+                const cfg = {
+                  'pypi-release': { color: 'cyan',   text: 'PYPI RELEASE MONITOR' },
+                  'pypi-update':  { color: 'blue',   text: 'PYPI UPDATE MONITOR' },
+                  'npm-update':   { color: 'magenta', text: 'NPM UPDATE MONITOR' },
+                }
+                const c = cfg[t] || { color: 'default', text: (t || 'MONITOR').toUpperCase() }
+                return <Tag color={c.color}>{c.text}</Tag>
+              })()}
             </Descriptions.Item>
             <Descriptions.Item label="Status">
               {getStatusTag(selectedTask.status)}
@@ -1629,18 +1643,20 @@ const PipelineMonitor = () => {
 
   return (
     <div className="pipeline-monitor">
-      <div className="monitor-hero">
-        <div className="monitor-hero-content">
-          <Title level={1} className="monitor-hero-title">
-            <RocketOutlined /> Pipeline Monitor
-          </Title>
-          <Text className="monitor-hero-description">
-            Visualize the MaliVerse collection pipelines in real time. Track IntelliRadar threat intelligence gathering and PyPI package monitoring—in one unified dashboard.
-          </Text>
+      <div className="unified-hero">
+        <h2 className="unified-hero-title">
+          <RocketOutlined /> Pipeline Monitor
+        </h2>
+        <p className="unified-hero-subtitle">
+          Visualize the MaliVerse collection pipelines in real time. Track IntelliRadar threat intelligence gathering and PyPI package monitoring—in one unified dashboard.
+        </p>
+        <div className="unified-hero-badge">
+          <span className="unified-hero-badge-label">Powered by</span>
+          <span className="unified-hero-badge-value">All Engines</span>
         </div>
       </div>
 
-      <Tabs 
+      <Tabs
         activeKey={activeTab}
         onChange={setActiveTab}
         size="large"

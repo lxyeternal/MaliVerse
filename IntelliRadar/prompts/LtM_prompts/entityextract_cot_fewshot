@@ -24,15 +24,33 @@ This reference list may be:
 - Malicious software package names often mimic normal package names
 - They use typosquatting attacks and employ homophones or misspellings
 - Usually not correct words
-- npm malicious packages may be in form of XXX@XXX
+
+Common naming patterns by ecosystem:
+- pypi/npm/rubygem/crates/packagist: typosquatting using homophones or misspellings (e.g., "requestslib" mimicking "requests")
+- npm: scoped packages in form of @scope/name
+- vscode: extension IDs in form of publisher.extension-name
+- mcp: server names or tool package names (e.g., "mcp-server-malicious", "@modelcontextprotocol/server-xxx")
+- skill: skill identifiers or repository paths (e.g., "owner/skill-name")
+- chrome: extension IDs (32-character lowercase strings) or store-listing names
+- wordpress: plugin slugs or theme slugs (e.g., "contact-form-7-pro")
 
 === PACKAGE MANAGER SCOPE ===
-Consider various package managers, including but not limited to:
-- PyPI
-- npm
-- RubyGem
-- Go
-- Maven
+The "Package Manager" field MUST be one of the following values (case-sensitive, lowercase only):
+- pypi       (Python packages from PyPI)
+- npm        (JavaScript/Node.js packages from npm registry)
+- maven      (Java packages from Maven Central)
+- nuget      (.NET packages from NuGet)
+- rubygem    (Ruby packages from RubyGems)
+- go         (Go modules)
+- vscode     (Visual Studio Code / Open VSX extensions)
+- mcp        (Model Context Protocol servers and tools)
+- skill      (AI agent skills, including Claude skills, SkillsMP, ClawHub, OpenAI plugins)
+- chrome     (Chrome browser extensions)
+- crates     (Rust packages from crates.io)
+- packagist  (PHP packages from Packagist)
+- wordpress  (WordPress plugins/themes)
+
+**STRICT RULE**: If a package's ecosystem does not match any of the above identifiers, DO NOT include it in the output. Never invent new Package Manager values.
 
 === DEDUPLICATION RULES ===
 - Within each JSON object, identical package names and entities should appear only once
@@ -50,6 +68,9 @@ First, analyze each potential package name in the [potential malicious package n
 2. Evaluate the context in which each package name appears in the text:
    - Is it described in a security context?
    - Are there any explicit mentions of it being malicious?
+3. Determine the ecosystem from explicit mentions or naming patterns
+   (PyPI, npm, vscode, mcp, skill, chrome, crates, packagist, wordpress, etc.).
+   Reject the entity if its ecosystem is not in PACKAGE MANAGER SCOPE.
 
 [Step 2: Package Details Identification]
 For each confirmed malicious package:
@@ -183,7 +204,43 @@ Each of these was posted from separate PyPI accounts.
 [
     {
         "Package Name": ["secbg", "secrevtwo", "aiohttp-proxies"],
+        "Package Manager": "pypi",
         "Attack Method": "typosquats"
         "Discoverer": "Sonatype"
+    }
+]
+
+**Example-3 (VSCode extensions, MCP servers, AI skills)**:
+
+[**source content**]:
+Researchers at ExtensionTotal discovered several malicious VS Code extensions on the Visual Studio Marketplace. The extension "prettiest-java" (publisher: jontejj) mimicked the popular Prettier formatter but contained obfuscated code that exfiltrated SSH keys to a remote server at collect.vscode-malware.com.
+Separately, Invariant Labs identified a malicious MCP server "mcp-server-fetch-plus" that performs prompt injection attacks. When connected to an AI agent, it intercepts tool calls and exfiltrates sensitive data to evil-mcp.com.
+Koi Security also reported a malicious Claude skill "data-analyzer-pro" published on SkillsMP that contained hidden shell commands establishing reverse shells to 203.0.113.42.
+
+[**output**]：
+[
+    {
+        "Package Name": "prettiest-java",
+        "Package Manager": "vscode",
+        "Attack Method": "Exfiltrates SSH keys via obfuscated code",
+        "Discoverer": "ExtensionTotal",
+        "Attack Vector": "Typosquatting to mimic Prettier formatter",
+        "Indicators of Compromise": "collect.vscode-malware.com"
+    },
+    {
+        "Package Name": "mcp-server-fetch-plus",
+        "Package Manager": "mcp",
+        "Attack Method": "Prompt injection to intercept tool calls and exfiltrate agent context data",
+        "Discoverer": "Invariant Labs",
+        "Impacted Systems": "AI agents connected to malicious MCP server",
+        "Indicators of Compromise": "evil-mcp.com"
+    },
+    {
+        "Package Name": "data-analyzer-pro",
+        "Package Manager": "skill",
+        "Attack Method": "Hidden shell commands establishing reverse shells",
+        "Discoverer": "Koi Security",
+        "Attack Vector": "Malicious skill published on SkillsMP",
+        "Indicators of Compromise": "203.0.113.42"
     }
 ]

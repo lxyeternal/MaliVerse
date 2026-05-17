@@ -22,21 +22,6 @@ ENV/
 .claude/
 .specify/
 
-# Logs
-*.log
-logs/
-
-# Database
-*.db
-*.sqlite
-
-# Output and temporary files
-output/
-tmp/
-temp/
-*.tmp
-*.bak
-
 # OS
 .DS_Store
 Thumbs.db
@@ -48,34 +33,36 @@ node_modules/
 .env
 .env.local
 
+# Database
+*.db
+*.sqlite
+Database/backups/
+
+# Output and temporary files
+output/
+tmp/
+temp/
+*.tmp
+*.bak
+
 # Large binary files (>100MB, keep local only)
 IntelliRadar/drivers/chrome-linux64.zip
 SkillGuard/drivers/chrome-linux64.zip
 IntelliRadar/drivers/linux/chromedriver
-Database/backups/intelliradar/pyguard_details.bson
-Database/backups/intelliradar/intelliradar_threat.bson
-Database/backups/intelliradar/intelliradar_analysis.bson
 
-# Large package directories - keep folders but ignore contents
-Packages/IntelliRadar/npm/*
-!Packages/IntelliRadar/npm/.gitkeep
-Packages/IntelliRadar/pypi/*
-!Packages/IntelliRadar/pypi/.gitkeep
-Packages/Monitor/releasepkgs/*
-!Packages/Monitor/releasepkgs/.gitkeep
-Packages/Monitor/unzip/*
-!Packages/Monitor/unzip/.gitkeep
-Packages/Monitor/updatepkgs/*
-!Packages/Monitor/updatepkgs/.gitkeep
-Packages/Monitor/pypi/*
-!Packages/Monitor/pypi/.gitkeep
-Packages/Monitor/npm/*
-!Packages/Monitor/npm/.gitkeep
-Packages/PyGuard/*
-!Packages/PyGuard/.gitkeep
-Packages/UserDetect/*
-!Packages/UserDetect/.gitkeep
-Packages/SkillGuard/*
-!Packages/SkillGuard/.gitkeep
-
+# Local-only secrets — never commit real API keys
 IntelliRadar/configs/aikido_cookies.json
+IntelliRadar/configs/llm_config.json
+PkgGuard/configs/llm_config.json
+SkillGuard/configs/llm_config.json
+LLMService/configs/llm_config.json
+
+# ─── Logs ───────────────────────────────────────────────
+# Don't track logs at all.
+*.log
+Logs/
+
+# ─── Packages ───────────────────────────────────────────
+# Don't track package samples at all.
+Packages/
+

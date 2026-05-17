@@ -5,52 +5,101 @@
     <link rel="icon" type="image/svg+xml" href="/maliverse_logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MaliVerse</title>
-    <meta name="description" content="MaliVerse is a threat intelligence platform focused on malicious components in package managers, providing real-time monitoring and analysis." />
+    <meta name="description" content="MaliVerse — threat intelligence for the open-source supply chain. Real-time monitoring and analysis of malicious components." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
-      /* Loading animation */
+      /* Initial paint — matches Sentinel design tokens. */
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #FAFAF9;
+        font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+
       .loading-container {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        inset: 0;
+        background: #FAFAF9;
         display: flex;
         justify-content: center;
         align-items: center;
         z-index: 9999;
       }
-      
+
       .loading-content {
-        text-align: center;
-        color: white;
+        text-align: left;
+        color: #0A0E1A;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 0 24px;
       }
-      
-      .loading-spinner {
-        width: 50px;
-        height: 50px;
-        border: 5px solid rgba(255, 255, 255, 0.3);
-        border-top: 5px solid #fff;
+
+      .loading-mark {
+        font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #6B7280;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .loading-mark::before {
+        content: "";
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
-        animation: spin 1s linear infinite;
-        margin: 0 auto 20px;
+        background: #3D7BFD;
+        animation: pulse 1.4s ease-in-out infinite;
       }
-      
-      @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-      
+
       .loading-text {
-        font-size: 18px;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 32px;
         font-weight: 600;
+        letter-spacing: -0.022em;
+        color: #0A0E1A;
+        line-height: 1.1;
       }
-      
+
+      .loading-bar {
+        position: relative;
+        width: 220px;
+        height: 1px;
+        background: #E5E7EB;
+        overflow: hidden;
+      }
+
+      .loading-bar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -40%;
+        width: 40%;
+        height: 100%;
+        background: #3D7BFD;
+        animation: slide 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+
       .loading-subtitle {
-        font-size: 14px;
-        opacity: 0.8;
-        margin-top: 8px;
+        font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: #9CA3AF;
+        letter-spacing: 0.04em;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.8); }
+      }
+
+      @keyframes slide {
+        0% { left: -40%; }
+        100% { left: 100%; }
       }
     </style>
   </head>
@@ -58,9 +107,10 @@
     <div id="root">
       <div class="loading-container">
         <div class="loading-content">
-          <div class="loading-spinner"></div>
-          <div class="loading-text">MaliVerse</div>
-          <div class="loading-subtitle">Threat Intelligence Database Loading...</div>
+          <div class="loading-mark">MaliVerse · v1.0</div>
+          <div class="loading-text">Threat Intelligence<br/>for the Software Supply Chain</div>
+          <div class="loading-bar"></div>
+          <div class="loading-subtitle">Initializing registry</div>
         </div>
       </div>
     </div>

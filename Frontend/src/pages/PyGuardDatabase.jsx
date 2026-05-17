@@ -323,9 +323,13 @@ const PyGuardDatabase = () => {
 
   return (
     <div className="pyguard-database">
-      <div className="database-header">
-        <Title level={2}>🔍 PyPI Release Packages Monitor</Title>
-        <Text className="database-subtitle">Real-time monitoring and analysis of PyPI and NPM package releases</Text>
+      <div className="unified-hero">
+        <h2 className="unified-hero-title">🔍 PyPI Release Packages Monitor</h2>
+        <p className="unified-hero-subtitle">Real-time monitoring and analysis of PyPI and NPM package releases</p>
+        <div className="unified-hero-badge">
+          <span className="unified-hero-badge-label">Powered by</span>
+          <span className="unified-hero-badge-value">PyGuard</span>
+        </div>
       </div>
 
       <div className="database-content">

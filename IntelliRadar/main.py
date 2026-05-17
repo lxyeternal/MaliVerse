@@ -4,7 +4,6 @@ Main entry point for IntelliRadar crawler and intelligence merger
 
 import argparse
 import time
-import schedule
 from datetime import datetime
 from crawler.pipeline import CrawlerPipeline
 from analysis.intelligence_merger import IntelligenceMerger
@@ -172,19 +171,20 @@ def run_scheduled_task():
 
 
 def start_scheduler():
+    wait_minutes = 10
     print("Starting task scheduler...")
-    print("Frequency: every 6 hours")
+    print(f"Frequency: {wait_minutes} minutes after task completion")
     print("First execution: immediate")
     print("="*50)
 
-    schedule.every(6).hours.do(run_scheduled_task)
-
-    print("Running first collection task...")
-    run_scheduled_task()
-
     while True:
-        schedule.run_pending()
-        time.sleep(60)
+        run_scheduled_task()
+        next_start = datetime.now()
+        print("\n" + "="*60)
+        print(f"{next_start.strftime('%Y-%m-%d %H:%M:%S')} - "
+              f"Task done. Sleeping {wait_minutes} minutes before next run.")
+        print("="*60)
+        time.sleep(wait_minutes * 60)
 
 
 def main():

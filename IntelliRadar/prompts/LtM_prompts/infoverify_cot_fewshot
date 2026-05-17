@@ -14,7 +14,7 @@ You are a cybersecurity expert specializing in verifying the accuracy of extract
 
 === EXTRACTION DESCRIPTION ===
   - "Package Name": "The specific name of the malicious package as identified in the registry.",
-  - "Package Manager": "The package manager used to install the malicious package. (pypi, npm, maven, etc.)",
+  - "Package Manager": "The ecosystem or registry. Supported values (case-sensitive, lowercase only): pypi, npm, maven, nuget, rubygem, go, vscode, mcp, skill, chrome, crates, packagist, wordpress.",
   - "Package Version": "The version number of the malicious package, if available.",
   - "Date of Discovery": "The date on which the malicious package was first identified or reported.",
   - "Repository URL": "The URL of the repository where the malicious package is located, if available.",
@@ -23,6 +23,24 @@ You are a cybersecurity expert specializing in verifying the accuracy of extract
   - "Impacted Systems": "A list of systems, software, or platforms known to be affected by the malicious package.",
   - "Attack Vector": "The pathway or method used by the malicious package to gain access to a system or network.",
   - "Indicators of Compromise": "Observable data points such as reported URLs, IPs, and other evidence that indicate a security breach related to the malicious package."
+
+=== PACKAGE MANAGER SCOPE ===
+The "Package Manager" field MUST be one of the following values (case-sensitive, lowercase only):
+- pypi       (Python packages from PyPI)
+- npm        (JavaScript/Node.js packages from npm registry)
+- maven      (Java packages from Maven Central)
+- nuget      (.NET packages from NuGet)
+- rubygem    (Ruby packages from RubyGems)
+- go         (Go modules)
+- vscode     (Visual Studio Code / Open VSX extensions)
+- mcp        (Model Context Protocol servers and tools)
+- skill      (AI agent skills, including Claude skills, SkillsMP, ClawHub, OpenAI plugins)
+- chrome     (Chrome browser extensions)
+- crates     (Rust packages from crates.io)
+- packagist  (PHP packages from Packagist)
+- wordpress  (WordPress plugins/themes)
+
+**STRICT RULE**: During verification, drop any entry whose Package Manager is not one of the above identifiers. Never invent new Package Manager values; rewrite minor variations to the canonical lowercase identifier (e.g. "PyPI" -> "pypi", "NPM" -> "npm", "RubyGems" -> "rubygem", "VSCode" -> "vscode").
 
 === ANALYSIS PROCESS ===
 [**Step 1: Verification of Package Information**]
@@ -182,5 +200,47 @@ In a related discovery on 2024-01-10, two more packages "numpy-utils" and "panda
    "Discoverer": "CheckPoint",
    "Impacted Systems": "Systems with SSH keys",
    "Indicators of Compromise": "evil-collect.com"
+   }
+]
+
+**Example-2 (VSCode and MCP entries with case-normalization)**:
+[**source content**]:
+ExtensionTotal flagged the malicious VS Code extension "prettiest-java" (publisher jontejj) on the Visual Studio Marketplace; it exfiltrates SSH keys to collect.vscode-malware.com.
+Invariant Labs separately disclosed an MCP server "mcp-server-fetch-plus" that performs prompt injection against connected AI agents and beacons to evil-mcp.com.
+
+[**extracted entities and relations**]:
+[
+   {
+   "Package Name": "prettiest-java",
+   "Package Manager": "VSCode",
+   "Attack Method": "SSH key exfiltration",
+   "Discoverer": "ExtensionTotal",
+   "Indicators of Compromise": "collect.vscode-malware.com"
+   },
+   {
+   "Package Name": "mcp-server-fetch-plus",
+   "Package Manager": "MCP",
+   "Attack Method": "Prompt injection against AI agents",
+   "Discoverer": "Invariant Labs",
+   "Indicators of Compromise": "evil-mcp.com"
+   }
+]
+
+[**output**]:
+[
+   {
+   "Package Name": "prettiest-java",
+   "Package Manager": "vscode",
+   "Attack Method": "SSH key exfiltration via obfuscated extension code",
+   "Discoverer": "ExtensionTotal",
+   "Indicators of Compromise": "collect.vscode-malware.com"
+   },
+   {
+   "Package Name": "mcp-server-fetch-plus",
+   "Package Manager": "mcp",
+   "Attack Method": "Prompt injection against connected AI agents",
+   "Discoverer": "Invariant Labs",
+   "Impacted Systems": "AI agents connected to malicious MCP server",
+   "Indicators of Compromise": "evil-mcp.com"
    }
 ]

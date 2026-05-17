@@ -298,9 +298,13 @@ const SkillGuardDatabase = () => {
 
   return (
     <div className="skillguard-database">
-      <div className="database-header">
-        <Title level={2}><ThunderboltOutlined /> Claude Skills Security Monitor</Title>
-        <Text className="database-subtitle">Security scanning and analysis for Claude Code custom skills</Text>
+      <div className="unified-hero">
+        <h2 className="unified-hero-title"><ThunderboltOutlined /> Claude Skills Security Monitor</h2>
+        <p className="unified-hero-subtitle">Security scanning and analysis for Claude Code custom skills</p>
+        <div className="unified-hero-badge">
+          <span className="unified-hero-badge-label">Powered by</span>
+          <span className="unified-hero-badge-value">SkillGuard</span>
+        </div>
       </div>
 
       <div className="database-content">

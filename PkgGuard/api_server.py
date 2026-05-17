@@ -32,7 +32,8 @@ from detect.cascade_tools import (
     warehouse_tool,
     ossgadget_tool,
     guarddog_tool,
-    pyguard_tool
+    pyguard_tool,
+    kill_process_tree,
 )
 
 # Setup logging
@@ -85,6 +86,10 @@ def _run_tool_worker(result_queue: multiprocessing.Queue, tool_name: str, packag
     Worker function that runs a detection tool and puts result into a Queue.
     Runs in a separate Process so it can be killed on timeout.
 
+    Calls os.setsid() to start a new session so that if this worker is killed
+    by the outer asyncio timeout, kill_process_tree() can reliably clean up
+    all descendants spawned by the detection tools.
+
     Args:
         result_queue: Queue to put results into
         tool_name: Name of the tool to run
@@ -92,6 +97,11 @@ def _run_tool_worker(result_queue: multiprocessing.Queue, tool_name: str, packag
         compressed_path: Path to compressed package file
         package_manager: Package manager type ("pypi" or "npm")
     """
+    try:
+        os.setsid()
+    except OSError:
+        pass
+
     try:
         tool_functions = {
             "bandit4mal": lambda: bandit_tool(package_path),
@@ -220,7 +230,7 @@ async def detect_package(request: DetectionRequest):
             p = Process(
                 target=_run_tool_worker,
                 args=(q, tool_name, str(package_path), str(compressed_path), package_manager),
-                daemon=True
+                daemon=False
             )
             p.start()
             processes[tool_name] = (p, q)
@@ -244,13 +254,13 @@ async def detect_package(request: DetectionRequest):
                     is_timeout = isinstance(e, queue_module.Empty)
 
                 if is_timeout:
-                    logger.warning(f"{tool_name} exceeded timeout of {timeout}s, killing process (pid={process.pid})")
-                    process.kill()
+                    logger.warning(f"{tool_name} exceeded timeout of {timeout}s, killing process tree (pid={process.pid})")
+                    kill_process_tree(process.pid)
                     process.join(timeout=5)
                     return tool_name, None, "timeout"
                 else:
                     logger.error(f"Error waiting for {tool_name}: {e}")
-                    process.kill()
+                    kill_process_tree(process.pid)
                     process.join(timeout=5)
                     return tool_name, None, str(e)
 

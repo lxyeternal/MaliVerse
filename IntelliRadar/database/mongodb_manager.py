@@ -260,6 +260,7 @@ class MongoDBStorageManager:
                 "source": source,
                 "url": url,
                 "content": content,
+                "post_date": post_date,
                 "extracted_at": datetime.utcnow()
             }
             self.content.insert_one(content_doc)
@@ -273,6 +274,7 @@ class MongoDBStorageManager:
                 "timestamp": timestamp,
                 "source": source,
                 "url": url,
+                "post_date": post_date,
                 "step": AnalysisSteps.VERIFY,
                 "step_number": 3,
                 "result": structured_data,

@@ -123,7 +123,7 @@
   margin-bottom: var(--space-8);
   background: white;
   padding: var(--space-4) var(--space-5);
-  border-radius: var(--rounded-2xl);
+  border-radius: var(--rounded-xl);
   box-shadow: var(--shadow-card);
   border: 1px solid var(--color-primary-100);
   align-items: center;
@@ -206,7 +206,7 @@
 
 .article-card {
   background: white;
-  border-radius: var(--rounded-2xl);
+  border-radius: var(--rounded-xl);
   overflow: hidden;
   border: 1px solid var(--color-primary-100);
   transition: all var(--transition-slow) var(--ease-in-out);

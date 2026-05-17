@@ -33,7 +33,7 @@ class ErrorBoundary extends React.Component {
           justifyContent: 'center',
           alignItems: 'center',
           minHeight: '100vh',
-          background: '#f5f5f5'
+          background: 'var(--color-bg-primary)'
         }}>
           <Result
             status="error"

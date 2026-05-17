@@ -29,6 +29,7 @@
   position: relative;
   max-width: var(--container-7xl);
   margin: 0 auto;
+  text-align: center;
 }
 
 .upload-hero-title {
@@ -41,6 +42,7 @@
   justify-content: center;
   gap: var(--space-3);
   letter-spacing: var(--tracking-tight);
+  text-align: center;
 }
 
 .upload-hero-subtitle {
@@ -48,6 +50,7 @@
   font-size: var(--text-lg) !important;
   max-width: 600px;
   margin: 0 auto;
+  text-align: center;
 }
 
 /* Content Section */
@@ -60,7 +63,7 @@
 /* Auth Required Card */
 .auth-required-card {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-xl) !important;
   border: none !important;
   max-width: 560px;
@@ -180,7 +183,7 @@
 
 .auth-card-actions .ant-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-glow-blue) !important;
+  box-shadow: 0 0 0 3px rgba(61, 123, 253, 0.14);
 }
 
 .auth-card-actions .ant-btn-default {
@@ -208,7 +211,7 @@
 }
 
 .stat-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-xl) !important;
 }
 
@@ -239,7 +242,7 @@
 /* Upload Form Card */
 .upload-form-card {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   margin-bottom: var(--space-6);
@@ -331,7 +334,7 @@
 
 .upload-form-card .ant-btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-glow-blue) !important;
+  box-shadow: 0 0 0 3px rgba(61, 123, 253, 0.14);
 }
 
 .upload-form-card .ant-btn-primary:disabled {
@@ -342,7 +345,7 @@
 /* History Card */
 .history-card {
   background: white !important;
-  border-radius: var(--rounded-2xl) !important;
+  border-radius: var(--rounded-xl) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   overflow: hidden;

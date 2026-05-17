@@ -1,106 +1,73 @@
-/* ThreatDatabase.css - IntelliRadar Branding */
+/* ThreatDatabase — Sentinel edition.
+   Page header is provided by global.css; this file handles content layout. */
 
 .threat-database {
   min-height: calc(100vh - var(--header-height));
   background: var(--color-bg-primary);
 }
 
-/* Header Section */
-.threat-database .database-header {
-  background: linear-gradient(135deg, var(--color-primary-900) 0%, var(--color-cyan-600) 100%);
-  padding: var(--space-12) var(--page-padding-x);
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.threat-database .database-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-.threat-database .database-header h2 {
-  position: relative;
-  color: white !important;
-  font-size: var(--text-3xl) !important;
-  font-weight: var(--font-bold) !important;
-  margin: 0 !important;
-  letter-spacing: var(--tracking-tight);
-}
-
-.threat-database .database-subtitle {
-  display: block;
-  position: relative;
-  color: var(--color-primary-300) !important;
-  font-size: var(--text-lg) !important;
-  margin-top: var(--space-2);
-}
-
-/* Content Section */
+/* Content */
 .database-content {
   max-width: var(--container-7xl);
   margin: 0 auto;
   padding: var(--space-8) var(--page-padding-x);
 }
 
-/* Statistics Cards */
+/* Stat row */
 .threat-database .stat-card {
-  background: white;
+  background: var(--color-bg-surface) !important;
   border-radius: var(--rounded-xl) !important;
-  box-shadow: var(--shadow-sm) !important;
-  border: 1px solid var(--color-primary-100) !important;
-  transition: all var(--transition-fast) var(--ease-in-out) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+  transition: border-color var(--transition-fast) var(--ease-out) !important;
 }
 
 .threat-database .stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md) !important;
-  border-color: var(--color-blue-200) !important;
+  transform: none;
+  border-color: var(--color-border-strong) !important;
 }
 
 .threat-database .ant-statistic {
-  text-align: center;
+  text-align: left;
 }
 
 .threat-database .ant-statistic-title {
-  font-size: var(--text-sm) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--tracking-wider) !important;
+  text-transform: uppercase !important;
   color: var(--color-primary-500) !important;
-  font-weight: var(--font-medium) !important;
 }
 
 .threat-database .ant-statistic-content {
-  font-size: var(--text-2xl) !important;
-  font-weight: var(--font-bold) !important;
+  font-family: var(--font-display) !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.022em !important;
+  color: var(--color-primary-900) !important;
 }
 
-.threat-database .ant-statistic-content-prefix {
-  margin-right: var(--space-2);
-}
-
-/* Search Card */
+/* Search & Filter Card */
 .search-card {
-  margin-bottom: var(--space-6);
-  background: white !important;
-  border-radius: var(--rounded-2xl) !important;
-  box-shadow: var(--shadow-card) !important;
-  border: 1px solid var(--color-primary-100) !important;
+  margin-bottom: var(--space-4);
+  background: var(--color-bg-surface) !important;
+  border-radius: var(--rounded-xl) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
 }
 
 .search-card .ant-card-body {
-  padding: var(--space-6) !important;
+  padding: var(--space-5) !important;
 }
 
 /* Table Card */
 .table-card {
-  background: white !important;
-  border-radius: var(--rounded-2xl) !important;
-  box-shadow: var(--shadow-card) !important;
-  border: 1px solid var(--color-primary-100) !important;
+  background: var(--color-bg-surface) !important;
+  border-radius: var(--rounded-xl) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
   overflow: hidden;
 }
 
@@ -108,181 +75,55 @@
   padding: 0 !important;
 }
 
-/* Table Styling */
+/* Table density */
 .threat-database .ant-table {
   background: transparent !important;
 }
 
 .threat-database .ant-table-thead > tr > th {
-  background: var(--color-primary-50) !important;
-  border-bottom: 2px solid var(--color-primary-200) !important;
-  font-weight: var(--font-semibold) !important;
-  color: var(--color-primary-900) !important;
-  font-size: var(--text-sm) !important;
-  padding: var(--space-4) var(--space-4) !important;
+  background: var(--color-bg-secondary) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--tracking-wider) !important;
+  text-transform: uppercase !important;
+  color: var(--color-primary-500) !important;
+  padding: var(--space-3) var(--space-4) !important;
 }
 
 .threat-database .ant-table-tbody > tr > td {
-  padding: var(--space-4) !important;
-  border-bottom: 1px solid var(--color-primary-100) !important;
+  padding: var(--space-3) var(--space-4) !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
   font-size: var(--text-sm) !important;
+  font-feature-settings: 'tnum' 1;
 }
 
 .threat-database .ant-table-tbody > tr:hover > td {
   background: var(--color-blue-50) !important;
 }
 
-.threat-database .ant-table-tbody > tr:last-child > td {
-  border-bottom: none !important;
-}
-
-/* Tags */
-.threat-database .ant-tag {
-  border-radius: var(--rounded-md) !important;
-  font-weight: var(--font-medium) !important;
-  font-size: var(--text-xs) !important;
-  padding: 2px var(--space-2) !important;
-  border: none !important;
-}
-
-/* Input and Select */
-.threat-database .ant-input {
-  border-radius: var(--rounded-lg) !important;
-  border-color: var(--color-primary-200) !important;
-  height: 42px !important;
-}
-
-.threat-database .ant-input:hover {
-  border-color: var(--color-blue-400) !important;
-}
-
-.threat-database .ant-input:focus,
-.threat-database .ant-input-focused {
-  border-color: var(--color-blue-500) !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
-}
-
-.threat-database .ant-select .ant-select-selector {
-  border-radius: var(--rounded-lg) !important;
-  border-color: var(--color-primary-200) !important;
-  height: 42px !important;
-}
-
-.threat-database .ant-select:hover .ant-select-selector {
-  border-color: var(--color-blue-400) !important;
-}
-
-.threat-database .ant-select-focused .ant-select-selector {
-  border-color: var(--color-blue-500) !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
-}
-
-.threat-database .ant-picker {
-  border-radius: var(--rounded-lg) !important;
-  border-color: var(--color-primary-200) !important;
-  width: 100%;
-  height: 42px !important;
-}
-
-.threat-database .ant-picker:hover {
-  border-color: var(--color-blue-400) !important;
-}
-
-.threat-database .ant-picker-focused {
-  border-color: var(--color-blue-500) !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
-}
-
-/* Buttons */
-.threat-database .ant-btn {
-  border-radius: var(--rounded-lg) !important;
-  font-weight: var(--font-medium) !important;
-  height: 42px !important;
-  padding: 0 var(--space-5) !important;
-}
-
-.threat-database .ant-btn-primary {
-  background: var(--gradient-blue) !important;
-  border: none !important;
-}
-
-.threat-database .ant-btn-primary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-glow-blue) !important;
-}
-
-.threat-database .ant-btn-default {
-  border-color: var(--color-primary-200) !important;
-  color: var(--color-primary-600) !important;
-}
-
-.threat-database .ant-btn-default:hover:not(:disabled) {
-  border-color: var(--color-blue-500) !important;
-  color: var(--color-blue-500) !important;
-}
-
-.threat-database .ant-btn-sm {
-  height: 32px !important;
-  padding: 0 var(--space-3) !important;
-  font-size: var(--text-sm) !important;
-}
-
 /* Pagination */
 .threat-database .ant-pagination {
-  margin: var(--space-6) !important;
+  margin: var(--space-5) var(--space-5) !important;
   padding: 0 !important;
-  text-align: center;
-}
-
-.threat-database .ant-pagination-item {
-  border-radius: var(--rounded-md) !important;
-  border-color: var(--color-primary-200) !important;
-}
-
-.threat-database .ant-pagination-item-active {
-  background: var(--gradient-blue) !important;
-  border-color: var(--color-blue-500) !important;
-}
-
-.threat-database .ant-pagination-item-active a {
-  color: white !important;
-}
-
-.threat-database .ant-pagination-item:hover:not(.ant-pagination-item-active) {
-  border-color: var(--color-blue-500) !important;
-}
-
-.threat-database .ant-pagination-item:hover:not(.ant-pagination-item-active) a {
-  color: var(--color-blue-500) !important;
+  text-align: right;
 }
 
 /* Alerts */
 .threat-database .ant-alert {
-  border-radius: var(--rounded-xl) !important;
-  border: none !important;
+  border-radius: var(--rounded-md) !important;
   margin-bottom: var(--space-4) !important;
 }
 
 /* Responsive */
 @media (max-width: 991px) {
-  .threat-database .database-header {
-    padding: var(--space-8) var(--space-4);
-  }
-
-  .threat-database .database-header h2 {
-    font-size: var(--text-2xl) !important;
-  }
-
   .threat-database .database-content {
     padding: var(--space-6) var(--page-padding-x-sm);
   }
 }
 
 @media (max-width: 767px) {
-  .threat-database .database-header h2 {
-    font-size: var(--text-xl) !important;
-  }
-
   .search-card .ant-card-body {
     padding: var(--space-4) !important;
   }
@@ -295,13 +136,6 @@
   .threat-database .ant-table {
     min-width: 800px;
   }
-
-  .threat-database .ant-input,
-  .threat-database .ant-select .ant-select-selector,
-  .threat-database .ant-picker,
-  .threat-database .ant-btn {
-    height: 38px !important;
-  }
 }
 
 @media (max-width: 575px) {
@@ -310,10 +144,6 @@
   }
 
   .threat-database .ant-statistic-content {
-    font-size: var(--text-xl) !important;
-  }
-
-  .threat-database .ant-statistic-title {
-    font-size: var(--text-xs) !important;
+    font-size: 20px !important;
   }
 }

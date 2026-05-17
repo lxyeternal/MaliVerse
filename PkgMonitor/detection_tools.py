@@ -84,9 +84,10 @@ class DetectionTools:
             all_tools = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
             required_tools = ["bandit4mal", "pypiwarehouse", "ossgadget", "guarddog", "pyguard"]
 
-        # For update/npm monitors: conditional pyguard — only run pyguard
-        # if guarddog flags malicious, to save Claude API quota
-        conditional_pyguard = (type == "update")
+        # For ALL monitors (release / update / npm): conditional pyguard —
+        # only run pyguard if guarddog flags malicious / timeout / error,
+        # to save Claude/OpenAI API quota on the vast majority of benign packages.
+        conditional_pyguard = True
 
         if conditional_pyguard:
             # Phase 1: run all tools except pyguard
@@ -102,10 +103,18 @@ class DetectionTools:
                 detect_tools=phase1_tools
             )
 
-            # Phase 2: check guarddog result, run pyguard only if malicious
+            # Phase 2: check guarddog result, decide whether to call pyguard.
+            #   flag 0 (benign)   -> skip pyguard, mark benign (saves API quota)
+            #   flag 1 (malicious)-> call pyguard for a second opinion
+            #   flag 2 (timeout)  -> call pyguard independently (no reliable signal)
+            #   flag 3 (error)    -> call pyguard independently (no reliable signal)
             guarddog_flag = (results or {}).get("guarddog", {}).get("flag", 3)
-            if guarddog_flag == 1:
-                logger.info(f"Guarddog flagged malicious, running pyguard for {filename} {version}")
+            if guarddog_flag in (1, 2, 3):
+                if guarddog_flag == 1:
+                    logger.info(f"Guarddog flagged malicious, running pyguard for {filename} {version}")
+                else:
+                    reason = "timeout" if guarddog_flag == 2 else "error"
+                    logger.info(f"Guarddog returned {reason} (flag={guarddog_flag}), running pyguard independently for {filename} {version}")
                 _, pyguard_results = self.client.detect_package(
                     package_path=unzip_path,
                     compressed_path=fullpath,

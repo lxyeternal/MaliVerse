@@ -215,7 +215,7 @@ class NPMCollector:
                     )
 
                 cleanup_benign_package(
-                    (detection_record or {}).get("detection_flag"),
+                    detection_record,
                     str(self.download_dir),
                     str(self.unzip_dir),
                     package_name,
