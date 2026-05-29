@@ -2,15 +2,41 @@
 
 Complete API reference for the MaliVerse platform.
 
+All client-facing traffic goes through the **Backend API Gateway**. Internal
+detection/LLM services (PkgGuard, SkillGuard, UserDetect, LLMService) expose
+their own APIs for **service-to-service** calls only and are documented in
+[ARCHITECTURE.md](ARCHITECTURE.md#internal-service-apis).
+
 ## Base URLs
 
-- **Backend API**: `http://localhost:20001/api`
+- **Backend API**: `http://localhost:20001/api` (or `https://YOUR_SERVER_IP/api` via Nginx)
 - **Interactive Docs**: `http://localhost:20001/api/docs` (Swagger UI)
 - **Alternative Docs**: `http://localhost:20001/api/redoc` (ReDoc)
+
+## Route Map
+
+| Prefix | Module | Auth |
+|--------|--------|------|
+| `/api/auth` | Authentication (local + Google) | mixed |
+| `/api/threats`, `/api/packages`, `/api/statistics`, `/api/public` | Threat Intelligence (IntelliRadar) | optional |
+| `/api/pkgguard` | PkgGuard package detection results | none |
+| `/api/skillguard` | SkillGuard skill detection results | none |
+| `/api/userdetect` | User-uploaded file detection | required |
+| `/api/admin` | Detection verification & review | admin only |
+| `/api/articles` | Blog / article CMS | public read, admin write |
+| `/api/intelliradar/tasks` | IntelliRadar pipeline task monitoring | none |
+| `/api/pkgmonitor/tasks` | PkgMonitor pipeline task monitoring | none |
+| `/api/skillmonitor/tasks` | SkillMonitor pipeline task monitoring | none |
+
+> ⚠️ **Breaking change vs. older docs:** IntelliRadar task endpoints moved from
+> `/api/tasks/*` to **`/api/intelliradar/tasks/*`**.
 
 ---
 
 ## 🔐 Authentication
+
+JWT bearer tokens. Obtain a token via `/api/auth/login` or `/api/auth/google`,
+then send `Authorization: Bearer <token>` on subsequent requests.
 
 ### Register
 ```http
@@ -19,12 +45,12 @@ Content-Type: application/json
 
 {
   "email": "user@example.com",
-  "password": "your_password",
+  "password": "your_password",        // min 6 chars
   "full_name": "Your Name",
-  "view_limit": 500  // optional, default: 500
+  "view_limit": 500                    // optional, default 500
 }
 ```
-**Description**: Register a new user account.
+New accounts get `detection_quota: 10` and `role: user`. Rate limit: **5/min**.
 
 ### Login
 ```http
@@ -33,37 +59,41 @@ Content-Type: application/x-www-form-urlencoded
 
 username=user@example.com&password=your_password
 ```
-**Description**: Login and receive JWT access token.
+Returns `{ "access_token": "...", "token_type": "bearer" }`. The `username`
+field accepts the email. Records login history. Rate limit: **10/min**.
+
+### Google Login / Register
+```http
+POST /api/auth/google
+Content-Type: application/json
+
+{ "credential": "<google-id-token-jwt>" }
+```
+Verifies the Google ID token. Links to an existing local account by email, or
+auto-registers a new Google user. Returns a MaliVerse JWT. Rate limit: **10/min**.
 
 ### Refresh Token
 ```http
 POST /api/auth/refresh
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
-**Description**: Refresh access token with sliding expiration.
+Issues a fresh token with sliding expiration.
 
 ### Get Current User
 ```http
 GET /api/auth/me
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
-**Description**: Get current authenticated user information.
+Returns the authenticated user (role, view_limit, detection_quota, auth_provider, avatar_url, …).
 
 ---
 
 ## 🏥 Health Check
 
-### API Health
-```http
-GET /api/health
-```
-**Description**: Check API health status.
-
-### Root Endpoint
-```http
-GET /
-```
-**Description**: Get API information and available modules.
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/health` | Backend health + timestamp |
+| GET | `/` | API info and module map |
 
 ---
 
@@ -73,7 +103,9 @@ GET /
 ```http
 GET /api/statistics
 ```
-**Description**: Get overall platform statistics including total threats, package manager distribution, confidence levels, and recent activity.
+Overall threat-intelligence statistics (cached 5 min): total threats, package
+manager distribution, confidence distribution, recent updates, per-source
+counts, 6-month monthly trends, today's count, and source-code coverage stats.
 
 ---
 
@@ -81,56 +113,50 @@ GET /api/statistics
 
 ### List Threats
 ```http
-GET /api/threats?page=1&page_size=10&sort_by=metadata.last_updated&sort_order=desc&package_manager=pypi&confidence_level=high&package_name=request&data_source=Checkmarx&date_from=2025-01-01&date_to=2025-12-31
-Authorization: Bearer YOUR_JWT_TOKEN  // optional, increases view limit
+GET /api/threats?page=1&page_size=10&sort_by=metadata.last_updated&sort_order=desc
+       &package_manager=pypi&confidence_level=high&package_name=request
+       &data_source=Checkmarx&date_from=2025-01-01&date_to=2025-12-31
+Authorization: Bearer YOUR_JWT_TOKEN   // optional, raises view limit
 ```
 
-**Query Parameters:**
-- `page` (default: 1): Page number
-- `page_size` (default: 10): Items per page
-- `sort_by` (default: "metadata.last_updated"): Sort field
-- `sort_order` (default: "desc"): Sort order (asc/desc)
-- `package_manager` (optional): Filter by package manager (pypi, npm, etc.)
-- `confidence_level` (optional): Filter by confidence (high, medium, low)
-- `package_name` (optional): Filter by package name (partial match)
-- `data_source` (optional): Filter by data source
-- `date_from` (optional): Filter by date range start
-- `date_to` (optional): Filter by date range end
+**Query parameters**
+- `page` (default 1), `page_size` (default 20, max 100)
+- `sort_by` (default `metadata.last_updated`), `sort_order` (`asc`/`desc`)
+- `package_manager` — normalized; accepts `npm, pypi, rubygems, nuget, skill,
+  maven, vscode, github, go, docker, crates.io, composer, mcp`
+- `confidence_level` — `high` / `medium` / `low`
+- `package_name` — partial match
+- `data_source` — exact data-source name
+- `date_from`, `date_to` — filter on `metadata.last_updated`
 
-**Authentication:**
-- **Without login**: Max 200 items
-- **With login**: Max 500 items (or user's view_limit)
+**View limits** — anonymous: max **200** items; logged-in: max **view_limit**
+(default 500). Paging past the limit returns 401 (anonymous) or 403 (logged-in).
 
-**Description**: Get paginated list of threat intelligence with filtering and sorting options.
-
-### Get Latest Threats
+### Latest Threats
 ```http
 GET /api/threats/latest
 ```
-**Description**: Get the 10 most recently discovered threats.
+10 most recently discovered/updated threats (compact records).
 
-### Get Threat Trends
+### Threat Trends
 ```http
 GET /api/threats/trends?package_manager=pypi
 ```
+Monthly threat-discovery counts from 2020-01 to present, zero-filled. Counts
+each package once by its **earliest** discovery date.
 
-**Query Parameters:**
-- `package_manager` (optional): Filter by package manager (pypi, npm)
-
-**Description**: Get monthly threat discovery trends from 2020 to present.
-
-### Get Threat Detail
+### Threat Detail
 ```http
 GET /api/threats/{threat_id}
-Authorization: Bearer YOUR_JWT_TOKEN  // optional
+Authorization: Bearer YOUR_JWT_TOKEN   // optional
 ```
-**Description**: Get detailed information about a specific threat.
+Full threat record. `threat_id` matches the business `id` or the Mongo `_id`.
 
 ### Search Threats
 ```http
 POST /api/threats/search
-Authorization: Bearer YOUR_JWT_TOKEN  // optional
 Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN   // optional
 
 {
   "query": "malicious",
@@ -141,236 +167,342 @@ Content-Type: application/json
   "attack_methods": ["typosquatting", "backdoor"]
 }
 ```
-**Description**: Search threats by keywords and filters.
+Free-text search over package name, attack methods/vectors and IoCs, plus filters.
 
 ### Query Package Details
 ```http
 POST /api/packages/query
-Authorization: Bearer YOUR_JWT_TOKEN  // optional
 Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN   // optional
 
 {
   "package_name": "request",
   "package_manager": "pypi",
-  "package_versions": ["2.0.0"]  // optional
+  "package_versions": "2.0.0"           // optional string; wildcard records always match
 }
 ```
-**Description**: Query specific package by name, manager, and optionally version.
 
-### Public Package Security Check
+### Public Package Security Check (No Auth)
 ```http
 POST /api/public/package/check
 Content-Type: application/json
 
-{
-  "package_name": "request",
-  "package_manager": "pypi",
-  "package_versions": ["2.0.0"]  // optional
-}
+{ "package_name": "request", "package_manager": "pypi", "package_versions": "2.0.0" }
 ```
-**Description**: Public API for checking package security - **No authentication required**.
+Same matching as `/packages/query` but **no authentication and no view limit** —
+intended for CI / external integrations. Returns `[]` when the package is clean.
 
 ---
 
-## 📋 Task Monitoring (IntelliRadar Pipeline)
+## 🛡️ PkgGuard Detection Results
 
-### Dashboard Summary
+Detection results for packages scanned by PkgGuard. Read-only; no auth.
+Detection tools: **pyguard, bandit4mal, pypiwarehouse, ossgadget, guarddog**.
+Result codes everywhere: `0=benign, 1=malicious, 2=timeout, 3=error`.
+
+### Statistics
 ```http
-GET /api/tasks/dashboard/summary
+GET /api/pkgguard/statistics
 ```
-**Description**: Get task execution summary for today, yesterday, and this week.
-
-### Get Latest Tasks
-```http
-GET /api/tasks/latest?limit=10
-```
-
-**Query Parameters:**
-- `limit` (default: 10, max: 100): Number of tasks to return
-
-**Description**: Get recent task execution list.
-
-### Get Running Tasks
-```http
-GET /api/tasks/running/current
-```
-**Description**: Get currently running tasks.
-
-### Get Source Performance
-```http
-GET /api/tasks/statistics/sources?days=30
-```
-
-**Query Parameters:**
-- `days` (default: 30, max: 90): Number of days to analyze
-
-**Description**: Get performance statistics for each data source.
-
-### Get Task Detail
-```http
-GET /api/tasks/{task_id}
-```
-**Description**: Get detailed information about a specific task.
-
-### Get Tasks by Date
-```http
-GET /api/tasks/by-date/2025-10-26
-```
-**Description**: Get all tasks for a specific date (YYYY-MM-DD format).
-
-### Get Task Statistics
-```http
-GET /api/tasks/statistics/overview?days=7
-```
-
-**Query Parameters:**
-- `days` (default: 7, max: 90): Number of days to analyze
-
-**Description**: Get task statistics overview for recent days.
-
----
-
-## 🛡️ PyGuard Detection Results
-
-### Get PyGuard Statistics
-```http
-GET /api/pyguard/statistics
-```
-**Description**: Get overall PyGuard detection statistics including total packages, malicious/benign/timeout/error counts, and total detections across all tools.
+Package counts by `detection_results.pyguard` outcome + total detail-row counts.
 
 ### List Packages
 ```http
-GET /api/pyguard/packages?detection_flag=malicious&package_manager=pypi&min_risk_score=70&limit=100&skip=0
+GET /api/pkgguard/packages?pyguard_result=1&package_manager=pypi&min_risk_score=70
+       &tool_filter=bandit4mal&limit=500&skip=0
 ```
+- `pyguard_result` (0–3) — filter by PyGuard's own verdict
+- `package_manager` — `pypi` / `npm` / `maven` (case-insensitive)
+- `min_risk_score` (0–100)
+- `tool_filter` — one of `pyguard, bandit4mal, guarddog, ossgadget, pypiwarehouse`; shows only packages that tool flagged malicious
+- `limit` (default 500, max 1000), `skip`
 
-**Query Parameters:**
-- `detection_flag` (optional): Filter by malicious/benign/timeout/error
-- `package_manager` (optional): Filter by pypi/npm/maven
-- `min_risk_score` (optional): Minimum risk score (0-100)
-- `limit` (default: 100, max: 1000): Maximum results
-- `skip` (default: 0): Skip N results (pagination)
-
-**Description**: List packages with detection results.
-
-### Get Package Full Report
+### Package Full Report
 ```http
-GET /api/pyguard/packages/{package_name}/{version}?package_manager=pypi
+GET /api/pkgguard/packages/{package_name}/{version}?package_manager=pypi
 ```
+Full report: summary, per-tool result map, execution times, package metadata,
+and `tool_details[]` (one detailed report per tool, PYGUARD first). `package_name`
+may contain slashes (path param).
 
-**Query Parameters:**
-- `package_manager` (default: "pypi"): Package manager
-
-**Description**: Get complete detection report for a specific package version, including results from all detection tools (bandit4mal, oss_detect_backdoor, yara, package_typosquatting, code_similarity, rag_llm).
-
-### Get Package Versions
+### Package Versions
 ```http
-GET /api/pyguard/packages/{package_name}?package_manager=pypi
+GET /api/pkgguard/packages/{package_name}?package_manager=pypi
 ```
+All scanned versions of a package.
 
-**Query Parameters:**
-- `package_manager` (default: "pypi"): Package manager
-
-**Description**: Get all detected versions of a package.
-
-### Get Malicious Packages
+### Malicious Packages
 ```http
-GET /api/pyguard/malicious?limit=100&skip=0&min_risk_score=0
+GET /api/pkgguard/malicious?limit=100&skip=0&min_risk_score=0
 ```
-
-**Query Parameters:**
-- `limit` (default: 100, max: 1000): Maximum results
-- `skip` (default: 0): Skip N results
-- `min_risk_score` (default: 0): Minimum risk score
-
-**Description**: Get all malicious packages, sorted by risk score (highest first).
+All `detection_flag = malicious` packages, sorted by risk score desc.
 
 ### Search Packages
 ```http
-GET /api/pyguard/search?q=malicious&package_manager=pypi&limit=50
+GET /api/pkgguard/search?q=requests&package_manager=pypi&tool_filter=pyguard&limit=50
 ```
+Case-insensitive partial name search.
 
-**Query Parameters:**
-- `q` (required): Search query (package name, partial match)
-- `package_manager` (optional): Filter by package manager
-- `limit` (default: 50, max: 500): Maximum results
-
-**Description**: Search packages by name (case-insensitive partial match).
-
-### Get Tool Detections
+### Tool Detections
 ```http
-GET /api/pyguard/tools/{tool_name}/detections?result=1&limit=100&skip=0
+GET /api/pkgguard/tools/{tool_name}/detections?result=1&limit=100&skip=0
 ```
+Raw detail rows for one tool. `tool_name` ∈ `pyguard, bandit4mal, pypiwarehouse, ossgadget, guarddog`.
 
-**Path Parameters:**
-- `tool_name`: Tool name (bandit4mal, oss_detect_backdoor, yara, package_typosquatting, code_similarity, rag_llm)
-
-**Query Parameters:**
-- `result` (optional): Filter by result (0=benign, 1=malicious, 2=timeout, 3=error)
-- `limit` (default: 100, max: 1000): Maximum results
-- `skip` (default: 0): Skip N results
-
-**Description**: Get detection results from a specific tool.
-
-### Get Recent Detections
+### Recent Detections
 ```http
-GET /api/pyguard/recent?hours=24&detection_flag=malicious&limit=100
+GET /api/pkgguard/recent?hours=24&detection_flag=malicious&limit=100
+```
+Packages detected in the last N hours (max 168).
+
+---
+
+## 🧩 SkillGuard Detection Results
+
+Detection results for Claude/agent skills. Read-only; no auth. Detection tools:
+**skill_security_scan, llm_guard, skillguard_scan, clawdex**. Platforms:
+`SkillsMP`, `ClawHub`.
+
+### Statistics
+```http
+GET /api/skillguard/statistics
+```
+Skill counts, detection counts, and per-tool stats (total/malicious/benign/timeout/error).
+
+### List Skills
+```http
+GET /api/skillguard/skills?detection_result=malicious&platform=ClawHub
+       &tool_filter=skillguard_scan&min_risk_score=60&limit=500&skip=0
 ```
 
-**Query Parameters:**
-- `hours` (default: 24, max: 168): Look back N hours
-- `detection_flag` (optional): Filter by malicious/benign/timeout/error
-- `limit` (default: 100, max: 1000): Maximum results
+### Search Skills
+```http
+GET /api/skillguard/search?q=deploy&tool_filter=skillguard_scan&limit=50
+```
 
-**Description**: Get recent detections within the last N hours, useful for monitoring new threats in real-time.
+### Malicious Skills
+```http
+GET /api/skillguard/malicious?limit=100&skip=0&min_risk_score=0
+```
+
+### Recent Detections
+```http
+GET /api/skillguard/recent?hours=24&detection_flag=malicious&limit=100
+```
+
+### ClawHub Statistics
+```http
+GET /api/skillguard/clawhub/statistics
+```
+ClawHub-focused view built around the **skillguard_scan** tool (others have high
+false-positive rates). Returns deduplicated totals, scanned/not-scanned counts,
+skillguard_scan result breakdown, risk-score distribution, and top malicious authors.
+
+### Skill Detail
+```http
+GET /api/skillguard/skills/{sg_id}
+```
+Full skill record + `tool_details[]` from every tool. `sg_id` format `SG-YYYYMMDD-hash8`.
+
+---
+
+## 📤 User Detection (Auth Required)
+
+Authenticated users upload a package/skill file; the Backend forwards it to the
+UserDetect service (which calls PkgGuard for packages and SkillGuard for MCP skills).
+Each successful upload consumes one unit of the user's `detection_quota`.
+
+### Upload File
+```http
+POST /api/userdetect/upload
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: multipart/form-data
+
+file=@package.tar.gz
+package_name=...        // optional
+package_version=...     // optional
+package_manager=pypi    // pypi | npm | mcp
+```
+Allowed extensions: `.tar.gz, .tgz, .zip, .whl, .py`. Max 50 MB. 403 when quota is exhausted.
+
+### List My Uploads
+```http
+GET /api/userdetect/uploads?page=1&page_size=20&status=completed
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+### Upload Detail
+```http
+GET /api/userdetect/uploads/{upload_id}
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+Ownership-checked (403 if the upload belongs to another user).
+
+### Delete Upload
+```http
+DELETE /api/userdetect/uploads/{upload_id}
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+### My Statistics
+```http
+GET /api/userdetect/statistics
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+Per-user detection stats plus remaining `detection_quota`.
+
+### Service Health
+```http
+GET /api/userdetect/health
+```
+
+---
+
+## 🛠️ Admin — Detection Verification (Admin Only)
+
+Human review of PkgGuard detections; produces a labeled dataset. All endpoints
+require `role: admin`.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/admin/pending` | List detections by `verification_status` (paginated, grouped by package) |
+| GET | `/api/admin/package/{package_id}` | All detail rows + threat summary for a package id |
+| POST | `/api/admin/verify/{package_id}` | Set verification verdict for all detail rows of a package |
+| GET | `/api/admin/statistics` | Counts + accuracy / false-positive / false-negative rates |
+| GET | `/api/admin/export` | Export verified data (grouped by package) for analysis/training |
+
+`/api/admin/pending` filters: `detection_flag`, `package_manager`, `tool_name`,
+`verification_status` (`pending`/`confirmed`/`false_positive`/`false_negative`/`all`).
+
+**Verify body**
+```json
+{
+  "verification_status": "confirmed",        // pending | confirmed | false_positive | false_negative
+  "actual_label": "malicious",               // optional: malicious | benign
+  "verification_note": "manually reviewed"
+}
+```
+
+### Admin — User Management (Admin Only)
+
+The back-office console for accounts, usage, and per-user quotas.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/admin/users/overview` | Platform stats: user counts (total/admins/active/new), total user detections, dataset sizes (intel / pyguard / skillguard) |
+| GET | `/api/admin/users?page=1&page_size=20&search=&role=&is_active=` | Paginated user list with detection-usage (`detections_used`, `detections_malicious`) |
+| GET | `/api/admin/users/{user_id}` | One user's profile + recent `login_history` |
+| PATCH | `/api/admin/users/{user_id}` | Update `full_name` / `view_limit` / `detection_quota` / `role` / `is_active` |
+| POST | `/api/admin/users/{user_id}/topup` | `{ "add": 50 }` — add (or deduct, if negative) detection cases; clamped to ≥ 0 |
+
+**Quota model**
+- `view_limit` — max IntelliRadar intelligence rows the user may page through (PyGuard/SkillGuard browsing is public, ungated).
+- `detection_quota` — remaining detection **cases**, shared across PyGuard package uploads and SkillGuard skill uploads. Decrements by 1 per successful `/api/userdetect/upload`; replenished only by an admin (PATCH set, or `/topup` add).
+
+**Guardrails** — an admin cannot remove their own admin role or deactivate their
+own account, and the **last remaining admin** cannot be demoted or deactivated.
+
+**Admin bootstrap** — emails listed in the `ADMIN_EMAILS` env var (default
+`guowenbo1011@gmail.com`) are promoted to `admin` on Backend startup (idempotent;
+survives DB restores).
+
+---
+
+## 📝 Articles / Blog
+
+Public read, admin write. Categories: `threat-analysis, ai-security, research,
+release, tutorial`. Status: `draft` / `published`.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/api/articles?page=1&page_size=12&category=&search=` | public | List published articles |
+| GET | `/api/articles/slug/{slug}` | public | Get published article by slug (increments view count) |
+| GET | `/api/articles/admin/list?page=1&page_size=20` | admin | List all articles incl. drafts |
+| GET | `/api/articles/admin/{article_id}` | admin | Get any article by id (incl. drafts) |
+| POST | `/api/articles` | admin | Create article (auto-slug) |
+| PUT | `/api/articles/{article_id}` | admin | Update article |
+| DELETE | `/api/articles/{article_id}` | admin | Delete article + referenced images |
+| POST | `/api/articles/upload-image` | admin | Upload an image (png/jpg/jpeg/gif/webp, ≤10 MB) → `{ "url": "/uploads/articles/YYYY/MM/file.ext" }` |
+
+---
+
+## 📋 Pipeline Task Monitoring
+
+Each collector pipeline exposes execution history for dashboards. No auth.
+
+### IntelliRadar — `/api/intelliradar/tasks`
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/dashboard/summary` | Today / yesterday / week summary |
+| GET | `/latest?limit=10` | Recent tasks (max 100) |
+| GET | `/running/current` | Currently running tasks |
+| GET | `/statistics/sources?days=30` | Per-source performance (max 90 days) |
+| GET | `/statistics/overview?days=7` | Aggregate task statistics (max 90 days) |
+| GET | `/by-date/{YYYY-MM-DD}` | All tasks on a date |
+| GET | `/{task_id}` | Task detail |
+
+### PkgMonitor — `/api/pkgmonitor/tasks`
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/dashboard/summary` | Today / yesterday / week summary |
+| GET | `/latest?limit=10` | Recent monitor tasks |
+| GET | `/running/current` | Currently running tasks |
+| GET | `/statistics/tools?days=7` | Per-tool detection statistics |
+| GET | `/package-logs/{task_id}` | Individual package detection logs |
+| GET | `/{task_id}` | Task detail (by `metadata.task_id`) |
+
+### SkillMonitor — `/api/skillmonitor/tasks`
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/dashboard/summary` | Today / yesterday / week summary |
+| GET | `/latest?limit=10` | Recent monitor tasks |
+| GET | `/running/current` | Currently running tasks |
+| GET | `/{task_id}` | Task detail (by `metadata.task_id`) |
 
 ---
 
 ## 🔧 Error Responses
 
-All endpoints follow a consistent error response format:
+Consistent error shape `{ "detail": "..." }`:
 
-- **400 Bad Request**: Invalid request parameters
-- **401 Unauthorized**: Not authenticated
-- **403 Forbidden**: Access denied or viewing limit reached
-- **404 Not Found**: Resource not found
-- **500 Internal Server Error**: Internal server error
+- **400** Invalid request parameters
+- **401** Not authenticated / login required for more results
+- **403** Access denied, viewing limit reached, or detection quota exhausted
+- **404** Resource not found
+- **429** Rate limit exceeded (auth endpoints)
+- **500** Internal server error
+- **503 / 504** Downstream detection service unavailable / timeout (UserDetect proxy)
 
 ---
 
 ## 📝 Usage Examples
 
-### Complete Workflow Example
-
 ```bash
-# 1. Register a new user
+# 1. Register
 curl -X POST http://localhost:20001/api/auth/register \
   -H "Content-Type: application/json" \
-  -d '{
-    "email": "analyst@example.com",
-    "password": "SecurePass123!",
-    "full_name": "Security Analyst"
-  }'
+  -d '{"email":"analyst@example.com","password":"SecurePass123!","full_name":"Security Analyst"}'
 
-# 2. Login to get JWT token
-TOKEN=$(curl -X POST http://localhost:20001/api/auth/login \
+# 2. Login → JWT
+TOKEN=$(curl -s -X POST http://localhost:20001/api/auth/login \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=analyst@example.com&password=SecurePass123!" \
-  | jq -r '.access_token')
+  -d "username=analyst@example.com&password=SecurePass123!" | jq -r '.access_token')
 
-# 3. Get platform statistics
+# 3. Platform statistics
 curl http://localhost:20001/api/statistics
 
-# 4. Query a specific package
-curl -X POST http://localhost:20001/api/packages/query \
+# 4. Public package check (no auth)
+curl -X POST http://localhost:20001/api/public/package/check \
   -H "Content-Type: application/json" \
+  -d '{"package_name":"requests","package_manager":"pypi"}'
+
+# 5. PkgGuard full report
+curl "http://localhost:20001/api/pkgguard/packages/some-pkg/1.0.0?package_manager=pypi"
+
+# 6. Upload a package for detection (auth)
+curl -X POST http://localhost:20001/api/userdetect/upload \
   -H "Authorization: Bearer $TOKEN" \
-  -d '{"package_name":"request","package_manager":"pypi"}'
-
-# 5. Get PyGuard detection results
-curl http://localhost:20001/api/pyguard/packages/malicious-pkg/1.0.0?package_manager=pypi
-
-# 6. Get recent malicious packages
-curl http://localhost:20001/api/pyguard/malicious?limit=10&min_risk_score=70
+  -F "file=@./suspicious-1.0.0.tar.gz" -F "package_manager=pypi"
 ```
 
 ### Python SDK Example
@@ -382,49 +514,40 @@ class MaliVerseClient:
     def __init__(self, base_url="http://localhost:20001"):
         self.base_url = base_url
         self.token = None
-    
-    def login(self, email, password):
-        """Login and get JWT token"""
-        response = requests.post(
-            f"{self.base_url}/api/auth/login",
-            data={"username": email, "password": password}
-        )
-        self.token = response.json()["access_token"]
-    
-    def get_statistics(self):
-        """Get platform statistics"""
-        return requests.get(f"{self.base_url}/api/statistics").json()
-    
-    def query_package(self, package_name, package_manager="pypi"):
-        """Query specific package"""
-        headers = {"Authorization": f"Bearer {self.token}"} if self.token else {}
-        return requests.post(
-            f"{self.base_url}/api/packages/query",
-            json={"package_name": package_name, "package_manager": package_manager},
-            headers=headers
-        ).json()
-    
-    def get_pyguard_report(self, package_name, version, package_manager="pypi"):
-        """Get PyGuard detection report"""
-        return requests.get(
-            f"{self.base_url}/api/pyguard/packages/{package_name}/{version}",
-            params={"package_manager": package_manager}
-        ).json()
 
-# Usage
+    def login(self, email, password):
+        r = requests.post(f"{self.base_url}/api/auth/login",
+                          data={"username": email, "password": password})
+        self.token = r.json()["access_token"]
+
+    @property
+    def _auth(self):
+        return {"Authorization": f"Bearer {self.token}"} if self.token else {}
+
+    def check_package(self, name, manager="pypi", version=None):
+        """Public check — no auth required."""
+        body = {"package_name": name, "package_manager": manager}
+        if version:
+            body["package_versions"] = version
+        return requests.post(f"{self.base_url}/api/public/package/check", json=body).json()
+
+    def pkgguard_report(self, name, version, manager="pypi"):
+        return requests.get(f"{self.base_url}/api/pkgguard/packages/{name}/{version}",
+                            params={"package_manager": manager}).json()
+
 client = MaliVerseClient()
-client.login("analyst@example.com", "SecurePass123!")
-stats = client.get_statistics()
-result = client.get_pyguard_report("malicious-pkg", "1.0.0")
+print(client.check_package("requests"))
 ```
 
 ---
 
 ## 📚 Additional Resources
 
-- **Interactive Documentation**: http://localhost:20001/api/docs
-- **Alternative Documentation**: http://localhost:20001/api/redoc
+- **Interactive Docs**: http://localhost:20001/api/docs
+- **Architecture & internal service APIs**: [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Database schema**: [DATABASE.md](DATABASE.md)
 
 ---
 
-**Last Updated**: October 26, 2025
+**Last Updated**: May 29, 2026
+</content>
