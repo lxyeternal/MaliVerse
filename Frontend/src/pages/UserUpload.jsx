@@ -384,7 +384,7 @@ const UserUpload = () => {
           </p>
           <div className="unified-hero-badge">
             <span className="unified-hero-badge-label">Powered by</span>
-            <span className="unified-hero-badge-value">PyGuard + SkillGuard</span>
+            <span className="unified-hero-badge-value">PkgGuard + SkillGuard</span>
           </div>
         </div>
         <div className="upload-content">
@@ -410,7 +410,7 @@ const UserUpload = () => {
           </p>
           <div className="unified-hero-badge">
             <span className="unified-hero-badge-label">Powered by</span>
-            <span className="unified-hero-badge-value">PyGuard + SkillGuard</span>
+            <span className="unified-hero-badge-value">PkgGuard + SkillGuard</span>
           </div>
         </div>
         <div className="upload-content">
@@ -471,7 +471,7 @@ const UserUpload = () => {
         </p>
         <div className="unified-hero-badge">
           <span className="unified-hero-badge-label">Powered by</span>
-          <span className="unified-hero-badge-value">PyGuard + SkillGuard</span>
+          <span className="unified-hero-badge-value">PkgGuard + SkillGuard</span>
         </div>
       </div>
 

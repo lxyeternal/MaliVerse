@@ -328,7 +328,7 @@ const PyGuardDatabase = () => {
         <p className="unified-hero-subtitle">Real-time monitoring and analysis of PyPI and NPM package releases</p>
         <div className="unified-hero-badge">
           <span className="unified-hero-badge-label">Powered by</span>
-          <span className="unified-hero-badge-value">PyGuard</span>
+          <span className="unified-hero-badge-value">PkgGuard</span>
         </div>
       </div>
 

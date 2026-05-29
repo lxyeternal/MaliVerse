@@ -116,3 +116,61 @@ export const exportVerifiedData = async (verificationStatus = null) => {
 
   return response.json()
 }
+
+// ==================== User Management ====================
+
+const handle = async (response) => {
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    throw new Error(error.detail || `HTTP error! status: ${response.status}`)
+  }
+  return response.json()
+}
+
+/**
+ * Platform-wide user + dataset overview statistics
+ */
+export const getUsersOverview = async () => {
+  return handle(await fetch(`${API_BASE_URL}/users/overview`, { headers: getHeaders() }))
+}
+
+/**
+ * List users (paginated, searchable) with detection-usage data
+ */
+export const listUsers = async ({ page = 1, pageSize = 20, search, role, isActive } = {}) => {
+  const params = new URLSearchParams({ page: page.toString(), page_size: pageSize.toString() })
+  if (search) params.append('search', search)
+  if (role) params.append('role', role)
+  if (isActive !== undefined && isActive !== null && isActive !== '') params.append('is_active', isActive)
+
+  return handle(await fetch(`${API_BASE_URL}/users?${params}`, { headers: getHeaders() }))
+}
+
+/**
+ * Get a single user's profile + login history
+ */
+export const getUserDetail = async (userId) => {
+  return handle(await fetch(`${API_BASE_URL}/users/${userId}`, { headers: getHeaders() }))
+}
+
+/**
+ * Update a user (view_limit, detection_quota, role, is_active, full_name)
+ */
+export const updateUser = async (userId, payload) => {
+  return handle(await fetch(`${API_BASE_URL}/users/${userId}`, {
+    method: 'PATCH',
+    headers: getHeaders(),
+    body: JSON.stringify(payload)
+  }))
+}
+
+/**
+ * Add (or deduct, if negative) detection cases to a user's quota
+ */
+export const topupQuota = async (userId, add) => {
+  return handle(await fetch(`${API_BASE_URL}/users/${userId}/topup`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify({ add })
+  }))
+}

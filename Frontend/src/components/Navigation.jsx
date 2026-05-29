@@ -19,6 +19,7 @@ import {
   BranchesOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
+import UserAvatar from './UserAvatar.jsx'
 import './Navigation.css'
 
 const { Header } = Layout
@@ -50,15 +51,19 @@ const Navigation = () => {
   const userMenuItems = [
     {
       key: 'profile',
-      disabled: true,
       label: (
-        <div className="user-profile-info">
+        <Link to="/account" className="user-profile-info">
           <div className="user-name">{user?.full_name || 'Signed in user'}</div>
           <div className="user-email">{user?.email}</div>
-        </div>
+        </Link>
       ),
     },
     { type: 'divider' },
+    {
+      key: 'account',
+      icon: <UserOutlined />,
+      label: <Link to="/account">My Account</Link>,
+    },
     {
       key: 'logout',
       icon: <LogoutOutlined />,
@@ -75,6 +80,9 @@ const Navigation = () => {
     userMenuItems.splice(1, 0, {
       key: 'admin',
       label: <Link to="/admin">Admin Panel</Link>,
+    }, {
+      key: 'users',
+      label: <Link to="/admin/users">User Management</Link>,
     }, {
       key: 'articles',
       label: <Link to="/admin/articles">Article Manager</Link>,
@@ -105,7 +113,7 @@ const Navigation = () => {
             className={`nav-link ${isActive('/pyguard') ? 'active' : ''}`}
           >
             <BugOutlined className="nav-link-icon" />
-            PyGuard
+            PkgGuard
           </Link>
 
           <Link
@@ -174,9 +182,7 @@ const Navigation = () => {
               overlayClassName="nav-user-dropdown"
             >
               <button className="nav-user-btn">
-                <div className="nav-user-avatar">
-                  <UserOutlined />
-                </div>
+                <UserAvatar user={user} size={32} className="nav-user-avatar-img" />
                 <span className="nav-user-name">{user?.email?.split('@')[0] || 'Account'}</span>
                 <DownOutlined className="nav-user-arrow" />
               </button>
@@ -217,7 +223,7 @@ const Navigation = () => {
             <DatabaseOutlined /> IntelliRadar
           </Link>
           <Link to="/pyguard" className="nav-mobile-link">
-            <BugOutlined /> PyGuard
+            <BugOutlined /> PkgGuard
           </Link>
           <Link to="/skillguard" className="nav-mobile-link">
             <ThunderboltOutlined /> SkillGuard
@@ -248,9 +254,10 @@ const Navigation = () => {
         <div className="nav-mobile-auth">
           {isAuthenticated ? (
             <>
-              <div className="nav-mobile-user">
-                <UserOutlined /> {user?.email}
-              </div>
+              <Link to="/account" className="nav-mobile-link">
+                <UserOutlined /> My Account
+              </Link>
+              <div className="nav-mobile-user">{user?.email}</div>
               <Button
                 block
                 onClick={() => {

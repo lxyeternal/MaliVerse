@@ -199,44 +199,47 @@
   margin-bottom: 0;
 }
 
+/* NOTE: all of the antd overrides below are scoped to `.threat-detail`.
+   They were previously unscoped and leaked globally to every page. */
+
 /* Lists */
-.ant-list-item {
+.threat-detail .ant-list-item {
   padding: var(--space-2) 0 !important;
   border-bottom: 1px solid var(--color-primary-100);
 }
 
-.ant-list-item:last-child {
+.threat-detail .ant-list-item:last-child {
   border-bottom: none;
 }
 
 /* Timeline */
-.ant-timeline {
+.threat-detail .ant-timeline {
   margin-top: var(--space-4);
 }
 
-.ant-timeline-item {
+.threat-detail .ant-timeline-item {
   padding-bottom: var(--space-4) !important;
 }
 
-.ant-timeline-item:last-child {
+.threat-detail .ant-timeline-item:last-child {
   padding-bottom: 0 !important;
 }
 
-.ant-timeline-item-content {
+.threat-detail .ant-timeline-item-content {
   margin-left: var(--space-6);
 }
 
-.ant-timeline-item-tail {
+.threat-detail .ant-timeline-item-tail {
   border-left: 2px solid var(--color-primary-200);
 }
 
-.ant-timeline-item-head {
+.threat-detail .ant-timeline-item-head {
   background: var(--color-blue-500);
   border-color: var(--color-blue-500);
 }
 
 /* Tags */
-.ant-tag {
+.threat-detail .ant-tag {
   border-radius: var(--rounded-md) !important;
   font-weight: var(--font-medium) !important;
   font-size: var(--text-xs) !important;
@@ -247,53 +250,54 @@
 }
 
 /* Buttons */
-.ant-btn {
+.threat-detail .ant-btn {
   border-radius: var(--rounded-lg) !important;
   font-weight: var(--font-medium) !important;
   transition: all var(--transition-fast) var(--ease-in-out) !important;
 }
 
-.ant-btn-primary {
+.threat-detail .ant-btn-primary {
   background: var(--gradient-blue) !important;
   border: none !important;
 }
 
-.ant-btn-primary:hover:not(:disabled) {
+.threat-detail .ant-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 0 0 3px rgba(61, 123, 253, 0.14);
 }
 
-.ant-btn-text {
+/* White text-buttons for the dark ThreatDetail header */
+.threat-detail .detail-header .ant-btn-text {
   color: rgba(255, 255, 255, 0.9) !important;
   border: 1px solid rgba(255, 255, 255, 0.3) !important;
   background: rgba(255, 255, 255, 0.1) !important;
   backdrop-filter: blur(10px);
 }
 
-.ant-btn-text:hover {
+.threat-detail .detail-header .ant-btn-text:hover {
   color: white !important;
   background: rgba(255, 255, 255, 0.2) !important;
   border-color: rgba(255, 255, 255, 0.5) !important;
 }
 
 /* Dividers */
-.ant-divider {
+.threat-detail .ant-divider {
   margin: var(--space-4) 0;
   border-color: var(--color-primary-100);
 }
 
 /* Alert */
-.ant-alert {
+.threat-detail .ant-alert {
   border-radius: var(--rounded-lg) !important;
   margin-bottom: var(--space-4);
 }
 
 /* Typography */
-.ant-typography {
+.threat-detail .ant-typography {
   color: var(--color-primary-900);
 }
 
-.ant-typography code {
+.threat-detail .ant-typography code {
   background: var(--color-primary-50);
   border: 1px solid var(--color-primary-200);
   color: var(--color-primary-700);
@@ -303,13 +307,13 @@
 }
 
 /* Descriptions */
-.ant-descriptions-item-label {
+.threat-detail .ant-descriptions-item-label {
   font-weight: var(--font-semibold) !important;
   color: var(--color-primary-900) !important;
   background: var(--color-primary-50) !important;
 }
 
-.ant-descriptions-item-content {
+.threat-detail .ant-descriptions-item-content {
   color: var(--color-primary-700) !important;
   word-wrap: break-word !important;
   word-break: break-word !important;
@@ -318,28 +322,30 @@
 }
 
 /* Statistics */
-.ant-statistic-title {
+.threat-detail .ant-statistic-title {
   font-size: var(--text-xs) !important;
   color: var(--color-primary-500) !important;
 }
 
-.ant-statistic-content {
+.threat-detail .ant-statistic-content {
   color: var(--color-primary-900) !important;
 }
 
 /* Progress bar */
-.ant-progress-text {
+.threat-detail .ant-progress-text {
   color: var(--color-primary-700) !important;
   font-size: var(--text-xs) !important;
 }
 
-/* Cards height adjustment */
-.ant-card {
+/* Cards height adjustment — scoped to ThreatDetail only.
+   (Previously unscoped, this leaked globally and broke equal-height
+   card layouts on other pages like /statistics.) */
+.threat-detail .ant-card {
   height: fit-content !important;
   min-height: auto !important;
 }
 
-.ant-card-body {
+.threat-detail .ant-card-body {
   height: fit-content !important;
   min-height: auto !important;
 }

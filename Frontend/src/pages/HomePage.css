@@ -817,14 +817,34 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* Pyramid tiers: every tile is the SAME width (1/6 of a row).
+   Top row = 2 tiles centered, bottom row = 6 tiles. */
 .ecosystem-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--rounded-xl);
-  background: var(--color-bg-surface);
-  overflow: hidden;
+  --eco-gap: 14px;
+  --eco-cols: 6;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--eco-gap);
+}
+
+/* Top tier: AI ecosystems (highlighted, but same width) */
+.ecosystem-grid-ai {
+  margin-bottom: var(--eco-gap);
+}
+
+.ecosystem-grid-ai .ecosystem-item {
+  border-color: var(--color-blue-200);
+  background: linear-gradient(180deg, rgba(61, 123, 253, 0.08) 0%, var(--color-bg-surface) 100%);
+  box-shadow: 0 4px 16px rgba(61, 123, 253, 0.12);
+}
+
+.ecosystem-grid-ai .ecosystem-item:hover {
+  background: linear-gradient(180deg, rgba(61, 123, 253, 0.15) 0%, var(--color-bg-surface) 100%);
+}
+
+.ecosystem-grid-ai .ecosystem-name {
+  color: var(--color-blue-700);
 }
 
 .ecosystem-item {
@@ -834,18 +854,22 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  /* fixed equal width: one tile = (row - gaps) / 6 */
+  flex: 0 0 calc((100% - (var(--eco-cols) - 1) * var(--eco-gap)) / var(--eco-cols));
+  box-sizing: border-box;
   padding: var(--space-6) var(--space-3);
-  border-right: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-lg, 12px);
   background: var(--color-bg-surface);
-  transition: background var(--transition-fast) var(--ease-out);
-}
-
-.ecosystem-item:last-child {
-  border-right: none;
+  transition: transform var(--transition-fast) var(--ease-out),
+              box-shadow var(--transition-fast) var(--ease-out),
+              background var(--transition-fast) var(--ease-out);
 }
 
 .ecosystem-item:hover {
   background: var(--color-bg-secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
 }
 
 .ecosystem-item.active::before {
@@ -1277,16 +1301,9 @@
    ============================================================ */
 
 @media (max-width: 1199px) {
+  /* 4 tiles per row; bottom 6 wrap to 4+2, AI 2 stay centered */
   .ecosystem-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .ecosystem-item:nth-child(4) {
-    border-right: none;
-  }
-
-  .ecosystem-item:nth-child(-n+4) {
-    border-bottom: 1px solid var(--color-border);
+    --eco-cols: 4;
   }
 }
 
@@ -1350,20 +1367,9 @@
     font-size: 28px;
   }
 
+  /* 3 tiles per row on phones */
   .ecosystem-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .ecosystem-item:nth-child(2n) {
-    border-right: none;
-  }
-
-  .ecosystem-item {
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .ecosystem-item:nth-last-child(-n+2) {
-    border-bottom: none;
+    --eco-cols: 3;
   }
 
   .research-title {

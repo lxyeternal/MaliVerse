@@ -834,7 +834,7 @@ const PipelineMonitor = () => {
             title={
               <Space>
                 <SafetyCertificateOutlined />
-                <span>Recent PyPI Monitor Tasks</span>
+                <span>Recent PkgGuard Monitor Tasks</span>
             </Space>
             }
             className="tasks-card"
@@ -1314,7 +1314,7 @@ const PipelineMonitor = () => {
           title={
             <Space>
               <SafetyCertificateOutlined />
-              <span>PyPI Monitor Task Details</span>
+              <span>PkgGuard Monitor Task Details</span>
             </Space>
           }
           open={detailModalVisible}
@@ -1675,7 +1675,7 @@ const PipelineMonitor = () => {
             key: 'monitor',
             label: (
               <span>
-                <SafetyCertificateOutlined /> PyPI Monitor
+                <SafetyCertificateOutlined /> PkgGuard Monitor
               </span>
             ),
             children: renderMonitorDashboard()

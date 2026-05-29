@@ -515,6 +515,14 @@ textarea.ant-input {
   background: var(--color-primary-100) !important;
 }
 
+/* Circle/dashboard progress: the inner is a square box, so a track
+   background renders as an ugly square behind the ring. Keep it
+   transparent + round so the ring reads as a pure circle. */
+.ant-progress-circle .ant-progress-inner {
+  background: transparent !important;
+  border-radius: 50% !important;
+}
+
 .ant-progress-text {
   font-family: var(--font-mono) !important;
   font-size: var(--text-xs) !important;

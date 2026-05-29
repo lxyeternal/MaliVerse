@@ -25,6 +25,8 @@ import Reports from './pages/Reports'
 import ReportDetail from './pages/ReportDetail'
 import ArticleManager from './pages/ArticleManager'
 import ArticleEditor from './pages/ArticleEditor'
+import UserManagement from './pages/UserManagement'
+import Account from './pages/Account'
 import ClawHubAnalysis from './pages/ClawHubAnalysis'
 import NotFound from './pages/NotFound'
 import './App.css'
@@ -65,9 +67,11 @@ function App() {
                 <Route path="/clawhub" element={<ClawHubAnalysis />} />
                 <Route path="/userdetect" element={<UserUpload />} />
                 <Route path="/userdetect/:uploadId" element={<UserUploadDetail />} />
+                <Route path="/account" element={<Account />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/reports/:slug" element={<ReportDetail />} />
                 <Route path="/admin" element={<AdminVerify />} />
+                <Route path="/admin/users" element={<UserManagement />} />
                 <Route path="/admin/articles" element={<ArticleManager />} />
                 <Route path="/admin/articles/new" element={<ArticleEditor />} />
                 <Route path="/admin/articles/edit/:id" element={<ArticleEditor />} />

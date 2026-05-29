@@ -125,6 +125,58 @@ const Statistics = () => {
   const totalPyguardDetections = useMemo(() => pyguardResultData.reduce((sum, d) => sum + d.value, 0), [pyguardResultData])
   const totalSkillguardDetections = useMemo(() => skillguardResultData.reduce((sum, d) => sum + d.value, 0), [skillguardResultData])
 
+  // Polished donut: rounded segments, total in the center, custom legend
+  // with value + percent. No overlapping outer labels.
+  const renderDonut = (data, total, centerLabel = 'Detections') => {
+    const filtered = data.filter(d => d.value > 0)
+    return (
+      <div className="donut-wrap">
+        <div className="donut-chart">
+          <ResponsiveContainer width="100%" height={232}>
+            <PieChart>
+              <Pie
+                data={filtered}
+                cx="50%"
+                cy="50%"
+                innerRadius={70}
+                outerRadius={96}
+                paddingAngle={3}
+                cornerRadius={6}
+                dataKey="value"
+                stroke="none"
+              >
+                {filtered.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip
+                formatter={(value, name) => [value.toLocaleString(), name]}
+                contentStyle={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, boxShadow: '0 6px 20px rgba(15,23,42,0.12)' }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="donut-center">
+            <div className="donut-center-value">{total.toLocaleString()}</div>
+            <div className="donut-center-label">{centerLabel}</div>
+          </div>
+        </div>
+        <div className="donut-legend">
+          {data.map((d, index) => {
+            const pct = total > 0 ? ((d.value / total) * 100).toFixed(1) : '0.0'
+            return (
+              <div className="donut-legend-item" key={index}>
+                <span className="donut-legend-dot" style={{ background: d.color }} />
+                <span className="donut-legend-name">{d.name}</span>
+                <span className="donut-legend-val">{d.value.toLocaleString()}</span>
+                <span className="donut-legend-pct">{pct}%</span>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
   if (isLoading) {
     return (
       <div className="statistics-page">
@@ -264,15 +316,23 @@ const Statistics = () => {
 
             <Col xs={24} lg={8}>
               <Card className="chart-card" title={<><GlobalOutlined /> Top Data Sources</>}>
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={dataSourcesData} layout="vertical" margin={{ left: 60, right: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis type="number" tick={{ fill: '#64748b', fontSize: 12 }} />
-                    <YAxis dataKey="name" type="category" tick={{ fill: '#64748b', fontSize: 12 }} width={80} />
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={dataSourcesData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }} barCategoryGap="28%">
+                    <defs>
+                      <linearGradient id="dsBarGradient" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#3D7BFD" />
+                        <stop offset="100%" stopColor="#7C3AED" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid horizontal={false} stroke="#eef2f7" />
+                    <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis dataKey="name" type="category" tick={{ fill: '#475569', fontSize: 12, fontWeight: 500 }} width={92} axisLine={false} tickLine={false} />
                     <Tooltip
-                      contentStyle={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8 }}
+                      cursor={{ fill: 'rgba(61,123,253,0.06)' }}
+                      formatter={(value) => [value.toLocaleString(), 'Records']}
+                      contentStyle={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, boxShadow: '0 6px 20px rgba(15,23,42,0.12)' }}
                     />
-                    <Bar dataKey="count" fill={COLORS.primary} radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="count" fill="url(#dsBarGradient)" radius={[0, 6, 6, 0]} barSize={16} />
                   </BarChart>
                 </ResponsiveContainer>
               </Card>
@@ -289,7 +349,7 @@ const Statistics = () => {
             <div className="section-title-content">
               <ExperimentOutlined className="section-icon pyguard-icon" />
               <div>
-                <Title level={2} className="section-title">PyGuard</Title>
+                <Title level={2} className="section-title">PkgGuard</Title>
                 <Text className="section-subtitle">Malicious Package Detection Engine</Text>
               </div>
             </div>
@@ -370,29 +430,7 @@ const Statistics = () => {
 
             <Col xs={24} lg={12}>
               <Card className="chart-card" title={<><BarChartOutlined /> Detection Overview</>}>
-                <ResponsiveContainer width="100%" height={280}>
-                  <PieChart>
-                    <Pie
-                      data={pyguardResultData.filter(d => d.value > 0)}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={100}
-                      paddingAngle={2}
-                      dataKey="value"
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                    >
-                      {pyguardResultData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value) => value.toLocaleString()}
-                      contentStyle={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8 }}
-                    />
-                    <Legend />
-                  </PieChart>
-                </ResponsiveContainer>
+                {renderDonut(pyguardResultData, totalPyguardDetections)}
               </Card>
             </Col>
           </Row>
@@ -515,29 +553,7 @@ const Statistics = () => {
 
             <Col xs={24} lg={12}>
               <Card className="chart-card" title={<><BarChartOutlined /> Detection Overview</>}>
-                <ResponsiveContainer width="100%" height={280}>
-                  <PieChart>
-                    <Pie
-                      data={skillguardResultData.filter(d => d.value > 0)}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={100}
-                      paddingAngle={2}
-                      dataKey="value"
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                    >
-                      {skillguardResultData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value) => value.toLocaleString()}
-                      contentStyle={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8 }}
-                    />
-                    <Legend />
-                  </PieChart>
-                </ResponsiveContainer>
+                {renderDonut(skillguardResultData, totalSkillguardDetections)}
               </Card>
             </Col>
           </Row>

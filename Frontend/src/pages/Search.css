@@ -500,8 +500,8 @@
   }
 }
 
-/* Loading State */
-.ant-spin-container {
+/* Loading State (scoped — was leaking globally) */
+.search-page .ant-spin-container {
   min-height: 100px;
 }
 

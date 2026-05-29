@@ -134,16 +134,31 @@ const HomePage = () => {
     return colors[pm?.toLowerCase()] || '#64748b'
   }
 
-  const ecosystems = [
+  // AI ecosystems are highlighted on the top row; traditional registries sit below.
+  const aiEcosystems = [
+    { name: 'MCP', logo: '/logos/mcp.svg', active: true, badge: 'AI' },
+    { name: 'Skills', icon: '⚡', active: true, badge: 'AI' },
+  ]
+  const traditionalEcosystems = [
     { name: 'PyPI', logo: '/logos/pypi.svg', active: true },
     { name: 'NPM', logo: '/logos/npm.svg', active: true },
     { name: 'Maven', logo: '/logos/maven.svg', active: true },
     { name: 'Go', logo: '/logos/Golang.svg', active: true },
     { name: 'NuGet', icon: '🔮', active: true },
     { name: 'RubyGems', logo: '/logos/rubygems.svg', active: true },
-    { name: 'MCP', logo: '/logos/mcp.svg', active: true, badge: 'AI' },
-    { name: 'Skills', icon: '⚡', active: true, badge: 'AI' },
   ]
+
+  const renderEcosystem = (eco, index) => (
+    <div key={index} className={`ecosystem-item ${eco.active ? 'active' : ''}`}>
+      {eco.logo ? (
+        <img src={eco.logo} alt={eco.name} className="ecosystem-logo" />
+      ) : (
+        <span className="ecosystem-icon">{eco.icon}</span>
+      )}
+      <span className="ecosystem-name">{eco.name}</span>
+      {eco.badge && <Tag color="cyan" className="ecosystem-badge">{eco.badge}</Tag>}
+    </div>
+  )
 
   const latestColumns = [
     {
@@ -299,7 +314,7 @@ const HomePage = () => {
                   <BugOutlined />
                 </div>
                 <div className="product-badge">Detection Platform</div>
-                <h3 className="product-title">PyGuard</h3>
+                <h3 className="product-title">PkgGuard</h3>
                 <p className="product-description">
                   Knowledge-mining framework for detecting malicious packages.
                   Multi-tool integration with automated analysis pipeline.
@@ -477,7 +492,7 @@ const HomePage = () => {
             <Col xs={24} lg={12}>
               <div className="data-card detection-overview-card">
                 <div className="data-card-header">
-                  <h3><BugOutlined /> PyGuard Detection Overview</h3>
+                  <h3><BugOutlined /> PkgGuard Detection Overview</h3>
                   <Link to="/pyguard" className="data-card-link">
                     View Details <ArrowRightOutlined />
                   </Link>
@@ -591,18 +606,11 @@ const HomePage = () => {
             </p>
           </div>
 
-          <div className="ecosystem-grid">
-            {ecosystems.map((eco, index) => (
-              <div key={index} className={`ecosystem-item ${eco.active ? 'active' : ''}`}>
-                {eco.logo ? (
-                  <img src={eco.logo} alt={eco.name} className="ecosystem-logo" />
-                ) : (
-                  <span className="ecosystem-icon">{eco.icon}</span>
-                )}
-                <span className="ecosystem-name">{eco.name}</span>
-                {eco.badge && <Tag color="cyan" className="ecosystem-badge">{eco.badge}</Tag>}
-              </div>
-            ))}
+          <div className="ecosystem-grid ecosystem-grid-ai">
+            {aiEcosystems.map(renderEcosystem)}
+          </div>
+          <div className="ecosystem-grid ecosystem-grid-traditional">
+            {traditionalEcosystems.map(renderEcosystem)}
           </div>
         </div>
       </section>

@@ -236,6 +236,17 @@
   font-weight: var(--font-bold) !important;
 }
 
+/* Clean confidence ring: light trail, transparent center, rounded arc */
+.user-upload-detail .ant-progress-circle .ant-progress-inner {
+  background: transparent !important;
+}
+.user-upload-detail .ant-progress-circle-trail {
+  stroke: #eef2f7 !important;
+}
+.user-upload-detail .ant-progress-circle-path {
+  stroke-linecap: round !important;
+}
+
 .risk-card .ant-statistic {
   text-align: center;
 }

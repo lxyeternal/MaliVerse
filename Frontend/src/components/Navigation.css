@@ -195,18 +195,17 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px 4px 4px;
+  padding: 4px 10px 4px 5px;
   background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   cursor: pointer;
-  transition: all var(--transition-fast) var(--ease-out);
-  height: 32px;
+  transition: background var(--transition-fast) var(--ease-out);
+  height: 38px;
 }
 
 .nav-user-btn:hover {
-  border-color: var(--color-primary-700);
-  background: var(--color-bg-surface);
+  background: var(--color-bg-secondary, rgba(15, 23, 42, 0.05));
 }
 
 .nav-user-avatar {

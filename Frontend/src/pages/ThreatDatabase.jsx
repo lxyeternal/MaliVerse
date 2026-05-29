@@ -209,17 +209,9 @@ const ThreatDatabase = () => {
           style={{ marginBottom: 16 }}
         />
       )
-    } else {
-      return (
-        <Alert
-          type="success"
-          showIcon
-          message="Full Access Enabled"
-          description="Need more access or enterprise features? Contact us for business inquiries."
-          style={{ marginBottom: 16 }}
-        />
-      )
     }
+    // Authenticated users: no banner.
+    return null
   }
 
   // Fetch statistics

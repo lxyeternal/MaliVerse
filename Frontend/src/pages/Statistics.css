@@ -334,8 +334,123 @@
   margin: 0 !important;
 }
 
+/* Rounded, slightly taller distribution bars (override global square bars) */
 .progress-item .ant-progress-inner {
-  background: var(--color-primary-100) !important;
+  background: #eef2f7 !important;
+  border-radius: 999px !important;
+  height: 10px !important;
+}
+
+.progress-item .ant-progress-line,
+.progress-item .ant-progress-bg {
+  height: 10px !important;
+  border-radius: 999px !important;
+}
+
+.progress-header .ant-typography {
+  font-size: 14px;
+  color: var(--color-primary-900);
+}
+
+.progress-header > .ant-typography:last-child {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Donut chart (Detection Overview): center total + custom legend
+   ============================================================ */
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.donut-chart {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 220px;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.donut-center-value {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-primary-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-center-label {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.donut-legend {
+  flex: 1 1 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.donut-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+  transition: background var(--transition-fast) var(--ease-in-out);
+}
+
+.donut-legend-item:hover {
+  background: #f1f5ff;
+}
+
+.donut-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.donut-legend-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: #334155;
+}
+
+.donut-legend-val {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 13px;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-legend-pct {
+  width: 50px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 /* Tool Stats Grid */

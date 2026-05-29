@@ -302,6 +302,17 @@
   color: var(--color-primary-700) !important;
 }
 
+/* Clean confidence ring: light trail, transparent center, rounded arc */
+.pyguard-detail .ant-progress-circle .ant-progress-inner {
+  background: transparent !important;
+}
+.pyguard-detail .ant-progress-circle-trail {
+  stroke: #eef2f7 !important;
+}
+.pyguard-detail .ant-progress-circle-path {
+  stroke-linecap: round !important;
+}
+
 /* Alert */
 .pyguard-detail .ant-alert {
   border-radius: var(--rounded-lg) !important;

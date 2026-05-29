@@ -5,6 +5,17 @@
   background: white;
 }
 
+/* Clean confidence ring: light trail, transparent center, rounded arc */
+.skillguard-detail .ant-progress-circle .ant-progress-inner {
+  background: transparent !important;
+}
+.skillguard-detail .ant-progress-circle-trail {
+  stroke: #eef2f7 !important;
+}
+.skillguard-detail .ant-progress-circle-path {
+  stroke-linecap: round !important;
+}
+
 .skillguard-detail * {
   word-wrap: break-word;
   overflow-wrap: break-word;
