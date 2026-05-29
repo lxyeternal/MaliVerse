@@ -54,6 +54,9 @@ services:
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - PYTHONPATH=/app/backend
       - USERDETECT_API_URL=${USERDETECT_API_URL:-http://userdetect:8003}
+      # Set ADMIN_EMAILS in your local .env (gitignored). No default here so
+      # admin emails are never committed to the repo.
+      - ADMIN_EMAILS=${ADMIN_EMAILS:-}
     volumes:
       - ./Resources/Uploads:/app/backend/uploads
     depends_on:
@@ -75,6 +78,7 @@ services:
       dockerfile: Dockerfile
     image: maliverse_intelliradar:latest
     container_name: ${INTELLIRADAR_CONTAINER_NAME:-MaliVerse-IntelliRadar}
+    init: true
     volumes:
       - ./Logs/IntelliRadar:/app/intelliradar/logs
       - ./Packages/IntelliRadar:/app/intelliradar/packages
@@ -123,6 +127,7 @@ services:
       dockerfile: Dockerfile
     image: maliverse_pkgguard:latest
     container_name: ${PKGGUARD_CONTAINER_NAME:-MaliVerse-PkgGuard}
+    init: true
     ports:
       - "${PKGGUARD_PORT:-8001}:8001"
     volumes:
@@ -212,6 +217,7 @@ services:
       dockerfile: Dockerfile
     image: maliverse_skillguard:latest
     container_name: ${SKILLGUARD_CONTAINER_NAME:-MaliVerse-SkillGuard}
+    init: true
     ports:
       - "${SKILLGUARD_PORT:-8004}:8004"
     volumes:
@@ -243,6 +249,7 @@ services:
       dockerfile: Dockerfile
     image: maliverse_skillguard:latest
     container_name: ${SKILLGUARD2_CONTAINER_NAME:-MaliVerse-SkillGuard-2}
+    init: true
     ports:
       - "${SKILLGUARD2_PORT:-8005}:8004"
     volumes:
