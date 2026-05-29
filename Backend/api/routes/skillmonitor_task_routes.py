@@ -52,7 +52,8 @@ async def get_skillguard_dashboard_summary():
             total = len(tasks)
             completed = len([t for t in tasks if t.get('status') in ['success', 'completed']])
             failed = len([t for t in tasks if t.get('status') in ['failed', 'error']])
-            running = len([t for t in tasks if t.get('status') == 'started'])
+            # SkillMonitor records in-progress tasks as "running" (accept "started" too)
+            running = len([t for t in tasks if t.get('status') in ['running', 'started']])
 
             total_skills = sum(t.get('metadata', {}).get('total_skills', 0) for t in tasks)
             success_skills = sum(t.get('metadata', {}).get('success_skills', 0) for t in tasks)
@@ -76,7 +77,7 @@ async def get_skillguard_dashboard_summary():
                 "today": calculate_summary(today_tasks),
                 "yesterday": calculate_summary(yesterday_tasks),
                 "week": calculate_summary(week_tasks),
-                "current_running": len([t for t in today_tasks if t.get('status') == 'started']) > 0
+                "current_running": len([t for t in today_tasks if t.get('status') in ['running', 'started']]) > 0
             }
         }
     except Exception as e:
@@ -116,7 +117,7 @@ async def get_running_skillguard_tasks():
 
         cursor = skillguard_tasks_collection.find({
             "task_type": "skill_monitor",
-            "status": "started"
+            "status": {"$in": ["running", "started"]}
         }).sort("metadata.start_time", -1)
 
         tasks = await cursor.to_list(length=500)

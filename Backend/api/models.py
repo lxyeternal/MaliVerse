@@ -94,11 +94,14 @@ class UserCreate(UserBase):
 
 
 class UserRegisterRequest(BaseModel):
-    """User registration request"""
+    """User registration request.
+
+    Note: view_limit / detection_quota are intentionally NOT accepted here —
+    they are server-controlled defaults and only admins can change them.
+    """
     email: EmailStr
     password: str = Field(..., min_length=6)
     full_name: Optional[str] = None
-    view_limit: Optional[int] = Field(default=500, ge=1, le=100000)
 
 
 class GoogleLoginRequest(BaseModel):

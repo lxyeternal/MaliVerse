@@ -19,6 +19,7 @@ import os
 limiter = Limiter(key_func=get_remote_address)
 
 DEFAULT_AUTH_VIEW_LIMIT = int(os.getenv("DEFAULT_USER_VIEW_LIMIT", "500"))
+DEFAULT_DETECTION_QUOTA = int(os.getenv("DEFAULT_DETECTION_QUOTA", "10"))
 GOOGLE_CLIENT_ID = os.getenv(
     "GOOGLE_CLIENT_ID",
     "683837468831-a4io4bac387h893a56kivdmt45rjahvc.apps.googleusercontent.com"
@@ -33,9 +34,9 @@ async def register(request: Request, user: UserRegisterRequest):
     """User registration"""
     try:
         email = user.email.strip().lower()
-        view_limit = user.view_limit or DEFAULT_AUTH_VIEW_LIMIT
-        if view_limit <= 0:
-            view_limit = DEFAULT_AUTH_VIEW_LIMIT
+        # view_limit is NOT user-settable at registration (prevents self-granting
+        # an inflated quota). Admins can adjust it later in the console.
+        view_limit = DEFAULT_AUTH_VIEW_LIMIT
 
         existing_user = await db_manager.get_user_by_username(email)
         if existing_user:
@@ -60,9 +61,9 @@ async def register(request: Request, user: UserRegisterRequest):
             "is_active": True,
             "created_at": datetime.now(timezone.utc),
             "view_limit": view_limit,
-            "detection_quota": 10
+            "detection_quota": DEFAULT_DETECTION_QUOTA
         }
-        
+
         user_id = await db_manager.create_user(user_data)
         
         return APIResponse(
@@ -161,7 +162,7 @@ async def google_login(request: Request, body: GoogleLoginRequest):
                 "is_active": True,
                 "created_at": datetime.now(timezone.utc),
                 "view_limit": DEFAULT_AUTH_VIEW_LIMIT,
-                "detection_quota": 10,
+                "detection_quota": DEFAULT_DETECTION_QUOTA,
                 "role": "user",
                 "auth_provider": "google",
                 "google_id": google_id,

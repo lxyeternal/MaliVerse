@@ -125,6 +125,17 @@ async def startup_event():
     try:
         await db_manager.connect_async()
         await db_manager.ensure_indexes()
+
+        # Bootstrap admin accounts (idempotent; survives DB restores).
+        # Emails come ONLY from the ADMIN_EMAILS env (set in .env / compose) —
+        # no hardcoded fallback in source. ensure_admin_users only promotes
+        # accounts that ALREADY exist (it never creates accounts), so it cannot
+        # grant admin to an unregistered email. Configure ADMIN_EMAILS with
+        # emails you already control/registered.
+        admin_emails = [e.strip() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()]
+        if admin_emails:
+            await db_manager.ensure_admin_users(admin_emails)
+
         logger.info("MaliVerse Backend API started successfully")
     except Exception as e:
         logger.error(f"Application startup failed: {e}")

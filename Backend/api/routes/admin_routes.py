@@ -13,6 +13,9 @@ from loguru import logger
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
+VIEW_LIMIT_MAX = 100000
+QUOTA_MAX = 100000
+
 
 # ==================== Request/Response Models ====================
 
@@ -358,4 +361,154 @@ async def export_verified_data(
         }
     except Exception as e:
         logger.error(f"Error exporting data: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ==================== User Management ====================
+
+class UserUpdateRequest(BaseModel):
+    """Admin edit of a user account."""
+    full_name: Optional[str] = Field(None, max_length=200)
+    view_limit: Optional[int] = Field(None, ge=0, le=VIEW_LIMIT_MAX, description="Max intelligence rows viewable")
+    detection_quota: Optional[int] = Field(None, ge=0, le=QUOTA_MAX, description="Remaining detection cases (absolute set)")
+    role: Optional[str] = Field(None, description="user / admin")
+    is_active: Optional[bool] = Field(None, description="Enable/disable login")
+
+
+class QuotaTopupRequest(BaseModel):
+    """Add (or subtract) detection cases to a user's quota."""
+    add: int = Field(..., description="Delta to add; negative to deduct. Result clamped to >= 0")
+
+
+@router.get("/users/overview")
+async def get_users_overview(current_user: UserInDB = Depends(get_current_admin_user)):
+    """Platform-wide user + dataset statistics for the admin console."""
+    try:
+        if db_manager.async_db is None:
+            await db_manager.connect_async()
+        return await db_manager.get_user_overview()
+    except Exception as e:
+        logger.error(f"Error getting users overview: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/users")
+async def list_users(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    search: Optional[str] = Query(None, description="Match email / name / username"),
+    role: Optional[str] = Query(None, description="Filter by role: user / admin"),
+    is_active: Optional[bool] = Query(None, description="Filter by active status"),
+    current_user: UserInDB = Depends(get_current_admin_user),
+):
+    """List users with pagination, search and detection-usage join."""
+    try:
+        if db_manager.async_db is None:
+            await db_manager.connect_async()
+        skip = (page - 1) * page_size
+        users, total = await db_manager.list_users(
+            skip=skip, limit=page_size, search=search, role=role, is_active=is_active
+        )
+        return {
+            "users": users,
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "total_pages": (total + page_size - 1) // page_size,
+        }
+    except Exception as e:
+        logger.error(f"Error listing users: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/users/{user_id}")
+async def get_user_detail(
+    user_id: str,
+    current_user: UserInDB = Depends(get_current_admin_user),
+):
+    """Get a single user's profile, usage, and recent login history."""
+    try:
+        if db_manager.async_db is None:
+            await db_manager.connect_async()
+        user = await db_manager.get_user_by_id(user_id)
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        history = await db_manager.get_login_history(user["username"], limit=20)
+        return {"user": user, "login_history": history}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting user detail: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.patch("/users/{user_id}")
+async def update_user(
+    user_id: str,
+    body: UserUpdateRequest,
+    current_user: UserInDB = Depends(get_current_admin_user),
+):
+    """Update an account's quotas, role, status or name (admin only)."""
+    try:
+        if db_manager.async_db is None:
+            await db_manager.connect_async()
+
+        target = await db_manager.get_user_by_id(user_id)
+        if not target:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        if body.role is not None and body.role not in ("user", "admin"):
+            raise HTTPException(status_code=400, detail="role must be 'user' or 'admin'")
+
+        is_self = (current_user.id == user_id)
+
+        # Guardrails: an admin must not lock themselves out, and the last admin
+        # must not be demoted/deactivated (would leave the platform unmanageable).
+        demoting = body.role == "user" and target.get("role") == "admin"
+        deactivating = body.is_active is False and target.get("is_active", True)
+
+        if is_self and demoting:
+            raise HTTPException(status_code=400, detail="You cannot remove your own admin role")
+        if is_self and deactivating:
+            raise HTTPException(status_code=400, detail="You cannot deactivate your own account")
+
+        if (demoting or deactivating) and target.get("role") == "admin":
+            admin_count = await db_manager.count_admins()
+            if admin_count <= 1:
+                raise HTTPException(status_code=400, detail="Cannot demote/deactivate the last remaining admin")
+
+        fields = body.model_dump(exclude_none=True)
+        if not fields:
+            raise HTTPException(status_code=400, detail="No fields to update")
+
+        await db_manager.update_user_fields(user_id, fields)
+        updated = await db_manager.get_user_by_id(user_id)
+        logger.info(f"Admin {current_user.email} updated user {user_id}: {list(fields.keys())}")
+        return {"success": True, "user": updated}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating user: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/users/{user_id}/topup")
+async def topup_detection_quota(
+    user_id: str,
+    body: QuotaTopupRequest,
+    current_user: UserInDB = Depends(get_current_admin_user),
+):
+    """Add detection cases to a user's quota (negative to deduct)."""
+    try:
+        if db_manager.async_db is None:
+            await db_manager.connect_async()
+        new_quota = await db_manager.adjust_detection_quota(user_id, body.add)
+        if new_quota is None:
+            raise HTTPException(status_code=404, detail="User not found")
+        logger.info(f"Admin {current_user.email} adjusted quota of {user_id} by {body.add} -> {new_quota}")
+        return {"success": True, "detection_quota": new_quota}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error topping up quota: {e}")
         raise HTTPException(status_code=500, detail=str(e))

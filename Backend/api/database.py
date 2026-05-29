@@ -4,6 +4,7 @@ import os
 import time
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import DESCENDING
+from bson import ObjectId
 from typing import Optional, Dict, List
 from loguru import logger
 from datetime import datetime, timedelta
@@ -66,85 +67,96 @@ class DatabaseManager:
 
 
     async def ensure_indexes(self):
-        """Create indexes for frequently queried fields"""
+        """Create indexes for frequently queried fields.
+
+        Each index is created independently: if one already exists with a
+        different option set (e.g. created by another service), it is logged
+        and skipped without aborting the remaining indexes.
+        """
         try:
             db = self.async_db
-            # intelliradar_threat indexes
-            threat_col = db.intelliradar_threat
-            await threat_col.create_index("id", unique=True, sparse=True)
-            await threat_col.create_index("package_name")
-            await threat_col.create_index("package_manager")
-            await threat_col.create_index([("metadata.last_updated", DESCENDING)])
-            await threat_col.create_index([("metadata.created_at", DESCENDING)])
-
-            # intelliradar_tasks indexes
-            tasks_col = db.intelliradar_tasks
-            await tasks_col.create_index("task_id", unique=True)
-            await tasks_col.create_index([("start_time", DESCENDING)])
-            await tasks_col.create_index("status")
-
-            # pyguard_tasks indexes
-            pyguard_tasks = db.pyguard_tasks
-            await pyguard_tasks.create_index("task_id", unique=True, sparse=True)
-            await pyguard_tasks.create_index([("start_time", DESCENDING)])
-            await pyguard_tasks.create_index("status")
-
-            # pyguard_threats indexes
-            pyguard_threats = db.pyguard_threats
-            await pyguard_threats.create_index("package_name")
-            await pyguard_threats.create_index("package_manager")
-            await pyguard_threats.create_index([("detection_time", DESCENDING)])
-
-            # pyguard_details indexes
-            pyguard_details = db.pyguard_details
-            await pyguard_details.create_index("package_name")
-            await pyguard_details.create_index("package_manager")
-            await pyguard_details.create_index("id")
-            await pyguard_details.create_index([("package_name", 1), ("version", 1)])
-
-            # skillguard_tasks indexes
-            sg_tasks = db.skillguard_tasks
-            await sg_tasks.create_index("task_id", unique=True, sparse=True)
-            await sg_tasks.create_index([("start_time", DESCENDING)])
-            await sg_tasks.create_index("status")
-
-            # pyguard_threats compound index
-            pyguard_threats_col = db.pyguard_threats
-            await pyguard_threats_col.create_index([("package_name", 1), ("version", 1), ("package_manager", 1)])
-            await pyguard_threats_col.create_index("detection_flag")
-
-            # skillguard_threats index
-            sg_threats = db.skillguard_threats
-            await sg_threats.create_index("detection_flag")
-
-            # skillguard_details indexes
-            sg_details = db.skillguard_details
-            await sg_details.create_index("sg_id")
-            await sg_details.create_index("name")
-            await sg_details.create_index("tool_name")
-
-            # users indexes
             user_db = self.async_user_db
+
+            async def safe(coll, keys, **kw):
+                try:
+                    await coll.create_index(keys, **kw)
+                except Exception as e:
+                    logger.debug(f"Index ensure skipped on {getattr(coll, 'name', '?')} {keys}: {e}")
+
+            # intelliradar_threat
+            threat_col = db.intelliradar_threat
+            # NOTE: non-sparse to match the existing id_1 index created by
+            # IntelliRadar's schema; requesting sparse here caused a conflict.
+            await safe(threat_col, "id", unique=True)
+            await safe(threat_col, "package_name")
+            await safe(threat_col, "package_manager")
+            await safe(threat_col, [("metadata.last_updated", DESCENDING)])
+            await safe(threat_col, [("metadata.created_at", DESCENDING)])
+
+            # intelliradar_tasks
+            tasks_col = db.intelliradar_tasks
+            await safe(tasks_col, "task_id", unique=True)
+            await safe(tasks_col, [("start_time", DESCENDING)])
+            await safe(tasks_col, "status")
+
+            # pyguard_tasks
+            pyguard_tasks = db.pyguard_tasks
+            await safe(pyguard_tasks, "task_id", unique=True, sparse=True)
+            await safe(pyguard_tasks, [("start_time", DESCENDING)])
+            await safe(pyguard_tasks, "status")
+
+            # pyguard_threats
+            pyguard_threats = db.pyguard_threats
+            await safe(pyguard_threats, "package_name")
+            await safe(pyguard_threats, "package_manager")
+            await safe(pyguard_threats, [("detection_time", DESCENDING)])
+            await safe(pyguard_threats, [("package_name", 1), ("version", 1), ("package_manager", 1)])
+            await safe(pyguard_threats, "detection_flag")
+
+            # pyguard_details
+            pyguard_details = db.pyguard_details
+            await safe(pyguard_details, "package_name")
+            await safe(pyguard_details, "package_manager")
+            await safe(pyguard_details, "id")
+            await safe(pyguard_details, [("package_name", 1), ("version", 1)])
+
+            # skillguard_tasks
+            sg_tasks = db.skillguard_tasks
+            await safe(sg_tasks, "task_id", unique=True, sparse=True)
+            await safe(sg_tasks, [("start_time", DESCENDING)])
+            await safe(sg_tasks, "status")
+
+            # skillguard_threats
+            sg_threats = db.skillguard_threats
+            await safe(sg_threats, "detection_flag")
+
+            # skillguard_details
+            sg_details = db.skillguard_details
+            await safe(sg_details, "sg_id")
+            await safe(sg_details, "name")
+            await safe(sg_details, "tool_name")
+
+            # users
             users_col = user_db.users
-            await users_col.create_index("username", unique=True)
-            await users_col.create_index("email", unique=True)
-            await users_col.create_index("google_id", unique=True, sparse=True)
+            await safe(users_col, "username", unique=True)
+            await safe(users_col, "email", unique=True)
+            await safe(users_col, "google_id", unique=True, sparse=True)
 
-            # articles indexes
+            # articles
             articles_col = db.articles
-            await articles_col.create_index("slug", unique=True)
-            await articles_col.create_index("status")
-            await articles_col.create_index([("created_at", DESCENDING)])
-            await articles_col.create_index("category")
+            await safe(articles_col, "slug", unique=True)
+            await safe(articles_col, "status")
+            await safe(articles_col, [("created_at", DESCENDING)])
+            await safe(articles_col, "category")
 
-            # login_history indexes
+            # login_history
             login_col = db.login_history
-            await login_col.create_index("username")
-            await login_col.create_index([("login_time", DESCENDING)])
+            await safe(login_col, "username")
+            await safe(login_col, [("login_time", DESCENDING)])
 
             logger.info("Database indexes ensured successfully")
         except Exception as e:
-            logger.warning(f"Index creation warning (non-fatal): {e}")
+            logger.warning(f"Index ensuring failed (non-fatal): {e}")
 
     async def close_async(self):
         """Close async connection"""
@@ -503,13 +515,6 @@ class DatabaseManager:
         return self.async_user_db.users
 
 
-    async def get_sessions_collection(self):
-        """Get sessions collection"""
-        if self.async_user_db is None:
-            await self.connect_async()
-        return self.async_user_db.sessions
-
-
     async def create_user(self, user_data: dict):
         """Create user"""
         collection = await self.get_users_collection()
@@ -517,8 +522,8 @@ class DatabaseManager:
             user_data["email"] = user_data["email"].lower()
         if user_data.get("username"):
             user_data["username"] = user_data["username"].lower()
-        user_data.setdefault("view_limit", 500)
-        user_data.setdefault("detection_quota", 10)
+        user_data.setdefault("view_limit", int(os.getenv("DEFAULT_USER_VIEW_LIMIT", "500")))
+        user_data.setdefault("detection_quota", int(os.getenv("DEFAULT_DETECTION_QUOTA", "10")))
         result = await collection.insert_one(user_data)
         return result.inserted_id
 
@@ -610,24 +615,6 @@ class DatabaseManager:
             "user_agent": user_agent
         }
         await collection.insert_one(login_record)
-
-
-    async def create_session(self, session_data: dict):
-        """Create session"""
-        collection = await self.get_sessions_collection()
-        await collection.insert_one(session_data)
-
-
-    async def get_session(self, token: str):
-        """Get session"""
-        collection = await self.get_sessions_collection()
-        return await collection.find_one({"token": token})
-
-
-    async def delete_session(self, token: str):
-        """Delete session"""
-        collection = await self.get_sessions_collection()
-        await collection.delete_one({"token": token})
 
 
     async def get_threat_trends(self, package_manager: str = None):
@@ -914,6 +901,180 @@ class DatabaseManager:
         
         result.sort(key=lambda x: x['success_rate'], reverse=True)
         return result
+
+
+    # ==================== Admin: User Management ====================
+
+    async def _get_upload_usage(self, user_ids: List[str]) -> Dict[str, dict]:
+        """Aggregate UserDetect upload usage per user_id."""
+        if not user_ids:
+            return {}
+        coll = self.async_db.userdetect_uploads
+        pipeline = [
+            {"$match": {"user_id": {"$in": user_ids}}},
+            {"$group": {
+                "_id": "$user_id",
+                "total": {"$sum": 1},
+                "malicious": {"$sum": {"$cond": [{"$eq": ["$detection_flag", "malicious"]}, 1, 0]}},
+            }},
+        ]
+        rows = await coll.aggregate(pipeline).to_list(length=100000)
+        return {r["_id"]: {"total": r["total"], "malicious": r["malicious"]} for r in rows}
+
+    async def list_users(self, skip: int = 0, limit: int = 20, search: str = None,
+                         role: str = None, is_active: Optional[bool] = None):
+        """List users with pagination, search, filters, and detection-usage join."""
+        col = await self.get_users_collection()
+        query = {}
+        if search:
+            query["$or"] = [
+                {"email": {"$regex": search, "$options": "i"}},
+                {"full_name": {"$regex": search, "$options": "i"}},
+                {"username": {"$regex": search, "$options": "i"}},
+            ]
+        if role:
+            query["role"] = role
+        if is_active is not None:
+            query["is_active"] = is_active
+
+        total = await col.count_documents(query)
+        cursor = (
+            col.find(query, {"hashed_password": 0})
+            .sort("created_at", DESCENDING)
+            .skip(skip)
+            .limit(limit)
+        )
+        users = await cursor.to_list(length=limit)
+
+        ids = []
+        for u in users:
+            u["id"] = str(u["_id"])
+            del u["_id"]
+            for key in ("created_at", "last_login"):
+                if hasattr(u.get(key), "isoformat"):
+                    u[key] = u[key].isoformat()
+            ids.append(u["id"])
+
+        usage = await self._get_upload_usage(ids)
+        for u in users:
+            stat = usage.get(u["id"], {})
+            u["detections_used"] = stat.get("total", 0)
+            u["detections_malicious"] = stat.get("malicious", 0)
+
+        return users, total
+
+    async def get_user_by_id(self, user_id: str):
+        """Get a single user (no password) by Mongo _id."""
+        col = await self.get_users_collection()
+        if not ObjectId.is_valid(user_id):
+            return None
+        u = await col.find_one({"_id": ObjectId(user_id)}, {"hashed_password": 0})
+        if not u:
+            return None
+        u["id"] = str(u["_id"])
+        del u["_id"]
+        for key in ("created_at", "last_login"):
+            if hasattr(u.get(key), "isoformat"):
+                u[key] = u[key].isoformat()
+        usage = await self._get_upload_usage([u["id"]])
+        stat = usage.get(u["id"], {})
+        u["detections_used"] = stat.get("total", 0)
+        u["detections_malicious"] = stat.get("malicious", 0)
+        return u
+
+    async def update_user_fields(self, user_id: str, fields: dict) -> bool:
+        """Set arbitrary admin-editable fields on a user."""
+        col = await self.get_users_collection()
+        if not ObjectId.is_valid(user_id) or not fields:
+            return False
+        res = await col.update_one({"_id": ObjectId(user_id)}, {"$set": fields})
+        return res.matched_count > 0
+
+    async def adjust_detection_quota(self, user_id: str, delta: int) -> Optional[int]:
+        """Add `delta` to a user's detection_quota (clamped to >= 0). Returns new value."""
+        col = await self.get_users_collection()
+        if not ObjectId.is_valid(user_id):
+            return None
+        user = await col.find_one({"_id": ObjectId(user_id)}, {"detection_quota": 1})
+        if not user:
+            return None
+        new_quota = max(0, user.get("detection_quota", 0) + delta)
+        await col.update_one({"_id": ObjectId(user_id)}, {"$set": {"detection_quota": new_quota}})
+        return new_quota
+
+    async def count_admins(self) -> int:
+        col = await self.get_users_collection()
+        return await col.count_documents({"role": "admin"})
+
+    async def get_user_overview(self) -> dict:
+        """Platform-wide user + dataset statistics for the admin console."""
+        from datetime import timezone
+        col = await self.get_users_collection()
+        now = datetime.now(timezone.utc)
+        today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        week_ago = today - timedelta(days=7)
+
+        total_users = await col.count_documents({})
+        admins = await col.count_documents({"role": "admin"})
+        active = await col.count_documents({"is_active": True})
+        new_today = await col.count_documents({"created_at": {"$gte": today}})
+        new_week = await col.count_documents({"created_at": {"$gte": week_ago}})
+        google_users = await col.count_documents({"auth_provider": {"$in": ["google", "both"]}})
+
+        db = self.async_db
+        total_detections = await db.userdetect_uploads.count_documents({})
+        malicious_detections = await db.userdetect_uploads.count_documents({"detection_flag": "malicious"})
+        total_threats = await db.intelliradar_threat.count_documents({})
+        pyguard_packages = await db.pyguard_threats.count_documents({})
+        skillguard_skills = await db.skillguard_threats.count_documents({})
+
+        return {
+            "users": {
+                "total": total_users,
+                "admins": admins,
+                "active": active,
+                "inactive": total_users - active,
+                "google_linked": google_users,
+                "new_today": new_today,
+                "new_this_week": new_week,
+            },
+            "detections": {
+                "total_user_uploads": total_detections,
+                "malicious_user_uploads": malicious_detections,
+            },
+            "datasets": {
+                "intelligence_threats": total_threats,
+                "pyguard_packages": pyguard_packages,
+                "skillguard_skills": skillguard_skills,
+            },
+        }
+
+    async def get_login_history(self, username: str, limit: int = 20) -> List[dict]:
+        """Recent login records for a user."""
+        coll = self.async_db.login_history
+        cursor = (
+            coll.find({"username": username.lower()}, {"_id": 0})
+            .sort("login_time", DESCENDING)
+            .limit(limit)
+        )
+        rows = await cursor.to_list(length=limit)
+        for r in rows:
+            if hasattr(r.get("login_time"), "isoformat"):
+                r["login_time"] = r["login_time"].isoformat()
+        return rows
+
+    async def ensure_admin_users(self, emails: List[str]):
+        """Promote the given emails to role=admin if they exist (idempotent bootstrap)."""
+        if not emails:
+            return
+        col = await self.get_users_collection()
+        for email in emails:
+            e = (email or "").strip().lower()
+            if not e:
+                continue
+            res = await col.update_one({"email": e}, {"$set": {"role": "admin"}})
+            if res.modified_count:
+                logger.info(f"Bootstrap: promoted {e} to admin")
 
 
 db_manager = DatabaseManager()
