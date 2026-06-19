@@ -7,7 +7,7 @@ Design: Simple, Clean, Direct
 import json
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
-from utils.llmquery import LLMAgent
+from utils.llm_client import LLMAgent
 from configs.config import PyGuardConfig
 
 @dataclass

@@ -174,3 +174,68 @@ export const topupQuota = async (userId, add) => {
     body: JSON.stringify({ add })
   }))
 }
+
+// ==================== Platform Config (control plane) ====================
+
+/**
+ * Get all config sections (secrets masked).
+ * Returns { sections: {...}, secret_sections: [...] }
+ */
+export const getAllConfig = async () => {
+  return handle(await fetch(`${API_BASE_URL}/config`, { headers: getHeaders() }))
+}
+
+/**
+ * Get one config section (secret sections masked).
+ */
+export const getConfigSection = async (key) => {
+  return handle(await fetch(`${API_BASE_URL}/config/${key}`, { headers: getHeaders() }))
+}
+
+/**
+ * Replace one config section's value wholesale.
+ */
+export const updateConfigSection = async (key, value) => {
+  return handle(await fetch(`${API_BASE_URL}/config/${key}`, {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify({ value })
+  }))
+}
+
+/**
+ * Per-service/model LLM token-usage stats.
+ */
+export const getLlmUsage = async () => {
+  return handle(await fetch(`${API_BASE_URL}/config/llm-usage`, { headers: getHeaders() }))
+}
+
+/**
+ * Set one secret subkey (e.g. aikido_cookies) without clobbering other secrets.
+ */
+export const updateSecret = async (name, value) => {
+  return handle(await fetch(`${API_BASE_URL}/config/secret/${name}`, {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify({ value })
+  }))
+}
+
+/** Per-service log usage + retention policy. */
+export const getLogs = async () => {
+  return handle(await fetch(`${API_BASE_URL}/logs`, { headers: getHeaders() }))
+}
+
+/** Manually clear one service's logs (keeps its active log). */
+export const clearServiceLogs = async (service) => {
+  return handle(await fetch(`${API_BASE_URL}/logs/${service}/clear`, {
+    method: 'POST', headers: getHeaders()
+  }))
+}
+
+/** Run the retention cleanup now (delete logs older than retention_days). */
+export const runLogCleanup = async () => {
+  return handle(await fetch(`${API_BASE_URL}/logs/cleanup`, {
+    method: 'POST', headers: getHeaders()
+  }))
+}

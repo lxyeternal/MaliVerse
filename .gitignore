@@ -66,3 +66,6 @@ Logs/
 # Don't track package samples at all.
 Packages/
 
+
+# DB sync credentials (do not commit)
+Database/scripts/sync/sync.conf

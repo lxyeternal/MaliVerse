@@ -29,7 +29,7 @@ class SkillGuardConfig:
 
     # LLM Guard (GPU server) configuration
     ENABLE_LLM_GUARD = os.getenv("ENABLE_LLM_GUARD", "true").lower() == "true"
-    GPU_SCANNER_URL = os.getenv("GPU_SCANNER_URL", "http://100.72.237.121:8000")
+    GPU_SCANNER_URL = os.getenv("GPU_SCANNER_URL", "http://100.103.66.1:8000")
     GPU_SCANNER_TIMEOUT = int(os.getenv("GPU_SCANNER_TIMEOUT", "60"))
 
     # Clawdex API configuration

@@ -13,7 +13,7 @@ import sys
 intelliradar_path = Path(__file__).parent
 sys.path.insert(0, str(intelliradar_path))
 
-from utils.llmquery import LLMAgent
+from utils.llm_client import LLMAgent
 
 
 class IntelligenceAnalyzer:

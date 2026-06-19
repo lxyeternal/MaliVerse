@@ -171,20 +171,37 @@ def run_scheduled_task():
 
 
 def start_scheduler():
-    wait_minutes = 10
+    from runtime_config import get_service_schedule
+    default_interval = 10 * 60  # current behavior: 10 minutes
     print("Starting task scheduler...")
-    print(f"Frequency: {wait_minutes} minutes after task completion")
+    print(f"Default frequency: {default_interval // 60} minutes (overridable via admin config)")
     print("First execution: immediate")
     print("="*50)
 
     while True:
+        # Runtime scheduler control (admin config; no rebuild). Defaults = current behavior.
+        enabled, interval = get_service_schedule("intelliradar", default_interval)
+        if not enabled:
+            print("[scheduler] intelliradar paused via config; re-checking in 60s")
+            time.sleep(60)
+            continue
+
         run_scheduled_task()
         next_start = datetime.now()
         print("\n" + "="*60)
         print(f"{next_start.strftime('%Y-%m-%d %H:%M:%S')} - "
-              f"Task done. Sleeping {wait_minutes} minutes before next run.")
+              f"Task done. Sleeping {interval // 60} minutes before next run.")
         print("="*60)
-        time.sleep(wait_minutes * 60)
+
+        # Sleep in slices, re-reading config so pause / interval changes take
+        # effect within ~30s instead of a full cycle.
+        slept = 0
+        while slept < interval:
+            time.sleep(min(30, interval - slept))
+            slept += 30
+            still_enabled, interval = get_service_schedule("intelliradar", default_interval)
+            if not still_enabled:
+                break
 
 
 def main():

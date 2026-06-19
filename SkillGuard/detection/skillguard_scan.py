@@ -84,6 +84,36 @@ async def _run_agent(skill_path: str) -> dict:
 
     tools = _get_tools()
 
+    # Point the Claude Agent SDK at our own relay (中转站) with the configured
+    # model, instead of the (unauthenticated) Anthropic cloud. Agent structure is
+    # unchanged — only the API endpoint/model are swapped, driven by the admin
+    # config control plane (settings.secrets.providers.relay + settings.llm.skillguard).
+    agent_model = os.getenv("AGENT_MODEL", "claude-haiku-4-5-20251001")
+    try:
+        from runtime_config import get_section
+        relay = ((get_section("secrets", {}) or {}).get("providers", {}) or {}).get("relay") or {}
+        if relay.get("base_url"):
+            base = relay["base_url"].rstrip("/")
+            if base.endswith("/v1"):
+                base = base[:-3]  # Claude Code appends /v1/messages itself
+            os.environ["ANTHROPIC_BASE_URL"] = base
+        if relay.get("api_key"):
+            os.environ["ANTHROPIC_AUTH_TOKEN"] = relay["api_key"]
+        # Resolve the model by CALLING CONTEXT, like the other LLM clients:
+        # LLM_CONTEXT="userdetect" (user-facing) → settings.llm.userdetect (gpt-5.5),
+        # monitoring (LLM_SERVICE_NAME=skillguard, no context) → settings.llm.skillguard
+        # (deepseek-v4-flash). The two are configured independently in the admin console.
+        llm = get_section("llm", {}) or {}
+        ctx = os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME") or "skillguard"
+        svc = llm.get(ctx) or llm.get("skillguard") or {}
+        if svc.get("model"):
+            agent_model = svc["model"]
+        # Claude Code also uses a "haiku" model internally — keep it on our model too.
+        os.environ["ANTHROPIC_DEFAULT_HAIKU_MODEL"] = agent_model
+        logger.info(f"[skillguard-scan] context={ctx} model={agent_model}")
+    except Exception as e:
+        logger.warning(f"[skillguard-scan] relay config skipped, using defaults: {e}")
+
     skillguard_server = create_sdk_mcp_server(
         "skillguard", version="1.0.0", tools=tools,
     )
@@ -94,7 +124,7 @@ async def _run_agent(skill_path: str) -> dict:
     )
 
     options = ClaudeAgentOptions(
-        model=os.getenv("AGENT_MODEL", "claude-haiku-4-5-20251001"),
+        model=agent_model,
         system_prompt=SYSTEM_PROMPT,
         allowed_tools=[
             "mcp__skillguard__semgrep_scan",
@@ -114,6 +144,7 @@ async def _run_agent(skill_path: str) -> dict:
 
     final_text = ""
     result_text = ""
+    thinking_text = ""
 
     async for message in query(prompt=user_prompt, options=options):
         if isinstance(message, AssistantMessage):
@@ -122,11 +153,19 @@ async def _run_agent(skill_path: str) -> dict:
                     final_text += block.text
                 elif isinstance(block, ToolUseBlock):
                     logger.debug(f"[skillguard-scan] Tool: {block.name}")
+                elif hasattr(block, "thinking"):
+                    # deepseek (and other reasoning models) may emit the final
+                    # JSON verdict inside a thinking block — harvest it too.
+                    thinking_text += "\n" + (getattr(block, "thinking", "") or "")
         elif isinstance(message, ResultMessage):
             result_text = message.result if hasattr(message, "result") else ""
 
-    full_text = final_text + (result_text or "")
-    return _extract_json_result(full_text)
+    # Prefer the spoken answer + result; fall back to thinking if neither parses.
+    primary = (result_text or "") + "\n" + final_text
+    parsed = _extract_json_result(primary)
+    if parsed.get("verdict") == "error" and thinking_text.strip():
+        parsed = _extract_json_result(primary + "\n" + thinking_text)
+    return parsed
 
 
 def _extract_json_result(text: str) -> dict:
@@ -233,6 +272,9 @@ class SkillGuardDetector:
         risk_score = agent_result.get("risk_score", -1)
         is_safe = agent_result.get("is_safe")
 
+        # A parse/agent error must NEVER be reported as malicious (false positive).
+        if verdict == "error" or risk_score == -1:
+            return 3
         if verdict == "malicious":
             return 1
         elif verdict == "benign":

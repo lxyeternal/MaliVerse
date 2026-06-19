@@ -1076,5 +1076,145 @@ class DatabaseManager:
             if res.modified_count:
                 logger.info(f"Bootstrap: promoted {e} to admin")
 
+    # ==================== Platform settings (config control plane) ====================
+
+    async def get_all_settings(self) -> Dict:
+        """Return every settings section as {key: value}."""
+        out: Dict = {}
+        cursor = self.async_db.settings.find({}, {"_id": 0})
+        async for doc in cursor:
+            out[doc["key"]] = doc.get("value")
+        return out
+
+    async def get_setting(self, key: str, default=None):
+        """Return one settings section's value, or `default` if absent."""
+        doc = await self.async_db.settings.find_one({"key": key}, {"_id": 0})
+        return doc.get("value") if doc else default
+
+    async def set_setting(self, key: str, value, updated_by: str = "admin"):
+        """Upsert one settings section."""
+        await self.async_db.settings.update_one(
+            {"key": key},
+            {"$set": {
+                "key": key,
+                "value": value,
+                "updated_at": datetime.utcnow(),
+                "updated_by": updated_by,
+            }},
+            upsert=True,
+        )
+
+    async def get_llm_usage(self) -> List[dict]:
+        """Aggregate `llm_usage` by service+tool+model and compute USD cost using the
+        admin-editable `pricing` settings (DeepSeek RMB rates are converted via
+        usd_per_cny; GPT/Claude are native USD). Rows with an unknown model get
+        cost_usd=0 and priced=False."""
+        # Group by service+tool+model only. Provider is NOT a group key (it doesn't
+        # affect price, which is model-based) — it's collected for display, so e.g.
+        # IntelliRadar's pre/post relay-switch calls (openai vs custom_openai) fold
+        # into ONE row instead of looking like duplicates. `tool` is normalized so a
+        # missing field (older records) and "" merge instead of splitting.
+        pipeline = [
+            {"$set": {"tool": {"$ifNull": ["$tool", ""]}}},
+            {"$group": {
+                "_id": {"service": "$service", "tool": "$tool", "model": "$model"},
+                "providers": {"$addToSet": "$provider"},
+                "calls": {"$sum": 1},
+                "prompt_tokens": {"$sum": "$prompt_tokens"},
+                "completion_tokens": {"$sum": "$completion_tokens"},
+                "cached_tokens": {"$sum": {"$ifNull": ["$cached_tokens", 0]}},
+                "total_tokens": {"$sum": "$total_tokens"},
+            }},
+            {"$sort": {"total_tokens": -1}},
+        ]
+        rows = await self.async_db.llm_usage.aggregate(pipeline).to_list(length=1000)
+
+        pricing = await self.get_setting("pricing", {}) or {}
+        models = pricing.get("models", {}) or {}
+        try:
+            usd_per_cny = float(pricing.get("usd_per_cny", 7.2)) or 7.2
+        except (TypeError, ValueError):
+            usd_per_cny = 7.2
+
+        def cost_usd(model, p_tok, c_tok, cached):
+            price = models.get(model)
+            if not price:
+                return None
+            rate = 1.0 if price.get("currency", "USD") == "USD" else (1.0 / usd_per_cny)
+            cached = min(int(cached or 0), int(p_tok or 0))   # cached ⊆ prompt tokens
+            non_cached = max(0, int(p_tok or 0) - cached)
+            # cached prompt tokens are billed at the cheaper cache rate (falls back
+            # to the full input rate if no cache price is configured for the model).
+            cache_price = float(price.get("cache", price.get("input", 0)))
+            inp = (non_cached / 1_000_000.0) * float(price.get("input", 0))
+            cac = (cached / 1_000_000.0) * cache_price
+            out = (c_tok / 1_000_000.0) * float(price.get("output", 0))
+            return round((inp + cac + out) * rate, 6)
+
+        result = []
+        for r in rows:
+            model = r["_id"].get("model", "")
+            cached = r.get("cached_tokens", 0)
+            c = cost_usd(model, r["prompt_tokens"], r["completion_tokens"], cached)
+            result.append({
+                "service": r["_id"].get("service", ""),
+                "tool": r["_id"].get("tool", "") or "—",
+                "model": model,
+                "provider": ",".join(sorted(p for p in r.get("providers", []) if p)) or "",
+                "calls": r["calls"],
+                "prompt_tokens": r["prompt_tokens"],
+                "completion_tokens": r["completion_tokens"],
+                "cached_tokens": cached,
+                "total_tokens": r["total_tokens"],
+                "cost_usd": c if c is not None else 0.0,
+                "priced": c is not None,
+            })
+        return result
+
+    async def set_secret(self, name: str, value, updated_by: str = "admin"):
+        """Set one key under the 'secrets' section, merging (never clobbering others).
+
+        Nested dicts are deep-merged so a partial update (e.g. only the OpenAI key
+        under `providers`) preserves sibling values that the masked UI couldn't send
+        back. Empty strings are skipped so a blank field never wipes a stored value.
+        """
+        def _deep_merge(old, new):
+            if isinstance(old, dict) and isinstance(new, dict):
+                out = dict(old)
+                for k, v in new.items():
+                    if v == "" and k in out:
+                        continue  # blank field => keep existing
+                    out[k] = _deep_merge(out.get(k), v)
+                return out
+            return new
+
+        secrets = await self.get_setting("secrets", {}) or {}
+        if not isinstance(secrets, dict):
+            secrets = {}
+        secrets[name] = _deep_merge(secrets.get(name), value)
+        await self.set_setting("secrets", secrets, updated_by=updated_by)
+
+    async def ensure_default_settings(self):
+        """Seed any MISSING settings section from DEFAULT_SETTINGS (idempotent).
+
+        Only inserts sections that don't exist yet — never overwrites values an
+        admin has already changed.
+        """
+        from .config_defaults import DEFAULT_SETTINGS
+        for key, value in DEFAULT_SETTINGS.items():
+            existing = await self.async_db.settings.find_one({"key": key}, {"_id": 1})
+            if not existing:
+                await self.async_db.settings.update_one(
+                    {"key": key},
+                    {"$set": {
+                        "key": key,
+                        "value": value,
+                        "updated_at": datetime.utcnow(),
+                        "updated_by": "seed",
+                    }},
+                    upsert=True,
+                )
+                logger.info(f"Settings: seeded default section '{key}'")
+
 
 db_manager = DatabaseManager()

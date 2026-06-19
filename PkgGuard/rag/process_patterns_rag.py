@@ -9,7 +9,7 @@ from tqdm import tqdm
 from collections import Counter, defaultdict
 import multiprocessing
 from functools import partial
-from utils.llmquery import LLMAgent
+from utils.llm_client import LLMAgent
 
 
 class PromptManager:

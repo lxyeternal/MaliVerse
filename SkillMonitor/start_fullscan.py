@@ -26,6 +26,7 @@ from loguru import logger
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from configs.config import SkillMonitorConfig
+from runtime_config import get_section
 
 SkillMonitorConfig.ensure_dirs()
 
@@ -71,20 +72,20 @@ def _latest_scan_date() -> datetime | None:
     return max(dated) if dated else None
 
 
-def _should_run() -> bool:
+def _should_run(interval_days: int = INTERVAL_DAYS) -> bool:
     last = _latest_scan_date()
     if last is None:
         logger.info("No previous fullscan found, running now")
         return True
     age = datetime.utcnow() - last
-    threshold = timedelta(days=INTERVAL_DAYS)
+    threshold = timedelta(days=interval_days)
     if age >= threshold:
         logger.info(
-            f"Last fullscan: {last.date()} ({age.days}d old), threshold {INTERVAL_DAYS}d, running"
+            f"Last fullscan: {last.date()} ({age.days}d old), threshold {interval_days}d, running"
         )
         return True
     logger.info(
-        f"Last fullscan: {last.date()} ({age.days}d old), threshold {INTERVAL_DAYS}d, skip"
+        f"Last fullscan: {last.date()} ({age.days}d old), threshold {interval_days}d, skip"
     )
     return False
 
@@ -138,7 +139,11 @@ def main():
 
     while not SHUTDOWN:
         try:
-            if _should_run():
+            # Admin runtime control (settings.scheduler.skillmonitor_fullscan).
+            sched = (get_section("scheduler", {}) or {}).get("skillmonitor_fullscan", {})
+            if not sched.get("enabled", True):
+                logger.info("[scheduler] skillmonitor fullscan disabled via config — skipping")
+            elif _should_run(int(sched.get("interval_days", INTERVAL_DAYS))):
                 run_cycle()
         except Exception as e:
             logger.error(f"Cycle error: {e}")

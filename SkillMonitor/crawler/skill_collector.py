@@ -37,17 +37,55 @@ class SkillCollector:
         self.current_task_id = None
         self.detection_tools = DetectionTools()
 
+        # Cached Cloudflare clearance (cf_clearance cookie + the UA it was issued
+        # for). Obtained from FlareSolverr; reused across pages until it expires.
+        self._cf_clearance = None
+        self._cf_ua = None
+
     # ─────────────────── API Scanning (curl_cffi) ───────────────────
 
+    def _solve_cloudflare(self) -> bool:
+        """Solve skillsmp.com's Cloudflare JS challenge via FlareSolverr and cache
+        the resulting cf_clearance cookie + matching User-Agent. Returns True on
+        success. curl_cffi/TLS-impersonation alone can no longer pass this challenge."""
+        try:
+            import requests as _rq
+            resp = _rq.post(
+                SkillMonitorConfig.FLARESOLVERR_URL,
+                json={"cmd": "request.get",
+                      "url": SkillMonitorConfig.SKILLSMP_SITE_URL,
+                      "maxTimeout": 70000},
+                timeout=90,
+            )
+            sol = resp.json().get("solution", {}) or {}
+            ua = sol.get("userAgent")
+            cf = next((c for c in sol.get("cookies", []) if c.get("name") == "cf_clearance"), None)
+            if cf and cf.get("value") and ua:
+                self._cf_clearance = cf["value"]
+                self._cf_ua = ua
+                logger.info("Cloudflare challenge solved via FlareSolverr (cf_clearance obtained)")
+                return True
+            logger.error(f"FlareSolverr returned no cf_clearance (status={resp.json().get('status')})")
+        except Exception as e:
+            logger.error(f"FlareSolverr solve failed: {e}")
+        return False
+
     def _create_session(self) -> curl_requests.Session:
-        """Create HTTP session with TLS fingerprint impersonation to bypass Cloudflare"""
+        """Create a curl_cffi session with TLS impersonation, seeded with the
+        FlareSolverr-issued cf_clearance cookie + matching UA when available."""
         session = curl_requests.Session(impersonate="chrome")
-        session.headers.update({
+        headers = {
             "Accept": "application/json, text/plain, */*",
             "Accept-Language": "en-US,en;q=0.9",
             "Referer": "https://skillsmp.com/",
             "Origin": "https://skillsmp.com",
-        })
+        }
+        # cf_clearance is bound to the User-Agent it was issued for — must match.
+        if self._cf_ua:
+            headers["User-Agent"] = self._cf_ua
+        session.headers.update(headers)
+        if self._cf_clearance:
+            session.cookies.set("cf_clearance", self._cf_clearance, domain=".skillsmp.com")
         return session
 
     def _fetch_page_json(self, session: curl_requests.Session, url: str) -> Optional[Dict]:
@@ -64,7 +102,8 @@ class SkillCollector:
                     time.sleep(wait)
                     continue
                 elif resp.status_code == 403:
-                    logger.warning(f"Blocked (403), retrying with new session ({attempt}/{_RETRY_COUNT})")
+                    logger.warning(f"Blocked (403), re-solving Cloudflare via FlareSolverr ({attempt}/{_RETRY_COUNT})")
+                    self._solve_cloudflare()  # refresh cf_clearance (it may have expired)
                     session = self._create_session()
                     time.sleep(_RETRY_DELAY)
                     continue
@@ -99,6 +138,9 @@ class SkillCollector:
 
         logger.info(f"Starting recent scan: {self.api_url}")
 
+        # Solve Cloudflare upfront so the very first request carries a valid
+        # cf_clearance (skillsmp.com 403s plain curl requests otherwise).
+        self._solve_cloudflare()
         session = self._create_session()
         try:
             logger.info("HTTP session created for API scanning")
@@ -380,7 +422,10 @@ class SkillCollector:
         logger.info(f"Running detection on {skill_id}")
         db.update_threat(sg_id, {"detection_status": "running"})
 
-        detect_result = self.detection_tools.detect(save_dir, skill_id)
+        # Tools configured independently per pipeline via the admin console
+        # (settings.detection_tools.skillguard_skillsmp_inc) — server resolves them.
+        detect_result = self.detection_tools.detect(
+            save_dir, skill_id, tool_profile="skillguard_skillsmp_inc")
 
         db.update_threat(sg_id, {
             "detection_status": "completed",

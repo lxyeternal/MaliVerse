@@ -20,6 +20,7 @@ import os
 import sys
 import time
 import random
+import threading
 import urllib.request
 import concurrent.futures
 from datetime import datetime
@@ -27,7 +28,57 @@ from pathlib import Path
 
 from curl_cffi import requests
 
+from configs.config import SkillMonitorConfig
+
 API_ENDPOINT = "https://skillsmp.com/api/skills"
+
+# ─── Cloudflare clearance (shared across worker threads) ───
+# skillsmp.com is behind a Cloudflare JS challenge; bare curl_cffi gets 403.
+# We solve it once via FlareSolverr to obtain a cf_clearance cookie + the UA it
+# was issued for, then every request carries them. Re-solved (under lock) on 403.
+_CF_CLEARANCE = None
+_CF_UA = None
+_CF_LOCK = threading.Lock()
+
+
+def solve_cloudflare(force=False):
+    """Obtain/refresh the cf_clearance cookie + UA via FlareSolverr. Thread-safe;
+    only one thread solves at a time, others reuse the fresh result."""
+    global _CF_CLEARANCE, _CF_UA
+    with _CF_LOCK:
+        if _CF_CLEARANCE and not force:
+            return True
+        try:
+            r = requests.post(
+                SkillMonitorConfig.FLARESOLVERR_URL,
+                json={"cmd": "request.get",
+                      "url": SkillMonitorConfig.SKILLSMP_SITE_URL,
+                      "maxTimeout": 70000},
+                timeout=90,
+            )
+            sol = r.json().get("solution", {}) or {}
+            ua = sol.get("userAgent")
+            cf = next((c for c in sol.get("cookies", []) if c.get("name") == "cf_clearance"), None)
+            if cf and cf.get("value") and ua:
+                _CF_CLEARANCE, _CF_UA = cf["value"], ua
+                print("[cloudflare] solved via FlareSolverr (cf_clearance obtained)")
+                return True
+            print(f"[cloudflare] FlareSolverr returned no cf_clearance: {r.json().get('status')}")
+        except Exception as e:
+            print(f"[cloudflare] FlareSolverr solve failed: {e}")
+        return False
+
+
+def _cf_session():
+    """curl_cffi session seeded with the current cf_clearance + matching UA."""
+    s = requests.Session(impersonate="chrome")
+    headers = {"Accept": "application/json, text/plain, */*", "Referer": "https://skillsmp.com/"}
+    if _CF_UA:
+        headers["User-Agent"] = _CF_UA
+    s.headers.update(headers)
+    if _CF_CLEARANCE:
+        s.cookies.set("cf_clearance", _CF_CLEARANCE, domain=".skillsmp.com")
+    return s
 
 CATEGORIES = [
     "academic", "architecture-patterns", "arts-crafts", "astronomy-physics",
@@ -109,15 +160,17 @@ def load_search_words():
 def fetch_with_retry(params, max_retries=15):
     for retry in range(max_retries):
         try:
-            resp = requests.get(
-                API_ENDPOINT, params=params,
-                impersonate="chrome", timeout=20,
-            )
+            resp = _cf_session().get(API_ENDPOINT, params=params, timeout=20)
             if resp.status_code == 429:
                 time.sleep(10)
                 continue
             if resp.status_code == 200:
                 return resp.json()
+            if resp.status_code == 403:
+                # cf_clearance expired/invalid — re-solve via FlareSolverr and retry.
+                solve_cloudflare(force=True)
+                time.sleep(3)
+                continue
             if resp.status_code == 500 and not params.get("search"):
                 # API rejects empty search - add minimal search term
                 params["search"] = "a"
@@ -274,6 +327,11 @@ def main():
 
     existing_ids = load_existing_ids(output_dir)
     core_words, full_words = load_search_words()
+
+    # Solve Cloudflare once upfront so all worker threads share a valid clearance.
+    if not solve_cloudflare():
+        print("[fatal] could not obtain Cloudflare clearance via FlareSolverr — aborting full scan")
+        return
 
     print(f"Starting full scan with {MAX_WORKERS} workers...")
 

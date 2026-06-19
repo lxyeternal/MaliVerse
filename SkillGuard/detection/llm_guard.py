@@ -24,7 +24,18 @@ class LLMGuard:
     """
 
     def __init__(self, reports_dir: Path = None):
-        self.gpu_url = SkillGuardConfig.GPU_SCANNER_URL
+        # GPU scanner endpoint — admin-configurable at runtime via
+        # settings.endpoints.gpu_scanner_url (change the IP/port from the console
+        # without a rebuild); falls back to the GPU_SCANNER_URL env default.
+        gpu_url = SkillGuardConfig.GPU_SCANNER_URL
+        try:
+            from runtime_config import get_section
+            cfg = (get_section("endpoints", {}) or {}).get("gpu_scanner_url")
+            if cfg:
+                gpu_url = cfg
+        except Exception:
+            pass
+        self.gpu_url = (gpu_url or "").rstrip("/")
         self.timeout = SkillGuardConfig.GPU_SCANNER_TIMEOUT
         self.reports_dir = reports_dir or SkillGuardConfig.REPORTS_DIR / "llm_guard"
         self.reports_dir.mkdir(parents=True, exist_ok=True)

@@ -30,7 +30,8 @@ class DetectionTools:
         else:
             logger.warning("SkillGuard API: not available (will retry on each request)")
 
-    def detect(self, skill_path: str, skill_id: str, detect_tools: list = None) -> Dict:
+    def detect(self, skill_path: str, skill_id: str, detect_tools: list = None,
+               tool_profile: str = None) -> Dict:
         """
         Run detection via SkillGuard API.
 
@@ -38,13 +39,17 @@ class DetectionTools:
             skill_path: Path to downloaded skill directory
             skill_id: Skill identifier
             detect_tools: List of specific tools to run (None = all enabled on server)
+            tool_profile: Per-source profile key (settings.detection_tools.<profile>) —
+                the server resolves the enabled tools from it, so each pipeline
+                (clawhub-inc / skillsmp-inc / skillsmp-full) is configured independently.
 
         Returns:
             Dict with same structure as original DetectionTools:
                 detection_flag, risk_score, detection_results,
                 execution_times, details, *_tool_count, total_tool_count
         """
-        success, results = self.client.detect_skill(skill_path, skill_id, detect_tools=detect_tools)
+        success, results = self.client.detect_skill(
+            skill_path, skill_id, detect_tools=detect_tools, tool_profile=tool_profile)
 
         if not results:
             logger.error(f"No results from SkillGuard API for {skill_id}")

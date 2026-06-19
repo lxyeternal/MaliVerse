@@ -93,34 +93,47 @@ def rescan_one(doc, stats):
     pkg_manager = doc.get("package_manager", "pypi")
 
     try:
+        # detect_tools=None => PkgGuard runs the full default set for the manager
+        # (pypi: pyguard,bandit4mal,pypiwarehouse,ossgadget,guarddog; npm: pyguard,ossgadget,guarddog)
         success, results = client.detect_package(
             package_path=unzip_path,
             compressed_path=local_path,
             package_name=pkg_name,
             version=version,
             package_manager=pkg_manager,
-            detect_tools=["pyguard"],
+            detect_tools=None,
         )
 
-        if not results or "pyguard" not in results:
-            raise RuntimeError("No pyguard result returned")
+        if not results:
+            raise RuntimeError("No results returned")
 
-        tool_data = results["pyguard"]
-        flag = tool_data["flag"]
-        report = tool_data["report"]
-        execution_time = tool_data["execution_time"]
-
-        # ── Update threats table ──
+        # ── Merge ALL returned tool results into threats + details ──
         current = db.threats.find_one(
             {"id": pkg_id},
             {"detection_results": 1, "execution_times": 1, "_id": 0},
         )
-
         detection_results = current.get("detection_results", {}) if current else {}
         execution_times = current.get("execution_times", {}) if current else {}
 
-        detection_results["pyguard"] = flag
-        execution_times["pyguard"] = execution_time
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        for tool_name, tool_data in results.items():
+            detection_results[tool_name] = tool_data["flag"]
+            execution_times[tool_name] = tool_data.get("execution_time", 0)
+            db.details.update_one(
+                {"id": pkg_id, "tool_name": tool_name},
+                {"$set": {
+                    "package_name": pkg_name,
+                    "version": version,
+                    "package_manager": pkg_manager,
+                    "tool_name": tool_name,
+                    "result": tool_data["flag"],
+                    "report": tool_data.get("report", ""),
+                    "id": pkg_id,
+                    "detection_time": now_str,
+                    "created_at": now_str,
+                }},
+                upsert=True,
+            )
 
         malicious_count = sum(1 for v in detection_results.values() if v == 1)
         benign_count = sum(1 for v in detection_results.values() if v == 0)
@@ -149,29 +162,12 @@ def rescan_one(doc, stats):
             "error_tool_count": error_count,
             "total_tool_count": total_count,
             "risk_score": risk_score,
-            "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "updated_at": now_str,
         }})
 
-        # ── Upsert details table ──
-        db.details.update_one(
-            {"id": pkg_id, "tool_name": "pyguard"},
-            {"$set": {
-                "package_name": pkg_name,
-                "version": version,
-                "package_manager": pkg_manager,
-                "tool_name": "pyguard",
-                "result": flag,
-                "report": report,
-                "id": pkg_id,
-                "detection_time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            }},
-            upsert=True,
-        )
-
-        is_mal = flag == 1
+        is_mal = detection_flag == "malicious"
         stats.inc_success(is_malicious=is_mal)
-        logger.info(f"[{stats.done}/{stats.total}] {pkg_name}=={version}: flag={flag}")
+        logger.info(f"[{stats.done}/{stats.total}] {pkg_name}=={version}: flag={detection_flag} tools={list(results.keys())}")
 
         if stats.done % 20 == 0:
             stats.log_progress()
@@ -190,15 +186,24 @@ def main():
 
     db = PyGuardDBManager()
 
-    pending = list(db.threats.find(
-        {"detection_results.pyguard": 3},
+    query = {"detection_flag": {"$in": ["error", "timeout"]}}
+    since = os.getenv("RESCAN_SINCE")            # ISO date string, e.g. 2026-06-15 (created_at is stored as a string)
+    if since:
+        query["created_at"] = {"$gte": since}
+    cursor = db.threats.find(
+        query,
         {
             "id": 1, "package_name": 1, "version": 1,
             "local_path": 1, "unzip_path": 1,
             "package_manager": 1, "_id": 0,
         },
-    ).sort("created_at", -1))
+    ).sort("created_at", -1)
+    limit = int(os.getenv("RESCAN_LIMIT", "0"))  # 0 = no limit; set small for a test batch
+    if limit > 0:
+        cursor = cursor.limit(limit)
+    pending = list(cursor)
 
+    logger.info(f"Filter: detection_flag in [error,timeout], since={since or '(all)'}, limit={limit or '(none)'}")
     total = len(pending)
     logger.info("=" * 60)
     logger.info("PyGuard Re-scan (pyguard tool errors)")

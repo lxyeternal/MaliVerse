@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 
-from utils.llmquery import LLMAgent
+from utils.llm_client import LLMAgent
 from .knowledge_builder import PatternKnowledge, CaseKnowledge, PromptManager
 from configs.config import PyGuardConfig
 

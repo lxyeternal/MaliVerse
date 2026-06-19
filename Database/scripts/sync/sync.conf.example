@@ -1,0 +1,5 @@
+# Copy this file to sync.conf and fill in the real destination.
+# sync.conf is git-ignored because it contains credentials.
+#
+# Password special chars must be URL-encoded:  @ -> %40   $ -> %24   : -> %3A
+REMOTE_URI="mongodb://USER:PASSWORD@HOST:27017/?authSource=admin"

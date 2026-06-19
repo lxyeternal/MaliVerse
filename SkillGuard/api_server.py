@@ -80,6 +80,11 @@ class DetectionRequest(BaseModel):
     skill_path: str  # Path to downloaded skill directory
     skill_id: str  # Skill identifier
     detect_tools: Optional[List[str]] = None  # Tools to run (None = all enabled)
+    llm_context: Optional[str] = None  # LLM context (e.g. "userdetect") → settings.llm.<context>; None = service default
+    tool_profile: Optional[str] = None  # Per-source tool profile key under settings.detection_tools
+                                        # (e.g. skillguard_clawhub / skillguard_skillsmp_inc /
+                                        # skillguard_skillsmp_full). When set, the enabled tools come
+                                        # from that profile (independent per pipeline).
 
 
 class ToolResult(BaseModel):
@@ -97,7 +102,7 @@ class DetectionResponse(BaseModel):
     error: Optional[str] = None
 
 
-def run_tool_in_process(tool_name: str, skill_path: str, skill_id: str):
+def run_tool_in_process(tool_name: str, skill_path: str, skill_id: str, llm_context: str = None):
     """
     Wrapper function to run a tool in a separate process.
     This function must be picklable (top-level function).
@@ -106,9 +111,15 @@ def run_tool_in_process(tool_name: str, skill_path: str, skill_id: str):
         tool_name: Name of the tool to run
         skill_path: Path to downloaded skill directory
         skill_id: Skill identifier
+        llm_context: LLM context (e.g. "userdetect") for this call → settings.llm.<context>
 
     Returns: (tool_name, flag, report, execution_time)
     """
+    # The ProcessPoolExecutor reuses workers, so always (re)set LLM_CONTEXT per call —
+    # set to the request's context, or clear it so monitoring uses the service default.
+    os.environ["LLM_CONTEXT"] = llm_context or ""
+    # Tag any LLM call this tool makes with its tool name → per-tool cost breakdown.
+    os.environ["LLM_TOOL"] = tool_name or ""
     try:
         if tool_name == "skill_security_scan":
             from detection.skill_security_scan import SkillSecurityScanner
@@ -187,20 +198,51 @@ async def detect_skill(request: DetectionRequest):
         "clawdex",
     }
 
-    if request.detect_tools:
-        # Client specifies tools directly — no ENABLE_* gating
-        tools_to_run = [t for t in request.detect_tools if t in SUPPORTED_TOOLS]
-    else:
-        # No tools specified — fall back to ENABLE_* defaults
-        tools_to_run = []
-        if SkillGuardConfig.ENABLE_SECURITY_SCAN:
-            tools_to_run.append("skill_security_scan")
-        if SkillGuardConfig.ENABLE_LLM_GUARD:
-            tools_to_run.append("llm_guard")
-        if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
-            tools_to_run.append("skillguard_scan")
-        if SkillGuardConfig.ENABLE_CLAWDEX:
-            tools_to_run.append("clawdex")
+    _CANON = ["skill_security_scan", "llm_guard", "skillguard_scan", "clawdex"]
+    tools_to_run = None
+
+    # Per-source profile: when the caller declares a tool_profile (clawhub-inc /
+    # skillsmp-inc / skillsmp-full), the enabled tools come straight from
+    # settings.detection_tools.<profile> — independently configurable per pipeline.
+    if request.tool_profile:
+        try:
+            from runtime_config import get_section
+            prof = (get_section("detection_tools", {}) or {}).get(request.tool_profile)
+            if prof is not None:
+                tools_to_run = [t for t in _CANON if t in SUPPORTED_TOOLS and prof.get(t, False)]
+                logger.info(f"tool_profile '{request.tool_profile}' enabled: {tools_to_run}")
+        except Exception as e:
+            logger.warning(f"tool_profile '{request.tool_profile}' resolution failed: {e}")
+
+    if tools_to_run is None:
+        if request.detect_tools:
+            # Client specifies tools directly — no ENABLE_* gating
+            tools_to_run = [t for t in request.detect_tools if t in SUPPORTED_TOOLS]
+        else:
+            # No tools specified — fall back to ENABLE_* defaults
+            tools_to_run = []
+            if SkillGuardConfig.ENABLE_SECURITY_SCAN:
+                tools_to_run.append("skill_security_scan")
+            if SkillGuardConfig.ENABLE_LLM_GUARD:
+                tools_to_run.append("llm_guard")
+            if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
+                tools_to_run.append("skillguard_scan")
+            if SkillGuardConfig.ENABLE_CLAWDEX:
+                tools_to_run.append("clawdex")
+
+        # Admin runtime toggle (settings.detection_tools.skillguard): drop tools the
+        # admin disabled, even if requested. Governs the non-profile path (e.g.
+        # UserDetect). Default True → no behavior change if unset.
+        try:
+            from runtime_config import get_section
+            toggles = (get_section("detection_tools", {}) or {}).get("skillguard", {})
+            if toggles:
+                kept = [t for t in tools_to_run if toggles.get(t, True)]
+                if kept != tools_to_run:
+                    logger.info(f"Admin toggle disabled tools: {set(tools_to_run) - set(kept)}")
+                    tools_to_run = kept
+        except Exception as e:
+            logger.warning(f"detection_tools toggle skipped: {e}")
 
     if not tools_to_run:
         raise HTTPException(
@@ -234,7 +276,8 @@ async def detect_skill(request: DetectionRequest):
                 run_tool_in_process,
                 tool_name,
                 str(skill_path),
-                request.skill_id
+                request.skill_id,
+                request.llm_context
             )
             future_to_tool[future] = tool_name
             logger.info(f"Submitted {tool_name} to process pool")

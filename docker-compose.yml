@@ -54,11 +54,12 @@ services:
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - PYTHONPATH=/app/backend
       - USERDETECT_API_URL=${USERDETECT_API_URL:-http://userdetect:8003}
-      # Set ADMIN_EMAILS in your local .env (gitignored). No default here so
-      # admin emails are never committed to the repo.
-      - ADMIN_EMAILS=${ADMIN_EMAILS:-}
+      - ADMIN_EMAILS=${ADMIN_EMAILS:-guowenbo1011@gmail.com,lcwj3ntu@gmail.com}
+      # Admin log console reads/clears per-service logs + runs daily retention cleanup.
+      - HOST_LOGS_DIR=/app/backend/host_logs
     volumes:
       - ./Resources/Uploads:/app/backend/uploads
+      - ./Logs:/app/backend/host_logs
     depends_on:
       mongodb:
         condition: service_healthy
@@ -83,6 +84,9 @@ services:
       - ./Logs/IntelliRadar:/app/intelliradar/logs
       - ./Packages/IntelliRadar:/app/intelliradar/packages
       - ./IntelliRadar/configs:/app/intelliradar/configs
+      # Scratch/temp (source-code downloads etc.) on a named volume so it grows
+      # OUTSIDE the container writable layer → container stays thin → no stuck-removal wedge.
+      - intelliradar_temp:/app/intelliradar/temp
     environment:
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
@@ -134,12 +138,18 @@ services:
       - ./Logs/PkgGuard:/app/pkgguard/logs
       - ./Packages:/app/pkgguard/packages
       - pkgguard_claude_auth:/root/.claude
+      # RAG knowledge base + per-package results on named volumes so they grow
+      # OUTSIDE the container writable layer (keeps the container thin → fast
+      # removal, no stuck-removal wedge; also persists knowledge across rebuilds).
+      - pkgguard_rag_db:/app/pkgguard/rag/database
+      - pkgguard_rag_patterns:/app/pkgguard/rag/pattern_analysis_results
     environment:
       - PYTHONPATH=/app/pkgguard
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - LLM_SERVICE_URL=${LLM_SERVICE_URL:-http://llmservice:8002}
+      - LLM_SERVICE_NAME=pkgguard
     depends_on:
       mongodb:
         condition: service_healthy
@@ -227,44 +237,15 @@ services:
     environment:
       - PYTHONPATH=/app/skillguard
       - DOCKER_ENV=${DOCKER_ENV:-true}
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
+      - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
+      - LLM_SERVICE_NAME=skillguard
       - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
       - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-true}
-      - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-false}
+      - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-true}
       - ENABLE_CLAWDEX=${ENABLE_CLAWDEX:-true}
       - CLAWDEX_API_URL=${CLAWDEX_API_URL:-https://clawdex.koi.security}
-      - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.72.237.121:8000}
-    networks:
-      - app-network
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-
-  skillguard2:
-    build:
-      context: ./SkillGuard
-      dockerfile: Dockerfile
-    image: maliverse_skillguard:latest
-    container_name: ${SKILLGUARD2_CONTAINER_NAME:-MaliVerse-SkillGuard-2}
-    init: true
-    ports:
-      - "${SKILLGUARD2_PORT:-8005}:8004"
-    volumes:
-      - ./Packages:/app/skillguard/packages
-      - ./Logs/SkillGuard2:/app/skillguard/logs
-      - claude-credentials-2:/root/.claude
-    environment:
-      - PYTHONPATH=/app/skillguard
-      - DOCKER_ENV=${DOCKER_ENV:-true}
-      - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
-      - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-true}
-      - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-false}
-      - ENABLE_CLAWDEX=${ENABLE_CLAWDEX:-true}
-      - CLAWDEX_API_URL=${CLAWDEX_API_URL:-https://clawdex.koi.security}
-      - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.72.237.121:8000}
+      - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.103.66.1:8000}
     networks:
       - app-network
     restart: unless-stopped
@@ -294,9 +275,23 @@ services:
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - SKILLGUARD_API_URL=http://skillguard:8004
       - SKILLGUARD_SCAN_INTERVAL=${SKILLGUARD_SCAN_INTERVAL:-7200}
+      # FlareSolverr solves skillsmp.com's Cloudflare challenge for SkillsMP collection.
+      - FLARESOLVERR_URL=${FLARESOLVERR_URL:-http://flaresolverr:8191/v1}
     depends_on:
       mongodb:
         condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Headless-browser proxy that solves Cloudflare "Just a moment" JS challenges.
+  # Used by SkillMonitor to reach skillsmp.com (curl/cloudscraper get 403).
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: ${FLARESOLVERR_CONTAINER_NAME:-MaliVerse-FlareSolverr}
+    environment:
+      - LOG_LEVEL=${FLARESOLVERR_LOG_LEVEL:-warning}
+      - TZ=UTC
     networks:
       - app-network
     restart: unless-stopped
@@ -336,9 +331,13 @@ volumes:
     name: ${MONGODB_LOGS_VOLUME:-maliverse-mongodb-logs}
   pkgguard_claude_auth:
     name: ${PKGGUARD_CLAUDE_AUTH_VOLUME:-maliverse-pkgguard-claude-auth}
+  pkgguard_rag_db:
+    name: maliverse-pkgguard-rag-db
+  pkgguard_rag_patterns:
+    name: maliverse-pkgguard-rag-patterns
+  intelliradar_temp:
+    name: maliverse-intelliradar-temp
   skillmonitor_clawhub_repo:
     name: maliverse-skillmonitor-clawhub-repo
   claude-credentials:
     name: maliverse-skillguard-claude-credentials
-  claude-credentials-2:
-    name: maliverse-skillguard-claude-credentials-2

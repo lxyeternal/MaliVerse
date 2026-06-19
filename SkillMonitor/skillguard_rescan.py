@@ -248,35 +248,51 @@ def rescan_one(doc, stats, skillguard_url=None):
     skill_path = doc["local_path"]
 
     try:
+        # ClawHub re-scan: run the full tool set (skill_security already ran in the
+        # incremental profile; llm_guard + skillguard_scan are being back-filled).
+        # No tool_profile => the server runs exactly these (admin toggles all on).
         success, results = client.detect_skill(
-            skill_path, skill_id, detect_tools=["skillguard_scan"]
+            skill_path, skill_id,
+            detect_tools=["skill_security_scan", "llm_guard", "skillguard_scan"],
         )
 
-        if not results or "skillguard_scan" not in results:
-            raise RuntimeError("No skillguard_scan result returned")
+        if not results:
+            raise RuntimeError("No results returned")
 
-        tool_data = results["skillguard_scan"]
-        flag = tool_data["flag"]
-        report = tool_data["report"]
-        execution_time = tool_data["execution_time"]
-
-        # Check rate limit — if hit, don't save (skill stays pending for retry)
-        if _rate_limiter.check_and_pause(flag, report, execution_time):
+        # Rate-limit guard keyed on skillguard_scan (the Claude-SDK tool that throttles)
+        sg = results.get("skillguard_scan")
+        if sg and _rate_limiter.check_and_pause(sg["flag"], sg.get("report", ""), sg.get("execution_time", 0)):
             stats.inc_skipped()
             logger.warning(f"[{stats.done}/{stats.total}] {skill_id}: skipped (rate limit)")
             return
 
-        # ── Update threats table ──
+        # ── Merge ALL returned tool results in-place (by sg_id), never recreate ──
         current = db.threats.find_one(
             {"sg_id": sg_id},
             {"detection_results": 1, "execution_times": 1, "_id": 0}
         )
-
         detection_results = current.get("detection_results", {}) if current else {}
         execution_times = current.get("execution_times", {}) if current else {}
 
-        detection_results["skillguard_scan"] = flag
-        execution_times["skillguard_scan"] = execution_time
+        _now = datetime.utcnow().isoformat()
+        for tool_name, td in results.items():
+            detection_results[tool_name] = td["flag"]
+            execution_times[tool_name] = td.get("execution_time", 0)
+            # Upsert detail per (sg_id, tool) — replace, never duplicate
+            db.details.update_one(
+                {"sg_id": sg_id, "tool_name": tool_name},
+                {"$set": {
+                    "sg_id": sg_id,
+                    "id": skill_id,
+                    "updated_at_version": updated_at,
+                    "tool_name": tool_name,
+                    "result": td["flag"],
+                    "report": td.get("report", ""),
+                    "execution_time": td.get("execution_time", 0),
+                    "detection_time": _now,
+                }},
+                upsert=True,
+            )
 
         malicious_count = sum(1 for v in detection_results.values() if v == 1)
         benign_count = sum(1 for v in detection_results.values() if v == 0)
@@ -307,21 +323,10 @@ def rescan_one(doc, stats, skillguard_url=None):
             "risk_score": risk_score,
         })
 
-        # ── Insert details table ──
-        db.insert_detail(
-            sg_id=sg_id,
-            skill_id=skill_id,
-            updated_at_version=updated_at,
-            tool_name="skillguard_scan",
-            result=flag,
-            report=report,
-            execution_time=execution_time,
-        )
-
         _rate_limiter.record_success()
-        is_mal = flag == 1
+        is_mal = detection_flag == "malicious"
         stats.inc_success(is_malicious=is_mal)
-        logger.info(f"[{stats.done}/{stats.total}] {skill_id}: flag={flag}")
+        logger.info(f"[{stats.done}/{stats.total}] {skill_id}: flag={detection_flag} tools={list(results.keys())}")
 
         if stats.done % 20 == 0:
             stats.log_progress()
@@ -351,7 +356,7 @@ def main():
     )
     parser.add_argument(
         "--skillguard-url", type=str, default=None,
-        help="Override SkillGuard API URL (e.g. http://skillguard2:8004)"
+        help="Override SkillGuard API URL (e.g. http://skillguard:8004)"
     )
     parser.add_argument(
         "--workers", type=int, default=None,
@@ -379,19 +384,31 @@ def main():
         logger.error(f"SkillGuard API not available at {client.api_url}, exiting")
         return
 
-    # Find all ClawHub platform skills that are completed but don't have skillguard_scan yet
-    # Sort by discovered_at descending so newest skills get scanned first
+    # ClawHub skills to back-fill with the full tool set. RESCAN_SINCE bounds to the
+    # last N days (created_at is a string, ISO sorts lexicographically); download
+    # must have completed (files on disk). Newest first.
+    query = {
+        "platform": "ClawHub",
+        "download_status": "completed",
+        # Skip skills already back-filled with BOTH tools (resume-friendly on restart)
+        "$or": [
+            {"detection_results.llm_guard": {"$exists": False}},
+            {"detection_results.skillguard_scan": {"$exists": False}},
+        ],
+    }
+    since = os.getenv("RESCAN_SINCE")
+    if since:
+        query["created_at"] = {"$gte": since}
     pending = list(db.threats.find(
-        {
-            "platform": "ClawHub",
-            "detection_status": "completed",
-            "detection_results.skillguard_scan": {"$exists": False},
-        },
+        query,
         {
             "sg_id": 1, "id": 1, "updated_at_version": 1,
             "local_path": 1, "_id": 0,
         }
     ).sort("discovered_at", -1))
+    limit = int(os.getenv("RESCAN_LIMIT", "0"))
+    if limit > 0:
+        pending = pending[:limit]
 
     if shard_total > 1:
         pending = _shard_filter(pending, shard_index, shard_total)

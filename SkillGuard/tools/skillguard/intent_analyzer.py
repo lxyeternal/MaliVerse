@@ -20,7 +20,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 # Utils lives one level above Codes/
 sys.path.insert(0, str(PROJECT_ROOT.parent))
 
-from Utils.llm_client import LLMClient
+from utils.llm_client import LLMClient
 
 logger = logging.getLogger("skillguard.intent_analyzer")
 

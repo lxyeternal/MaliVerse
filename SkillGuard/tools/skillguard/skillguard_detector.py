@@ -22,7 +22,7 @@ sys.path.insert(0, str(PROJECT_ROOT.parent))
 
 from skillguard.behavior_extractor import extract_all
 from skillguard.intent_analyzer import IntentAnalyzer
-from Utils.llm_client import LLMClient
+from utils.llm_client import LLMClient
 
 logger = logging.getLogger("skillguard.detector")
 

@@ -59,6 +59,7 @@ class SkillGuardClient:
                 "skill_path": skillguard_path,
                 "skill_id": skill_id,
                 "detect_tools": detect_tools,
+                "llm_context": "userdetect"  # user-facing → settings.llm.userdetect (separate/better model)
             }
 
             start_time = time.time()

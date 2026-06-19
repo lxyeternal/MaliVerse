@@ -45,7 +45,8 @@ class SkillGuardClient:
         self,
         skill_path: str,
         skill_id: str,
-        detect_tools: Optional[List[str]] = None
+        detect_tools: Optional[List[str]] = None,
+        tool_profile: Optional[str] = None
     ) -> Tuple[bool, Dict[str, Any]]:
         """
         Call SkillGuard API to detect a skill.
@@ -54,6 +55,8 @@ class SkillGuardClient:
             skill_path: Path to downloaded skill directory (SkillMonitor path)
             skill_id: Skill identifier
             detect_tools: List of tools to use. If None, server uses all enabled tools.
+            tool_profile: Per-source profile key; the server resolves enabled tools
+                from settings.detection_tools.<profile> (independent per pipeline).
 
         Returns:
             Tuple of (success, results_dict)
@@ -73,6 +76,8 @@ class SkillGuardClient:
             }
             if detect_tools:
                 request_data["detect_tools"] = detect_tools
+            if tool_profile:
+                request_data["tool_profile"] = tool_profile
 
             start_time = time.time()
             response = requests.post(

@@ -32,16 +32,33 @@ class SkillMonitorConfig:
     API_PAGE_LIMIT = int(os.getenv("API_PAGE_LIMIT", "50"))
     API_REQUEST_TIMEOUT = int(os.getenv("API_REQUEST_TIMEOUT", "30"))
 
+    # FlareSolverr proxy — solves skillsmp.com's Cloudflare "Just a moment" JS
+    # challenge (curl_cffi/cloudscraper alone get 403). We solve once to obtain a
+    # cf_clearance cookie + matching UA, then fetch the API directly with curl_cffi.
+    FLARESOLVERR_URL = os.getenv("FLARESOLVERR_URL", "http://flaresolverr:8191/v1")
+    SKILLSMP_SITE_URL = os.getenv("SKILLSMP_SITE_URL", "https://skillsmp.com/")
+
     # Scan configuration
     SCAN_INTERVAL = int(os.getenv("SKILLGUARD_SCAN_INTERVAL", "7200"))
     MAX_PAGES = int(os.getenv("MAX_PAGES", "100"))
     API_PAGE_INTERVAL = int(os.getenv("API_PAGE_INTERVAL", "5"))
 
+    # ClawHub registry (clawhub.ai REST API v1)
+    # Replaces the deprecated github.com/openclaw/skills (later openclaw/clawhub)
+    # git repo, which ClawHub stopped publishing to. The catalog now lives behind
+    # a hosted REST API:
+    #   GET /skills?limit=&cursor=     paginated catalog (sorted updatedAt desc)
+    #   GET /packages/{slug}           package detail (ownerHandle, latestVersion)
+    #   GET /packages/{slug}/download  307 -> ZIP archive of the skill's files
+    CLAWHUB_API_BASE = os.getenv("CLAWHUB_API_BASE", "https://clawhub.ai/api/v1")
+    CLAWHUB_PAGE_LIMIT = int(os.getenv("CLAWHUB_PAGE_LIMIT", "200"))
+    CLAWHUB_REQUEST_TIMEOUT = int(os.getenv("CLAWHUB_REQUEST_TIMEOUT", "30"))
+
     # GitHub download configuration (multiple tokens for auto-rotation)
     GITHUB_TOKENS = [
-        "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",
-        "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",
-        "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",
+        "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",
+        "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",
+        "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",
     ]
     GITHUB_TOKEN = GITHUB_TOKENS[0]  # backward compatibility
     GITHUB_DOWNLOAD_TIMEOUT = int(os.getenv("GITHUB_DOWNLOAD_TIMEOUT", "30"))

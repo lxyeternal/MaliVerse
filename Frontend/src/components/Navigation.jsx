@@ -86,6 +86,9 @@ const Navigation = () => {
     }, {
       key: 'articles',
       label: <Link to="/admin/articles">Article Manager</Link>,
+    }, {
+      key: 'config',
+      label: <Link to="/admin/config">Platform Config</Link>,
     })
   }
 

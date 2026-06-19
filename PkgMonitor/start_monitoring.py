@@ -12,6 +12,7 @@ from crawler.pypi_update import UpdateCollector
 from crawler.npm_update import NPMCollector
 from configs.config import MonitorConfig
 from database import PyGuardTaskLogger
+from runtime_config import get_service_schedule
 
 MonitorConfig.ensure_monitor_dirs()
 log_file = MonitorConfig.LOGS_DIR / "monitoring.log"
@@ -64,7 +65,24 @@ class MonitoringService:
         logger.info(f"[{name}] Package dir: {package_dir}")
         logger.info(f"[{name}] Check interval: {self.check_interval}s ({self.check_interval/60:.1f} min)")
 
+        # Each of the 3 monitors gets its own scheduler key → independent enable/interval.
+        sched_key = {
+            "pypi-release": "pkgmonitor_pypi_release",
+            "pypi-update": "pkgmonitor_pypi_update",
+            "npm-update": "pkgmonitor_npm",
+        }.get(name, "pkgmonitor_" + name.replace("-", "_"))
+
         while self.running:
+            # Runtime scheduler control (admin config; no rebuild). Defaults = current behavior.
+            enabled, interval = get_service_schedule(sched_key, self.check_interval)
+            if not enabled:
+                logger.info(f"[{name}] paused via config; re-checking in 60s")
+                sleep_remaining = 60
+                while sleep_remaining > 0 and self.running:
+                    time.sleep(min(10, sleep_remaining))
+                    sleep_remaining -= 10
+                continue
+
             try:
                 logger.info(f"[{name}] Starting detection cycle...")
 
@@ -81,13 +99,18 @@ class MonitoringService:
                 import traceback
                 logger.error(traceback.format_exc())
 
-            logger.info(f"[{name}] Waiting {self.check_interval}s ({self.check_interval/60:.1f} min) until next cycle...")
+            logger.info(f"[{name}] Waiting {interval}s ({interval/60:.1f} min) until next cycle...")
 
-            # Sleep in small increments to allow faster shutdown
-            sleep_remaining = self.check_interval
+            # Sleep in small increments; re-read config so pause / interval
+            # changes take effect within ~30s instead of a full cycle.
+            sleep_remaining = interval
             while sleep_remaining > 0 and self.running:
                 time.sleep(min(10, sleep_remaining))
                 sleep_remaining -= 10
+                if sleep_remaining % 30 == 0:
+                    still_enabled, interval = get_service_schedule(sched_key, self.check_interval)
+                    if not still_enabled:
+                        break
 
         logger.info(f"[{name}] Monitor thread stopped")
 

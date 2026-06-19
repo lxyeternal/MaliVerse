@@ -63,6 +63,7 @@ class DetectionRequest(BaseModel):
     package_manager: str = "pypi"  # Package manager: "pypi" or "npm"
     detect_tools: list[str] = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]  # Tools to run
     max_workers: Optional[int] = None  # Maximum number of parallel processes (None = use config default)
+    llm_context: Optional[str] = None  # LLM context (e.g. "userdetect") → settings.llm.<context>; None = service default
 
 
 class ToolResult(BaseModel):
@@ -81,7 +82,7 @@ class DetectionResponse(BaseModel):
     error: Optional[str] = None
 
 
-def _run_tool_worker(result_queue: multiprocessing.Queue, tool_name: str, package_path: str, compressed_path: str, package_manager: str = "pypi"):
+def _run_tool_worker(result_queue: multiprocessing.Queue, tool_name: str, package_path: str, compressed_path: str, package_manager: str = "pypi", llm_context: str = None):
     """
     Worker function that runs a detection tool and puts result into a Queue.
     Runs in a separate Process so it can be killed on timeout.
@@ -101,6 +102,13 @@ def _run_tool_worker(result_queue: multiprocessing.Queue, tool_name: str, packag
         os.setsid()
     except OSError:
         pass
+
+    # Per-subprocess LLM context (set by the request's llm_context, e.g. "userdetect")
+    # so this detection uses settings.llm.<context> instead of the service default.
+    if llm_context:
+        os.environ["LLM_CONTEXT"] = llm_context
+    # Tag any LLM call this tool makes with its tool name → per-tool cost breakdown.
+    os.environ["LLM_TOOL"] = tool_name or ""
 
     try:
         tool_functions = {
@@ -186,12 +194,25 @@ async def detect_package(request: DetectionRequest):
             logger.info(f"Filtered out PyPI-only tools for npm package: {removed}")
             tools_to_run = filtered_tools
     
+    # Admin runtime toggle (settings.detection_tools.pkgguard_<pm>): drop tools the
+    # admin disabled, even if requested. Default True → no behavior change if unset.
+    try:
+        from runtime_config import get_section
+        toggles = (get_section("detection_tools", {}) or {}).get(f"pkgguard_{package_manager}", {})
+        if toggles:
+            kept = [t for t in tools_to_run if toggles.get(t, True)]
+            if kept != tools_to_run:
+                logger.info(f"Admin toggle disabled tools: {set(tools_to_run) - set(kept)}")
+                tools_to_run = kept
+    except Exception as e:
+        logger.warning(f"detection_tools toggle skipped: {e}")
+
     if not tools_to_run:
         raise HTTPException(
             status_code=400,
             detail=f"No valid tools to run for package_manager '{package_manager}'"
         )
-    
+
     logger.info(f"Final tools to run: {tools_to_run}")
     
     # Use config default if max_workers not specified
@@ -229,7 +250,7 @@ async def detect_package(request: DetectionRequest):
             q = multiprocessing.Queue()
             p = Process(
                 target=_run_tool_worker,
-                args=(q, tool_name, str(package_path), str(compressed_path), package_manager),
+                args=(q, tool_name, str(package_path), str(compressed_path), package_manager, request.llm_context),
                 daemon=False
             )
             p.start()

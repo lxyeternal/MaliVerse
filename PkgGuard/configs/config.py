@@ -1,7 +1,6 @@
 """PyGuard Detection Service Configuration"""
 import os
 from pathlib import Path
-import json
 
 class PyGuardConfig:
     """Configuration for PyGuard detection service (tools, prompts, RAG)"""
@@ -30,7 +29,6 @@ class PyGuardConfig:
     
     # Configuration files
     CONFIGS_DIR = PYGUARD_ROOT / "configs"
-    LLM_CONFIG_PATH = CONFIGS_DIR / "llm_config.json"
     
     # Outputs and logs
     OUTPUTS_DIR = PYGUARD_ROOT / "outputs"
@@ -56,9 +54,7 @@ class PyGuardConfig:
     
     # Parallel execution configuration
     MAX_WORKERS = 5  # Default maximum number of parallel processes for tool execution
-    
-    _LLM_CONFIG_CACHE = None
-    
+
     PROMPTS = {
         "code_slicing": ("code_prompts", "code_slicing_prompt.txt"),
         "package_understanding": ("code_prompts", "package_understand_prompt.txt"),
@@ -83,33 +79,10 @@ class PyGuardConfig:
         return cls.API_CATEGORIES_DIR / category_name
     
     @classmethod
-    def load_llm_config(cls) -> dict:
-        if not cls.LLM_CONFIG_PATH.exists():
-            raise FileNotFoundError(
-                f"LLM config file not found: {cls.LLM_CONFIG_PATH}\n"
-                "Please ensure llm_config.json is placed in configs/ directory"
-            )
-        with open(cls.LLM_CONFIG_PATH, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    
-    @classmethod
-    def _get_llm_config_cache(cls) -> dict:
-        if cls._LLM_CONFIG_CACHE is None:
-            cls._LLM_CONFIG_CACHE = cls.load_llm_config()
-        return cls._LLM_CONFIG_CACHE
-    
-    @classmethod
-    def get_llm_setting(cls, key: str, default=None):
-        return cls._get_llm_config_cache().get(key, default)
-    
-    @classmethod
     def get_file_analysis_workers(cls) -> int:
-        value = cls.get_llm_setting("file_analysis_workers", cls.MAX_WORKERS)
-        try:
-            workers = int(value)
-            return workers if workers > 0 else 1
-        except (TypeError, ValueError):
-            return cls.MAX_WORKERS
+        # LLM/runtime config moved to the DB `settings` collection (llm_config.json
+        # removed); file-analysis parallelism keeps the historical default.
+        return cls.MAX_WORKERS
     
     @classmethod
     def ensure_tool_dirs(cls):

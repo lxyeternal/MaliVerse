@@ -1,21 +1,38 @@
-"""ClawHub collector - git fetch/diff openclaw/skills repo, detect changes, process new skills.
+"""ClawHub collector — pulls skills from the clawhub.ai registry REST API (v1).
 
-Uses a bare-style workflow: the repo's working tree is never populated.
-All file reads go through git plumbing (git show / git archive) against
-origin/main, which keeps operations O(changes) instead of O(repo size).
+The original implementation cloned/diffed the github.com/openclaw/skills (later
+openclaw/clawhub) git repo. ClawHub has moved off GitHub to a hosted registry at
+https://clawhub.ai backed by a public REST API:
+
+  GET /api/v1/skills?limit=&cursor=     paginated catalog, sorted by updatedAt desc
+                                        (nextCursor is an opaque STRING — pass it back verbatim)
+  GET /api/v1/packages/{slug}           package detail (ownerHandle, latestVersion, ...)
+  GET /api/v1/packages/{slug}/download  307 -> ZIP archive of the skill's files
+
+Identity stays compatible with the old records: ``clawhub-{ownerHandle}-{slug}``.
+Skills already in the DB — including the ~66k collected from the old git repo —
+are skipped by matching ``(platform=ClawHub, name=slug, updated_at_version=version)``
+so a re-scan only downloads + detects genuinely new or updated versions.
+
+The download/insert/detect pipeline downstream of ``parse_data`` is unchanged from
+the git-based collector; only the data source (enumeration + file fetch) is new.
 """
 
+import io
 import json
 import os
 import queue
 import shutil
-import subprocess
-import tempfile
 import threading
+import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple, Optional, Iterator
 from pathlib import Path
+
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from loguru import logger
 
 from configs.config import SkillMonitorConfig
@@ -24,328 +41,202 @@ from detection_tools import DetectionTools
 
 _SENTINEL = object()
 
-CLAWHUB_REPO_URL = "https://github.com/openclaw/skills.git"
-CLAWHUB_REF = "origin/main"
+API_BASE = SkillMonitorConfig.CLAWHUB_API_BASE.rstrip("/")
+PAGE_LIMIT = SkillMonitorConfig.CLAWHUB_PAGE_LIMIT
+REQUEST_TIMEOUT = SkillMonitorConfig.CLAWHUB_REQUEST_TIMEOUT
 
 
 class ClawHubCollector:
 
     def __init__(self, task_logger: SkillGuardTaskLogger = None):
         self.packages_dir = SkillMonitorConfig.PACKAGES_DIR
-        # Local clone lives next to packages (on a persistent named volume)
-        self.repo_dir = self.packages_dir.parent / "clawhub_repo"
-        # Persist last processed commit INSIDE the repo volume so it survives
-        # container recreation. Prefixed with '.' so git commands ignore it.
-        self.state_file = self.repo_dir / ".clawhub_last_sha"
+        # High-water mark (max updatedAt processed) so incremental runs only look
+        # at skills changed since the last cycle. Lives on the persistent packages
+        # volume; '.'-prefixed to keep it out of the way.
+        self.state_file = self.packages_dir / ".clawhub_state.json"
 
         self.task_logger = task_logger
         self.current_task_id = None
         self.detection_tools = DetectionTools()
+        self.session = self._build_session()
 
-    # ─────────────────── Git operations ───────────────────
+    # ─────────────────── HTTP ───────────────────
 
-    def _git_run(self, *args, cwd=None, timeout: int = 1800) -> str:
-        """Run a git command, return stdout.
-
-        All commands run with GIT_WORK_TREE pointing at a scratch dir so git
-        never walks the (unused) working tree. This keeps operations fast
-        even if stale files remain on disk from a previous layout.
-        """
-        cmd = ["git"] + list(args)
-        env = os.environ.copy()
-        # Point work tree at a tmp dir so any accidental work-tree lookup is empty
-        env["GIT_WORK_TREE"] = tempfile.gettempdir()
-        result = subprocess.run(
-            cmd,
-            cwd=cwd or str(self.repo_dir),
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            env=env,
+    @staticmethod
+    def _build_session() -> requests.Session:
+        s = requests.Session()
+        retry = Retry(
+            total=5,
+            backoff_factor=1.0,
+            status_forcelist=(429, 500, 502, 503, 504),
+            allowed_methods=("GET",),
+            respect_retry_after_header=True,
         )
-        if result.returncode != 0:
-            raise RuntimeError(f"git {' '.join(args)} failed: {result.stderr.strip()}")
-        return result.stdout
+        s.mount("https://", HTTPAdapter(max_retries=retry, pool_maxsize=32))
+        s.headers.update({"User-Agent": "MaliVerse-SkillMonitor/1.0"})
+        return s
 
-    def _read_last_sha(self) -> Optional[str]:
+    def _get_json(self, path: str, params: dict = None) -> dict:
+        resp = self.session.get(f"{API_BASE}{path}", params=params, timeout=REQUEST_TIMEOUT)
+        resp.raise_for_status()
+        return resp.json()
+
+    def _iter_catalog(self, stop_at_updated_at: Optional[int] = None) -> Iterator[dict]:
+        """Yield catalog items newest-first.
+
+        The catalog is sorted by updatedAt desc, so when ``stop_at_updated_at`` is
+        given we stop as soon as we reach an item at/older than it (incremental).
+        """
+        cursor = None
+        while True:
+            params = {"limit": PAGE_LIMIT}
+            if cursor:
+                params["cursor"] = cursor  # nextCursor is an opaque string — verbatim
+            data = self._get_json("/skills", params=params)
+            items = data.get("items", [])
+            if not items:
+                break
+            for item in items:
+                if stop_at_updated_at is not None and int(item.get("updatedAt") or 0) <= stop_at_updated_at:
+                    return
+                yield item
+            cursor = data.get("nextCursor")
+            if not cursor:
+                break
+
+    # ─────────────────── State ───────────────────
+
+    def _read_state(self) -> Optional[int]:
         try:
-            sha = self.state_file.read_text().strip() or None
-            if sha:
-                return sha
-        except FileNotFoundError:
-            pass
-
-        # Migration path: fall back to HEAD if the repo was previously managed
-        # via `git reset --hard`. Prevents treating an upgrade as a full rescan.
-        try:
-            head = self._git_run("rev-parse", "HEAD").strip()
-            if head and head != "HEAD":
-                logger.info(f"ClawHub: seeding last_sha from HEAD ({head[:8]})")
-                self._write_last_sha(head)
-                return head
-        except RuntimeError:
-            pass
-        return None
-
-    def _write_last_sha(self, sha: str) -> None:
-        self.state_file.parent.mkdir(parents=True, exist_ok=True)
-        self.state_file.write_text(sha)
-
-    def _purge_working_tree(self) -> None:
-        """Delete all non-.git content from the repo dir.
-
-        Safe to call repeatedly. The repo's .git object database and any
-        dotfiles (e.g. .clawhub_last_sha state file) are preserved, so no
-        network re-clone is required and persistent state is not lost.
-        """
-        if not self.repo_dir.exists():
-            return
-        removed = 0
-        for entry in self.repo_dir.iterdir():
-            # Preserve .git and any dotfile we stash alongside it
-            if entry.name.startswith("."):
-                continue
-            try:
-                if entry.is_dir() and not entry.is_symlink():
-                    shutil.rmtree(entry)
-                else:
-                    entry.unlink()
-                removed += 1
-            except Exception as e:
-                logger.warning(f"Failed to remove {entry}: {e}")
-        if removed:
-            logger.info(f"ClawHub: purged {removed} stale work-tree entries")
-
-    def _ensure_repo(self) -> bool:
-        """
-        Clone repo if not exists, otherwise reuse the existing object database.
-        Returns True if this is the first clone (need full scan).
-        """
-        if not (self.repo_dir / ".git").exists():
-            logger.info(f"Cloning ClawHub repo (bare-style) to {self.repo_dir} ...")
-            self.repo_dir.mkdir(parents=True, exist_ok=True)
-            # Clone without populating the work tree — we only need objects
-            self._git_run(
-                "clone", "--no-checkout", CLAWHUB_REPO_URL, str(self.repo_dir),
-                cwd="/tmp",
-            )
-            logger.info("ClawHub repo cloned")
-            return True
-
-        # Existing repo: make sure there's no stale work tree slowing git down
-        self._purge_working_tree()
-        return False
-
-    def _pull_and_diff(self) -> List[str]:
-        """
-        Fetch latest commits and return list of changed paths (A/M only).
-        Paths are relative to repo root, e.g. 'skills/owner/slug/SKILL.md'.
-
-        Uses a persisted last_sha (not HEAD) so we never touch the working tree.
-        """
-        old_sha = self._read_last_sha()
-
-        # Fetch only — no checkout, no reset --hard
-        self._git_run("fetch", "origin", "main")
-        new_sha = self._git_run("rev-parse", CLAWHUB_REF).strip()
-
-        if not old_sha:
-            # First incremental run after migration: record current head and
-            # fall back to a full scan via caller.
-            logger.info(
-                f"ClawHub: no prior sha recorded, marking {new_sha[:8]} as baseline"
-            )
-            self._write_last_sha(new_sha)
-            return []
-
-        if old_sha == new_sha:
-            logger.info("ClawHub repo: no new commits")
-            return []
-
-        diff_output = self._git_run("diff", "--name-status", old_sha, new_sha)
-        changed = []
-        for line in diff_output.splitlines():
-            if not line:
-                continue
-            parts = line.split("\t", 1)
-            if len(parts) != 2:
-                continue
-            status, path = parts
-            # Only care about Added/Modified files under skills/
-            if status in ("A", "M") and path.startswith("skills/"):
-                changed.append(path)
-
-        logger.info(
-            f"ClawHub repo: {len(changed)} files changed ({old_sha[:8]}..{new_sha[:8]})"
-        )
-        self._write_last_sha(new_sha)
-        return changed
-
-    def _full_scan_skills(self) -> List[Tuple[str, str]]:
-        """
-        Enumerate all skills/{owner}/{slug} paths from the tip of origin/main.
-        Uses git ls-tree against the object database — no work tree needed.
-        """
-        try:
-            output = self._git_run(
-                "ls-tree", "-r", "-d", "--name-only", CLAWHUB_REF, "skills/"
-            )
-        except RuntimeError as e:
-            logger.warning(f"ClawHub ls-tree failed: {e}")
-            return []
-
-        seen = set()
-        for line in output.splitlines():
-            parts = line.strip().split("/")
-            # We want exactly "skills/{owner}/{slug}"
-            if len(parts) == 3 and parts[0] == "skills":
-                seen.add((parts[1], parts[2]))
-
-        pairs = list(seen)
-        logger.info(f"ClawHub full scan: {len(pairs)} skills found")
-        return pairs
-
-    def _changed_paths_to_skills(self, changed_paths: List[str]) -> List[Tuple[str, str]]:
-        """
-        Extract unique (owner, slug) pairs from changed file paths.
-        Path format: skills/{owner}/{slug}/...
-        """
-        seen = set()
-        for path in changed_paths:
-            parts = path.split("/")
-            if len(parts) >= 3 and parts[0] == "skills":
-                pair = (parts[1], parts[2])
-                seen.add(pair)
-        return list(seen)
-
-    # ─────────────────── Build skill dicts ───────────────────
-
-    def _git_show(self, path: str) -> Optional[str]:
-        """Read a file from origin/main via git cat-file. Returns None if missing."""
-        try:
-            return self._git_run("show", f"{CLAWHUB_REF}:{path}")
-        except RuntimeError:
+            return json.loads(self.state_file.read_text()).get("last_updated_at")
+        except (FileNotFoundError, json.JSONDecodeError):
             return None
 
-    def _build_skill_data(self, owner: str, slug: str) -> Dict:
-        """
-        Build a normalized skill dict by reading _meta.json from origin/main
-        via git plumbing (no working tree access).
-        """
-        git_path = f"skills/{owner}/{slug}"
-        meta_content = self._git_show(f"{git_path}/_meta.json")
+    def _write_state(self, last_updated_at: int) -> None:
+        self.state_file.parent.mkdir(parents=True, exist_ok=True)
+        self.state_file.write_text(json.dumps({"last_updated_at": int(last_updated_at)}))
 
-        display_name = slug
-        version = "1.0.0"
-        version_ts = int(datetime.utcnow().timestamp() * 1000)
-        version_history = []
+    # ─────────────────── Identity / dedup ───────────────────
 
-        if meta_content:
-            try:
-                meta = json.loads(meta_content)
-                display_name = meta.get("displayName", slug)
-                latest = meta.get("latest", {})
-                if latest.get("version"):
-                    version = latest["version"]
-                if latest.get("publishedAt"):
-                    version_ts = int(latest["publishedAt"])
-                version_history = meta.get("history", [])
-            except (json.JSONDecodeError, KeyError):
-                pass
+    @staticmethod
+    def _item_version(item: dict) -> str:
+        latest = item.get("latestVersion") or {}
+        return latest.get("version") or (item.get("tags") or {}).get("latest") or "1.0.0"
 
-        skill_id = f"clawhub-{owner}-{slug}"
+    def _is_known(self, db, slug: str, version: str) -> bool:
+        """True if this slug+version is already in the DB (from a prior run or the
+        old git-based collection) and can therefore be skipped."""
+        return db.threats.find_one(
+            {"platform": "ClawHub", "name": slug, "updated_at_version": version},
+            {"_id": 1},
+        ) is not None
+
+    # ─────────────────── Build skill dict ───────────────────
+
+    def _resolve_owner(self, slug: str) -> Tuple[str, str]:
+        """Return (owner_handle, owner_avatar) via the package detail endpoint."""
+        try:
+            data = self._get_json(f"/packages/{slug}")
+            owner = data.get("owner") or {}
+            pkg = data.get("package") or {}
+            handle = owner.get("handle") or pkg.get("ownerHandle") or "unknown"
+            return handle, owner.get("image", "")
+        except Exception as e:
+            logger.warning(f"ClawHub: resolve owner for {slug} failed: {e}")
+            return "unknown", ""
+
+    def _build_skill_data(self, item: dict) -> Dict:
+        """Build a normalized skill dict (schema-compatible with the old collector)
+        from a catalog item. Performs one detail call to resolve the owner handle."""
+        slug = item["slug"]
+        owner_handle, owner_avatar = self._resolve_owner(slug)
+        version = self._item_version(item)
+        stats = item.get("stats") or {}
 
         return {
-            "id": skill_id,
-            "updatedAt": version_ts,
+            "id": f"clawhub-{owner_handle}-{slug}",
+            "updatedAt": int(item.get("updatedAt") or 0),
             "version": version,
-            "version_history": version_history,
+            "version_history": [],
             "name": slug,
-            "author": owner,
-            "authorAvatar": "",
-            "description": display_name,
-            "githubUrl": f"https://github.com/openclaw/skills/tree/main/skills/{owner}/{slug}",
+            "author": owner_handle,
+            "authorAvatar": owner_avatar,
+            "description": item.get("description") or item.get("summary") or item.get("displayName", slug),
+            "githubUrl": f"https://clawhub.ai/{owner_handle}/{slug}",
             "path": "SKILL.md",
             "branch": "main",
-            "stars": 0,
+            "stars": int(stats.get("stars") or 0),
             "forks": 0,
             "platform": "ClawHub",
             "category": "",
-            "_git_path": git_path,
+            "_slug": slug,
+            # Registry popularity metrics — not in the old git data; stored after insert.
+            "_downloads": int(stats.get("downloads") or 0),
+            "_installs": int(stats.get("installsAllTime") or 0),
         }
 
-    # ─────────────────── Fetch new skills ───────────────────
+    # ─────────────────── Discover new skills ───────────────────
 
-    def fetch_recent(self) -> List[Dict]:
-        """
-        Clone or pull ClawHub repo, find new/updated skills,
-        filter against DB, return list of skill dicts.
+    def fetch_recent(self) -> List[dict]:
+        """Incremental: return catalog items new/updated since the last cycle.
+
+        Returns raw catalog items (cheap — no detail calls here); owner resolution
+        and download happen in parallel inside ``parse_data``. Already-known
+        slug+version pairs are filtered out so we never re-process them.
         """
         db = get_db_manager()
-        is_first_clone = self._ensure_repo()
+        last = self._read_state()
 
-        if is_first_clone:
-            skill_pairs = self._full_scan_skills()
-        else:
-            changed_paths = self._pull_and_diff()
-            if not changed_paths:
-                return []
-            skill_pairs = self._changed_paths_to_skills(changed_paths)
+        if last is None:
+            # First run after migration: record a baseline so this incremental path
+            # doesn't treat the whole 70k catalog as "new". Full ingestion is the
+            # job of full_scan() / clawhub_batch.py.
+            newest = next((int(i.get("updatedAt") or 0) for i in self._iter_catalog()), None)
+            if newest:
+                self._write_state(newest)
+                logger.info(f"ClawHub: no prior state — baseline updatedAt={newest}")
+            return []
 
-        logger.info(f"ClawHub: {len(skill_pairs)} skills to check")
+        candidates = []
+        max_seen = last
+        for item in self._iter_catalog(stop_at_updated_at=last):
+            max_seen = max(max_seen, int(item.get("updatedAt") or 0))
+            if self._is_known(db, item.get("slug"), self._item_version(item)):
+                continue
+            candidates.append(item)
 
-        new_skills = []
-        updated_skills = []
-        for owner, slug in skill_pairs:
-            skill_id = f"clawhub-{owner}-{slug}"
-            skill_data = self._build_skill_data(owner, slug)
-            current_version = skill_data["version"]
+        if max_seen > last:
+            self._write_state(max_seen)
+        logger.info(f"ClawHub: {len(candidates)} new/updated skills since last cycle")
+        return candidates
 
-            # Check if skill exists in DB
-            existing = db.threats.find_one(
-                {"id": skill_id},
-                {"_id": 1, "updated_at_version": 1}
-            )
+    def full_scan(self) -> List[dict]:
+        """Backfill: enumerate the entire catalog and return items not yet in the
+        DB (skips everything already collected, incl. the old ~66k)."""
+        db = get_db_manager()
+        missing = []
+        scanned = 0
+        newest = self._read_state() or 0
+        for item in self._iter_catalog():
+            scanned += 1
+            newest = max(newest, int(item.get("updatedAt") or 0))
+            if not self._is_known(db, item.get("slug"), self._item_version(item)):
+                missing.append(item)
+            if scanned % 1000 == 0:
+                logger.info(f"ClawHub full scan: {scanned} scanned, {len(missing)} to ingest")
+        if newest:
+            self._write_state(newest)
+        logger.info(f"ClawHub full scan: {scanned} scanned, {len(missing)} to ingest")
+        return missing
 
-            if not existing:
-                # Also check legacy ID format
-                legacy_id = f"openclaw-skills-skills-{owner}-{slug}-skill-md"
-                existing = db.threats.find_one(
-                    {"id": legacy_id},
-                    {"_id": 1, "updated_at_version": 1}
-                )
+    # ─────────────────── Pipeline: resolve → download → detect ───────────────────
 
-            if not existing:
-                # Also check by githubUrl
-                github_url = f"https://github.com/openclaw/skills/tree/main/skills/{owner}/{slug}"
-                existing = db.threats.find_one(
-                    {"github_url": github_url},
-                    {"_id": 1, "updated_at_version": 1}
-                )
+    def parse_data(self, items: List[dict], task_id: str = None):
+        """Pipeline: per item, resolve owner + download ZIP (parallel), then detect.
 
-            if not existing:
-                new_skills.append(skill_data)
-            else:
-                # Skill exists — check if version changed
-                db_version = str(existing.get("updated_at_version", ""))
-                if db_version != current_version and db_version != str(skill_data["updatedAt"]):
-                    updated_skills.append(skill_data)
-
-        all_skills = new_skills + updated_skills
-        logger.info(
-            f"ClawHub: {len(new_skills)} new, {len(updated_skills)} updated, "
-            f"{len(all_skills)} total to process"
-        )
-        return all_skills
-
-    # ─────────────────── Pipeline: Copy → Detect ───────────────────
-
-    def parse_data(self, skills: List[Dict], task_id: str = None):
+        ``items`` are raw catalog items from fetch_recent()/full_scan().
         """
-        Pipeline: copy files from local repo → detect via SkillGuard API.
-        No network download needed — files are already local from git clone.
-        """
-        if not skills:
+        if not items:
             logger.info("ClawHub: no skills to process")
             return
 
@@ -354,12 +245,11 @@ class ClawHubCollector:
         download_workers = SkillMonitorConfig.DOWNLOAD_WORKERS
 
         if self.task_logger and self.current_task_id:
-            self.task_logger.update_total_skills(self.current_task_id, len(skills))
+            self.task_logger.update_total_skills(self.current_task_id, len(items))
 
-        logger.info(f"ClawHub pipeline: {len(skills)} skills, {download_workers} workers")
+        logger.info(f"ClawHub pipeline: {len(items)} skills, {download_workers} workers")
 
         detect_queue = queue.Queue()
-
         consumer = threading.Thread(
             target=self._detection_consumer,
             args=(db, detect_queue),
@@ -368,27 +258,22 @@ class ClawHubCollector:
         consumer.start()
 
         with ThreadPoolExecutor(max_workers=download_workers) as pool:
-            future_to_skill = {}
-            for skill in skills:
-                future = pool.submit(self._insert_and_copy, db, skill)
-                future_to_skill[future] = skill
+            future_to_item = {pool.submit(self._prepare_and_copy, db, item): item for item in items}
 
-            for future in as_completed(future_to_skill):
-                skill = future_to_skill[future]
+            for future in as_completed(future_to_item):
+                item = future_to_item[future]
                 try:
-                    sg_id, save_dir = future.result()
+                    skill, sg_id, save_dir = future.result()
                     detect_queue.put((skill, sg_id, save_dir))
                 except Exception as e:
-                    skill_id = skill.get("id", "")
-                    name = skill.get("name", "")
-                    logger.error(f"ClawHub copy failed {name} ({skill_id}): {e}")
-
+                    slug = item.get("slug", "")
+                    logger.error(f"ClawHub prepare failed {slug}: {e}")
                     if self.task_logger and self.current_task_id:
                         self.task_logger.add_skill_result(
                             self.current_task_id,
-                            skill_id=skill_id,
-                            name=name,
-                            version=skill.get("updatedAt", 0),
+                            skill_id=f"clawhub-{slug}",
+                            name=slug,
+                            version=self._item_version(item),
                             status="failed",
                             error=str(e),
                         )
@@ -398,7 +283,7 @@ class ClawHubCollector:
         logger.info("ClawHub pipeline complete")
 
     def _detection_consumer(self, db, detect_queue: queue.Queue):
-        """Pull skills from queue, run detection."""
+        """Pull prepared skills from queue, run detection."""
         while True:
             item = detect_queue.get()
             if item is _SENTINEL:
@@ -449,56 +334,49 @@ class ClawHubCollector:
 
     # ─────────────────── Atomic operations ───────────────────
 
-    def _export_skill_tree(self, git_path: str, dst_dir: Path) -> None:
-        """Export a skill subdirectory from origin/main into dst_dir.
+    def _download_and_extract(self, slug: str, dst_dir: Path) -> None:
+        """Download the skill's ZIP artifact and extract it into dst_dir.
 
-        Uses `git archive` piped into `tar -x` so files come straight from the
-        object database without touching the repo work tree.
+        ``GET /packages/{slug}/download`` 307-redirects to a storage URL serving a
+        ZIP. Extraction is hardened against zip-slip — these are untrusted samples.
         """
+        resp = self.session.get(
+            f"{API_BASE}/packages/{slug}/download",
+            timeout=REQUEST_TIMEOUT,
+            allow_redirects=True,
+        )
+        resp.raise_for_status()
+
         dst_dir.mkdir(parents=True, exist_ok=True)
-        env = os.environ.copy()
-        env["GIT_WORK_TREE"] = tempfile.gettempdir()
+        dst_root = dst_dir.resolve()
+        with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+            for member in zf.infolist():
+                if member.is_dir():
+                    continue
+                target = (dst_dir / member.filename).resolve()
+                # zip-slip guard: every extracted path must stay under dst_dir
+                if dst_root != target and dst_root not in target.parents:
+                    raise RuntimeError(f"unsafe path in archive: {member.filename}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(member) as src, open(target, "wb") as out:
+                    shutil.copyfileobj(src, out)
 
-        archive = subprocess.Popen(
-            ["git", "archive", "--format=tar", CLAWHUB_REF, git_path],
-            cwd=str(self.repo_dir),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            env=env,
-        )
-        # Strip the "skills/{owner}/{slug}/" prefix so files land directly in dst_dir
-        strip_components = git_path.count("/") + 1
-        tar = subprocess.Popen(
-            ["tar", "-x", f"--strip-components={strip_components}", "-C", str(dst_dir)],
-            stdin=archive.stdout,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-        archive.stdout.close()
-        tar_out, tar_err = tar.communicate(timeout=600)
-        arc_err = archive.stderr.read().decode("utf-8", "replace")
-        archive.wait(timeout=10)
-
-        if archive.returncode != 0:
-            raise RuntimeError(f"git archive failed: {arc_err.strip()}")
-        if tar.returncode != 0:
-            raise RuntimeError(f"tar extract failed: {tar_err.decode('utf-8', 'replace').strip()}")
-
-    def _insert_and_copy(self, db, skill: Dict) -> Tuple[str, str]:
-        """Insert threat record + export files from git object database.
-        Saves to {skill_id}/v{version}/ directory."""
+    def _prepare_and_copy(self, db, item: dict) -> Tuple[Dict, str, str]:
+        """Resolve owner, insert threat record, download + extract the skill files.
+        Saves to {skill_id}/v{version}/ . Runs inside the download worker pool."""
+        skill = self._build_skill_data(item)
         skill_id = skill["id"]
-        updated_at = skill["updatedAt"]
-        version = skill.get("version", str(updated_at))
+        slug = skill["_slug"]
+        version = skill["version"]
         version_dir = f"v{version}"
-        git_path = skill.get("_git_path", "")
 
         sg_id, doc_id = db.insert_threat(skill)
 
-        # Store version string instead of timestamp for new records
         db.update_threat(sg_id, {
             "updated_at_version": version,
             "version_history": skill.get("version_history", []),
+            "downloads": skill.get("_downloads", 0),
+            "installs": skill.get("_installs", 0),
         })
 
         save_dir = str(self.packages_dir / skill_id / version_dir)
@@ -507,13 +385,11 @@ class ClawHubCollector:
         try:
             db.update_threat(sg_id, {"download_status": "downloading"})
 
-            # Export from git object database to packages dir
             save_path = Path(save_dir)
             if save_path.exists():
                 shutil.rmtree(save_path)
-            self._export_skill_tree(git_path, save_path)
+            self._download_and_extract(slug, save_path)
 
-            # Count files and size
             file_count = 0
             total_size = 0
             for root, _, files in os.walk(save_dir):
@@ -531,10 +407,10 @@ class ClawHubCollector:
                 "downloaded_at": datetime.utcnow().isoformat(),
             })
             logger.info(f"ClawHub copied {skill_id}: {file_count} files, {total_size} bytes")
-            return sg_id, save_dir
+            return skill, sg_id, save_dir
 
         except Exception as e:
-            logger.error(f"ClawHub copy failed {skill_id}: {e}")
+            logger.error(f"ClawHub download failed {skill_id}: {e}")
             db.update_threat(sg_id, {
                 "download_status": "failed",
                 "download_error": str(e),
@@ -542,22 +418,18 @@ class ClawHubCollector:
             raise
 
     def _run_detection(self, db, skill: Dict, sg_id: str, save_dir: str):
-        """Run detection via SkillGuard API."""
+        """Run detection via SkillGuard API (unchanged from the git-based collector)."""
         skill_id = skill["id"]
         version = skill.get("version", str(skill.get("updatedAt", 0)))
 
         logger.info(f"ClawHub detecting {skill_id}")
         db.update_threat(sg_id, {"detection_status": "running"})
 
-        # ClawHub incremental pipeline runs the three standard tools plus
-        # skillguard_scan (our own LLM-based detector) so every newly ingested
-        # ClawHub version gets the full picture on first pass — no follow-up
-        # rescan required. SkillsMP deliberately stays on the server defaults.
+        # Tools are configured independently per pipeline via the admin console
+        # (settings.detection_tools.skillguard_clawhub) — the server resolves which
+        # tools run from this profile.
         detect_result = self.detection_tools.detect(
-            save_dir,
-            skill_id,
-            detect_tools=["skill_security_scan", "llm_guard", "clawdex", "skillguard_scan"],
-        )
+            save_dir, skill_id, tool_profile="skillguard_clawhub")
 
         db.update_threat(sg_id, {
             "detection_status": "completed",
@@ -586,6 +458,5 @@ class ClawHubCollector:
 
         logger.info(
             f"ClawHub detected {skill_id}: "
-            f"flag={detect_result['detection_flag']}, "
-            f"risk={detect_result['risk_score']}"
+            f"flag={detect_result['detection_flag']}, risk={detect_result['risk_score']}"
         )

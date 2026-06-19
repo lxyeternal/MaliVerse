@@ -21,7 +21,7 @@ import time
 import copy
 import argparse
 
-from utils.llmquery import LLMAgent
+from utils.llm_client import LLMAgent
 from configs.config import PyGuardConfig
 
 class Config:

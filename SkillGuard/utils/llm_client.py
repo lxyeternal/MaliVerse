@@ -1,7 +1,7 @@
 """Unified LLM and embedding client used across PkgGuard.
 
 Routes chat completions and embeddings to one of four providers
-(`openai`, `azure`, `ollama`, `custom`) according to `llm_config.json`.
+(`openai`, `azure`, `ollama`, `custom`) configured via the DB `settings` collection (admin console).
 The LLM provider and the embedding provider are configured independently.
 """
 
@@ -42,7 +42,7 @@ KNOWN_TOKEN_MODELS = frozenset({
 })
 
 
-class LLMAgent:
+class LLMClient:
     # ------------------------------------------------------------------ #
     # Construction & configuration
     # ------------------------------------------------------------------ #
@@ -80,15 +80,95 @@ class LLMAgent:
         ]
 
     def _load_config(self) -> Dict:
-        if not os.path.exists(self.config_path):
-            logging.warning(f"Config file not found at {self.config_path}, using empty config")
-            return {}
+        # Config now lives in the `settings` collection, not llm_config.json (deleted).
+        # The file is optional; the DB overlay MUST run even when it is absent, so
+        # always start from the file (if any) and overlay settings on top.
+        config: Dict = {}
+        if os.path.exists(self.config_path):
+            try:
+                with open(self.config_path, "r", errors="ignore") as f:
+                    config = json.load(f)
+            except Exception as e:
+                logging.error(f"Error loading config from {self.config_path}: {e}")
+                config = {}
+        else:
+            logging.info(f"No file config at {self.config_path}; using DB settings only")
+        return self._apply_settings_overlay(config)
+
+    @staticmethod
+    def _apply_settings_overlay(config: Dict) -> Dict:
+        """Overlay platform `settings` onto the file config so providers, models,
+        credentials and the embedding backend can all be changed from the admin
+        console WITHOUT a rebuild. Three independent overlays, each a no-op when its
+        setting is absent / Mongo is unreachable, so default behavior == the file's:
+
+          1. settings.secrets.providers — relay {base_url,api_key} → the `custom`
+             provider blocks (LLM + embedding); openai {api_key} → the `openai`
+             blocks. Lets you set the 中转站 URL/Key and official OpenAI Key once.
+          2. settings.llm.embedding {provider,model} — selects embedding_backend.
+          3. settings.llm.<LLM_CONTEXT or LLM_SERVICE_NAME> — per-service provider/
+             model/reasoning (LLM_CONTEXT lets UserDetect pick its own model).
+        """
         try:
-            with open(self.config_path, "r", errors="ignore") as f:
-                return json.load(f)
+            from runtime_config import get_section
+        except Exception:
+            return config
+        try:
+            llmp = config.setdefault("llm_providers", {})
+            embp = config.setdefault("embedding_providers", {})
+
+            # 1) Provider credentials (relay → custom, official → openai)
+            provs = (get_section("secrets", {}) or {}).get("providers", {}) or {}
+            relay = provs.get("relay") or {}
+            if relay.get("base_url") or relay.get("api_key"):
+                for block in (llmp.setdefault("custom", {}), embp.setdefault("custom", {})):
+                    if relay.get("base_url"):
+                        block["api_base"] = relay["base_url"]
+                    if relay.get("api_key"):
+                        block["api_key"] = relay["api_key"]
+            openai_p = provs.get("openai") or {}
+            if openai_p.get("api_key"):
+                llmp.setdefault("openai", {})["api_key"] = openai_p["api_key"]
+                embp.setdefault("openai", {})["api_key"] = openai_p["api_key"]
+
+            # 2) Embedding backend / model selection
+            emb = (get_section("llm", {}) or {}).get("embedding") or {}
+            if emb.get("provider"):
+                config["embedding_backend"] = emb["provider"]
+            if emb.get("model") and emb.get("provider") in embp:
+                embp[emb["provider"]]["model"] = emb["model"]
+
+            # 3) Per-service LLM provider/model
+            service = os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME", "")
+            svc = (get_section("llm", {}) or {}).get(service) if service else None
+            if svc:
+                provider = svc.get("provider")
+                if provider and provider in llmp:
+                    config["query_type"] = provider
+                    if svc.get("model"):
+                        llmp[provider]["model"] = svc["model"]
+                    if "reasoning_mode" in svc:
+                        llmp[provider]["reasoning_mode"] = bool(svc["reasoning_mode"])
+                    logging.info(f"LLM overlay [{service}]: provider={provider}, model={llmp[provider].get('model')}")
         except Exception as e:
-            logging.error(f"Error loading config from {self.config_path}: {e}")
-            return {}
+            logging.warning(f"LLM settings overlay skipped: {e}")
+        return config
+
+    @staticmethod
+    def _needs_completion_tokens(model: str) -> bool:
+        """Newer OpenAI reasoning models (gpt-5.x, o1/o3/o4 series) reject the
+        legacy `max_tokens` + sampling params and require `max_completion_tokens`.
+        Detect them so the correct request shape is sent even when an admin
+        selects such a model without toggling reasoning_mode."""
+        if not model:
+            return False
+        m = str(model).lower()
+        if m.startswith(("o1", "o3", "o4")):
+            return True
+        # gpt-5, gpt-5.5, gpt-5-mini, ... (but not gpt-4.x / gpt-3.5)
+        if re.match(r"^gpt-[5-9]", m):
+            return True
+        return False
 
     @staticmethod
     def _validate_provider(field: str, value: str) -> None:
@@ -102,7 +182,7 @@ class LLMAgent:
         cfg = section_cfg.get(provider)
         if not cfg:
             raise ValueError(
-                f"Missing config block: {section}.{provider}. Add it to llm_config.json."
+                f"Missing config block: {section}.{provider}. Set provider credentials in settings.secrets.providers (admin console)."
             )
         return cfg
 
@@ -110,7 +190,7 @@ class LLMAgent:
     def _require(cfg: Dict, key: str, where: str):
         value = cfg.get(key)
         if value in (None, ""):
-            raise ValueError(f"{where} requires '{key}' in llm_config.json")
+            raise ValueError(f"{where} requires '{key}' (set it in the admin console / settings)")
         return value
 
     # ------------------------------------------------------------------ #
@@ -380,7 +460,7 @@ class LLMAgent:
             else self.config.get("default_extract_json", True)
         )
 
-        is_reasoning = self.reasoning_mode
+        is_reasoning = self.reasoning_mode or self._needs_completion_tokens(self.llm_model)
 
         if is_reasoning and extract_json:
             messages = self.enhance_prompt_for_reasoning_model(messages, True)
@@ -432,7 +512,7 @@ class LLMAgent:
             "messages": messages,
             "stream": False,
         }
-        if self.reasoning_mode:
+        if self.reasoning_mode or self._needs_completion_tokens(self.llm_model):
             params["max_completion_tokens"] = max_tokens
             if reasoning_effort:
                 params["reasoning_effort"] = reasoning_effort
@@ -473,6 +553,24 @@ class LLMAgent:
                     reasoning_effort,
                 )
                 completion = self.llm_client.chat.completions.create(**params)
+                # Best-effort token-usage logging for the admin usage dashboard.
+                try:
+                    from runtime_config import log_llm_usage
+                    u = getattr(completion, "usage", None)
+                    if u is not None:
+                        # cached (prompt) tokens — usage.prompt_tokens_details.cached_tokens;
+                        # present on both the relay and official OpenAI. 0 when absent.
+                        _ptd = getattr(u, "prompt_tokens_details", None)
+                        _cached = ((_ptd.get("cached_tokens") if isinstance(_ptd, dict)
+                                    else getattr(_ptd, "cached_tokens", 0)) or 0) if _ptd else 0
+                        log_llm_usage(
+                            os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME", ""),
+                            self.query_type, self.llm_model,
+                            getattr(u, "prompt_tokens", 0), getattr(u, "completion_tokens", 0),
+                            int(_cached or 0),
+                        )
+                except Exception:
+                    pass
                 msg = completion.choices[0].message
                 return getattr(msg, "content", None) or ""
             except Exception as e:
@@ -668,3 +766,7 @@ if __name__ == "__main__":
         print("Parsed JSON keys:", list(parsed.keys()))
     except Exception as e:
         print(f"(Response was not valid JSON: {e})")
+
+
+# Backward-compat alias
+LLMAgent = LLMClient

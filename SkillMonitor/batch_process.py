@@ -285,7 +285,7 @@ class PipelineStats:
 
 
 def detect_one_skill(detection_tools, db, skill, sg_id, save_dir, stats,
-                     detect_tools=None):
+                     detect_tools=None, tool_profile=None):
     """
     Run detection for a single skill. Called by detection consumer threads.
     """
@@ -295,7 +295,8 @@ def detect_one_skill(detection_tools, db, skill, sg_id, save_dir, stats,
 
     try:
         db.update_threat(sg_id, {"detection_status": "running"})
-        detect_result = detection_tools.detect(save_dir, skill_id, detect_tools=detect_tools)
+        detect_result = detection_tools.detect(
+            save_dir, skill_id, detect_tools=detect_tools, tool_profile=tool_profile)
 
         db.update_threat(sg_id, {
             "detection_status": "completed",
@@ -524,11 +525,9 @@ def main():
     stats = PipelineStats(total)
 
     # ── Detection consumer threads ──
-    detect_tools_config = SkillMonitorConfig.DETECT_TOOLS
-    if detect_tools_config:
-        logger.info(f"Detection tools filter: {detect_tools_config}")
-    else:
-        logger.info("Detection tools filter: all enabled (server default)")
+    # SkillsMP full-scan tools are configured independently in the admin console
+    # (settings.detection_tools.skillguard_skillsmp_full); the server resolves them.
+    logger.info("Detection tools: profile skillguard_skillsmp_full (admin-configured)")
 
     def detection_consumer():
         while True:
@@ -539,7 +538,7 @@ def main():
                 break
             skill, sg_id, save_dir = item
             detect_one_skill(detection_tools, db, skill, sg_id, save_dir, stats,
-                             detect_tools=detect_tools_config)
+                             tool_profile="skillguard_skillsmp_full")
 
     consumers = []
     for i in range(detection_workers):

@@ -12,7 +12,7 @@ from pathlib import Path
 
 # Import knowledge classes at module level for pickle deserialization
 from rag.knowledge_builder import PatternKnowledge, CaseKnowledge
-from utils.llmquery import LLMAgent
+from utils.llm_client import LLMAgent
 from configs.config import PyGuardConfig
 
 

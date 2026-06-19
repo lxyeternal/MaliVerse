@@ -9,3 +9,10 @@ tree-sitter-python>=0.23.0
 tree-sitter-javascript>=0.23.0
 tree-sitter-bash>=0.23.0
 yara-python>=4.3.0
+# Unified LLM client (Utils/llm_client.py) + skillguard_scan RAG dependencies
+numpy>=1.24.0
+openai>=1.40.0
+tiktoken>=0.7.0
+tenacity>=8.2.0
+faiss-cpu>=1.8.0
+pymongo>=4.0.0

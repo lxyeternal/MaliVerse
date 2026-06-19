@@ -15,11 +15,34 @@ from openai import AzureOpenAI
 from typing import List, Dict, Tuple, Union, Optional
 from tenacity import retry, wait_random_exponential, stop_after_attempt, retry_if_not_exception_type
 
+
+def _usage_cached(u):
+    """Cached (prompt) tokens from an OpenAI-compatible usage object
+    (usage.prompt_tokens_details.cached_tokens) — works for the relay and official
+    OpenAI alike. Returns 0 when absent."""
+    ptd = getattr(u, "prompt_tokens_details", None)
+    if not ptd:
+        return 0
+    if isinstance(ptd, dict):
+        return int(ptd.get("cached_tokens") or 0)
+    return int(getattr(ptd, "cached_tokens", 0) or 0)
+
+
 class LLMAgent:
     def __init__(self):
-        # 使用相对路径，从 pyguard/utils/llmquery.py -> pyguard/configs/llm_config.json
-        current_file = Path(__file__).resolve()
-        self.config_path = current_file.parent.parent / "configs" / "llm_config.json"
+        current_file = os.path.abspath(__file__)
+        project_root = os.path.dirname(os.path.dirname(current_file))
+        config_path = os.path.join(project_root, 'configs', 'llm_config.json')
+        
+        if not os.path.exists(config_path):
+            print(f"Config not found at: {config_path}")
+            config_path = '/app/configs/llm_config.json'
+            print(f"Trying Docker path: {config_path}")
+        
+        print(f"Final config path: {config_path}")
+        print(f"Config file exists: {os.path.exists(config_path)}")
+        
+        self.config_path = config_path
         
         self.config = self._load_config()
         
@@ -54,17 +77,91 @@ class LLMAgent:
         ]
     
     def _load_config(self) -> Dict:
+        # Config now lives in the `settings` collection, not llm_config.json (deleted).
+        # The file is optional; the DB overlay MUST run even when it is absent.
+        cfg: Dict = {}
         if os.path.exists(self.config_path):
             try:
                 with open(self.config_path, 'r', errors='ignore') as file:
-                    return json.load(file)
+                    cfg = json.load(file)
             except Exception as e:
                 logging.error(f"Error loading config from {self.config_path}: {e}")
-                return {}
+                cfg = {}
         else:
-            logging.warning(f"Config file not found at {self.config_path}, using empty config")
-            return {}
-    
+            logging.info(f"No file config at {self.config_path}; using DB settings only")
+        return self._apply_settings_overlay(cfg)
+
+    @staticmethod
+    def _apply_settings_overlay(config: Dict) -> Dict:
+        """Overlay the admin-selected provider/model (settings.llm.intelliradar) onto
+        the flat file config, so IntelliRadar's parsing model can be changed from the
+        admin console without a rebuild. No-op (file config unchanged) when unset or
+        Mongo is unreachable — so default behavior is exactly the file's."""
+        try:
+            from runtime_config import get_section
+        except Exception:
+            return config
+        try:
+            # 1) Provider credentials from settings.secrets.providers (relay → the
+            #    custom_openai endpoint incl. embeddings; official openai key).
+            provs = (get_section("secrets", {}) or {}).get("providers", {}) or {}
+            relay = provs.get("relay") or {}
+            if relay.get("base_url"):
+                config["custom_openai_api_base"] = relay["base_url"]
+                config["embedding_custom_api_base"] = relay["base_url"]
+            if relay.get("api_key"):
+                config["custom_openai_api_key"] = relay["api_key"]
+                config["embedding_custom_api_key"] = relay["api_key"]
+            openai_p = provs.get("openai") or {}
+            if openai_p.get("api_key"):
+                config["openai_api_key"] = openai_p["api_key"]
+
+            # 2) Embedding backend / model (provider "custom" → custom_openai).
+            emb = (get_section("llm", {}) or {}).get("embedding") or {}
+            if emb.get("provider"):
+                config["embedding_backend"] = {"custom": "custom_openai"}.get(
+                    emb["provider"], emb["provider"])
+            if emb.get("model"):
+                config["embedding_model"] = emb["model"]
+
+            # 3) Per-service LLM provider/model.
+            svc = (get_section("llm", {}) or {}).get("intelliradar")
+            if not svc:
+                return config
+            # settings provider name -> IntelliRadar's flat query_type
+            qt = {"custom": "custom_openai"}.get(svc.get("provider"), svc.get("provider"))
+            model_key = {
+                "azure": "azure_api_model", "openai": "openai_api_model",
+                "custom_openai": "custom_openai_api_model", "ollama": "ollama_model",
+                "xinference": "xinference_model",
+            }.get(qt)
+            if qt and model_key:
+                config["query_type"] = qt
+                if svc.get("model"):
+                    config[model_key] = svc["model"]
+                if "reasoning_mode" in svc:
+                    config["reasoning_mode"] = bool(svc["reasoning_mode"])
+                logging.info(f"LLM overlay [intelliradar]: query_type={qt}, model={config.get(model_key)}")
+        except Exception as e:
+            logging.warning(f"IntelliRadar LLM overlay skipped: {e}")
+        return config
+
+    @staticmethod
+    def _needs_completion_tokens(model: str) -> bool:
+        """Newer OpenAI reasoning models (gpt-5.x, o1/o3/o4 series) reject the
+        legacy `max_tokens` / sampling params and require `max_completion_tokens`.
+        Detect them so the right request shape is sent even when the admin hasn't
+        explicitly toggled reasoning_mode for the model they selected."""
+        if not model:
+            return False
+        m = str(model).lower()
+        if m.startswith(("o1", "o3", "o4")):
+            return True
+        # gpt-5, gpt-5.5, gpt-5-mini, ... (but not gpt-4.x / gpt-3.5)
+        if re.match(r"^gpt-[5-9]", m):
+            return True
+        return False
+
     def _init_clients(self):
         embedding_backend = self.config.get("embedding_backend", "azure")
         
@@ -393,8 +490,8 @@ class LLMAgent:
                     "messages": messages,
                     "stream": False
                 }
-                
-                if self.reasoning_mode:
+
+                if self.reasoning_mode or self._needs_completion_tokens(self.azure_model):
                     completion_params.update({
                         "max_completion_tokens": max_tokens,
                         "reasoning_effort": reasoning_effort
@@ -413,6 +510,15 @@ class LLMAgent:
                         completion_params["response_format"] = response_format
                 
                 completion = self.azure_client.chat.completions.create(**completion_params)
+                try:
+                    from runtime_config import log_llm_usage
+                    u = getattr(completion, "usage", None)
+                    if u:
+                        log_llm_usage("intelliradar", self.query_type, self.azure_model,
+                                      getattr(u, "prompt_tokens", 0), getattr(u, "completion_tokens", 0),
+                                      _usage_cached(u))
+                except Exception:
+                    pass
                 return completion.choices[0].message.content
                     
             except Exception as e:
@@ -436,8 +542,8 @@ class LLMAgent:
                     "messages": messages,
                     "stream": False
                 }
-                
-                if self.reasoning_mode:
+
+                if self.reasoning_mode or self._needs_completion_tokens(self.openai_model):
                     completion_params.update({
                         "max_completion_tokens": max_tokens,
                         "reasoning_effort": reasoning_effort
@@ -456,6 +562,15 @@ class LLMAgent:
                         completion_params["response_format"] = response_format
                 
                 response = self.openai_client.chat.completions.create(**completion_params)
+                try:
+                    from runtime_config import log_llm_usage
+                    u = getattr(response, "usage", None)
+                    if u:
+                        log_llm_usage("intelliradar", self.query_type, self.openai_model,
+                                      getattr(u, "prompt_tokens", 0), getattr(u, "completion_tokens", 0),
+                                      _usage_cached(u))
+                except Exception:
+                    pass
                 return response.choices[0].message.content
                     
             except Exception as e:
@@ -479,8 +594,8 @@ class LLMAgent:
                     "messages": messages,
                     "stream": False
                 }
-                
-                if self.reasoning_mode:
+
+                if self.reasoning_mode or self._needs_completion_tokens(self.custom_openai_model):
                     completion_params.update({
                         "max_completion_tokens": max_tokens,
                         "reasoning_effort": reasoning_effort
@@ -499,6 +614,15 @@ class LLMAgent:
                         completion_params["response_format"] = response_format
                 
                 response = self.custom_openai_client.chat.completions.create(**completion_params)
+                try:
+                    from runtime_config import log_llm_usage
+                    u = getattr(response, "usage", None)
+                    if u:
+                        log_llm_usage("intelliradar", self.query_type, self.custom_openai_model,
+                                      getattr(u, "prompt_tokens", 0), getattr(u, "completion_tokens", 0),
+                                      _usage_cached(u))
+                except Exception:
+                    pass
                 return response.choices[0].message.content
                     
             except Exception as e:

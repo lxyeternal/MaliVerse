@@ -101,10 +101,21 @@ class AikidoCrawler(RequestsCrawler):
           3. Full cookie string in auth field: {"auth": "...auth=eyJ...; ..."}
         """
         try:
-            if os.path.exists(self.cookie_file):
+            data = None
+            # Prefer admin-managed value from platform settings (set in the admin
+            # console; no file edit / container rebuild needed). File is fallback.
+            try:
+                from runtime_config import get_section
+                aik = (get_section("secrets", {}) or {}).get("aikido_cookies") or {}
+                if aik.get("raw") or aik.get("auth"):
+                    data = aik
+            except Exception:
+                data = None
+            if data is None and os.path.exists(self.cookie_file):
                 with open(self.cookie_file, 'r') as f:
                     data = json.load(f)
 
+            if data:
                 if data.get('x_group_id'):
                     self.x_group_id = data['x_group_id']
 
@@ -247,6 +258,7 @@ class AikidoCrawler(RequestsCrawler):
 
         page = 0
         consecutive_empty = 0
+        consecutive_no_new = 0
         prev_ids = set()
 
         while page < self.max_pages:
@@ -315,11 +327,18 @@ class AikidoCrawler(RequestsCrawler):
                 f"(total: {self.stats['links_discovered']})"
             )
 
+            # Stop after several consecutive pages with no NEW packages — this is
+            # the normal incremental-crawl exit (we've reached already-collected
+            # data). Tracked separately from `consecutive_empty` (which counts
+            # genuinely empty API responses) so a full-but-all-seen page still
+            # advances the early-stop counter.
             if new_on_page == 0:
-                consecutive_empty += 1
-                if consecutive_empty >= 3:
-                    self.logger.info("No new packages for 3 pages, stopping")
+                consecutive_no_new += 1
+                if consecutive_no_new >= 3:
+                    self.logger.info("No new packages for 3 consecutive pages, stopping")
                     break
+            else:
+                consecutive_no_new = 0
 
             page += 1
             time.sleep(self.request_delay)

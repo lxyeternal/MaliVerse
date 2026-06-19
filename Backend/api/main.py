@@ -20,6 +20,8 @@ from .routes.pkgguard_routes import router as pkgguard_router
 from .routes.pkgmonitor_task_routes import router as pkgmonitor_task_router
 from .routes.user_detect_routes import router as user_detect_router
 from .routes.admin_routes import router as admin_router
+from .routes.config_routes import router as config_router
+from .routes.log_routes import router as log_router
 from .routes.skillguard_routes import router as skillguard_router
 from .routes.skillmonitor_task_routes import router as skillmonitor_task_router
 from .routes.article_routes import router as article_router
@@ -114,6 +116,8 @@ app.include_router(pkgguard_router)
 app.include_router(pkgmonitor_task_router)
 app.include_router(user_detect_router)
 app.include_router(admin_router)
+app.include_router(config_router)
+app.include_router(log_router)
 app.include_router(skillguard_router)
 app.include_router(skillmonitor_task_router)
 app.include_router(article_router)
@@ -126,6 +130,9 @@ async def startup_event():
         await db_manager.connect_async()
         await db_manager.ensure_indexes()
 
+        # Seed platform config defaults (idempotent; never overwrites admin changes)
+        await db_manager.ensure_default_settings()
+
         # Bootstrap admin accounts (idempotent; survives DB restores).
         # Emails come ONLY from the ADMIN_EMAILS env (set in .env / compose) —
         # no hardcoded fallback in source. ensure_admin_users only promotes
@@ -135,6 +142,27 @@ async def startup_event():
         admin_emails = [e.strip() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()]
         if admin_emails:
             await db_manager.ensure_admin_users(admin_emails)
+
+        # Scheduled log retention: delete logs older than settings.logs.retention_days
+        # (default 30) once a day. Keeps the 17G+ SkillGuard log/report growth in check.
+        import asyncio
+        from . import log_manager
+
+        async def _log_retention_loop():
+            while True:
+                try:
+                    policy = await db_manager.get_setting("logs", {}) or {}
+                    if policy.get("auto_cleanup", True):
+                        days = int(policy.get("retention_days", 30))
+                        # Offload the blocking filesystem cleanup to a thread.
+                        result = await asyncio.to_thread(log_manager.cleanup_old, days)
+                        if result.get("deleted_files"):
+                            logger.info(f"[log-retention] {result}")
+                except Exception as e:
+                    logger.warning(f"[log-retention] cycle failed: {e}")
+                await asyncio.sleep(86400)  # daily
+
+        asyncio.create_task(_log_retention_loop())
 
         logger.info("MaliVerse Backend API started successfully")
     except Exception as e:

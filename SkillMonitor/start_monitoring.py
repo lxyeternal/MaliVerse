@@ -13,6 +13,7 @@ from configs.config import SkillMonitorConfig
 from crawler.skill_collector import SkillCollector
 from crawler.clawhub_collector import ClawHubCollector
 from database import SkillGuardTaskLogger
+from runtime_config import get_service_schedule, get_section
 
 SkillMonitorConfig.ensure_dirs()
 
@@ -53,7 +54,7 @@ class SkillMonitorService:
         logger.info("MaliVerse SkillMonitor Service Started")
         logger.info(f"Check Interval: {self.check_interval} seconds ({self.check_interval / 60:.0f} minutes)")
         logger.info(f"SkillsMP API: {SkillMonitorConfig.SKILLSMP_API_URL}")
-        logger.info(f"ClawHub repo: github.com/openclaw/skills")
+        logger.info(f"ClawHub API: {SkillMonitorConfig.CLAWHUB_API_BASE}")
         logger.info(f"Packages dir: {SkillMonitorConfig.PACKAGES_DIR}")
         logger.info(f"SkillGuard API: {SkillMonitorConfig.SKILLGUARD_API_URL}")
         logger.info("=" * 80)
@@ -61,6 +62,21 @@ class SkillMonitorService:
         try:
             while self.running:
                 task_id = None
+
+                # Runtime scheduler control (admin config; no rebuild needed).
+                # Defaults reproduce current behavior when unset.
+                enabled, interval = get_service_schedule("skillmonitor_incremental", self.check_interval)
+                if not enabled:
+                    logger.info("[scheduler] skillmonitor incremental paused via config; re-checking in 60s")
+                    time.sleep(60)
+                    continue
+
+                # Per-source toggles (SkillsMP is high-volume/costly — can be disabled
+                # independently while ClawHub keeps running). Default True = current behavior.
+                src = (get_section("sources", {}) or {}).get("skillmonitor", {})
+                clawhub_on = bool(src.get("clawhub", True))
+                skillsmp_on = bool(src.get("skillsmp", True))
+
                 try:
                     logger.info("Starting scan cycle...")
 
@@ -71,22 +87,28 @@ class SkillMonitorService:
                     )
 
                     # ── Source 1: ClawHub (priority — run first) ──
-                    logger.info("[ClawHub] Fetching new skills...")
-                    clawhub_skills = self.clawhub_collector.fetch_recent()
-                    if clawhub_skills:
-                        self.clawhub_collector.parse_data(clawhub_skills, task_id=task_id)
-                        logger.info(f"[ClawHub] {len(clawhub_skills)} new skills processed")
+                    if clawhub_on:
+                        logger.info("[ClawHub] Fetching new skills...")
+                        clawhub_skills = self.clawhub_collector.fetch_recent()
+                        if clawhub_skills:
+                            self.clawhub_collector.parse_data(clawhub_skills, task_id=task_id)
+                            logger.info(f"[ClawHub] {len(clawhub_skills)} new skills processed")
+                        else:
+                            logger.info("[ClawHub] No new skills")
                     else:
-                        logger.info("[ClawHub] No new skills")
+                        logger.info("[ClawHub] source disabled via config — skipping")
 
-                    # ── Source 2: SkillsMP (skips openclaw/skills URLs) ──
-                    logger.info("[SkillsMP] Fetching new skills...")
-                    skills = self.collector.fetch_recent()
-                    if skills:
-                        self.collector.parse_data(skills, task_id=task_id)
-                        logger.info(f"[SkillsMP] {len(skills)} new skills processed")
+                    # ── Source 2: SkillsMP ──
+                    if skillsmp_on:
+                        logger.info("[SkillsMP] Fetching new skills...")
+                        skills = self.collector.fetch_recent()
+                        if skills:
+                            self.collector.parse_data(skills, task_id=task_id)
+                            logger.info(f"[SkillsMP] {len(skills)} new skills processed")
+                        else:
+                            logger.info("[SkillsMP] No new skills")
                     else:
-                        logger.info("[SkillsMP] No new skills")
+                        logger.info("[SkillsMP] source disabled via config — skipping")
 
                     # Complete task
                     self.task_logger.complete_task(task_id, status="completed")
@@ -100,10 +122,18 @@ class SkillMonitorService:
                         self.task_logger.fail_task(task_id, str(e))
 
                 logger.info(
-                    f"Waiting {self.check_interval} seconds "
-                    f"({self.check_interval / 60:.0f} minutes) until next cycle..."
+                    f"Waiting {interval} seconds "
+                    f"({interval / 60:.0f} minutes) until next cycle..."
                 )
-                time.sleep(self.check_interval)
+                # Sleep in short slices, re-reading config so pause / interval
+                # changes take effect within ~30s instead of a full cycle.
+                slept = 0
+                while slept < interval and self.running:
+                    time.sleep(min(30, interval - slept))
+                    slept += 30
+                    still_enabled, interval = get_service_schedule("skillmonitor_incremental", self.check_interval)
+                    if not still_enabled:
+                        break
         except KeyboardInterrupt:
             logger.info("Received shutdown signal, stopping monitoring...")
             self.running = False

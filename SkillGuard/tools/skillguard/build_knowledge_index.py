@@ -486,7 +486,7 @@ def entry_to_embedding_text(entry: Dict) -> str:
 
 def build_index():
     """Load all sources, merge, embed, and save FAISS index."""
-    from Utils.llm_client import LLMClient
+    from utils.llm_client import LLMClient
     import faiss
 
     # Load all sources

@@ -84,7 +84,8 @@ class PyGuardClient:
                 "package_name": package_name,
                 "version": version,
                 "package_manager": package_manager,
-                "detect_tools": detect_tools
+                "detect_tools": detect_tools,
+                "llm_context": "userdetect"  # user-facing → settings.llm.userdetect (separate/better model)
             }
 
             start_time = time.time()
