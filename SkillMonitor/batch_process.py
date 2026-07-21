@@ -153,7 +153,8 @@ def load_all_skills() -> list:
 
             updated_at = int(updated_at)
             skill["updatedAt"] = updated_at
-            key = (skill_id, updated_at)
+            # dedup key as str() to match the stored (string) updated_at_version
+            key = (skill_id, str(updated_at))
             if key not in seen:
                 seen.add(key)
                 skills.append(skill)

@@ -7,12 +7,38 @@ import os
 import glob
 import time
 import json
+import shutil
 import subprocess
 import sys
 import signal
 from pathlib import Path
 
 from configs.config import PyGuardConfig
+
+# guarddog leaks temp files in /tmp on every scan: its own semgrep rule JSONs
+# (tmp*.json), archive-extraction dirs (tmp*/), and semgrep-core's internal
+# rule files (semgrep-*). SIGKILL on timeout skips their cleanup entirely, so
+# they accumulate without bound. Swept after each guarddog run; the age floor
+# stays above TOOL_TIMEOUT so files belonging to any still-running scan are
+# never touched.
+GUARDDOG_TMP_MAX_AGE = 3600
+
+
+def cleanup_guarddog_tmp(max_age: int = GUARDDOG_TMP_MAX_AGE) -> None:
+    now = time.time()
+    for name in os.listdir("/tmp"):
+        if not (name.startswith("semgrep-") or name.startswith("tmp")):
+            continue
+        path = os.path.join("/tmp", name)
+        try:
+            if now - os.path.getmtime(path) < max_age:
+                continue
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path, ignore_errors=True)
+            else:
+                os.remove(path)
+        except OSError:
+            continue
 
 
 def _collect_descendants(pid: int) -> list:
@@ -221,15 +247,32 @@ def guarddog_tool(zip_filepath: str, package_manager: str = "pypi"):
     if package_manager.lower() not in ["pypi", "npm"]:
         return 3, f"Unsupported package manager for guarddog: {package_manager}. Must be 'pypi' or 'npm'", 0.0
     
-    cmd = ["guarddog", package_manager.lower(), "scan", zip_filepath]
-    result, execution_time = run_with_timeout(cmd)
-    flag = 1
+    cmd = ["guarddog", package_manager.lower(), "scan", zip_filepath, "--output-format", "json"]
+    try:
+        result, execution_time = run_with_timeout(cmd)
+    finally:
+        cleanup_guarddog_tmp()
+    report = result.stdout.strip()
     if result.returncode == -1:
         print(f"Guarddog tool execution timeout ({execution_time} seconds)")
-        flag = 2  # timeout
-    elif ("0 potentially malicious indicators" in result.stdout) or (result.stdout.strip() == ""):
-        flag = 0
-    report = result.stdout.strip()
+        return 2, report, execution_time
+    try:
+        data = json.loads(report)
+        issues = data.get("issues") or 0
+        score = (data.get("risk_score") or {}).get("score") or 0
+        flag = 1 if (issues > 0 or score > 0) else 0
+    except (ValueError, TypeError):
+        # Non-JSON output: crashed run -> error; otherwise fall back to the
+        # human-readable benign wording (both pre-3.x and 3.x variants).
+        if result.returncode != 0 and not report:
+            flag = 3
+            report = (result.stderr or "guarddog produced no output").strip()
+        elif ("0 potentially malicious indicators" in report
+                or "0 risks detected" in report
+                or report == ""):
+            flag = 0
+        else:
+            flag = 1
     return flag, report, execution_time
 
 

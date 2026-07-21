@@ -49,6 +49,7 @@ def _mask_section(key: str, value: Any) -> Any:
 async def get_all_config(_: UserInDB = Depends(get_current_admin_user)):
     """Return all config sections (secrets masked). Known sections always present."""
     stored = await db_manager.get_all_settings()
+    meta = await db_manager.get_all_settings_meta()
     sections = {}
     for key in DEFAULT_SETTINGS:
         value = stored.get(key, DEFAULT_SETTINGS[key])
@@ -57,7 +58,7 @@ async def get_all_config(_: UserInDB = Depends(get_current_admin_user)):
     for key, value in stored.items():
         if key not in sections:
             sections[key] = _mask_section(key, value)
-    return {"sections": sections, "secret_sections": sorted(SECRET_SECTIONS)}
+    return {"sections": sections, "secret_sections": sorted(SECRET_SECTIONS), "meta": meta}
 
 
 @router.get("/llm-usage")

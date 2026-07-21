@@ -126,14 +126,16 @@ class SkillCollector:
     def fetch_recent(self) -> List[Dict]:
         """
         Fetch recent skills from skillsmp.com API, sorted by recent.
-        Paginates with limit=50 per page. Stops immediately when a
-        duplicate (already in DB) is encountered.
+        Paginates with limit=50 per page. Collects every skill not already in the
+        DB and stops only when a FULL page yields zero new skills (the recent feed
+        is not strictly monotonic, so it must not abort on the first known skill).
 
         Returns:
             List of new skill dicts to process
         """
         db = get_db_manager()
         new_skills = []
+        seen = set()
         page = 1
 
         logger.info(f"Starting recent scan: {self.api_url}")
@@ -167,12 +169,12 @@ class SkillCollector:
                     total_found = pagination.get("total", len(skills))
                     logger.info(f"API reports {total_found} total skills")
 
-                found_duplicate = False
+                page_new = 0
                 for skill in skills:
                     skill_id = skill.get("id")
                     updated_at = skill.get("updatedAt")
 
-                    if not skill_id or not updated_at:
+                    if not skill_id or updated_at is None:
                         continue
 
                     # Skip skills from ClawHub repo — ClawHub collector handles these
@@ -180,20 +182,25 @@ class SkillCollector:
                     if github_url.startswith("https://github.com/openclaw/skills/"):
                         continue
 
-                    existing = db.find_existing(skill_id, updated_at)
-                    if existing:
-                        logger.info(
-                            f"Found existing skill: {skill.get('name', skill_id)} "
-                            f"on page {page}, stopping scan."
-                        )
-                        found_duplicate = True
-                        break
-                    else:
-                        new_skills.append(skill)
+                    key = (skill_id, str(updated_at))
+                    if key in seen:
+                        continue
+                    seen.add(key)
 
-                logger.info(f"Page {page}: collected {len(new_skills)} new skills so far")
+                    if db.find_existing(skill_id, updated_at):
+                        continue  # this exact (id, version) is already in the DB
 
-                if found_duplicate:
+                    new_skills.append(skill)
+                    page_new += 1
+
+                logger.info(f"Page {page}: {page_new} new ({len(new_skills)} total so far)")
+
+                # Robust early-stop: the recent feed is NOT strictly monotonic, so a
+                # single already-known skill must not abort the scan (that bug made the
+                # incremental report "0 new" while hundreds of new skills sat below the
+                # first known one). Stop only when a FULL page yields zero new skills.
+                if page_new == 0:
+                    logger.info(f"Page {page} had 0 new skills — recent tail exhausted, stopping.")
                     break
 
                 has_next = pagination.get("hasNext", False)

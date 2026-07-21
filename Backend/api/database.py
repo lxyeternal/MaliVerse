@@ -1086,6 +1086,27 @@ class DatabaseManager:
             out[doc["key"]] = doc.get("value")
         return out
 
+    async def get_all_settings_meta(self) -> Dict:
+        """Return {key: {updated_at, updated_by}} for every settings section.
+
+        Lets the admin console show *when* and *by whom* a section (esp. secrets,
+        whose values are masked) was last changed — so a credential replacement can
+        be confirmed without ever echoing the secret itself.
+        """
+        out: Dict = {}
+        cursor = self.async_db.settings.find(
+            {}, {"_id": 0, "key": 1, "updated_at": 1, "updated_by": 1}
+        )
+        async for doc in cursor:
+            ts = doc.get("updated_at")
+            # updated_at may be a datetime (set_setting) or an ISO string (older
+            # records / migrations) — normalize both to a string for the client.
+            out[doc["key"]] = {
+                "updated_at": ts.isoformat() if hasattr(ts, "isoformat") else (ts or None),
+                "updated_by": doc.get("updated_by"),
+            }
+        return out
+
     async def get_setting(self, key: str, default=None):
         """Return one settings section's value, or `default` if absent."""
         doc = await self.async_db.settings.find_one({"key": key}, {"_id": 0})

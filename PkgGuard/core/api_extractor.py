@@ -71,7 +71,11 @@ class LLMBasedAPIModeling(APIModelingEngine):
                 {"role": "user", "content": f"Analyze the following code and extract behavioral triple sequences:\n\n```python\n{code_context}\n```"}
             ]
             response = self.llm_agent.perform_query(messages)
-            triple_data = json.loads(response)
+            # Tolerant parse: gpt-5.x/o-series may fence or prepend reasoning,
+            # which a raw json.loads would reject -> empty sequences -> false benign.
+            triple_data = LLMAgent.loads_lenient(response)
+            if not isinstance(triple_data, dict):
+                triple_data = {}
             raw_triples = triple_data.get("triple_sequences", [])
             
             intention_sequence = []

@@ -496,8 +496,10 @@ class RAGQueryEngine:
                 response_format={"type": "json_object"}
             )
             
-            detection_result = json.loads(response)
-            
+            detection_result = LLMAgent.loads_lenient(response)
+            if not isinstance(detection_result, dict):
+                raise ValueError("LLM detection result was not valid JSON")
+
             if rag_retrieval["pattern_match"]:
                 pattern_match = rag_retrieval["pattern_match"]
                 
@@ -848,8 +850,12 @@ class RAGQueryEngine:
 
             # print(f"LLM response: {llm_response}")
             
-            llm_result = json.loads(llm_response)
-            
+            # Tolerant parse: gpt-5.x/o-series may fence or prepend reasoning,
+            # which a raw json.loads would reject -> default is_malicious False.
+            llm_result = LLMAgent.loads_lenient(llm_response)
+            if not isinstance(llm_result, dict):
+                raise ValueError("LLM judgment was not valid JSON")
+
             # Update result with LLM analysis
             result.update({
                 "explanation": llm_result.get("explanation", ""),

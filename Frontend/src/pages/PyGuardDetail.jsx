@@ -56,6 +56,54 @@ const PyGuardDetail = () => {
     if (!reportStr || reportStr.trim() === '') return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
     
     try {
+      // GuardDog >= 3.x emits machine-readable JSON (issues / risk_score / per-rule matches);
+      // older records keep the legacy human-readable text handled below.
+      if (reportStr.trim().startsWith('{')) {
+        const data = JSON.parse(reportStr)
+        const issues = data.issues || 0
+        const rs = data.risk_score || {}
+        const findings = Object.entries(data.results || {}).filter(([, v]) =>
+          Array.isArray(v) ? v.length > 0 : (v && typeof v === 'object' && Object.keys(v).length > 0)
+        )
+        const benign = issues === 0 && findings.length === 0
+        return (
+          <div style={{ padding: '12px' }}>
+            <Alert
+              message={benign ? 'No risks detected' : `Found ${issues} issue(s) across ${findings.length} rule(s)`}
+              description={rs.score !== undefined ? `Risk score: ${rs.score}/10${rs.label ? ` (${rs.label})` : ''}` : null}
+              type={benign ? 'success' : 'error'}
+              showIcon
+              style={{ marginBottom: 16 }}
+            />
+            {findings.map(([rule, matches], idx) => {
+              const list = Array.isArray(matches) ? matches : [matches]
+              return (
+                <Card key={idx} size="small" style={{ marginBottom: 12 }} title={
+                  <Space>
+                    <WarningOutlined style={{ color: '#ff4d4f' }} />
+                    <Text strong>{rule}</Text>
+                    <Tag color="red">{list.length} match{list.length > 1 ? 'es' : ''}</Tag>
+                  </Space>
+                }>
+                  <ul style={{ margin: 0, paddingLeft: 20 }}>
+                    {list.map((m, i) => (
+                      <li key={i} style={{ marginBottom: 8 }}>
+                        <Text style={{ fontSize: '12px' }}>
+                          {(m && m.message) || ''}{m && m.location ? ` — ${m.location}` : ''}
+                        </Text>
+                        {m && m.code ? (
+                          <pre style={{ background: '#1e1e1e', color: '#d4d4d4', padding: '8px', borderRadius: '4px', overflow: 'auto', maxHeight: '120px', fontSize: '11px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', marginTop: 4 }}>{String(m.code).substring(0, 400)}</pre>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )
+            })}
+          </div>
+        )
+      }
+
       // Parse guarddog output
       const lines = reportStr.trim().split('\n')
       const indicators = []

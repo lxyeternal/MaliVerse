@@ -179,7 +179,7 @@ export const topupQuota = async (userId, add) => {
 
 /**
  * Get all config sections (secrets masked).
- * Returns { sections: {...}, secret_sections: [...] }
+ * Returns { sections: {...}, secret_sections: [...], meta: { <key>: {updated_at, updated_by} } }
  */
 export const getAllConfig = async () => {
   return handle(await fetch(`${API_BASE_URL}/config`, { headers: getHeaders() }))

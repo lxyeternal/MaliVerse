@@ -64,10 +64,32 @@ class SkillGuardDBManager:
 
     # ==================== Threats Collection Methods ====================
 
-    def find_existing(self, skill_id: str, updated_at_version: int) -> Optional[Dict]:
+    @staticmethod
+    def _norm_ver(v):
+        """Normalize the dedup-key version to a string.
+
+        `updated_at_version` is an opaque equality-only key holding heterogeneous
+        values across platforms (SkillsMP unix timestamps, ClawHub semver like
+        "1.0.0"). It is stored as STRING everywhere; numeric inputs are coerced via
+        str(int(x)) so they match the DB's $toString form exactly. None passes through.
+        """
+        if v is None:
+            return None
+        if isinstance(v, str):
+            return v
+        if isinstance(v, bool):  # guard: bool is an int subclass
+            return str(v)
+        if isinstance(v, int):
+            return str(v)
+        try:
+            return str(int(v))  # float/Decimal timestamp -> integer string
+        except (TypeError, ValueError):
+            return str(v)
+
+    def find_existing(self, skill_id: str, updated_at_version) -> Optional[Dict]:
         """Check if a skill version already exists (for dedup)"""
         return self.threats.find_one(
-            {"id": skill_id, "updated_at_version": updated_at_version},
+            {"id": skill_id, "updated_at_version": self._norm_ver(updated_at_version)},
             {"_id": 0}
         )
 
@@ -89,7 +111,7 @@ class SkillGuardDBManager:
             # Identifiers
             "sg_id": sg_id,
             "id": skill_id,
-            "updated_at_version": skill_data["updatedAt"],
+            "updated_at_version": self._norm_ver(skill_data["updatedAt"]),
 
             # Basic info from API
             "name": skill_data.get("name", ""),
@@ -149,6 +171,9 @@ class SkillGuardDBManager:
             True if updated successfully
         """
         update_fields["updated_at"] = datetime.utcnow().isoformat()
+        # ClawHub overwrites updated_at_version with its semver here — keep it string.
+        if "updated_at_version" in update_fields:
+            update_fields["updated_at_version"] = self._norm_ver(update_fields["updated_at_version"])
         result = self.threats.update_one(
             {"sg_id": sg_id},
             {"$set": update_fields}
@@ -159,10 +184,10 @@ class SkillGuardDBManager:
         """Get a single threat record by sg_id"""
         return self.threats.find_one({"sg_id": sg_id}, {"_id": 0})
 
-    def get_threat_by_skill(self, skill_id: str, updated_at_version: int) -> Optional[Dict]:
+    def get_threat_by_skill(self, skill_id: str, updated_at_version) -> Optional[Dict]:
         """Get a threat record by skill id and version"""
         return self.threats.find_one(
-            {"id": skill_id, "updated_at_version": updated_at_version},
+            {"id": skill_id, "updated_at_version": self._norm_ver(updated_at_version)},
             {"_id": 0}
         )
 
@@ -197,7 +222,7 @@ class SkillGuardDBManager:
         doc = {
             "sg_id": sg_id,
             "id": skill_id,
-            "updated_at_version": updated_at_version,
+            "updated_at_version": self._norm_ver(updated_at_version),
             "tool_name": tool_name,
             "result": result,
             "report": report,

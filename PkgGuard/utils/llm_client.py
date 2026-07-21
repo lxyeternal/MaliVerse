@@ -155,6 +155,39 @@ class LLMAgent:
         return config
 
     @staticmethod
+    def loads_lenient(response):
+        """Parse a model's JSON reply tolerantly.
+
+        Models disagree on framing for the same prompt: some wrap the JSON in a
+        ```json fence, some prepend reasoning prose (gpt-5.x/o-series), some emit
+        a bare object/array. A raw json.loads on those returns/raises and callers
+        that default to "benign"/empty on failure then silently drop real
+        findings. Strip fences, then json.loads, then fall back to the first
+        balanced {...} or [...] found in the text. Returns the parsed value or
+        None (never raises)."""
+        if response is None:
+            return None
+        if not isinstance(response, str):
+            return response
+        text = response.strip()
+        if text.startswith("```"):
+            text = text.split("\n", 1)[-1] if "\n" in text else text
+            if text.endswith("```"):
+                text = text[: text.rfind("```")]
+            text = text.strip()
+        try:
+            return json.loads(text)
+        except (json.JSONDecodeError, ValueError):
+            pass
+        m = re.search(r"[{\[].*[}\]]", text, re.DOTALL)
+        if m:
+            try:
+                return json.loads(m.group(0))
+            except (json.JSONDecodeError, ValueError):
+                return None
+        return None
+
+    @staticmethod
     def _needs_completion_tokens(model: str) -> bool:
         """Newer OpenAI reasoning models (gpt-5.x, o1/o3/o4 series) reject the
         legacy `max_tokens` + sampling params and require `max_completion_tokens`.

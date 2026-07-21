@@ -8,7 +8,7 @@ from threading import Lock
 
 from configs.config import MonitorConfig
 from database import get_db_manager, PyGuardTaskLogger
-from crawler.utils import download_pkg, depresspkg, cleanup_benign_package
+from crawler.utils import download_pkg, depresspkg, cleanup_package_files
 from crawler.cascade_tools import CascadeToos
 
 
@@ -199,6 +199,16 @@ class NPMCollector:
 
                 detection_record = db.get_package_record(package_name, version, "npm")
 
+                # Reclaim disk BEFORE task logging so a logging failure can
+                # never leave package files behind.
+                cleanup_package_files(
+                    detection_record,
+                    str(self.download_dir),
+                    str(self.unzip_dir),
+                    package_name,
+                    version,
+                )
+
                 if self.task_logger and self.current_task_id:
                     detection_results = detection_record.get("detection_results", {}) if detection_record else {}
 
@@ -213,14 +223,6 @@ class NPMCollector:
                         end_time=pkg_end_time,
                         duration=pkg_duration
                     )
-
-                cleanup_benign_package(
-                    detection_record,
-                    str(self.download_dir),
-                    str(self.unzip_dir),
-                    package_name,
-                    version,
-                )
 
             except Exception as e:
                 print(f"[NPM] Error processing {package_name}@{version}: {e}")

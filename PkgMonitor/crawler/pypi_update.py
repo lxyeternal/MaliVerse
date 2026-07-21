@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 from configs.config import MonitorConfig
 from database import get_db_manager, PyGuardTaskLogger
-from crawler.utils import download_pkg, depresspkg, cleanup_benign_package
+from crawler.utils import download_pkg, depresspkg, cleanup_package_files
 from crawler.cascade_tools import CascadeToos
 
 
@@ -214,6 +214,16 @@ class UpdateCollector:
 
                 detection_record = db.get_package_record(pkgname, version, "pypi")
 
+                # Reclaim disk BEFORE task logging so a logging failure can
+                # never leave package files behind.
+                cleanup_package_files(
+                    detection_record,
+                    str(self.download_dir),
+                    str(self.unzip_dir),
+                    pkgname,
+                    version,
+                )
+
                 if self.task_logger and self.current_task_id:
                     detection_results = {}
                     if detection_record:
@@ -230,14 +240,6 @@ class UpdateCollector:
                         end_time=pkg_end_time,
                         duration=pkg_duration
                     )
-
-                cleanup_benign_package(
-                    detection_record,
-                    str(self.download_dir),
-                    str(self.unzip_dir),
-                    pkgname,
-                    version,
-                )
 
             except Exception as e:
                 print(f"Error processing {selected_filename if 'selected_filename' in locals() else 'package'}: {e}")

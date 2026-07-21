@@ -131,7 +131,8 @@ class PyGuardTaskLogger:
         
         for pkg_ver in malicious_packages_set:
             if pkg_ver not in current_malicious_set:
-                pkg_name, pkg_version = pkg_ver.split('@')
+                # rsplit: scoped npm names ("@scope/name@1.0.0") contain '@' themselves
+                pkg_name, pkg_version = pkg_ver.rsplit('@', 1)
                 current_malicious.append({"package": pkg_name, "version": pkg_version})
         
         self.db_manager.tasks.update_one(

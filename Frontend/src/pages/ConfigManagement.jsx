@@ -57,6 +57,27 @@ const isAutoReasoning = (model) => {
 
 const clone = (o) => JSON.parse(JSON.stringify(o ?? {}))
 const isConfigured = (v) => typeof v === 'string' && v.length > 0
+
+const fmtTime = (iso) => {
+  if (!iso) return ''
+  try { return new Date(iso).toLocaleString() } catch { return iso }
+}
+
+// Read-only display of a stored secret: the server returns it already masked
+// (e.g. "set (••••3bbb)"), so showing it never leaks the value but lets an admin
+// confirm which credential is live and when it was last changed.
+const CurrentSecret = ({ value, meta }) => (
+  <Text type="secondary" style={{ fontSize: 12 }}>
+    Current:{' '}
+    {isConfigured(value)
+      ? <Text code style={{ fontSize: 12 }}>{value}</Text>
+      : <Text type="warning" style={{ fontSize: 12 }}>not set</Text>}
+    {meta?.updated_by && (
+      <> · updated by <Text strong>{meta.updated_by}</Text>
+        {meta.updated_at ? ` · ${fmtTime(meta.updated_at)}` : ''}</>
+    )}
+  </Text>
+)
 const fmtBytes = (n) => {
   n = Number(n || 0)
   if (n < 1024) return `${n} B`
@@ -78,6 +99,7 @@ const ConfigManagement = () => {
   const [tools, setTools] = useState({})
   const [llm, setLlm] = useState({})
   const [secrets, setSecrets] = useState({})
+  const [configMeta, setConfigMeta] = useState({})
   const [endpoints, setEndpoints] = useState({})
   const [aikidoRaw, setAikidoRaw] = useState('')
   const [savingSecret, setSavingSecret] = useState(false)
@@ -98,12 +120,13 @@ const ConfigManagement = () => {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const { sections } = await getAllConfig()
+      const { sections, meta } = await getAllConfig()
       setScheduler(clone(sections.scheduler))
       setSources(clone(sections.sources))
       setTools(clone(sections.detection_tools))
       setLlm(clone(sections.llm))
       setSecrets(clone(sections.secrets))
+      setConfigMeta(meta || {})
       setEndpoints(clone(sections.endpoints))
     } catch (e) {
       message.error(e.message || 'Failed to load config')
@@ -245,6 +268,9 @@ const ConfigManagement = () => {
           <Text type="secondary">API Key</Text>
           <Input.Password value={relayKey} placeholder="leave blank to keep current"
             onChange={(e) => setRelayKey(e.target.value)} />
+          <div style={{ marginTop: 4 }}>
+            <CurrentSecret value={relayCfg.api_key} meta={configMeta.secrets} />
+          </div>
         </Col>
       </Row>
 
@@ -262,6 +288,9 @@ const ConfigManagement = () => {
           <Text type="secondary">API Key</Text>
           <Input.Password value={openaiKey} placeholder="sk-... (leave blank to keep current)"
             onChange={(e) => setOpenaiKey(e.target.value)} />
+          <div style={{ marginTop: 4 }}>
+            <CurrentSecret value={openaiCfg.api_key} meta={configMeta.secrets} />
+          </div>
         </Col>
       </Row>
 
@@ -442,11 +471,18 @@ const ConfigManagement = () => {
         app.aikido.dev), exactly as copied — the server extracts the <Text code>auth</Text> token
         automatically. Takes effect on IntelliRadar's next crawl, no rebuild.
       </Paragraph>
-      <div style={{ marginBottom: 8 }}>
-        <Tag color={secrets?.aikido_cookies && Object.keys(secrets.aikido_cookies).length ? 'success' : 'default'}>
-          {secrets?.aikido_cookies && Object.keys(secrets.aikido_cookies).length ? 'configured' : 'not set'}
-        </Tag>
-      </div>
+      {(() => {
+        const aik = secrets?.aikido_cookies || {}
+        const masked = aik.raw || aik.auth
+        return (
+          <div style={{ marginBottom: 8 }}>
+            <Tag color={isConfigured(masked) ? 'success' : 'default'} style={{ marginRight: 8 }}>
+              {isConfigured(masked) ? 'configured' : 'not set'}
+            </Tag>
+            <CurrentSecret value={masked} meta={configMeta.secrets} />
+          </div>
+        )
+      })()}
       <Input.TextArea rows={4} value={aikidoRaw}
         placeholder="locale=en; ...; auth=eyJ...; intercom-session-...=..."
         onChange={(e) => setAikidoRaw(e.target.value)} style={{ marginBottom: 8 }} />

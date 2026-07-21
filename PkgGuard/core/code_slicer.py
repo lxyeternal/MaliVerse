@@ -44,14 +44,45 @@ class LLMBasedSlicing(CodeSlicingEngine):
         return prompt_path.read_text(encoding='utf-8')
     
     def _parse_llm_response(self, response: str) -> Dict[str, Any]:
+        """Normalize the model's JSON into {"slices": [...], "analysis_summary": ...}.
+
+        Different models emit different shapes for the same prompt. gpt-5.x, when
+        it finds a single behavior, drops the wrapper and returns a bare slice
+        object ({"code": ..., "behavior_description": ...}); some models return a
+        bare list of slices, or wrap the JSON in a ```json fence. Without this
+        normalization a bare-object reply yields 0 slices and a malicious file is
+        silently scored benign, so be liberal in what we accept.
+        """
+        text = (response or "").strip()
+        if text.startswith("```"):
+            # strip a leading ```json / ``` fence and trailing ```
+            text = text.split("\n", 1)[-1] if "\n" in text else text
+            if text.endswith("```"):
+                text = text[: text.rfind("```")]
+            text = text.strip()
+
         try:
-            return json.loads(response)
+            data = json.loads(text)
         except json.JSONDecodeError:
             return {
-                "slices": [{"code": response}],
-                "analysis_summary": "Failed to parse LLM response"
+                "slices": [],
+                "analysis_summary": "Failed to parse LLM response",
             }
-    
+
+        # Already the expected shape.
+        if isinstance(data, dict) and isinstance(data.get("slices"), list):
+            return data
+        # Bare list of slice objects.
+        if isinstance(data, list):
+            return {"slices": data, "analysis_summary": ""}
+        # Bare single-slice object (gpt-5.x for a single behavior).
+        if isinstance(data, dict) and ("code" in data or "behavior_description" in data):
+            return {"slices": [data], "analysis_summary": data.get("behavior_description", "")}
+        # Unknown dict without slices → nothing to analyze.
+        if isinstance(data, dict):
+            return {"slices": [], "analysis_summary": data.get("analysis_summary", "")}
+        return {"slices": [], "analysis_summary": ""}
+
     def slice(self, file_path: str) -> SliceOutput:
         try:
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:

@@ -4,15 +4,31 @@ import shutil
 from loguru import logger
 
 
-def cleanup_benign_package(detection_record, download_dir, unzip_dir, pkgname, version):
-    """Drop on-disk samples when the pyguard tool reports benign.
+def _prune_empty_parents(leaf_dir, stop_dir):
+    """Remove now-empty ancestor dirs of leaf_dir, walking up to (but never
+    including) stop_dir. os.rmdir only succeeds on empty dirs, so a non-empty
+    ancestor stops the walk naturally. Handles npm @scope/name nesting too."""
+    stop = os.path.abspath(str(stop_dir))
+    cur = os.path.abspath(str(leaf_dir))
+    while cur.startswith(stop + os.sep) and cur != stop:
+        try:
+            os.rmdir(cur)
+        except OSError:
+            break
+        cur = os.path.dirname(cur)
 
-    Trigger: pyguard tool's individual flag == 0 (benign).
-        - We trust pyguard as the authoritative "deep" verdict.
-        - Independent of the package's overall detection_flag — even if some
-          other tool reported malicious/error/timeout, once pyguard says
-          benign we can safely reclaim disk.
-        - Drops both the compressed archive and the unzipped tree.
+
+def cleanup_package_files(detection_record, download_dir, unzip_dir, pkgname, version):
+    """Reclaim disk after detection, driven solely by the pyguard tool's flag.
+
+    - pyguard == 0 (benign): remove BOTH the compressed archive dir and the
+      unzipped tree for this version.
+    - pyguard 1/2/3 (malicious/timeout/error): keep the compressed archive as
+      evidence; remove only the unzipped tree (re-extractable from the archive).
+    - No verdict recorded: leave everything alone.
+
+    Afterwards prune package-level dirs left empty so shell folders never
+    accumulate.
 
     detection_record shape (subset used here):
         {
@@ -27,19 +43,24 @@ def cleanup_benign_package(detection_record, download_dir, unzip_dir, pkgname, v
     results = detection_record.get("detection_results") or {}
     pyguard_flag = results.get("pyguard")
 
-    if pyguard_flag != 0:
+    if pyguard_flag is None:
         return
 
     targets = [
-        os.path.join(str(unzip_dir), pkgname, version),
-        os.path.join(str(download_dir), pkgname, version),
+        (unzip_dir, True),                      # unzipped tree: always reclaim
+        (download_dir, pyguard_flag == 0),      # archive: only when benign
     ]
 
-    for path in targets:
-        if not os.path.isdir(path):
-            continue
-        try:
-            shutil.rmtree(path)
-            logger.info(f"Cleaned pyguard-benign package files: {path}")
-        except Exception as e:
-            logger.error(f"Failed to remove {path}: {e}")
+    for base, should_delete in targets:
+        path = os.path.join(str(base), pkgname, version)
+        if should_delete and os.path.isdir(path):
+            try:
+                shutil.rmtree(path)
+                logger.info(f"Cleaned package files (pyguard={pyguard_flag}): {path}")
+            except Exception as e:
+                logger.error(f"Failed to remove {path}: {e}")
+        _prune_empty_parents(os.path.dirname(path), base)
+
+
+# Old name kept for any external callers; behavior is the unified cleanup above.
+cleanup_benign_package = cleanup_package_files
