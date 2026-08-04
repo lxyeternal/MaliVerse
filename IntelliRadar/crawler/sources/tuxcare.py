@@ -125,11 +125,22 @@ class TuxCareCrawler(RequestsCrawler, ContentExtractor):
                             if not link_url.startswith('http'):
                                 link_url = "https://tuxcare.com" + link_url
                             
-                            # Extract date
+                            # Extract date. The listing renders responsive
+                            # duplicates of each card, so find_element can land on
+                            # the CSS-hidden copy — .text is visible-text only and
+                            # comes back empty there, which silently yielded a null
+                            # date. textContent ignores visibility; scan every match
+                            # and keep the first one that actually parses.
+                            formatted_date = None
                             try:
-                                post_date_element = item.find_element(By.CLASS_NAME, "post_date").text.strip()
-                                formatted_date = get_date_only(post_date_element)
-                                print("tuxcare", formatted_date, link_url)
+                                for element in item.find_elements(By.CLASS_NAME, "post_date"):
+                                    raw_date = (element.get_attribute("textContent")
+                                                or element.text or "").strip()
+                                    formatted_date = get_date_only(raw_date)
+                                    if formatted_date:
+                                        break
+                                if not formatted_date:
+                                    self.logger.warning(f"Unparseable post_date for {link_url}")
                             except Exception as e:
                                 self.logger.warning(f"Could not extract date for {link_url}: {e}")
                                 formatted_date = datetime.now().strftime('%Y-%m-%d')

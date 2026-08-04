@@ -12,6 +12,11 @@ from typing import Dict, List, Any, Set, Tuple, Optional
 from collections import defaultdict
 import hashlib
 
+try:
+    from .version_spec import parse_specs
+except ImportError:
+    from analysis.version_spec import parse_specs
+
 
 class IntelligenceMerger:
     """威胁情报智能合并器"""
@@ -80,8 +85,13 @@ class IntelligenceMerger:
 
             merged_package = self._merge_single_package(package_key, package_data)
 
+            # version_spec both cleans the display strings (CVE ids, prose) and
+            # emits the structured ranges the query API matches on; without it a
+            # stored "<=1.21.8" can never tell whether 1.21.3 is affected.
             versions = merged_package.get('package_versions', [])
-            merged_package['package_versions'] = self._normalize_package_versions(versions)
+            spec = parse_specs(versions)
+            merged_package['package_versions'] = spec['versions']
+            merged_package['version_ranges'] = spec['ranges']
             merged_package = self._deduplicate_data(merged_package)
 
             merged_results.append(merged_package)

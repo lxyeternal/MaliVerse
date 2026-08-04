@@ -323,24 +323,44 @@ class DatabaseManager:
         
         matched_records = []
         target_version = str(package_versions).strip().lower()
-        
+
         for record in all_records:
             db_versions = record.get('package_versions', [])
-            
-            if isinstance(db_versions, list):
-                db_versions_str = str(db_versions).lower()
-            else:
-                db_versions_str = str(db_versions).lower()
-            
+            db_versions_str = str(db_versions).lower()
+
             version_matched = False
-            
-            if self._is_wildcard_version(db_versions_str):
-                version_matched = True
-                logger.info(f"Matched wildcard version: '{db_versions_str}' contains wildcard")
-            elif target_version in db_versions_str:
-                version_matched = True
-                logger.info(f"Version matched: '{target_version}' found in '{db_versions_str}'")
-            
+
+            # Prefer the structured ranges: substring matching cannot tell that
+            # 1.21.3 falls under "<=1.21.8" (missed detection) and happily matches
+            # "2023" against a stray CVE id (false hit).
+            ranges = record.get('version_ranges')
+            if not ranges:
+                try:
+                    from .version_spec import parse_specs
+                    ranges = parse_specs(db_versions).get('ranges')
+                except Exception:
+                    ranges = None
+
+            if ranges:
+                try:
+                    from .version_spec import is_affected
+                    verdict = is_affected(package_versions, ranges)
+                except Exception:
+                    verdict = None
+                if verdict is True:
+                    version_matched = True
+                    logger.info(f"Version {package_versions} matched range set of {record.get('package_name')}")
+                elif verdict is False:
+                    continue          # decided: this version is outside every range
+                # verdict None -> undecidable, fall through to the legacy check
+            if not version_matched:
+                if self._is_wildcard_version(db_versions_str):
+                    version_matched = True
+                    logger.info(f"Matched wildcard version: '{db_versions_str}' contains wildcard")
+                elif target_version in db_versions_str:
+                    version_matched = True
+                    logger.info(f"Version matched (legacy substring): '{target_version}'")
+
             if version_matched:
                 matched_records.append(record)
         
