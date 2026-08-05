@@ -155,7 +155,10 @@ def _apply_branch_semantics(upper_bounds: List[str],
     ranges = []
     for index, key in enumerate(sorted(groups)):
         bound = groups[key]
-        has_lower_explicit = any(other < key for other in other_branches)
+        # A lone bound is literal ("before 4.17.12" covers every earlier version);
+        # only when several lines are capped does the split become meaningful.
+        has_lower_explicit = (len(groups) > 1
+                              and any(other < key for other in other_branches))
         if index == 0 and not has_lower_explicit:
             introduced = "0"
         else:
@@ -189,6 +192,7 @@ def parse_specs(raw_versions: Any) -> Dict[str, Any]:
     wildcard = False
     exact: List[str] = []
     uppers: List[str] = []
+    fixed_bounds: List[str] = []          # exclusive upper bounds ("prior to X", "<X")
     ranges: List[Dict[str, Any]] = []
     dropped: List[str] = []
     display: List[str] = []
@@ -204,7 +208,7 @@ def parse_specs(raw_versions: Any) -> Dict[str, Any]:
             continue
         prior = _PRIOR_RE.match(token)
         if prior and parse_version(prior.group(1)):
-            ranges.append({"introduced": "0", "fixed": prior.group(1)})
+            fixed_bounds.append(prior.group(1))
             display.append(token)
             continue
         plus = _PLUS_RE.match(token)
@@ -238,7 +242,7 @@ def parse_specs(raw_versions: Any) -> Dict[str, Any]:
             if parse_version(bound):
                 if upper.group(1) == "<":
                     # Strict: "<2.0" must not include 2.0 itself.
-                    ranges.append({"introduced": "0", "fixed": bound})
+                    fixed_bounds.append(bound)
                 else:
                     uppers.append(bound)
                 display.append(token)
@@ -283,6 +287,13 @@ def parse_specs(raw_versions: Any) -> Dict[str, Any]:
             other_branches.add(key)
 
     ranges.extend(_apply_branch_semantics(uppers, other_branches))
+    # Same per-release-line treatment for exclusive bounds: an advisory listing
+    # "prior to 2.4.4.RELEASE" and "prior to 3.0.5.RELEASE" fixed each line
+    # separately, so 2.4.4 is safe even though it is below 3.0.5.
+    for rng in _apply_branch_semantics(fixed_bounds, other_branches):
+        ranges.append({"introduced": rng["introduced"],
+                       "fixed": rng["last_affected"],
+                       "inferred": rng.get("inferred", False)})
 
     if earlier_marker and exact:
         # "14.5.0 and earlier": the listed versions are upper bounds of their
