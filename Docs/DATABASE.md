@@ -28,6 +28,8 @@ Connection: `mongodb://mongodb:27017` · DB: `intelliradar` · app user:
 | `users` | Backend | Accounts, roles, quotas |
 | `login_history` | Backend | Login audit trail |
 | `articles` | Backend | Blog / article CMS |
+| `settings` | Backend (seed/write) · all services (read) | Runtime config control plane (`/admin/config`) |
+| `llm_usage` | All LLM-calling services | Per-call LLM token/cost telemetry (Cost tab) |
 
 > **Result codes** used across all detection collections:
 > `0 = benign`, `1 = malicious`, `2 = timeout`, `3 = error`.
@@ -271,5 +273,58 @@ Keyed by `task_type: "skill_monitor"` + `metadata.task_id`.
 
 ---
 
-**Last Updated**: May 29, 2026
+## Platform / Config Collections
+
+### `settings` — runtime config control plane
+One document **per top-level section**. Seeded idempotently at Backend startup by
+`ensure_default_settings` (`Backend/api/config_defaults.py` holds the defaults —
+only *missing* sections are inserted; new nested keys must be seeded manually via
+mongosh). Edited from the admin console (`/admin/config`); each service reads it
+through its own `runtime_config.py` (pymongo, 30 s TTL cache, falls back to
+defaults), so changes apply live without rebuilds.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `key` | str | Section name (lookup key) |
+| `value` | obj | Arbitrary JSON for the section |
+| `updated_at` | datetime | Last write |
+| `updated_by` | str | Admin username, or `seed` |
+
+Sections: `llm` (per-pipeline provider/model + `embedding`), `scheduler`
+(per-pipeline `{enabled, interval_sec}`; `skillmonitor_fullscan` uses
+`interval_days`), `sources` (SkillMonitor per-source toggles),
+`detection_tools` (per-pipeline tool profiles: `skillguard`,
+`skillguard_clawhub`, `skillguard_skillsmp_inc`, `skillguard_skillsmp_full`,
+`pkgguard_pypi`, `pkgguard_npm`), `pricing` (`usd_per_cny` + per-model
+input/output/cache rates), `endpoints` (`gpu_scanner_url`), `logs`
+(`retention_days`, `auto_cleanup`), `secrets` (provider credentials, aikido
+cookies — **masked** in all API responses; rotated via
+`PUT /api/admin/config/secret/{name}` which deep-merges).
+
+### `llm_usage` — LLM token/cost telemetry
+One document **per LLM call**, written best-effort by every service via
+`runtime_config.log_llm_usage()`. Aggregated by the Backend
+(`get_llm_usage`, grouped by service+tool+model) and priced against
+`settings.pricing` for the admin Cost tab; cached prompt tokens are billed at
+the model's `cache` rate, CNY prices converted via `usd_per_cny`.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `service` | str | `intelliradar` / `pkgguard` / `skillguard` / `userdetect` |
+| `tool` | str | Detection tool that made the call (from `LLM_TOOL` env; empty for non-tool callers) |
+| `provider` | str | `custom` (relay) / `openai` / … |
+| `model` | str | Model id |
+| `prompt_tokens`, `completion_tokens`, `cached_tokens`, `total_tokens` | int | `cached_tokens` from `usage.prompt_tokens_details.cached_tokens` |
+| `ts` | datetime | UTC |
+
+No secondary indexes are currently defined on this collection (the Cost-tab
+aggregation is a full-collection `$group`).
+
+> Note: neither `settings` nor `llm_usage` is included in the remote sync plan
+> (`Database/scripts/sync/sync_to_remote.js`) — config and cost telemetry stay
+> local — and dumps taken before mid-2026 predate `llm_usage`.
+
+---
+
+**Last Updated**: August 12, 2026
 </content>

@@ -1,262 +1,85 @@
-# PyGuard Agent-Based Malware Detector
+# PkgGuard — 软件包恶意代码检测服务
 
-基于 Agent SDK 的软件包恶意代码检测工具，使用 **Working Memory + Long-term Memory** 架构替代传统的 RAG + Embedding 方案。
+无状态检测 API（FastAPI，容器 `MaliVerse-PkgGuard`，端口 8001）。接收 PkgMonitor / UserDetect 的 `POST /detect` 请求，对 PyPI/npm 包并行运行多个检测工具，返回逐工具结果；**检测结果不落库**，由调用方写入 `pyguard_threats` / `pyguard_details`。
 
 ## 架构概述
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                           PyGuard Detection Flow                         │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────────────────┐   │
-│  │   Package    │───>│  Pre-filter  │───>│     Agent Analysis       │   │
-│  │   Input      │    │  (Python)    │    │   (Working Memory)       │   │
-│  └──────────────┘    └──────────────┘    └──────────────────────────┘   │
-│                             │                        │                   │
-│                             │                        ▼                   │
-│                             │            ┌──────────────────────────┐   │
-│                             │            │   Pattern Matching       │   │
-│                             │            │  (Long-term Memory)      │   │
-│                             │            └──────────────────────────┘   │
-│                             │                        │                   │
-│                             ▼                        ▼                   │
-│                      ┌─────────────────────────────────────────────┐    │
-│                      │              Final Verdict (JSON)            │    │
-│                      └─────────────────────────────────────────────┘    │
-│                                                                          │
-└─────────────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────┐
+│                        PkgGuard /detect Flow                          │
+├───────────────────────────────────────────────────────────────────────┤
+│                                                                       │
+│  POST /detect ──► 生态过滤(npm 剔除 pypi-only 工具)                    │
+│                ──► settings.detection_tools.pkgguard_{pypi|npm} 过滤   │
+│                ──► 每个工具一个独立进程，600s 超时，进程树级 kill        │
+│                                                                       │
+│   bandit4mal   pypiwarehouse   ossgadget   guarddog      pyguard      │
+│   (bandit魔改)  (YARA规则)     (.NET后门)   (semgrep)    (LLM+RAG)     │
+│                                                                       │
+│  返回 {tool: {flag, report, execution_time}}                          │
+│  flag: 0=benign, 1=malicious, 2=timeout, 3=error                      │
+└───────────────────────────────────────────────────────────────────────┘
 ```
 
-## 核心概念
+## 五个检测工具（`detect/cascade_tools.py`）
 
-### Working Memory（工作记忆）
+| 工具 | 实现 | 输入 | 恶意判定 |
+|------|------|------|----------|
+| `bandit4mal` | vendored bandit 魔改版（`tools/bandit4mal`，恶意导向插件：eval/exec/base64/IP/ctypes 等） | 解压目录 | 有任何 issue 输出 |
+| `pypiwarehouse` | YARA 规则（`tools/PyPIWarehouse/setup_py_rules.yara`，仅 PyPI） | 解压目录 | stdout 非空 |
+| `ossgadget` | 微软 OSS Detect Backdoor（.NET 8 二进制） | 解压目录 | 有匹配输出 |
+| `guarddog` | guarddog 3.1.0，`--output-format json` | **压缩包** | JSON 的 `issues > 0` 或 `risk_score.score > 0`（不看 stdout 措辞） |
+| `pyguard` | 自研 LLM + RAG 流水线（见下） | 解压目录 | `is_package_malicious` |
 
-Agent 在分析过程中动态累积的上下文信息，包括：
+调用方（PkgMonitor）采用两阶段策略控制成本：先跑前四个静态工具，**只有 guarddog 报恶意/超时/出错时才触发 pyguard**（LLM 阶段），guarddog 良性则直接合成良性 pyguard 结果。
 
-- **包声明用途**：从 README、package.json、setup.py 提取的包描述
-- **文件分析结果**：每个文件的行为序列、可疑代码片段
-- **跨文件关联**：import 依赖、函数调用链
-- **行为偏离**：实际行为与声明用途的差异
+## pyguard：LLM + RAG 检测流水线（`core/`）
 
-Working Memory 存在于 Agent 的上下文窗口中，随着分析过程实时更新。
+入口 `core/package_analyzer.py::PackageAnalyzer.analyze_package`：
 
-### Long-term Memory（长期记忆）
+1. **包理解**（`core/package_understanding.py`）— 找最浅层 README，tiktoken 截断到 20k token，LLM 总结出 `package_purpose` / `package_features`，供下游对比"声明用途 vs 实际行为"。
+2. **文件发现与排序** — PyPI 取 `.py`/`.sh`（`setup.py`、`__init__.py` 高优先级）；npm 取 `.js`/`.json`（`index.js`、`package.json` 高优先级），按路径深度排序。
+3. **逐文件三步分析**（`ProcessPoolExecutor`，`MAX_WORKERS=5`）：
+   - **切片**（`core/code_slicer.py`）— LLM 将文件切成行为内聚的代码片段；解析刻意宽松（`loads_lenient`），避免严格解析静默丢弃切片导致假良性。
+   - **API 建模**（`core/api_extractor.py`）— 逐片段提取三元组序列，映射到 `resources/api_categories/` 预定义的 action/object/intension 分类，产出 4 条序列（api/action/object/intention）。
+   - **RAG 检测**（`core/malice_detector.py` → `rag/query_engine.py`）— action 序列 embedding（`text-embedding-3-large`）与预计算模式库余弦匹配取 **top-5 patterns**；代码上下文 embedding 与案例库匹配取 **top-5 cases**（带 benign/malware 标注）；构建双相似度 prompt（附包用途，要求标记偏离声明用途的行为），LLM 返回严格 JSON 判定。
+4. **评分汇总** — `confidence = 0.3×模式相似度 + 0.3×案例相似度 + 0.4×案例一致性`；任一文件恶意 ⇒ 包恶意；`risk_level` 按高危模式命中和置信度分档（benign/low/medium/high）。
 
-预先构建的知识库，以 JSON 文件形式存储：
+**RAG 知识库**：`rag/database/rag_knowledge_base/`（FAISS 索引 + pkl，挂载在命名卷 `maliverse-pkgguard-rag-db`），由 `rag/knowledge_builder.py` 离线构建（304 个恶意行为模式 + 典型案例，含预计算 embedding）。
 
-| 文件 | 大小 | 内容 |
-|------|------|------|
-| `pattern_catalog.json` | 1.1MB | 304 个恶意行为模式的语义描述、安全评估、区分规则 |
-| `representative_cases.json` | 1.6MB | 每个模式的 2-4 个典型案例（benign + malware 对比） |
-| `subsequence_index.json` | 22KB | 行为序列到模式 ID 的映射索引 |
+**LLM 配置**：无本地配置文件。`utils/llm_client.py::LLMAgent` 从 MongoDB `settings` 读取 —— 模型来自 `settings.llm.pkgguard`（UserDetect 调用时经 `LLM_CONTEXT` 切到 `settings.llm.userdetect`），凭据来自 `settings.secrets.providers`；gpt-5.x/o 系列自动切 `max_completion_tokens`。每次调用的 token/缓存用量写入 `llm_usage` 集合（`LLM_TOOL` 环境变量标记归属工具），供管理端 Cost 页计价。
 
-Agent 通过 `pattern_match.py` 脚本查询 Long-term Memory，获取与当前包行为匹配的已知恶意模式。
-
-## 检测流程
-
-### Phase 1: Pre-filter（预过滤）
-
-**执行者**：`file_filter.py`（纯 Python，无 LLM 调用）
-**耗时**：约 0.1 秒
-
-三层过滤策略：
-
-1. **Layer 1 - 跳过非代码文件**
-   - 文档：`.md`, `.txt`, `.rst`, `.html`
-   - 图片：`.png`, `.jpg`, `.svg`
-   - 编译产物：`.pyc`, `node_modules/`, `__pycache__/`
-   - 元数据：`LICENSE`, `PKG-INFO`, `.egg-info/`
-
-2. **Layer 2 - 标记必分析入口点**
-   - PyPI：`setup.py`, `__init__.py`, `pyproject.toml`
-   - NPM：`package.json`, `index.js`, `preinstall.js`, `postinstall.js`
-
-3. **Layer 3 - 可疑度评分**
-   - 关键词匹配：`eval()`, `exec()`, `subprocess`, `os.system()`
-   - 网络行为：`requests.post()`, `urllib`, `socket.connect()`
-   - 敏感数据：`os.environ`, `~/.ssh/`, `AWS_SECRET`
-   - 混淆特征：高熵字符串、hex escape 密度、JSFuck、`_0x` 变量名
-   - 可疑域名：`discord webhook`, `ngrok.io`, `pastebin.com`
-
-评分 ≥ 2 的文件标记为 suspicious，进入分析队列。
-
-### Phase 2: Agent Analysis（智能分析）
-
-**执行者**：Agent SDK（调用 LLM）
-**耗时**：30-90 秒（取决于文件数量）
-
-Agent 执行以下步骤：
-
-1. **读取 README** → 理解包声明用途，存入 Working Memory
-2. **逐文件分析** → 读取代码，提取行为序列：
-   ```
-   action_sequence: ["download_file_url", "basic_write_operations", "execute_shell_command"]
-   api_sequence: ["requests.get()", "open()", "os.system()"]
-   intention_sequence: ["payload_download", "remote_code_execution"]
-   ```
-3. **对比声明用途** → 标记偏离行为（如：声明是 "admin check"，实际执行网络下载）
-4. **跨文件追踪** → 如果文件 A import 了文件 B，继续分析 B
-
-### Phase 3: Pattern Matching（模式匹配）
-
-**执行者**：`pattern_match.py`（Agent 通过 Bash 调用）
-
-将提取的 action sequence 与 Long-term Memory 中的 304 个已知模式进行精确子序列匹配：
-
-```bash
-python3 pattern_match.py '["download_file_url", "basic_write_operations", "execute_shell_command"]'
-```
-
-匹配类型：
-- **exact**：完全匹配
-- **contains_input**：输入序列是模式的子序列
-- **contained_by_input**：模式是输入序列的子序列
-
-匹配到的模式提供：
-- `semantic_summary`：模式的语义描述
-- `security_assessment`：安全风险评估
-- `distinction_rules`：区分 benign/malware 的规则
-- `representative_cases`：典型案例对比
-
-### Phase 4: Final Verdict（最终裁决）
-
-Agent 综合以下信息生成判决：
-
-- Working Memory 中的文件分析结果
-- Long-term Memory 中匹配的恶意模式
-- 行为与声明用途的偏离程度
-
-输出结构化 JSON 报告：
-
-```json
-{
-  "is_malicious": true,
-  "confidence": 0.99,
-  "risk_level": "high",
-  "package_purpose": "basic package to check if user has admin",
-  "reasoning": "...",
-  "matched_patterns": ["257", "295"],
-  "file_analyses": [
-    {
-      "file": "main.py",
-      "is_malicious": true,
-      "action_sequence": ["download_file_url", "execute_shell_command"],
-      "llm_reasoning": "Downloads and executes remote executable...",
-      "code_snippet": "os.system('start cmd.exe /c start C://Kingston//server.exe')"
-    }
-  ]
-}
-```
-
-## 文件结构
-
-```
-tools/claude_detector/
-├── __init__.py              # 模块入口
-├── agent.py                 # Agent 封装，构建 prompt，解析结果
-├── file_filter.py           # 三层预过滤器
-├── pattern_match.py         # 精确子序列匹配（CLI 工具）
-├── knowledge_exporter.py    # 知识库导出脚本（pkl → JSON）
-│
-├── knowledge/               # Long-term Memory
-│   ├── pattern_catalog.json       # 304 个模式描述
-│   ├── representative_cases.json  # 典型案例库
-│   ├── subsequence_index.json     # 行为序列索引
-│   └── detection_heuristics.md    # 检测方法论
-│
-└── action_categories/       # 行为分类体系
-    └── action_classification.json  # 1190 个 API 行为分类
-```
-
-## API 接口
-
-### 内部调用
-
-```python
-from tools.claude_detector import run_analysis
-
-flag, report, execution_time = run_analysis(
-    package_path="/path/to/unzipped/package",
-    package_manager="pypi"  # or "npm"
-)
-
-# flag: 0=benign, 1=malicious, 3=error
-# report: JSON string (legacy format for Frontend compatibility)
-# execution_time: seconds
-```
-
-### HTTP API
+## API
 
 ```bash
 curl -X POST http://localhost:8001/detect \
   -H "Content-Type: application/json" \
   -d '{
-    "package_path": "/app/pyguard/packages/PyGuard/adm3-1.8.0",
-    "compressed_path": "/app/pyguard/packages/PyGuard/adm3-1.8.0.zip",
+    "package_path": "/app/pkgguard/packages/PkgMonitor/pypi/unzip/adm3/1.8.0",
+    "compressed_path": "/app/pkgguard/packages/PkgMonitor/pypi/updatepkgs/adm3/1.8.0/adm3-1.8.0.tar.gz",
     "package_name": "adm3",
     "version": "1.8.0",
     "package_manager": "pypi",
-    "detect_tools": ["pyguard"]
+    "detect_tools": ["bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
   }'
 ```
 
+- `detect_tools` 缺省 = 全部可用工具；npm 自动剔除 `bandit4mal`/`pypiwarehouse`。
+- 管理端 `settings.detection_tools.pkgguard_pypi` / `pkgguard_npm` 是最终过滤器：被关闭的工具即使请求了也会被丢弃（约 30 秒生效，无需重建）。
+- `GET /health` 报告各工具可用性。
+
 ## 配置
 
-### 超时设置
-
-`configs/config.py`:
-```python
-TOOL_TIMEOUT = 600  # 10 分钟
-```
-
-### 并行执行
-
-每个包的检测在独立进程中运行，多个包可以并行分析。共享同一个 Max 账号认证。
+- 工具超时：`configs/config.py::TOOL_TIMEOUT = 600`（秒/工具）。超时后按进程树 kill（覆盖 semgrep 逃逸的孙进程）。
+- 运行时开关/模型/密钥：全部走 DB `settings`（管理端 `/admin/config`），详见根目录 CLAUDE.md。
 
 ## 部署
 
-### Docker 容器启动
-
 ```bash
-# 1. 构建镜像
-docker-compose up -d --build pyguard
-
-# 2. 登录 CLI（只需一次，token 持久化在 volume 中）
-docker exec -it MaliVerse-PyGuard claude login
-
-# 3. 启动 API server
-docker exec -d MaliVerse-PyGuard python /app/pyguard/api_server.py
-
-# 4. 验证健康状态
+docker-compose up -d --build pkgguard
 curl http://localhost:8001/health
 ```
 
-## 与传统 RAG 方案的对比
+## 历史版本：Claude-Agent 检测器（已退役）
 
-| 方面 | RAG + Embedding | Agent + Memory |
-|------|-----------------|----------------|
-| 知识存储 | 向量数据库 | JSON 文件 |
-| 查询方式 | 相似度检索 | 精确子序列匹配 |
-| 上下文理解 | 静态 chunk | 动态累积 Working Memory |
-| 推理能力 | 依赖检索质量 | Agent 主动分析 + 跨文件关联 |
-| 部署依赖 | 需要 embedding API | 仅需 Agent SDK |
-| 可解释性 | 中等 | 高（完整推理链） |
-
-## 示例检测报告
-
-检测 `adm3-1.8.0`（已知恶意包，DDoS dropper）：
-
-```
-Pre-filter: 8 files → 4 skipped, 4 analyzed
-Detection: malicious (confidence: 0.99, risk: high)
-Malicious files: adm3/main.py, adm3/__init__.py
-Matched patterns: 257, 293, 295, 297, 301
-
-main.py analysis:
-  - Downloads server.exe from GitHub "RoDDoS" repository
-  - Creates directory C:\Kingston
-  - Executes via os.system("start cmd.exe /c start C://Kingston//server.exe")
-  - Function named "close()" to disguise malicious intent
-  - Silent exception handling to hide errors
-```
+`tools/claude_detector/`（Working Memory + Long-term Memory 架构，Claude Agent SDK + `pattern_match.py` 精确子序列匹配）是 pyguard 的**上一代实现**，已切回 OpenAI 兼容路径（即上面的 `core/PackageAnalyzer`），整目录原样保留仅作回滚分支，当前未接线。对应的 `.claude/skills/pyguard-detector/` skill 也仅属于该退役路径。详见 `Changelogs/CHANGELOG.md`。

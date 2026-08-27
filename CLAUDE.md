@@ -28,7 +28,7 @@ LLM models/providers/keys, pipeline schedules, detection-tool toggles, pricing, 
 
 ## Data Sources & Detection Gating
 
-- **ClawHub** = clawhub.ai REST API (`/api/v1/skills`, newest-first, incremental by `updatedAt` watermark). **SkillsMP** = skillsmp.com, behind a Cloudflare JS challenge → fetched via the **FlareSolverr** sidecar (`MaliVerse-FlareSolverr`); curl_cffi/cloudscraper alone get 403. SkillsMP full-scan enumerates via category×keyword DFS (the API hard-caps each query).
+- **ClawHub** = clawhub.ai REST API (`/api/v1/skills`, newest-first, incremental by `updatedAt` watermark). **SkillsMP** = skillsmp.com, behind a Cloudflare JS challenge → fetched via the **FlareSolverr** sidecar (`MaliVerse-FlareSolverr`); curl_cffi/cloudscraper alone get 403. SkillsMP full-scan enumerates via an occupation sweep (~988 occupation slugs scraped from `/occupations`, up to 5 pages × 100 per occupation — the API hard-caps per-filter depth; replaced the old category×keyword DFS).
 - Detection tools are toggled **per pipeline** under `settings.detection_tools`: `skillguard` (UserDetect/user-facing), `skillguard_clawhub`, `skillguard_skillsmp_inc`, `skillguard_skillsmp_full`, `pkgguard_pypi`, `pkgguard_npm`. SkillGuard's `/detect` resolves the enabled set from the caller's `tool_profile`. `skillguard_scan` (Claude-Agent SDK, high token cost) is reserved for UserDetect only.
 
 ## Ops Gotchas
