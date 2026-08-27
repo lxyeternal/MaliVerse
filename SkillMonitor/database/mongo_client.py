@@ -53,13 +53,18 @@ class SkillGuardDBManager:
 
     # ==================== ID Generation ====================
 
-    def _generate_sg_id(self, skill_id: str) -> str:
+    def _generate_sg_id(self, skill_id: str, updated_at_version=None) -> str:
         """
         Generate unique SG ID for a skill version.
-        Format: SG-{YYYYMMDD}-{md5(skill_id)[:8]}
+        Format: SG-{YYYYMMDD}-{md5(skill_id:version)[:8]}
+
+        The version MUST be part of the hash: hashing skill_id alone made two
+        versions of the same skill released on the same UTC day collide on the
+        unique sg_id index, silently dropping the second version.
         """
         date_str = datetime.utcnow().strftime("%Y%m%d")
-        hash_part = hashlib.md5(skill_id.encode()).hexdigest()[:8]
+        hash_input = f"{skill_id}:{self._norm_ver(updated_at_version)}"
+        hash_part = hashlib.md5(hash_input.encode()).hexdigest()[:8]
         return f"SG-{date_str}-{hash_part}"
 
     # ==================== Threats Collection Methods ====================
@@ -104,7 +109,7 @@ class SkillGuardDBManager:
             Tuple of (sg_id, document_id)
         """
         skill_id = skill_data["id"]
-        sg_id = self._generate_sg_id(skill_id)
+        sg_id = self._generate_sg_id(skill_id, skill_data.get("updatedAt"))
         now = datetime.utcnow().isoformat()
 
         doc = {

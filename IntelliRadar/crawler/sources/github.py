@@ -7,6 +7,8 @@ Saves data directly as JSON without LLM analysis
 import time
 import json
 import os
+import re
+import requests
 from pathlib import Path
 from typing import Optional, Dict
 from selenium.webdriver.common.by import By
@@ -16,6 +18,76 @@ from ..base import RequestsCrawler
 from configs.crawler_config import SOURCES
 from ..content_extractor import ContentExtractor
 from utils.time_utils import normalize_datetime, get_date_only
+
+GHSA_RE = re.compile(r"(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})", re.IGNORECASE)
+
+# API ecosystem -> the label the old page scraper used to produce, so downstream
+# (analysis "Package Manager" values, merger normalization) sees identical strings.
+API_ECOSYSTEM_LABELS = {
+    "npm": "npm", "pip": "pip", "rubygems": "RubyGems", "maven": "Maven",
+    "nuget": "NuGet", "composer": "Composer", "go": "Go", "rust": "Rust",
+    "erlang": "Erlang", "actions": "GitHub Actions", "pub": "Pub",
+    "swift": "Swift", "other": "Other",
+}
+
+
+def github_api_token() -> Optional[str]:
+    """Optional GitHub token from platform settings (hot-reloaded, admin-rotatable).
+    Without it the Advisory API allows only 60 requests/hour."""
+    try:
+        from runtime_config import get_section
+        tok = ((get_section("secrets", {}) or {}).get("github_token") or "").strip()
+        return tok or None
+    except Exception:
+        return None
+
+
+def fetch_advisory_structured(url: str, token: Optional[str] = None,
+                              session: Optional[requests.Session] = None) -> Optional[Dict]:
+    """Fetch one advisory's structured data via the official REST API.
+
+    Replaces the old Selenium page scrape: GitHub renamed its Primer CSS utility
+    classes (px-5 -> tmp-px-5, ...) in mid-2026, which silently broke every
+    class-anchored selector. The API returns the same fields as stable JSON.
+    Returns the exact dict shape the old scraper produced, or None on failure
+    (missing GHSA in URL, HTTP error, advisory without package vulnerabilities).
+    Raises requests.HTTPError with response attached for 403/404/429 so callers
+    that care (backfill) can distinguish rate limiting from gone advisories.
+    """
+    m = GHSA_RE.search(url)
+    if not m:
+        return None
+    ghsa = m.group(1).upper()
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    http = session or requests
+    resp = http.get(f"https://api.github.com/advisories/{ghsa}", headers=headers, timeout=30)
+    resp.raise_for_status()
+    d = resp.json()
+    vulns = d.get("vulnerabilities") or []
+    if not vulns:
+        return None
+    pkg = vulns[0].get("package") or {}
+    name = pkg.get("name")
+    eco = pkg.get("ecosystem")
+    if not name:
+        return None
+    versions = [v.get("vulnerable_version_range")
+                for v in vulns
+                if (v.get("package") or {}).get("name") == name and v.get("vulnerable_version_range")]
+    return {
+        "datetime": (d.get("published_at") or "")[:10],
+        "package_name": name,
+        "package_manager": API_ECOSYSTEM_LABELS.get(eco, eco),
+        "versions": versions,
+        "description": (d.get("description") or d.get("summary") or "").strip(),
+        "ghsa_id": d.get("ghsa_id") or ghsa,
+        "url": url,
+    }
 
 
 class GitHubCrawler(RequestsCrawler, ContentExtractor):
@@ -159,66 +231,13 @@ class GitHubCrawler(RequestsCrawler, ContentExtractor):
         return True
     
     def extract_github_structured_data(self, url: str) -> Optional[Dict]:
-        """Extract structured data from GitHub Security Advisory"""
+        """Extract structured data from GitHub Security Advisory via the REST API."""
         try:
-            driver = self.get_content_driver()
-            driver.implicitly_wait(5)
-            driver.get(url)
-            
-            WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.TAG_NAME, "main")))
-            
-            # Find main article element
-            article_main = driver.find_element(By.TAG_NAME, "main")
-            
-            # Extract title/summary
-            subhead_description = article_main.find_element(By.CLASS_NAME, "Subhead-description")
-            # title = subhead_description.find_element(By.CLASS_NAME, "v-align-middle").text.strip()
-            
-            # Extract datetime
-            datetime = subhead_description.find_element(By.TAG_NAME, "relative-time").get_attribute("datetime")
-            formatted_date = self.convert_date_format(datetime)
-            # Extract package information
-            table_content = article_main.find_element(By.CSS_SELECTOR, ".gutter-lg.gutter-condensed.clearfix")
-            
-            # Package name and manager
-            name_manager = table_content.find_element(By.CSS_SELECTOR, ".float-left.col-12.col-md-6.pr-md-2")
-            package_name = name_manager.find_element(By.CSS_SELECTOR, ".f4.color-fg-default.text-bold").text.strip()
-            manager_name = name_manager.find_element(By.CSS_SELECTOR, ".color-fg-muted.f4.d-inline-flex").text
-            manager_name = manager_name.replace("(", "").replace(")", "").strip()
-            # Version - extract all versions as a list
-            version_div = table_content.find_element(By.CSS_SELECTOR, ".float-left.col-6.col-md-3.py-2.py-md-0.pr-2")
-            version_elements = version_div.find_elements(By.CSS_SELECTOR, ".f4.color-fg-default")
-            versions = [element.text.strip() for element in version_elements if element.text.strip()]
-            # Description
-            description_div = table_content.find_element(By.CSS_SELECTOR, ".Box-body.px-5.pb-5")
-            description = description_div.text
-
-            # Weakness/vulnerability details
-            right_table = article_main.find_element(By.CSS_SELECTOR, ".col-12.col-md-3.float-left.pt-3.pt-md-0")
-            # Extract GHSA ID from color-fg-muted elements
-            ghsa_id = None
-            color_muted_elements = right_table.find_elements(By.CSS_SELECTOR, ".color-fg-muted")
-            for element in color_muted_elements:
-                text = element.text.strip()
-                if text.startswith("GHSA"):
-                    ghsa_id = text
-                    break
-            print("github", ghsa_id)
-            # weakness = right_table.find_element(By.CSS_SELECTOR, ".discussion-sidebar-item.js-repository-advisory-details").text.strip()
-            
-            # Structure the data
-            structured_data = {
-                "datetime": formatted_date,
-                "package_name": package_name,
-                "package_manager": manager_name,
-                "versions": versions,
-                "description": description,
-                "ghsa_id": ghsa_id,
-                "url": url
-            }
-            
-            return structured_data
-            
+            data = fetch_advisory_structured(url, token=github_api_token(),
+                                             session=self.get_session())
+            if data is None:
+                self.logger.warning(f"No structured data available for {url}")
+            return data
         except Exception as e:
             self.logger.error(f"Error extracting GitHub structured data from {url}: {e}")
             return None

@@ -62,16 +62,25 @@ class NPMCollector:
             print(f"[NPM] Error getting info for {package_name}: {e}")
             return None
     
+    @staticmethod
+    def _author_name(value) -> str:
+        """npm's 'author' field is either an object {name, email, url} or a plain
+        string like "Name <email>" — assuming object crashed on string authors
+        (common in bulk-published malware packages, which then went unscanned)."""
+        if isinstance(value, dict):
+            return value.get("name", "") or ""
+        return str(value or "").strip()
+
     def _select_tarball(self, package_name: str, package_info: Dict) -> Optional[Dict]:
         dist_tags = package_info.get("dist-tags", {})
         versions = package_info.get("versions", {})
         latest_version = dist_tags.get("latest")
-        
+
         if not latest_version or latest_version not in versions:
             return None
-        
+
         version_data = versions.get(latest_version, {})
-        tarball_url = version_data.get("dist", {}).get("tarball")
+        tarball_url = (version_data.get("dist") or {}).get("tarball")
         if not tarball_url:
             return None
         
@@ -81,7 +90,7 @@ class NPMCollector:
             "version": latest_version,
             "filename": filename,
             "url": tarball_url,
-            "author": (version_data.get("author") or {}).get("name") or package_info.get("author", ""),
+            "author": self._author_name(version_data.get("author")) or self._author_name(package_info.get("author")),
             "description": version_data.get("description") or package_info.get("description", "")
         }
     

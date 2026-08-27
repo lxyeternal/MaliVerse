@@ -133,23 +133,73 @@ class ClawHubCollector:
 
     # ─────────────────── Build skill dict ───────────────────
 
-    def _resolve_owner(self, slug: str) -> Tuple[str, str]:
-        """Return (owner_handle, owner_avatar) via the package detail endpoint."""
+    def _resolve_owner(self, slug: str, item: dict = None) -> Tuple[str, str]:
+        """Return (owner_handle, owner_avatar) via the package detail endpoint.
+
+        Slugs are NOT unique across owners: for an ambiguous slug the bare
+        ``/packages/{slug}`` endpoint returns 409 AMBIGUOUS_SKILL_SLUG with the
+        candidate owners listed in the body. We then re-fetch each candidate
+        with ``?owner=`` and pick the one matching the catalog item's updatedAt
+        (fallback: latest version). Without this, ambiguous skills got owner
+        "unknown" (colliding ids) and their downloads 409'd.
+        """
         try:
             data = self._get_json(f"/packages/{slug}")
             owner = data.get("owner") or {}
             pkg = data.get("package") or {}
             handle = owner.get("handle") or pkg.get("ownerHandle") or "unknown"
             return handle, owner.get("image", "")
+        except requests.HTTPError as e:
+            if e.response is not None and e.response.status_code == 409:
+                resolved = self._resolve_ambiguous_owner(slug, e.response, item)
+                if resolved:
+                    return resolved
+            logger.warning(f"ClawHub: resolve owner for {slug} failed: {e}")
+            return "unknown", ""
         except Exception as e:
             logger.warning(f"ClawHub: resolve owner for {slug} failed: {e}")
             return "unknown", ""
+
+    def _resolve_ambiguous_owner(self, slug: str, resp, item: dict = None) -> Optional[Tuple[str, str]]:
+        """Disambiguate a 409 AMBIGUOUS_SKILL_SLUG response against the catalog item."""
+        try:
+            body = resp.json()
+        except ValueError:
+            return None
+        if body.get("code") != "AMBIGUOUS_SKILL_SLUG":
+            return None
+        handles = [m.get("ownerHandle") for m in body.get("matches", []) if m.get("ownerHandle")]
+        item_updated = int((item or {}).get("updatedAt") or 0)
+        item_version = self._item_version(item) if item else None
+        fallback = None
+        for handle in handles:
+            try:
+                data = self._get_json(f"/packages/{slug}", params={"owner": handle})
+            except Exception as e:
+                logger.warning(f"ClawHub: probe candidate owner {handle} for {slug} failed: {e}")
+                continue
+            owner = data.get("owner") or {}
+            pkg = data.get("package") or {}
+            avatar = owner.get("image", "")
+            if item_updated and int(pkg.get("updatedAt") or 0) == item_updated:
+                return handle, avatar
+            latest = pkg.get("latestVersion")
+            if isinstance(latest, dict):
+                latest = latest.get("version")
+            if not latest:
+                tags = pkg.get("tags")
+                latest = tags.get("latest") if isinstance(tags, dict) else None
+            if item_version and latest == item_version and fallback is None:
+                fallback = (handle, avatar)
+        if fallback:
+            logger.info(f"ClawHub: ambiguous slug {slug} resolved to {fallback[0]} by version match")
+        return fallback
 
     def _build_skill_data(self, item: dict) -> Dict:
         """Build a normalized skill dict (schema-compatible with the old collector)
         from a catalog item. Performs one detail call to resolve the owner handle."""
         slug = item["slug"]
-        owner_handle, owner_avatar = self._resolve_owner(slug)
+        owner_handle, owner_avatar = self._resolve_owner(slug, item)
         version = self._item_version(item)
         stats = item.get("stats") or {}
 
@@ -334,14 +384,18 @@ class ClawHubCollector:
 
     # ─────────────────── Atomic operations ───────────────────
 
-    def _download_and_extract(self, slug: str, dst_dir: Path) -> None:
+    def _download_and_extract(self, slug: str, dst_dir: Path, owner: str = None) -> None:
         """Download the skill's ZIP artifact and extract it into dst_dir.
 
         ``GET /packages/{slug}/download`` 307-redirects to a storage URL serving a
         ZIP. Extraction is hardened against zip-slip — these are untrusted samples.
+        ``owner`` is passed as ``?owner=`` to disambiguate non-unique slugs
+        (bare-slug downloads 409 with AMBIGUOUS_SKILL_SLUG for those).
         """
+        params = {"owner": owner} if owner and owner != "unknown" else None
         resp = self.session.get(
             f"{API_BASE}/packages/{slug}/download",
+            params=params,
             timeout=REQUEST_TIMEOUT,
             allow_redirects=True,
         )
@@ -388,7 +442,7 @@ class ClawHubCollector:
             save_path = Path(save_dir)
             if save_path.exists():
                 shutil.rmtree(save_path)
-            self._download_and_extract(slug, save_path)
+            self._download_and_extract(slug, save_path, owner=skill.get("author"))
 
             file_count = 0
             total_size = 0
