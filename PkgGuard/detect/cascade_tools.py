@@ -219,12 +219,18 @@ def ossgadget_tool(unzip_path: str):
         print(f"Warning: OSSGadget binary not found: {ossgadget_bin}")
         return 3, f"OSSGadget binary not found: {ossgadget_bin}", 0  # error
     
-    cmd_backdoor = [str(ossgadget_bin), unzip_path]
+    cmd_backdoor = [str(ossgadget_bin), "detect-backdoor", unzip_path]
     result, execution_time = run_with_timeout(cmd_backdoor)
     flag = 1
     if result.returncode == -1:
         print(f"Ossgadget tool execution timeout ({execution_time} seconds)")
         flag = 2  # timeout
+    elif result.returncode != 0 and result.stdout.strip() == "":
+        # Crash before producing output (e.g. missing libicu FailFast). This used
+        # to fall through to the empty-stdout==benign branch, silently recording
+        # every crash as a clean scan for months.
+        print(f"Ossgadget crashed (rc={result.returncode}): {result.stderr.strip()[:200]}")
+        return 3, f"OSSGadget crashed (rc={result.returncode}): {result.stderr.strip()}", execution_time
     elif ("0 matches found." in result.stdout) or (result.stdout.strip() == ""):
         flag = 0
     report = result.stdout.strip()

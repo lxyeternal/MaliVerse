@@ -17,8 +17,11 @@ RUN apt-get update && apt-get install -y \
     flex \
     bison \
     ca-certificates \
+    libicu72 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+# libicu72: required by the .NET runtime (OSSGadget). Without it the ossgadget CLI
+# FailFasts on startup with empty stdout, which used to be misread as "benign".
 
 # Install .NET 8.0 Runtime for OSSGadget (direct binary, bypasses apt GPG/SHA1 issue)
 RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
@@ -62,8 +65,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy PkgGuard application code to /app/pkgguard/
 COPY . /app/pkgguard/
 
-# Set execute permissions for OSSGadget tool
-RUN chmod +x /app/pkgguard/tools/OSSGadget/oss-detect-backdoor 2>/dev/null || true
+# Set execute permissions for OSSGadget CLI (v0.2.38 unified binary)
+RUN chmod +x /app/pkgguard/tools/OSSGadget/ossgadget 2>/dev/null || true
 
 # Install pbr (required for bandit4mal installation)
 RUN pip install --no-cache-dir pbr
