@@ -14,8 +14,8 @@ partitions the catalog into small buckets (most < 500). We stop an occupation
 early once a page yields no skill we don't already have, so steady-state runs
 are cheap (typically one page per occupation) and naturally incremental.
 
-Bounds (no more runaway): <= 988 occupations x <= 5 pages x 100/page. The API
-hard-caps `limit` at 100 and page depth at ~500 results per filter, so a single
+Bounds (no more runaway): <= 988 occupations x <= 11 pages x 48/page. The API
+hard-caps `limit` at 48 and page depth at ~500 results per filter, so a single
 occupation query returns at most ~500 of its newest skills — which is far more
 than a week's delta. Skills with no occupation mapping are still caught by the
 2h incremental global "recent" feed (start_monitoring.py); this scan complements
@@ -54,8 +54,8 @@ from database.mongo_client import get_db_manager
 API_ENDPOINT = "https://skillsmp.com/api/skills"
 OCCUPATIONS_URL = "https://skillsmp.com/occupations"
 
-LIMIT = 100              # API hard-caps `limit` at 100
-MAX_PAGES = 5            # API caps page depth at ~500 results per filter
+LIMIT = 48               # API hard-caps `limit` at 48 (was 100; now 400s above 48)
+MAX_PAGES = 11           # keep ~500 results/filter depth (48×11≈528) after the limit drop
 MAX_WORKERS = 3
 # Stop an occupation after a page where every skill is already in the DB — the
 # "recent" tail below that is older and already collected.

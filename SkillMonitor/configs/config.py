@@ -29,7 +29,9 @@ class SkillMonitorConfig:
         "SKILLSMP_API_URL",
         "https://skillsmp.com/api/skills"
     )
-    API_PAGE_LIMIT = int(os.getenv("API_PAGE_LIMIT", "50"))
+    # skillsmp.com caps `limit` at 48 (returns 400 INVALID_LIMIT above that);
+    # was 50, which 400'd every request and silently stalled the incremental scan.
+    API_PAGE_LIMIT = int(os.getenv("API_PAGE_LIMIT", "48"))
     API_REQUEST_TIMEOUT = int(os.getenv("API_REQUEST_TIMEOUT", "30"))
 
     # FlareSolverr proxy — solves skillsmp.com's Cloudflare "Just a moment" JS
