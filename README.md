@@ -46,7 +46,7 @@ MaliVerse/
 ├── IntelliRadar/          # Threat intelligence collection service
 │   ├── crawler/           # Multi-source web crawlers
 │   │   ├── pipeline.py    # Processing pipeline
-│   │   └── sources/       # 22+ threat intelligence sources
+│   │   └── sources/       # 28 threat intelligence sources
 │   ├── downloader/        # Package downloaders
 │   ├── database/          # Database management
 │   ├── main.py            # Main scheduler
@@ -84,12 +84,12 @@ MaliVerse/
 │   ├── Dockerfile
 │   └── requirements.txt
 │
-├── LLMService/            # Unified LLM API Service
-│   ├── app/
+├── LLMService/            # Standalone LLM API service (built, but currently UNUSED —
+│   ├── app/               #   detection services call the LLM directly, not through this)
 │   │   ├── main.py        # FastAPI service (Port 8002)
 │   │   └── llm_agent.py   # LLM agent implementation
 │   ├── configs/
-│   │   └── llm_config.json # Centralized LLM configuration
+│   │   └── llm_config.json # LLMService's own config (the ONLY surviving llm_config.json)
 │   ├── Dockerfile
 │   └── requirements.txt
 │
@@ -145,8 +145,9 @@ MaliVerse/
 | `PkgMonitor/` | pkgmonitor | MaliVerse-PkgMonitor | - | Real-time Package Monitoring |
 | `SkillGuard/` | skillguard | MaliVerse-SkillGuard | 8004 | Skill File Detection API |
 | `SkillMonitor/` | skillmonitor | MaliVerse-SkillMonitor | - | Skill File Collection & Monitoring |
-| `SkillGuard/` | skillguard2 | MaliVerse-SkillGuard-2 | 8005 | Second SkillGuard instance (separate Claude creds, throughput) |
-| `LLMService/` | llmservice | MaliVerse-LLMService | 8002 | Unified LLM API Service |
+| `LLMService/` | llmservice | MaliVerse-LLMService | 8002 | Standalone LLM API service (built but currently unused) |
+| `Database/` | db-init | MaliVerse-Database-Init | - | One-shot DB restore/init (exits after run) |
+| — | flaresolverr | MaliVerse-FlareSolverr | - | Cloudflare-challenge solver (used by SkillMonitor for skillsmp.com) |
 | `UserDetect/` | userdetect | MaliVerse-UserDetect | 8003 | User-uploaded Package/Skill Detection |
 | `Frontend/` | frontend | MaliVerse-Frontend | 443 | Web UI (React + Nginx) |
 | `Database/` | mongodb | MaliVerse-Database | 27017 | MongoDB 7.0 (single `intelliradar` DB) |
@@ -167,7 +168,7 @@ MaliVerse/
 4. **Containerized**: Docker containers for consistent deployment
 5. **Health Checks**: Built-in health monitoring for all services
 6. **Centralized Logging**: Unified logging directory for all services
-7. **🆕 Centralized LLM**: All LLM access through unified LLM Service (easy model switching)
+7. **🆕 DB-driven runtime config**: LLM models/keys, detection-tool toggles, schedules, pricing and secrets live in the MongoDB `settings` collection and are edited from the admin console (`/admin/config`) — changes apply live (~30s), no rebuild. Each service reads them via its own `runtime_config.py`.
 
 ## 🌐 Network Configuration
 
@@ -186,12 +187,13 @@ Internal Container Network (maliverse-network):
 ├── Frontend:     nginx:80        → External:443
 ├── Backend:      fastapi:8000    → External:20001
 ├── PkgGuard:     fastapi:8001    → External:8001
-├── LLMService:   fastapi:8002    → External:8002
+├── LLMService:   fastapi:8002    → External:8002  (built, currently unused)
 ├── UserDetect:   fastapi:8003    → External:8003
 ├── SkillGuard:   fastapi:8004    → External:8004
 ├── IntelliRadar: python          (Internal only)
 ├── PkgMonitor:   python          (Internal only)
 ├── SkillMonitor: python          (Internal only)
+├── FlareSolverr: node            (Internal only)
 └── MongoDB:      mongo:27017     (Internal + External:27017)
 ```
 
@@ -209,7 +211,7 @@ Internal Container Network (maliverse-network):
 - **Database**: MongoDB 7.0
 - **Authentication**: JWT with bcrypt
 - **Web Scraping**: curl_cffi (TLS impersonation) + BeautifulSoup + Selenium
-- **AI/ML**: Centralized LLMService (OpenAI / Azure / Ollama / Xinference) + RAG (FAISS)
+- **AI/ML**: Per-service LLM clients (relay/中转站 or official OpenAI, configured in DB `settings`) + RAG (FAISS)
 - **Containerization**: Docker + Docker Compose
 
 ### Frontend
@@ -231,102 +233,58 @@ Internal Container Network (maliverse-network):
 ## 🚀 Quick Start - Super Simple Deployment!
 
 ### Prerequisites
-- Docker and Docker Compose installed
-- Git
-- 4GB+ RAM
-- 20GB+ disk space
-- Ports 443, 20001, 8001, and 27017 available
+- **Docker** + **Docker Compose v2** (`docker compose`, not the old `docker-compose`)
+- **Git**
+- **Free host ports**: 443 (frontend), 20001 (backend), 8001 (pkgguard), 8002 (llmservice), 8003 (userdetect), 8004 (skillguard), 27017 (mongodb). Port 443 needs root/privileged bind.
+- **RAM**: 8GB+ recommended (MongoDB + a headless Chrome in IntelliRadar + the detection services)
+- **Disk**: the repo ships a pre-populated MongoDB backup that db-init restores automatically. It is **large** (tens of GB once restored — `pyguard_details` alone is ~13GB). Budget **60GB+** free, more with ongoing collection.
 
-### One-Command Deployment 🎯
+### Deployment 🎯
 
-**Step 1: Clone the Repository**
+**Step 1: Clone the repository**
 ```bash
 git clone <repository-url>
 cd MaliVerse
 ```
 
-**Step 2: Configure LLM API Keys**
+**Step 2: Create your `.env`**
 
-> **🎯 Architecture Note**: All LLM configurations are centralized in `LLMService` — configure once and all services share it!
-
-Edit the LLM Service configuration file:
-
+Compose auto-loads a `.env` file from the project directory. Copy the template and set at least the security values:
 ```bash
-# LLM Service Config (centralized, shared by all services)
-nano LLMService/configs/llm_config.json
+cp .env.example .env
 ```
+Edit `.env` and set:
+- `SECRET_KEY` — a strong random string (JWT signing). **Change it.**
+- `ADMIN_EMAILS` — comma-separated emails that become admins (use the email you will register with).
+- For a real HTTPS deployment behind your domain: `CORS_ORIGINS`, `PRODUCTION_ORIGIN` (your domain) and `ENABLE_HSTS=true`.
 
-Update these fields:
-```json
-{
-  "query_type": "openai",
-  "openai_api_key": "your-api-key-here",
-  "openai_api_model": "gpt-4.1-mini"
-}
+> Everything else has safe defaults baked into `docker-compose.yml`, so `.env` only needs your secrets/domain. (`project.env` is **not** used by compose — ignore it.)
+
+> **🎯 LLM configuration is NOT done in files.** There is no `llm_config.json` to edit for the detection services. LLM providers/models/keys live in the database and are set from the **admin console after deploy** (Step 5). The `LLMService` container exists but is currently unused.
+
+**Step 3: Build and start everything**
+```bash
+docker compose up -d --build
 ```
+This builds all images, starts MongoDB, and the one-shot `db-init` container **restores the bundled database** (threats, packages, skills, articles, default settings) before the app services come up. First build takes a while (the images include .NET, Chrome, YARA, etc.); the DB restore is large.
 
-**Supported LLM Backends**:
-- `openai` - OpenAI API
-- `azure` - Azure OpenAI
-- `ollama` - Ollama (local models)
-- `xinference` - Xinference
+**Step 4: Create the admin account**
 
-**Switching Models**: Simply edit `LLMService/configs/llm_config.json` and restart the LLMService container — no code changes needed in other services!
+The admin bootstrap only *promotes existing* accounts — it never creates one. So:
+1. Open the frontend (`https://<host>`), **register** using an email you listed in `ADMIN_EMAILS`.
+2. Restart the backend so it re-runs the promotion: `docker compose restart backend` (it also re-checks on every startup).
 
-**Step 3: Deploy Everything with One Command**
+That account is now `role: admin`.
 
-   ```bash
-# Make the deployment script executable
-   chmod +x deploy.sh
+**Step 5: Configure LLM providers (required for detection)**
 
-# only deploy special docker (per service)
-   cd /home/dev/MaliVerse && docker compose up -d mongodb
+Log in as the admin and open **`/admin/config`**. Under **Providers/Models**, set your LLM credentials — either the relay (`secrets.providers.relay` base_url + key) or official OpenAI (`secrets.providers.openai` key) — and pick the per-pipeline models. Changes apply live (~30s), no rebuild. Optionally set the aikido cookie and GitHub token there for those intel sources, and the GPU-scanner URL for SkillGuard's `llm_guard` tool.
 
-   cd /home/dev/MaliVerse && docker compose build backend
-   cd /home/dev/MaliVerse && docker compose up -d backend
+> **Without LLM credentials** the app still runs and you can browse all the pre-loaded data — but LLM-backed detection (pyguard, skillguard_scan, IntelliRadar analysis) will error until Step 5 is done.
 
-   cd /home/dev/MaliVerse && docker compose build frontend
-   cd /home/dev/MaliVerse && docker compose up -d frontend
+**Access**: `https://YOUR_SERVER_IP` (port 443).
 
-   cd /home/dev/MaliVerse && docker compose build pkgguard
-   cd /home/dev/MaliVerse && docker compose up -d pkgguard
-
-   cd /home/dev/MaliVerse && docker compose build intelliradar
-   cd /home/dev/MaliVerse && docker compose up -d intelliradar
-
-   cd /home/dev/MaliVerse && docker compose build llmservice
-   cd /home/dev/MaliVerse && docker compose up -d llmservice
-
-   cd /home/dev/MaliVerse && docker compose build pkgmonitor
-   cd /home/dev/MaliVerse && docker compose up -d pkgmonitor
-
-   cd /home/dev/MaliVerse && docker compose build skillguard
-   cd /home/dev/MaliVerse && docker compose up -d skillguard
-
-   cd /home/dev/MaliVerse && docker compose build skillmonitor
-   cd /home/dev/MaliVerse && docker compose up -d skillmonitor
-
-   cd /home/dev/MaliVerse && docker compose build userdetect
-   cd /home/dev/MaliVerse && docker compose up -d userdetect
-
-
-# Run the deployment - that's it!
-   ./deploy.sh
-   ```
-   
-**🎉 Done!** The entire MaliVerse platform will be deployed automatically in 2-3 minutes.
-
-### What `deploy.sh` Does Automatically
-
-The deployment script handles everything:
-1. Builds all Docker images
-2. Creates Docker network (`maliverse-network`)
-3. Starts MongoDB container
-4. Initializes database collections
-5. Starts all microservices
-6. Configures Nginx reverse proxy
-
-**Access**: `https://YOUR_SERVER_IP` (Port 443)
+> The convenience script `./deploy.sh` wraps a clean rebuild (down → prune → `up -d --build`). `docker compose up -d --build` is the canonical path.
 
 ### Verify Deployment
 
@@ -447,11 +405,13 @@ A representative subset:
 Five tools run in parallel per package (result codes `0=benign, 1=malicious,
 2=timeout, 3=error`):
 
-- **pyguard**: LLM-based semantic analysis (via LLMService)
+- **pyguard**: LLM + RAG semantic analysis (slice → API-triple extraction → FAISS dual-similarity retrieval → LLM verdict; LLM configured in DB `settings`)
 - **bandit4mal**: Modified Bandit static analysis (PyPI only)
 - **pypiwarehouse**: YARA malware-pattern rules (PyPI only)
-- **ossgadget**: Microsoft OSSGadget backdoor detection
+- **ossgadget**: Microsoft OSSGadget backdoor detection (v0.2.38)
 - **guarddog**: Datadog GuardDog heuristics
+
+> npm packages run only `pyguard`, `ossgadget`, `guarddog` (bandit4mal/pypiwarehouse are PyPI-only). The per-pipeline tool set is toggleable in `settings.detection_tools` (`pkgguard_pypi` / `pkgguard_npm`).
 
 ### SkillGuard Detection Capabilities (skills)
 
@@ -470,34 +430,12 @@ Five tools run in parallel per package (result codes `0=benign, 1=malicious,
 - **Package Download**: Optional source-code collection for PyPI/npm packages (`collect` subcommand)
 
 ### PkgGuard Configuration
-- **Analysis Mode**: On-demand via API (Port 8001)
-- **Detection Methods**: Static analysis + RAG + LLM + Claude Agent
-- **Knowledge Base**: FAISS vector database with malicious patterns
-- **Tools**: Bandit4Mal, OSSGadget, YARA, Claude CLI
+- **Analysis Mode**: On-demand via API (Port 8001), stateless — the caller persists results
+- **Detection Methods**: Static analysis (bandit4mal, YARA, OSSGadget, GuardDog) + LLM + RAG (`pyguard`)
+- **Knowledge Base**: FAISS vector database with malicious patterns/cases
+- **LLM config**: from the DB `settings` collection (`/admin/config`) — no `claude login`, no config file
 
-### PkgGuard Setup (Claude Code Authentication Required)
-
-PkgGuard uses Claude Agent SDK for intelligent malware detection, which requires Claude Code CLI authentication inside the container.
-
-```bash
-# Build and start PkgGuard container
-docker compose build pkgguard
-docker compose up -d pkgguard
-
-# Enter the container and login to Claude Code
-docker exec -it MaliVerse-PkgGuard bash
-claude login
-
-# Start the API server inside container
-nohup python api_server.py > /tmp/pkgguard.log 2>&1 &
-```
-
-Claude Code authentication is persisted via the `pkgguard_claude_auth` Docker volume.
-
-```bash
-# Verify PkgGuard is running
-curl http://localhost:8001/health
-```
+> **No Claude login required.** The `pyguard` tool runs on an OpenAI-compatible path (relay or official OpenAI) configured in DB settings. The older Claude-Agent-SDK detector under `PkgGuard/tools/claude_detector/` is retired and kept only as a rollback branch. Verify with `curl http://localhost:8001/health`.
 
 ### PkgMonitor Configuration
 - **Monitoring Interval**: 10 minutes (600 seconds, configurable via `MONITOR_CHECK_INTERVAL`)
@@ -508,18 +446,19 @@ curl http://localhost:8001/health
 - **Detection**: Automatic PkgGuard analysis for new/updated packages
 
 ### SkillGuard / SkillMonitor Configuration
-- **SkillGuard**: Stateless detection API (Port 8004; a second instance `skillguard2` on 8005). Tools: `skill_security_scan`, `llm_guard`, `skillguard_scan`, `clawdex` (toggled via `ENABLE_*` env vars)
-- **SkillMonitor**: Two collectors — **SkillsMP** (curl_cffi TLS impersonation) and **ClawHub** (git fetch/diff of the `openclaw/clawhub` repo). Sends downloaded skills to the SkillGuard API and persists results
-- **Scan Interval**: default 2 hours (`SKILLGUARD_SCAN_INTERVAL`, seconds; default 7200)
+- **SkillGuard**: Stateless detection API (Port 8004). Tools: `skill_security_scan`, `llm_guard`, `skillguard_scan`, `clawdex` — toggled per pipeline in `settings.detection_tools` (`skillguard`, `skillguard_clawhub`, `skillguard_skillsmp_inc`, `skillguard_skillsmp_full`). `skillguard_scan` (Claude-Agent SDK, high cost) is reserved for user uploads (UserDetect)
+- **SkillMonitor**: Two collectors — **ClawHub** (clawhub.ai REST API, incremental by `updatedAt` watermark) and **SkillsMP** (skillsmp.com behind a Cloudflare JS challenge → fetched via the **FlareSolverr** sidecar). Sends downloaded skills to the SkillGuard API and persists results
+- **Incremental interval**: default 2 hours (`settings.scheduler.skillmonitor_incremental`); a weekly full scan runs separately
 
 ## 🌐 Deployment Flexibility
 
 ### Option 1: Default Configuration (Recommended)
-Works on **any server** without modifications:
+Works on **any server** — see the full [Deployment](#deployment-) steps above (clone → `.env` → `docker compose up -d --build` → register admin → `/admin/config`):
 ```bash
 git clone <repository-url>
 cd MaliVerse
-./deploy.sh
+cp .env.example .env      # then set SECRET_KEY + ADMIN_EMAILS
+docker compose up -d --build
 ```
 
 **Access URLs:**
@@ -576,12 +515,10 @@ Where `{service}` is the **lowercase** service name (e.g. `backend`, `pkgguard`,
 | | `./Packages/UserDetect` | `/app/userdetect/packages` |
 | skillguard | `./Logs/SkillGuard` | `/app/skillguard/logs` |
 | | `./Packages/SkillGuard` | `/app/skillguard/packages` |
-| skillguard2 | `./Logs/SkillGuard2` | `/app/skillguard/logs` |
-| | `./Packages` | `/app/skillguard/packages` |
 | skillmonitor | `./Logs/SkillMonitor` | `/app/skillmonitor/logs` |
 | | `./Packages/SkillMonitor` | `/app/skillmonitor/packages` |
 
-> **Note**: PkgGuard and SkillGuard/SkillGuard-2 mount the entire `./Packages` directory since they analyze package/skill paths produced by multiple collectors. The collector services (SkillMonitor, PkgMonitor) write into their own `./Packages/<Service>` subdirectories.
+> **Note**: PkgGuard and SkillGuard mount the entire `./Packages` directory since they analyze package/skill paths produced by multiple collectors. The collector services (SkillMonitor, PkgMonitor) write into their own `./Packages/<Service>` subdirectories.
 
 ### Maintenance
 

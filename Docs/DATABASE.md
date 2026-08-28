@@ -327,4 +327,3 @@ aggregation is a full-collection `$group`).
 ---
 
 **Last Updated**: August 12, 2026
-</content>

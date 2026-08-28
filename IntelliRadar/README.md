@@ -4,42 +4,37 @@ Simple and clean threat intelligence data collection system.
 
 ## Features
 
-- 🚀 **Simple Setup**: Uses `webdriver-manager` for automatic driver management
-- 🔄 **Concurrent Processing**: Multi-threaded crawler execution  
+- 🔄 **Concurrent Processing**: Multi-threaded crawler execution
 - 📊 **Smart Stop Mechanism**: Automatically stops when duplicate URLs found (time-ordered crawling)
 - 🎯 **Modular Design**: Easy to add new data sources
-- 📋 **18+ Sources**: Complete coverage of major security blogs and threat intel feeds
+- 📋 **28 Sources**: Complete coverage of major security blogs and threat intel feeds
+- 🧠 **LLM Analysis + Merge**: Extracts/normalizes threats and merges them into `intelliradar_threat`
 - 🛡️ **Error Handling**: Robust error handling and logging
-- 💡 **Intelligent Parsing**: Different parsers for requests vs Selenium-based sources
+- 💡 **Intelligent Parsing**: requests-based sources + Selenium (pinned Chrome 142 baked into the image)
+
+> **Runs inside Docker as part of MaliVerse** — the container's entrypoint is
+> `python3 main.py schedule` (see below). LLM provider/model/keys, the aikido
+> cookie, the GitHub token and the crawl schedule all come from the MongoDB
+> `settings` collection (admin console `/admin/config`), **not** config files.
+> There is no `llm_config.json` here.
 
 ## Quick Start
 
-### 1. Install Dependencies
+### Production entrypoint (how the container runs)
 ```bash
-cd Intelliradar
-pip install -r requirements.txt
+# Continuous scheduler: crawl + merge every cycle, then wait (default ~10 min,
+# overridable live via settings.scheduler.intelliradar)
+python3 main.py schedule
 ```
 
-### 2. Run All Crawlers
+### Other subcommands (manual / debugging)
 ```bash
-python main.py
-```
-
-### 3. Run Specific Sources
-```bash
-# Run popular sources
-python main.py --sources snyk github sonatype
-
-# Run all medium sources
-python main.py --sources medium medium_recommand
-
-# Run Chinese sources
-python main.py --sources qianxin
-```
-
-### 4. Adjust Concurrency
-```bash
-python main.py --workers 5
+python3 main.py crawl                       # one crawl pass, all sources
+python3 main.py crawl --sources snyk github sonatype   # specific sources
+python3 main.py crawl --sources qianxin --workers 5    # tune concurrency
+python3 main.py merge                        # merge analyzed results into intelliradar_threat
+python3 main.py full                         # crawl + merge + source-code collect
+python3 main.py collect                      # download source for pypi/npm threats
 ```
 
 ## Architecture
@@ -50,7 +45,7 @@ IntelliRadar/
 │   ├── base.py           # Base crawler classes
 │   ├── content_extractor.py # Content extraction base  
 │   ├── pipeline.py       # Main coordinator
-│   └── sources/          # Source-specific crawlers (18+ sources)
+│   └── sources/          # Source-specific crawlers (28 sources)
 │       ├── snyk.py       # Snyk security blog
 │       ├── github.py     # GitHub security advisories
 │       ├── sonatype.py   # Sonatype main blog
@@ -97,10 +92,12 @@ self.crawlers = {
 
 ## Data Flow
 
-1. **Link Collection**: Crawlers discover and save URLs to MongoDB
-2. **Deduplication**: URLs are checked against MongoDB collections
-3. **Content Extraction**: Content is extracted and processed in real-time
-4. **Storage**: Data saved to MongoDB with structured analysis results
+1. **Link Collection**: Crawlers discover and save URLs → `intelliradar_links`
+2. **Deduplication**: URLs checked against MongoDB (smart stop on duplicates)
+3. **Content Extraction**: page content pulled → `intelliradar_content`
+4. **LLM Analysis**: unified/legacy extract→relation→verify → `intelliradar_analysis` (structured sources like OSV/SnykDB/GitHub skip the LLM)
+5. **Merge**: dedup/normalize/merge by package → `intelliradar_threat` (the public dataset)
+6. **(optional) Source collection**: download pypi/npm source for threats (`collect`)
 
 ## Supported Sources
 
@@ -128,19 +125,29 @@ self.crawlers = {
 
 ### 🌐 **International**
 - **QianXin** - Chinese threat intelligence
-- **Medium** - Security community (2 sources)
+- **XMirror** - Chinese supply-chain intelligence
+- **Medium** - Security community
+
+### 🗂️ **Databases & Platforms**
+- **OSV**, **SnykDB** - Structured advisory databases (bypass LLM, written directly as `verify`)
+- **Aikido** - Malware feed (cookie-based; set the cookie in `settings.secrets.aikido_cookies`)
+- **Socket.dev**, **Backslash**, **Koi Security**, **Invariant Labs**, **AdversaAI**, **Datadog Security Labs**, **The Hacker News**
+
+> The authoritative source list is `crawler/pipeline.py` (28 crawlers registered in `self.crawlers`).
 
 ### 🧠 **Smart Features**
 - **Intelligent Stop**: Stops crawling when duplicate URLs detected (time-ordered pages)
-- **Dual Parsers**: Uses requests for static content, Selenium for dynamic sites
-- **Auto-retry**: Handles temporary failures gracefully
+- **Dual Parsers**: requests for static content, Selenium (pinned Chrome 142) for dynamic sites
+- **LLM analysis + merge**: `analysis/intelligence_analyzer.py` → `analysis/intelligence_merger.py`
 - **Concurrent**: Runs multiple sources simultaneously
 
 ## Configuration
 
-Edit `configs/crawler_config.py` to customize:
-- Request delays and timeouts
-- Source-specific settings (URLs, selectors, etc.)
-- Max pages per source
+**Runtime config (no rebuild)** — LLM provider/model/keys, the aikido cookie, the
+GitHub token, and the crawl schedule live in the MongoDB `settings` collection and
+are edited from the admin console `/admin/config`. IntelliRadar reads them via
+`runtime_config.py` and `utils/llm_client.py`. There is **no** `llm_config.json`.
 
-MongoDB connection settings are in `configs/config.py`
+**Static crawler tuning** — `configs/crawler_config.py` (request delays/timeouts,
+per-source URLs/selectors, max pages). MongoDB connection defaults are in
+`configs/config.py` (overridden by `MONGODB_URL` / `DATABASE_NAME` env in Docker).

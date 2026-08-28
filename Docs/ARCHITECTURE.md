@@ -25,18 +25,17 @@ internal (service-to-service) APIs. For the client-facing API see
                    ▼           ▼              │       │      │ write
           ┌────────────┐ ┌──────────────┐    │       │      │
           │PkgGuard 8001│ │SkillGuard 8004│   │       │      │
-          │ + 8005 (x2) │   │              │       │      │
           └─────▲───────┘ └──────▲───────┘    │       │      │
    /detect      │                │            │       │      │
-                │                │            │       │      │
-        ┌───────┴──────┐  ┌──────┴───────┐ ┌──┴────┐ ┌┴──────┴┐
+                │                │ (SkillMonitor→SkillGuard  │
+        ┌───────┴──────┐  ┌──────┴───────┐    via FlareSolverr for skillsmp.com)
         │ PkgMonitor   │  │ SkillMonitor │ │Intelli│ │  ...   │
         │ (no port)    │  │ (no port)    │ │Radar  │ │        │
         └──────────────┘  └──────────────┘ └───────┘ └────────┘
-                                  │  shared LLM
-                          ┌───────▼────────┐
-                          │ LLMService 8002 │  (OpenAI/Azure/Ollama/Xinference)
-                          └─────────────────┘
+
+  Each service reaches the LLM directly (relay/中转站 or official OpenAI),
+  with provider/model/keys read from the MongoDB `settings` collection.
+  LLMService (8002) is built but currently unused.
 ```
 
 All containers share the `maliverse-network` Docker bridge and resolve each
@@ -48,20 +47,21 @@ other by **service name** (e.g. `http://pkgguard:8001`).
 |---------|----------------------|------|------|
 | Backend | 20001→8000 | FastAPI | API gateway, auth, all client reads/writes |
 | Frontend | 443→80 | Nginx + React | SPA UI, reverse-proxies `/api/*` |
-| LLMService | 8002 | FastAPI | Unified LLM access for all services |
+| LLMService | 8002 | FastAPI | Standalone LLM service — **built but currently unused** |
 | PkgGuard | 8001 | FastAPI | Stateless package malware detection |
 | SkillGuard | 8004 | FastAPI | Stateless skill malware detection |
-| SkillGuard-2 | 8005→8004 | FastAPI | Second SkillGuard instance (separate Claude creds) for throughput |
 | UserDetect | 8003 | FastAPI | User-upload detection orchestrator |
 | IntelliRadar | — | scheduler | Threat-intel crawl + LLM merge |
 | PkgMonitor | — | scheduler | Real-time PyPI/npm release & update monitoring |
 | SkillMonitor | — | scheduler | SkillsMP + ClawHub skill collection |
+| FlareSolverr | — | sidecar | Solves skillsmp.com's Cloudflare JS challenge for SkillMonitor |
 | MongoDB | 27017 | database | Single shared datastore |
+| db-init | — | one-shot | Restores the bundled DB dump on first boot, then exits |
 
 > **Why PkgGuard/SkillGuard are stateless:** they accept a file path, run all
 > tools, and return results. They do **not** write to MongoDB. The *calling*
 > service (PkgMonitor / SkillMonitor / UserDetect) persists the results. This
-> keeps detection horizontally scalable (hence SkillGuard-2).
+> keeps detection horizontally scalable.
 
 ---
 
@@ -78,7 +78,8 @@ schedule loop (every cycle, then wait ~10 min)
   task log per cycle                                 → intelliradar_tasks
 ```
 Entry: `IntelliRadar/main.py` with subcommands `crawl | merge | full | collect |
-schedule`. The container runs `schedule`. LLM calls go through LLMService.
+schedule`. The container runs `schedule`. LLM calls use IntelliRadar's own
+client (`utils/llm_client.py`) configured from the DB `settings` collection.
 
 ### 2. Package Monitoring (PkgMonitor → PkgGuard)
 ```
@@ -94,11 +95,11 @@ schedule`. The container runs `schedule`. LLM calls go through LLMService.
 
 ### 3. Skill Monitoring (SkillMonitor → SkillGuard)
 ```
-loop every SKILLGUARD_SCAN_INTERVAL (default 7200s):
-  SkillsMP collector  (curl_cffi, TLS impersonation)
-  ClawHub  collector  (git fetch/diff of openclaw/clawhub repo)
+incremental loop (default 7200s; + a weekly SkillsMP full scan):
+  ClawHub  collector  (clawhub.ai REST API, incremental by updatedAt watermark)
+  SkillsMP collector  (skillsmp.com behind Cloudflare → FlareSolverr → curl_cffi)
     → download skill directory
-    → POST SkillGuard /detect (skill_security_scan, llm_guard, skillguard_scan, clawdex)
+    → POST SkillGuard /detect (tools resolved from the pipeline's tool_profile)
     → persist                 → skillguard_threats + skillguard_details
   task log per cycle          → skillguard_tasks
 ```
@@ -127,7 +128,7 @@ tools can be killed (process-tree kill). Per-tool timeout `TOOL_TIMEOUT=600s`,
 
 | Tool | Target | Notes |
 |------|--------|-------|
-| `pyguard` | pypi + npm | LLM-based semantic analysis (via LLMService / PackageAnalyzer) |
+| `pyguard` | pypi + npm | LLM + RAG semantic analysis (`core/PackageAnalyzer`; LLM from DB `settings`) |
 | `bandit4mal` | pypi only | Modified Bandit static analysis |
 | `pypiwarehouse` | pypi only | YARA rules |
 | `ossgadget` | pypi + npm | Microsoft OSSGadget backdoor detection |
@@ -135,16 +136,18 @@ tools can be killed (process-tree kill). Per-tool timeout `TOOL_TIMEOUT=600s`,
 
 npm requests automatically drop the PyPI-only tools (`bandit4mal`, `pypiwarehouse`).
 
-### SkillGuard (`POST /detect` on :8004 / :8005)
+### SkillGuard (`POST /detect` on :8004)
 Runs tools in a shared `ProcessPoolExecutor` (`spawn`, `MAX_WORKERS=10`),
-per-tool timeout `DETECTION_TIMEOUT=600s`.
+per-tool timeout `DETECTION_TIMEOUT=600s`. Which tools run is resolved from the
+caller's `tool_profile` against `settings.detection_tools` (the `ENABLE_*` env
+vars are only fallback defaults).
 
-| Tool | Enabled by | Notes |
-|------|-----------|-------|
-| `skill_security_scan` | `ENABLE_SECURITY_SCAN` (default on) | Static/heuristic skill scan |
-| `llm_guard` | `ENABLE_LLM_GUARD` (default on) | LLM judgment (optionally GPU scanner `GPU_SCANNER_URL`) |
-| `skillguard_scan` | `ENABLE_SKILLGUARD_SCAN` | Project's own detector (primary signal; lowest false-positive) |
-| `clawdex` | `ENABLE_CLAWDEX` | External Clawdex API (`CLAWDEX_API_URL`) |
+| Tool | Notes |
+|------|-------|
+| `skill_security_scan` | Static/heuristic skill scan (vendored CLI) |
+| `llm_guard` | GPU-scanner judgment (`settings.endpoints.gpu_scanner_url`) |
+| `skillguard_scan` | Claude-Agent-SDK analyst (high cost; reserved for UserDetect) |
+| `clawdex` | External Clawdex reputation API (`CLAWDEX_API_URL`) |
 
 Aggregation (both services): any tool `malicious` → overall `malicious`; else any
 `error` → `error`; else any `timeout` → `timeout`; else `benign`.
@@ -157,20 +160,14 @@ Aggregation (both services): any tool `malicious` → overall `malicious`; else 
 These are **not** exposed to end users (no auth); they are called by other
 containers over the Docker network.
 
-### LLMService — `:8002`
-Unified LLM gateway with a request queue (concurrency-limited). Backend
-configured once in `LLMService/configs/llm_config.json`, shared by all services.
-
-| Method | Path | Body / notes |
-|--------|------|--------------|
-| GET | `/health` | model, queue stats |
-| GET | `/info` | model, embedding model/dim, queue config |
-| POST | `/query` | `{ messages[], max_tokens?, temperature?, response_format?, reasoning_effort?, extract_json?, … }` → `{ content, model, query_type }` |
-| POST | `/embedding` | `{ text }` → `{ embedding[], dimension, model }` |
-| POST | `/tokens/count` | `{ text }` → `{ count, model }` |
-| POST | `/tokens/slice` | `{ content, token_limit? }` → `{ segments[], count }` |
-
-Backends: `openai` / `azure` / `ollama` / `xinference` (set `query_type`).
+### LLMService — `:8002` (built, currently UNUSED)
+A standalone LLM gateway that still builds and exposes `/health`, `/info`,
+`/query`, `/embedding`, `/tokens/count`, `/tokens/slice` — but **no service calls
+it**. Each detection service embeds its own LLM client (`*/utils/llm_client.py`)
+and reads provider/model/keys from the MongoDB `settings` collection instead.
+`LLMService/configs/llm_config.json` is the only surviving `llm_config.json`, and
+editing it changes nothing for the detection services. Left in place as a
+standalone utility / rollback option; safe to ignore for a normal deployment.
 
 ### PkgGuard — `:8001`
 | Method | Path | Notes |
@@ -180,9 +177,10 @@ Backends: `openai` / `azure` / `ollama` / `xinference` (set `query_type`).
 
 > **Claude auth note:** historically `pyguard` used the Claude Agent SDK and
 > required `claude login` inside the container (`pkgguard_claude_auth` volume).
-> The current default routes `pyguard` through the OpenAI path via LLMService.
+> The current `pyguard` runs on an OpenAI-compatible path (relay or official
+> OpenAI) configured in DB `settings` — no `claude login` needed.
 
-### SkillGuard — `:8004` (and SkillGuard-2 `:8005`)
+### SkillGuard — `:8004`
 | Method | Path | Notes |
 |--------|------|-------|
 | GET | `/` , `/health` | enabled tools |
@@ -210,24 +208,38 @@ Key environment variables (see `.env.example` and `docker-compose.yml`):
 | `SECRET_KEY`, `ACCESS_TOKEN_EXPIRE_MINUTES` | — / 30–60 | Backend (JWT) |
 | `DEFAULT_USER_VIEW_LIMIT`, `FREE_USER_MAX_ITEMS` | 500 / 200 | Backend view gating |
 | `GOOGLE_CLIENT_ID` | (preset) | Backend Google login |
-| `LLM_SERVICE_URL` | `http://llmservice:8002` | IntelliRadar, PkgGuard |
+| `ADMIN_EMAILS` | (set in `.env`) | Backend admin bootstrap (promotes existing accounts only) |
+| `LLM_SERVICE_URL` | `http://llmservice:8002` | wired on IntelliRadar/PkgGuard but **dead** (LLMService unused) |
 | `PKGGUARD_API_URL` / `SKILLGUARD_API_URL` | `http://pkgguard:8001` / `http://skillguard:8004` | PkgMonitor, UserDetect |
 | `USERDETECT_API_URL` | `http://userdetect:8003` | Backend |
-| `MONITOR_CHECK_INTERVAL` | 600 | PkgMonitor |
-| `SKILLGUARD_SCAN_INTERVAL` | 7200 | SkillMonitor |
-| `ENABLE_SECURITY_SCAN` / `ENABLE_LLM_GUARD` / `ENABLE_SKILLGUARD_SCAN` / `ENABLE_CLAWDEX` | true/true/false*/true | SkillGuard tools |
-| `GPU_SCANNER_URL`, `CLAWDEX_API_URL` | — | SkillGuard |
+| `FLARESOLVERR_URL` | `http://flaresolverr:8191/v1` | SkillMonitor (skillsmp.com) |
+| `MONITOR_CHECK_INTERVAL` | 600 | PkgMonitor (fallback; live value in `settings.scheduler`) |
+| `SKILLGUARD_SCAN_INTERVAL` | 7200 | SkillMonitor (fallback; live value in `settings.scheduler`) |
+| `ENABLE_SECURITY_SCAN` / `ENABLE_LLM_GUARD` / `ENABLE_SKILLGUARD_SCAN` / `ENABLE_CLAWDEX` | all `true` | SkillGuard tool fallbacks (real toggles: `settings.detection_tools`) |
+| `CLAWDEX_API_URL` | `https://clawdex.koi.security` | SkillGuard `clawdex` |
+| `GPU_SCANNER_URL` | `http://100.103.66.1:8000` | SkillGuard `llm_guard` fallback (live value: `settings.endpoints.gpu_scanner_url`) |
 
-\* `ENABLE_SKILLGUARD_SCAN` defaults to `false` in docker-compose but `true` in
-the service config; set explicitly per deployment.
+## Runtime Config Control Plane (the `settings` collection)
 
-## LLM Centralization
+The operational configuration is **not** in files — it lives in the MongoDB
+`settings` collection, one document per section, and is edited from the admin
+console at **`/admin/config`** (`Backend/api/routes/config_routes.py`, admin-only).
+Defaults are seeded at Backend startup by `ensure_default_settings`
+(`Backend/api/config_defaults.py`). Each service reads it via its own
+`runtime_config.py` (pymongo, ~30s TTL cache, fails open to defaults), so changes
+apply **live, no rebuild** — only code changes need a rebuild.
 
-All LLM access flows through **LLMService**. To switch models/providers, edit
-`LLMService/configs/llm_config.json` and restart only the `llmservice`
-container — no other service needs code changes.
+Sections: `llm` (per-pipeline provider/model + embedding), `scheduler`
+(per-pipeline enable + interval), `sources` (SkillMonitor per-source toggles),
+`detection_tools` (per-pipeline tool profiles), `pricing`, `endpoints`
+(`gpu_scanner_url`), `logs` (retention), `secrets` (relay/OpenAI keys, aikido
+cookies, GitHub token — masked in API responses). LLM token usage + cost is
+logged to the `llm_usage` collection and surfaced in the admin Cost tab.
+
+To change LLM models/providers/keys: edit them at `/admin/config` → they apply
+within ~30s. Do **not** edit any `llm_config.json` for the detection services —
+there isn't one.
 
 ---
 
-**Last Updated**: May 29, 2026
-</content>
+**Last Updated**: August 28, 2026

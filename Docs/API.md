@@ -22,7 +22,9 @@ their own APIs for **service-to-service** calls only and are documented in
 | `/api/pkgguard` | PkgGuard package detection results | none |
 | `/api/skillguard` | SkillGuard skill detection results | none |
 | `/api/userdetect` | User-uploaded file detection | required |
-| `/api/admin` | Detection verification & review | admin only |
+| `/api/admin` | Detection verification, review & user management | admin only |
+| `/api/admin/config` | Runtime config control plane (LLM, detection tools, schedules, secrets, cost) | admin only |
+| `/api/admin/logs` | Per-service log inspection & retention cleanup | admin only |
 | `/api/articles` | Blog / article CMS | public read, admin write |
 | `/api/intelliradar/tasks` | IntelliRadar pipeline task monitoring | none |
 | `/api/pkgmonitor/tasks` | PkgMonitor pipeline task monitoring | none |
@@ -46,11 +48,12 @@ Content-Type: application/json
 {
   "email": "user@example.com",
   "password": "your_password",        // min 6 chars
-  "full_name": "Your Name",
-  "view_limit": 500                    // optional, default 500
+  "full_name": "Your Name"
 }
 ```
-New accounts get `detection_quota: 10` and `role: user`. Rate limit: **5/min**.
+New accounts get server-controlled defaults — `view_limit: 500`, `detection_quota: 10`,
+`role: user` — regardless of any values in the request body (`view_limit` is deliberately
+**not** self-settable). Rate limit: **5/min**.
 
 ### Login
 ```http
@@ -402,9 +405,39 @@ The back-office console for accounts, usage, and per-user quotas.
 **Guardrails** — an admin cannot remove their own admin role or deactivate their
 own account, and the **last remaining admin** cannot be demoted or deactivated.
 
-**Admin bootstrap** — emails listed in the `ADMIN_EMAILS` env var (default
-`guowenbo1011@gmail.com`) are promoted to `admin` on Backend startup (idempotent;
-survives DB restores).
+**Admin bootstrap** — emails listed in the `ADMIN_EMAILS` env var are promoted to
+`admin` on Backend startup (idempotent; survives DB restores). Only accounts that
+already exist are promoted — the bootstrap never creates accounts. There is no
+hardcoded fallback in source; the value comes from the environment (`.env` /
+docker-compose).
+
+---
+
+## ⚙️ Admin — Runtime Config Control Plane (Admin Only)
+
+Prefix `/api/admin/config`. This is where LLM providers/models/keys, per-pipeline
+detection-tool toggles, scheduler intervals, pricing, log retention, the GPU-scanner
+endpoint, and secrets (relay/OpenAI keys, aikido cookies, GitHub token) live — in the
+MongoDB `settings` collection, **not** in config files. Each service re-reads it at
+runtime (~30s cache), so changes apply live with **no rebuild**.
+
+| Method & Path | Description |
+|---------------|-------------|
+| `GET /api/admin/config` | All config sections (secrets masked) + metadata |
+| `GET /api/admin/config/{key}` | One section (e.g. `llm`, `detection_tools`, `scheduler`) |
+| `PUT /api/admin/config/{key}` | Replace a whole section |
+| `PUT /api/admin/config/secret/{name}` | Update one secret (deep-merged; blank preserves) |
+| `GET /api/admin/config/llm-usage` | Aggregated LLM token usage + cost (Cost tab) |
+
+## 🪵 Admin — Logs (Admin Only)
+
+Prefix `/api/admin/logs`.
+
+| Method & Path | Description |
+|---------------|-------------|
+| `GET /api/admin/logs` | Per-service log sizes / file counts |
+| `POST /api/admin/logs/{service}/clear` | Clear a service's logs (keeps the active file) |
+| `POST /api/admin/logs/cleanup` | Run the retention sweep now (`settings.logs.retention_days`) |
 
 ---
 
@@ -549,5 +582,5 @@ print(client.check_package("requests"))
 
 ---
 
-**Last Updated**: May 29, 2026
+**Last Updated**: August 28, 2026
 </content>
