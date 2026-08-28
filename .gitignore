@@ -69,3 +69,7 @@ Packages/
 
 # DB sync credentials (do not commit)
 Database/scripts/sync/sync.conf
+
+# SkillsMP full-scan intermediate data (runtime output, not source)
+SkillMonitor/skillsmp_data/
+SkillMonitor/drivers/chrome-linux64.zip
