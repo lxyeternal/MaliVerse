@@ -3,6 +3,7 @@ Main entry point for IntelliRadar crawler and intelligence merger
 """
 
 import argparse
+import subprocess
 import time
 from datetime import datetime
 from crawler.pipeline import CrawlerPipeline
@@ -170,6 +171,41 @@ def run_scheduled_task():
         task_logger.close()
 
 
+def reap_stale_chrome(max_age_sec=1800):
+    """Kill Selenium Chrome/chromedriver processes older than max_age_sec.
+
+    The Selenium sources quit their drivers in run()'s finally, but a fraction of
+    sessions leak the chrome process tree (quit() timing out, chromedriver dying
+    without reaping chrome, orphaned renderers), which piled up to hundreds of
+    processes / >10GB RAM over days. A normal crawl session lives seconds-to-
+    minutes, so anything older than 30 min (3× the default cycle) is definitively
+    leaked and safe to kill — it can never be the currently-running cycle.
+    Runs once per scheduler cycle, before the crawl starts.
+    """
+    try:
+        out = subprocess.run(
+            ["ps", "-eo", "pid,etimes,comm"],
+            capture_output=True, text=True, timeout=30,
+        ).stdout
+    except Exception as e:
+        print(f"[reaper] ps failed: {e}")
+        return
+    killed = 0
+    for line in out.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) < 3 or not parts[1].isdigit():
+            continue
+        pid, age, comm = parts[0], int(parts[1]), parts[2].lower()
+        if age > max_age_sec and ("chrome" in comm):
+            try:
+                subprocess.run(["kill", "-9", pid], timeout=5)
+                killed += 1
+            except Exception:
+                pass
+    if killed:
+        print(f"[reaper] killed {killed} stale chrome process(es) (>{max_age_sec}s)")
+
+
 def start_scheduler():
     from runtime_config import get_service_schedule
     default_interval = 10 * 60  # current behavior: 10 minutes
@@ -186,6 +222,7 @@ def start_scheduler():
             time.sleep(60)
             continue
 
+        reap_stale_chrome()  # clean up any leaked chrome from prior cycles
         run_scheduled_task()
         next_start = datetime.now()
         print("\n" + "="*60)

@@ -346,5 +346,10 @@ class SeleniumCrawler(BaseCrawler):
             
             return super().run()
         finally:
-            self.stop_link_driver()
-            self.stop_content_driver()
+            # Quit each driver independently — a hang/exception quitting one must
+            # not skip the other (that was one path leaking chrome processes).
+            for stop in (self.stop_link_driver, self.stop_content_driver):
+                try:
+                    stop()
+                except Exception as e:
+                    self.logger.warning(f"driver cleanup failed: {e}")
