@@ -41,6 +41,8 @@ class SkillGuardConfig:
 
     # API server configuration
     MAX_WORKERS = int(os.getenv("MAX_WORKERS", "10"))
+    # Recycle each pool worker after this many tasks to cap per-worker memory growth.
+    MAX_TASKS_PER_CHILD = int(os.getenv("MAX_TASKS_PER_CHILD", "50"))
     API_PORT = int(os.getenv("API_PORT", "8004"))
 
     # Report storage

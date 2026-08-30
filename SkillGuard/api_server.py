@@ -60,8 +60,19 @@ def _get_executor() -> ProcessPoolExecutor:
         max_workers = SkillGuardConfig.MAX_WORKERS
         # Use 'spawn' to avoid inheriting leaked fds into child processes
         ctx = multiprocessing.get_context("spawn")
-        _executor = ProcessPoolExecutor(max_workers=max_workers, mp_context=ctx)
-        logger.info(f"Created process pool with {max_workers} workers (spawn)")
+        # Recycle each worker after N tasks so per-worker memory (semgrep,
+        # tree-sitter, FAISS, LLM client state) can't accumulate unbounded — the
+        # long-lived singleton pool had grown to ~2GB/worker (~9GB total) over
+        # weeks without this. Restart cost is a ~1s spawn, amortized over N tasks.
+        _executor = ProcessPoolExecutor(
+            max_workers=max_workers,
+            mp_context=ctx,
+            max_tasks_per_child=SkillGuardConfig.MAX_TASKS_PER_CHILD,
+        )
+        logger.info(
+            f"Created process pool with {max_workers} workers (spawn, "
+            f"max_tasks_per_child={SkillGuardConfig.MAX_TASKS_PER_CHILD})"
+        )
     return _executor
 
 
