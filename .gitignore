@@ -47,7 +47,6 @@ temp/
 
 # Large binary files (>100MB, keep local only)
 IntelliRadar/drivers/chrome-linux64.zip
-SkillGuard/drivers/chrome-linux64.zip
 IntelliRadar/drivers/linux/chromedriver
 
 # Local-only secrets — never commit real API keys
