@@ -215,6 +215,7 @@ def _vuln_collector_loop():
     from runtime_config import get_service_schedule
     from osv_vuln_collector import run as run_osv_vuln
     from snyk_vuln_collector import run as run_snyk_vuln
+    from vuln_task_logger import VulnTaskLogger
     default_interval = 86400  # daily
     print("[vuln] collector thread started (OSV + Snyk → vuln_advisories)")
     while True:
@@ -223,18 +224,43 @@ def _vuln_collector_loop():
         except Exception:
             enabled, interval = True, default_interval
         if enabled:
+            logger = None
+            task_id = None
+            try:
+                logger = VulnTaskLogger()
+                task_id = logger.create_task(trigger_source="cron")
+            except Exception as e:
+                print(f"[vuln] task log create failed (continuing): {e}")
+
             try:
                 print("[vuln-osv] collecting OSV vulnerabilities (all ecosystems)...")
+                t0 = _time.time()
                 stats = run_osv_vuln()
                 print(f"[vuln-osv] done: {stats.get('total_vulns')} vulns")
+                if logger and task_id:
+                    logger.set_osv_result(task_id, stats, _time.time() - t0)
             except Exception as e:
                 print(f"[vuln-osv] error: {e}")
+                if logger and task_id:
+                    logger.set_osv_result(task_id, {}, 0, error=str(e))
             try:
                 print("[vuln-snyk] collecting Snyk vulnerabilities (web)...")
+                t1 = _time.time()
                 s = run_snyk_vuln()
                 print(f"[vuln-snyk] done: total snyk rows={s.get('snyk_total')}")
+                if logger and task_id:
+                    logger.set_snyk_result(task_id, s, _time.time() - t1)
             except Exception as e:
                 print(f"[vuln-snyk] error: {e}")
+                if logger and task_id:
+                    logger.set_snyk_result(task_id, {}, 0, error=str(e))
+
+            if logger and task_id:
+                try:
+                    size = logger.db["vuln_advisories"].estimated_document_count()
+                    logger.complete_task(task_id, collection_size=size)
+                except Exception as e:
+                    print(f"[vuln] task complete failed: {e}")
         else:
             print("[vuln] disabled via config")
         slept = 0

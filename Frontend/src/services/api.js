@@ -230,6 +230,27 @@ export const getPkgMonitorToolStatistics = async (days = 7) => {
   return apiCall(`/api/pkgmonitor/tasks/statistics/tools${query}`)
 }
 
+// Vulnerability pipeline (OSV + Snyk) task endpoints
+export const getVulnDashboardSummary = async () => {
+  return apiCall('/api/vuln/tasks/dashboard/summary')
+}
+
+export const getLatestVulnTasks = async (limit = 10) => {
+  const query = limit ? `?limit=${encodeURIComponent(limit)}` : ''
+  return apiCall(`/api/vuln/tasks/latest${query}`)
+}
+
+export const getRunningVulnTasks = async () => {
+  return apiCall('/api/vuln/tasks/running/current')
+}
+
+export const getVulnTaskDetail = async (taskId) => {
+  if (!taskId) {
+    throw new Error('Task ID is required')
+  }
+  return apiCall(`/api/vuln/tasks/${encodeURIComponent(taskId)}`)
+}
+
 // SkillMonitor task endpoints
 export const getSkillMonitorDashboardSummary = async () => {
   return apiCall('/api/skillmonitor/tasks/dashboard/summary')

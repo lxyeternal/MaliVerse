@@ -51,7 +51,10 @@ import {
   getSkillMonitorDashboardSummary,
   getLatestSkillMonitorTasks,
   getRunningSkillMonitorTasks,
-  getSkillMonitorTaskDetail
+  getSkillMonitorTaskDetail,
+  getVulnDashboardSummary,
+  getLatestVulnTasks,
+  getRunningVulnTasks
 } from '../services/api'
 import './PipelineMonitor.css'
 
@@ -88,6 +91,12 @@ const PipelineMonitor = () => {
   const [skillguardLatestTasks, setSkillguardLatestTasks] = useState([])
   const [skillguardRunningTasks, setSkillguardRunningTasks] = useState([])
   const [skillguardLoading, setSkillguardLoading] = useState(true)
+
+  // Vulnerability pipeline (OSV + Snyk) state
+  const [vulnDashboard, setVulnDashboard] = useState(null)
+  const [vulnLatestTasks, setVulnLatestTasks] = useState([])
+  const [vulnRunningTasks, setVulnRunningTasks] = useState([])
+  const [vulnLoading, setVulnLoading] = useState(true)
 
   // Common state
   const [detailModalVisible, setDetailModalVisible] = useState(false)
@@ -167,6 +176,7 @@ const PipelineMonitor = () => {
     fetchIntelliradarData()
     fetchMonitorData()
     fetchSkillguardData()
+    fetchVulnData()
   }, [])
 
   useEffect(() => {
@@ -178,6 +188,8 @@ const PipelineMonitor = () => {
         fetchMonitorRunningTasks()
       } else if (activeTab === 'skillguard') {
         fetchSkillguardRunningTasks()
+      } else if (activeTab === 'vuln') {
+        fetchVulnRunningTasks()
       }
     }
 
@@ -326,6 +338,42 @@ const PipelineMonitor = () => {
       setDetailModalVisible(true)
     } catch (error) {
       console.error('Failed to fetch task detail:', error)
+    }
+  }
+
+  const fetchVulnData = async () => {
+    await Promise.all([
+      fetchVulnDashboard(),
+      fetchVulnLatestTasks(),
+      fetchVulnRunningTasks()
+    ])
+    setVulnLoading(false)
+  }
+
+  const fetchVulnDashboard = async () => {
+    try {
+      const response = await getVulnDashboardSummary()
+      setVulnDashboard(response.data)
+    } catch (error) {
+      console.error('Failed to fetch Vuln dashboard:', error)
+    }
+  }
+
+  const fetchVulnLatestTasks = async () => {
+    try {
+      const response = await getLatestVulnTasks(10)
+      setVulnLatestTasks(response.data || [])
+    } catch (error) {
+      console.error('Failed to fetch Vuln tasks:', error)
+    }
+  }
+
+  const fetchVulnRunningTasks = async () => {
+    try {
+      const response = await getRunningVulnTasks()
+      setVulnRunningTasks(response.data || [])
+    } catch (error) {
+      console.error('Failed to fetch Vuln running tasks:', error)
     }
   }
 
@@ -1203,6 +1251,54 @@ const PipelineMonitor = () => {
     )
   }
 
+  const renderVulnDashboard = () => {
+    const totals = vulnDashboard?.advisory_totals || {}
+    const today = vulnDashboard?.today || {}
+    const latest = vulnDashboard?.latest_task
+    const statusColor = (s) => s === 'completed' ? 'green' : s === 'running' ? 'blue' : s === 'failed' ? 'red' : 'default'
+    const columns = [
+      { title: 'Run', dataIndex: 'task_id', key: 'task_id', ellipsis: true,
+        render: (v) => <span style={{ fontFamily: 'monospace', fontSize: 12 }}>{v}</span> },
+      { title: 'Started', dataIndex: 'start_time', key: 'start_time',
+        render: (v) => v ? new Date(v).toLocaleString() : '-' },
+      { title: 'Status', dataIndex: 'status', key: 'status',
+        render: (v) => <Tag color={statusColor(v)}>{v}</Tag> },
+      { title: 'OSV vulns', key: 'osv', render: (_, r) => (r.osv?.total_vulns ?? 0).toLocaleString() },
+      { title: 'Snyk new', key: 'snyk', render: (_, r) => (r.snyk?.total_new ?? 0).toLocaleString() },
+      { title: 'Advisories', dataIndex: 'collection_size', key: 'collection_size',
+        render: (v) => (v ?? 0).toLocaleString() },
+      { title: 'Duration', dataIndex: 'total_duration', key: 'total_duration',
+        render: (v) => v ? `${Math.round(v)}s` : '-' },
+    ]
+    return (
+      <div>
+        <Row gutter={16} style={{ marginBottom: 16 }}>
+          <Col xs={12} sm={6}><Card><Statistic title="Total advisories" value={totals.total || 0} /></Card></Col>
+          <Col xs={12} sm={6}><Card><Statistic title="From OSV" value={totals.osv || 0} valueStyle={{ color: '#1677ff' }} /></Card></Col>
+          <Col xs={12} sm={6}><Card><Statistic title="From Snyk" value={totals.snyk || 0} valueStyle={{ color: '#722ed1' }} /></Card></Col>
+          <Col xs={12} sm={6}><Card><Statistic title="Runs today" value={today.total || 0} suffix={today.failed ? `(${today.failed} failed)` : ''} /></Card></Col>
+        </Row>
+        {vulnRunningTasks.length > 0 && (
+          <Card size="small" style={{ marginBottom: 16 }}>
+            <Spin spinning={false} />
+            <Tag color="blue">running</Tag> A vulnerability collection is in progress ({vulnRunningTasks[0]?.task_id})
+          </Card>
+        )}
+        <Card title="Recent collection runs (OSV + Snyk → vuln_advisories)" size="small">
+          {vulnLoading ? <Spin /> : (vulnLatestTasks.length === 0
+            ? <Empty description="No runs yet" />
+            : <Table rowKey="task_id" size="small" pagination={false}
+                columns={columns} dataSource={vulnLatestTasks} />)}
+          {latest?.osv?.by_ecosystem?.length > 0 && (
+            <div style={{ marginTop: 12, fontSize: 12, color: '#888' }}>
+              Latest OSV by ecosystem: {latest.osv.by_ecosystem.map(e => `${e.ecosystem} ${e.vulns}`).join(' · ')}
+            </div>
+          )}
+        </Card>
+      </div>
+    )
+  }
+
   // Modal for task details
   const renderTaskDetailModal = () => {
     if (!selectedTask) return null
@@ -1688,6 +1784,15 @@ const PipelineMonitor = () => {
               </span>
             ),
             children: renderSkillguardDashboard()
+          },
+          {
+            key: 'vuln',
+            label: (
+              <span>
+                <BugOutlined /> Vulnerability Feed
+              </span>
+            ),
+            children: renderVulnDashboard()
           }
         ]}
       />
