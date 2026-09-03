@@ -1257,17 +1257,21 @@ const PipelineMonitor = () => {
     const latest = vulnDashboard?.latest_task
     const statusColor = (s) => s === 'completed' ? 'green' : s === 'running' ? 'blue' : s === 'failed' ? 'red' : 'default'
     const columns = [
-      { title: 'Run', dataIndex: 'task_id', key: 'task_id', ellipsis: true,
-        render: (v) => <span style={{ fontFamily: 'monospace', fontSize: 12 }}>{v}</span> },
-      { title: 'Started', dataIndex: 'start_time', key: 'start_time',
-        render: (v) => v ? new Date(v).toLocaleString() : '-' },
-      { title: 'Status', dataIndex: 'status', key: 'status',
+      { title: 'Task ID', dataIndex: 'task_id', key: 'task_id', width: 280,
+        render: (id) => id ? (
+          <Text code copyable style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{id}</Text>
+        ) : <Text type="secondary">-</Text> },
+      { title: 'Started', dataIndex: 'start_time', key: 'start_time', width: 170,
+        render: (v) => <Text style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{v ? new Date(v).toLocaleString() : '-'}</Text> },
+      { title: 'Status', dataIndex: 'status', key: 'status', width: 110,
         render: (v) => <Tag color={statusColor(v)}>{v}</Tag> },
-      { title: 'OSV vulns', key: 'osv', render: (_, r) => (r.osv?.total_vulns ?? 0).toLocaleString() },
-      { title: 'Snyk new', key: 'snyk', render: (_, r) => (r.snyk?.total_new ?? 0).toLocaleString() },
-      { title: 'Advisories', dataIndex: 'collection_size', key: 'collection_size',
+      { title: 'OSV vulns', key: 'osv', width: 110, align: 'right',
+        render: (_, r) => (r.osv?.total_vulns ?? 0).toLocaleString() },
+      { title: 'Snyk new', key: 'snyk', width: 100, align: 'right',
+        render: (_, r) => (r.snyk?.total_new ?? 0).toLocaleString() },
+      { title: 'Advisories', dataIndex: 'collection_size', key: 'collection_size', width: 110, align: 'right',
         render: (v) => (v ?? 0).toLocaleString() },
-      { title: 'Duration', dataIndex: 'total_duration', key: 'total_duration',
+      { title: 'Duration', dataIndex: 'total_duration', key: 'total_duration', width: 100, align: 'right',
         render: (v) => v ? `${Math.round(v)}s` : '-' },
     ]
     return (
@@ -1288,7 +1292,7 @@ const PipelineMonitor = () => {
           {vulnLoading ? <Spin /> : (vulnLatestTasks.length === 0
             ? <Empty description="No runs yet" />
             : <Table rowKey="task_id" size="small" pagination={false}
-                columns={columns} dataSource={vulnLatestTasks} />)}
+                columns={columns} dataSource={vulnLatestTasks} scroll={{ x: 'max-content' }} />)}
           {latest?.osv?.by_ecosystem?.length > 0 && (
             <div style={{ marginTop: 12, fontSize: 12, color: '#888' }}>
               Latest OSV by ecosystem: {latest.osv.by_ecosystem.map(e => `${e.ecosystem} ${e.vulns}`).join(' · ')}
