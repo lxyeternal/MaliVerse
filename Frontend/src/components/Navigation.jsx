@@ -16,7 +16,8 @@ import {
   CloseOutlined,
   ThunderboltOutlined,
   FileTextOutlined,
-  BranchesOutlined
+  BranchesOutlined,
+  SafetyOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
 import UserAvatar from './UserAvatar.jsx'
@@ -109,6 +110,14 @@ const Navigation = () => {
           >
             <DatabaseOutlined className="nav-link-icon" />
             IntelliRadar
+          </Link>
+
+          <Link
+            to="/vulnerabilities"
+            className={`nav-link ${isActive('/vulnerabilities') ? 'active' : ''}`}
+          >
+            <SafetyOutlined className="nav-link-icon" />
+            Vulnerabilities
           </Link>
 
           <Link

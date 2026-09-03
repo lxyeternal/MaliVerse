@@ -19,6 +19,7 @@ from .routes.intelliradar_task_routes import router as intelliradar_task_router
 from .routes.pkgguard_routes import router as pkgguard_router
 from .routes.pkgmonitor_task_routes import router as pkgmonitor_task_router
 from .routes.vuln_task_routes import router as vuln_task_router
+from .routes.vuln_routes import router as vuln_router
 from .routes.user_detect_routes import router as user_detect_router
 from .routes.admin_routes import router as admin_router
 from .routes.config_routes import router as config_router
@@ -122,6 +123,7 @@ app.include_router(log_router)
 app.include_router(skillguard_router)
 app.include_router(skillmonitor_task_router)
 app.include_router(vuln_task_router)
+app.include_router(vuln_router)
 app.include_router(article_router)
 
 

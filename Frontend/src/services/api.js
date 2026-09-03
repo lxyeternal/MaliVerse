@@ -251,6 +251,24 @@ export const getVulnTaskDetail = async (taskId) => {
   return apiCall(`/api/vuln/tasks/${encodeURIComponent(taskId)}`)
 }
 
+// Vulnerability advisories (browse) endpoints
+export const getVulnAdvisories = async (params = {}) => {
+  const queryString = buildQueryString(params)
+  const endpoint = queryString ? `/api/vuln/advisories?${queryString}` : '/api/vuln/advisories'
+  return apiCall(endpoint)
+}
+
+export const getVulnStatistics = async () => {
+  return apiCall('/api/vuln/statistics')
+}
+
+export const getVulnAdvisoryDetail = async (vulnId) => {
+  if (!vulnId) {
+    throw new Error('Vuln ID is required')
+  }
+  return apiCall(`/api/vuln/advisories/${encodeURIComponent(vulnId)}`)
+}
+
 // SkillMonitor task endpoints
 export const getSkillMonitorDashboardSummary = async () => {
   return apiCall('/api/skillmonitor/tasks/dashboard/summary')

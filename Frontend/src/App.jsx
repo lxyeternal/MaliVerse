@@ -8,6 +8,7 @@ import ScrollToTop from './components/ScrollToTop'
 import ErrorBoundary from './components/ErrorBoundary'
 import HomePage from './pages/HomePage'
 import ThreatDatabase from './pages/ThreatDatabase'
+import Vulnerabilities from './pages/Vulnerabilities'
 import ThreatDetail from './pages/ThreatDetail'
 import Search from './pages/Search'
 import Statistics from './pages/Statistics'
@@ -57,6 +58,7 @@ function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/database" element={<ThreatDatabase />} />
+                <Route path="/vulnerabilities" element={<Vulnerabilities />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/statistics" element={<Statistics />} />
                 <Route path="/pipeline-monitor" element={<PipelineMonitor />} />
