@@ -206,13 +206,54 @@ def reap_stale_chrome(max_age_sec=1800):
         print(f"[reaper] killed {killed} stale chrome process(es) (>{max_age_sec}s)")
 
 
+def _vuln_collector_loop():
+    """Independent daily OSV vulnerability collection (separate pipeline, separate
+    `vuln_advisories` collection). Runs in its own thread so it never blocks or
+    couples with the malware crawl+merge loop. Controlled by
+    settings.scheduler.vuln_osv (enabled, interval_sec; default daily)."""
+    import time as _time
+    from runtime_config import get_service_schedule
+    from osv_vuln_collector import run as run_osv_vuln
+    from snyk_vuln_collector import run as run_snyk_vuln
+    default_interval = 86400  # daily
+    print("[vuln] collector thread started (OSV + Snyk → vuln_advisories)")
+    while True:
+        try:
+            enabled, interval = get_service_schedule("vuln_osv", default_interval)
+        except Exception:
+            enabled, interval = True, default_interval
+        if enabled:
+            try:
+                print("[vuln-osv] collecting OSV vulnerabilities (all ecosystems)...")
+                stats = run_osv_vuln()
+                print(f"[vuln-osv] done: {stats.get('total_vulns')} vulns")
+            except Exception as e:
+                print(f"[vuln-osv] error: {e}")
+            try:
+                print("[vuln-snyk] collecting Snyk vulnerabilities (web)...")
+                s = run_snyk_vuln()
+                print(f"[vuln-snyk] done: total snyk rows={s.get('snyk_total')}")
+            except Exception as e:
+                print(f"[vuln-snyk] error: {e}")
+        else:
+            print("[vuln] disabled via config")
+        slept = 0
+        while slept < interval:
+            _time.sleep(min(60, interval - slept))
+            slept += 60
+
+
 def start_scheduler():
+    import threading
     from runtime_config import get_service_schedule
     default_interval = 10 * 60  # current behavior: 10 minutes
     print("Starting task scheduler...")
     print(f"Default frequency: {default_interval // 60} minutes (overridable via admin config)")
     print("First execution: immediate")
     print("="*50)
+
+    # Independent daily vulnerability collector (own thread, own collection).
+    threading.Thread(target=_vuln_collector_loop, name="vuln-osv", daemon=True).start()
 
     while True:
         # Runtime scheduler control (admin config; no rebuild). Defaults = current behavior.
