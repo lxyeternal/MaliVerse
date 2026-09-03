@@ -1,0 +1,112 @@
+/* Vulnerabilities — mirrors ThreatDatabase (Sentinel edition) styling.
+   Page header is provided by global.css; this file handles content layout. */
+
+.vuln-database {
+  min-height: calc(100vh - var(--header-height));
+  background: var(--color-bg-primary);
+}
+
+.vuln-database .database-content {
+  max-width: var(--container-7xl);
+  margin: 0 auto;
+  padding: var(--space-8) var(--page-padding-x);
+}
+
+/* Stat row */
+.vuln-database .stat-card {
+  background: var(--color-bg-surface) !important;
+  border-radius: var(--rounded-xl) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+  transition: border-color var(--transition-fast) var(--ease-out) !important;
+}
+
+.vuln-database .stat-card:hover {
+  transform: none;
+  border-color: var(--color-border-strong) !important;
+}
+
+.vuln-database .ant-statistic {
+  text-align: left;
+}
+
+.vuln-database .ant-statistic-title {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--tracking-wider) !important;
+  text-transform: uppercase !important;
+  color: var(--color-primary-500) !important;
+}
+
+.vuln-database .ant-statistic-content {
+  font-family: var(--font-display) !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.022em !important;
+  color: var(--color-primary-900) !important;
+}
+
+/* Table density */
+.vuln-database .ant-table {
+  background: transparent !important;
+}
+
+.vuln-database .ant-table-thead > tr > th {
+  background: var(--color-bg-secondary) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--tracking-wider) !important;
+  text-transform: uppercase !important;
+  color: var(--color-primary-500) !important;
+  padding: var(--space-3) var(--space-4) !important;
+}
+
+.vuln-database .ant-table-tbody > tr > td {
+  padding: var(--space-3) var(--space-4) !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+  font-size: var(--text-sm) !important;
+  font-feature-settings: 'tnum' 1;
+}
+
+.vuln-database .ant-table-tbody > tr:hover > td {
+  background: var(--color-blue-50) !important;
+}
+
+/* Pagination */
+.vuln-database .ant-pagination {
+  margin: var(--space-5) var(--space-5) !important;
+  padding: 0 !important;
+  text-align: right;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .vuln-database .database-content {
+    padding: var(--space-6) var(--page-padding-x-sm);
+  }
+}
+
+@media (max-width: 767px) {
+  .vuln-database .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vuln-database .ant-table {
+    min-width: 900px;
+  }
+}
+
+@media (max-width: 575px) {
+  .vuln-database .database-content {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .vuln-database .ant-statistic-content {
+    font-size: 20px !important;
+  }
+}

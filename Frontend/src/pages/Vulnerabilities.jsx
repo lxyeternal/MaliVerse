@@ -3,20 +3,21 @@ import {
   Table, Card, Row, Col, Statistic, Input, Select, Tag, Typography,
   Drawer, Space, Empty, Descriptions, Button
 } from 'antd'
-import { SearchOutlined, SafetyOutlined } from '@ant-design/icons'
+import {
+  SearchOutlined, SafetyOutlined, DatabaseOutlined,
+  AppstoreOutlined, GlobalOutlined, BugOutlined, ReloadOutlined
+} from '@ant-design/icons'
 import { getVulnAdvisories, getVulnStatistics, getVulnAdvisoryDetail } from '../services/api'
+import './Vulnerabilities.css'
 
-const { Title, Text, Paragraph } = Typography
+const { Text } = Typography
 const { Option } = Select
 
-// CVSS v3 base severity band from the vector's score, best-effort.
+// CVSS v3 base severity band, best-effort from any numeric in the vector/score.
 const severityFromCvss = (severityArr) => {
   if (!Array.isArray(severityArr)) return null
   for (const s of severityArr) {
-    const score = s?.score || ''
-    // score may be a CVSS vector string; map by embedded metrics is hard, so
-    // fall back to any numeric found, else the vector's overall label if present
-    const m = String(score).match(/(\d+\.\d+)/)
+    const m = String(s?.score || '').match(/(\d+\.\d+)/)
     if (m) {
       const v = parseFloat(m[1])
       if (v >= 9) return { label: 'Critical', color: 'red' }
@@ -29,9 +30,9 @@ const severityFromCvss = (severityArr) => {
 }
 
 const sourceTag = (src) =>
-  src === 'osv' ? <Tag color="blue">OSV</Tag>
-  : src === 'snyk' ? <Tag color="purple">Snyk</Tag>
-  : <Tag>{src}</Tag>
+  src === 'osv' ? <Tag color="blue" style={{ margin: 0 }}>OSV</Tag>
+  : src === 'snyk' ? <Tag color="purple" style={{ margin: 0 }}>Snyk</Tag>
+  : <Tag style={{ margin: 0 }}>{src}</Tag>
 
 const Vulnerabilities = () => {
   const [rows, setRows] = useState([])
@@ -53,13 +54,16 @@ const Vulnerabilities = () => {
     } catch (e) { console.error(e) }
   }
 
-  const fetchRows = async (p = page, ps = pageSize) => {
+  const fetchRows = async (p = page, ps = pageSize, filters = {}) => {
     setLoading(true)
     try {
       const params = { page: p, page_size: ps }
-      if (q) params.q = q
-      if (ecosystem) params.ecosystem = ecosystem
-      if (source) params.source = source
+      const useQ = 'q' in filters ? filters.q : q
+      const useEco = 'ecosystem' in filters ? filters.ecosystem : ecosystem
+      const useSrc = 'source' in filters ? filters.source : source
+      if (useQ) params.q = useQ
+      if (useEco) params.ecosystem = useEco
+      if (useSrc) params.source = useSrc
       const res = await getVulnAdvisories(params)
       setRows(res.data || [])
       setTotal(res.total || 0)
@@ -71,10 +75,14 @@ const Vulnerabilities = () => {
     }
   }
 
-  useEffect(() => { fetchStats() }, [])
-  useEffect(() => { fetchRows(1, pageSize) /* eslint-disable-next-line */ }, [ecosystem, source])
+  useEffect(() => { fetchStats(); fetchRows(1, 20) /* eslint-disable-next-line */ }, [])
 
   const onSearch = () => { setPage(1); fetchRows(1, pageSize) }
+
+  const onReset = () => {
+    setQ(''); setEcosystem(''); setSource(''); setPage(1)
+    fetchRows(1, pageSize, { q: '', ecosystem: '', source: '' })
+  }
 
   const openDetail = async (vulnId) => {
     setDrawerOpen(true); setDetail(null)
@@ -86,7 +94,7 @@ const Vulnerabilities = () => {
 
   const columns = [
     {
-      title: 'Vulnerability ID', dataIndex: 'vuln_id', key: 'vuln_id', width: 260,
+      title: 'Vulnerability ID', dataIndex: 'vuln_id', key: 'vuln_id', width: 250,
       render: (id) => (
         <a onClick={() => openDetail(id)}>
           <Text code copyable style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{id}</Text>
@@ -94,98 +102,185 @@ const Vulnerabilities = () => {
       )
     },
     {
-      title: 'Package', dataIndex: 'package_names', key: 'package_names', width: 200,
+      title: 'Package', dataIndex: 'package_names', key: 'package_names', width: 190,
       render: (pkgs) => (pkgs && pkgs.length)
-        ? <Text style={{ whiteSpace: 'nowrap' }}>{pkgs[0]}{pkgs.length > 1 ? ` +${pkgs.length - 1}` : ''}</Text>
+        ? <span style={{ fontWeight: 600, color: '#2d3748', whiteSpace: 'nowrap' }}>
+            {pkgs[0]}{pkgs.length > 1 ? ` +${pkgs.length - 1}` : ''}
+          </span>
         : <Text type="secondary">-</Text>
     },
     {
-      title: 'Ecosystem', dataIndex: 'ecosystems', key: 'ecosystems', width: 130,
-      render: (ecos) => (ecos || []).map(e => <Tag key={e}>{e}</Tag>)
+      title: 'Ecosystem', dataIndex: 'ecosystems', key: 'ecosystems', width: 120,
+      render: (ecos) => (ecos || []).slice(0, 2).map(e => <Tag key={e}>{e}</Tag>)
     },
     {
-      title: 'CVE / Aliases', dataIndex: 'aliases', key: 'aliases', width: 180,
-      render: (al) => (al && al.length)
-        ? <Text style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{al.slice(0, 2).join(', ')}{al.length > 2 ? '…' : ''}</Text>
-        : <Text type="secondary">-</Text>
+      title: 'CVE', dataIndex: 'aliases', key: 'aliases', width: 170,
+      render: (al) => {
+        const cve = (al || []).find(a => a.startsWith('CVE-')) || (al || [])[0]
+        return cve
+          ? <span style={{ color: '#64748b', fontSize: 12, whiteSpace: 'nowrap' }}>{cve}{(al || []).length > 1 ? ` +${al.length - 1}` : ''}</span>
+          : <Text type="secondary">-</Text>
+      }
     },
     {
-      title: 'Severity', key: 'severity', width: 110,
+      title: 'Severity', key: 'severity', width: 100,
       render: (_, r) => {
         const s = severityFromCvss(r.severity)
-        return s ? <Tag color={s.color}>{s.label}</Tag> : <Text type="secondary">-</Text>
+        return s ? <Tag color={s.color} style={{ margin: 0 }}>{s.label}</Tag> : <Text type="secondary">-</Text>
       }
     },
     { title: 'Source', dataIndex: 'source', key: 'source', width: 90, render: sourceTag },
     {
       title: 'Summary', dataIndex: 'summary', key: 'summary', ellipsis: true,
-      render: (s) => <Text ellipsis style={{ maxWidth: 360 }}>{s || '-'}</Text>
+      render: (s) => <span style={{ color: '#64748b' }}>{s || '-'}</span>
     },
     {
-      title: 'Published', dataIndex: 'published', key: 'published', width: 120,
-      render: (v) => <Text style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{v ? String(v).slice(0, 10) : '-'}</Text>
+      title: 'Published', dataIndex: 'published', key: 'published', width: 110,
+      render: (v) => <span style={{ color: '#64748b', fontSize: 12, whiteSpace: 'nowrap' }}>{v ? String(v).slice(0, 10) : '-'}</span>
     },
   ]
 
   return (
-    <div style={{ padding: 24 }}>
-      <Title level={3}><SafetyOutlined /> Vulnerability Database</Title>
-      <Paragraph type="secondary">
-        Public vulnerability advisories (CVE / GHSA / PYSEC / SNYK) aggregated from OSV and Snyk —
-        separate from the malicious-package database.
-      </Paragraph>
+    <div className="vuln-database">
+      <div className="unified-hero">
+        <h2 className="unified-hero-title">🔐 Vulnerability Database</h2>
+        <p className="unified-hero-subtitle">Public vulnerability advisories across package ecosystems — separate from the malicious-package database</p>
+        <div className="unified-hero-badge">
+          <span className="unified-hero-badge-label">Powered by</span>
+          <span className="unified-hero-badge-value">OSV + Snyk</span>
+        </div>
+      </div>
 
-      <Row gutter={16} style={{ marginBottom: 16 }}>
-        <Col xs={12} sm={6}><Card><Statistic title="Total advisories" value={stats?.total || 0} /></Card></Col>
-        <Col xs={12} sm={6}><Card><Statistic title="From OSV" value={stats?.by_source?.osv || 0} valueStyle={{ color: '#1677ff' }} /></Card></Col>
-        <Col xs={12} sm={6}><Card><Statistic title="From Snyk" value={stats?.by_source?.snyk || 0} valueStyle={{ color: '#722ed1' }} /></Card></Col>
-        <Col xs={12} sm={6}><Card><Statistic title="Ecosystems" value={stats?.by_ecosystem?.length || 0} /></Card></Col>
-      </Row>
+      <div className="database-content">
+        {stats && (
+          <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+            <Col xs={24} sm={12} md={12} lg={6}>
+              <Card className="stat-card">
+                <Statistic
+                  title="Total Advisories"
+                  value={stats.total || 0}
+                  prefix={<DatabaseOutlined />}
+                  valueStyle={{ color: '#1890ff' }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={6}>
+              <Card className="stat-card">
+                <Statistic
+                  title="From OSV"
+                  value={stats.by_source?.osv || 0}
+                  prefix={<GlobalOutlined />}
+                  valueStyle={{ color: '#52c41a' }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={6}>
+              <Card className="stat-card">
+                <Statistic
+                  title="From Snyk"
+                  value={stats.by_source?.snyk || 0}
+                  prefix={<BugOutlined />}
+                  valueStyle={{ color: '#722ed1' }}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={6}>
+              <Card className="stat-card">
+                <Statistic
+                  title="Ecosystems"
+                  value={stats.by_ecosystem?.length || 0}
+                  prefix={<AppstoreOutlined />}
+                  valueStyle={{ color: '#faad14' }}
+                />
+              </Card>
+            </Col>
+          </Row>
+        )}
 
-      <Card size="small" style={{ marginBottom: 16 }}>
-        <Space wrap>
-          <Input
-            placeholder="Search package / CVE / ID / summary"
-            value={q} onChange={(e) => setQ(e.target.value)} onPressEnter={onSearch}
-            style={{ width: 320 }} allowClear prefix={<SearchOutlined />}
+        <Card className="search-card">
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={12} md={12} lg={8}>
+              <Input
+                placeholder="Search package / CVE / ID / summary..."
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onPressEnter={onSearch}
+                allowClear
+                prefix={<SearchOutlined />}
+                style={{ width: '100%' }}
+              />
+            </Col>
+            <Col xs={24} sm={12} md={6} lg={5}>
+              <Select
+                placeholder="Ecosystem"
+                value={ecosystem || undefined}
+                allowClear
+                style={{ width: '100%' }}
+                onChange={(v) => { setEcosystem(v || ''); setPage(1); fetchRows(1, pageSize, { ecosystem: v || '' }) }}
+              >
+                {(stats?.by_ecosystem || []).map(e => (
+                  <Option key={e.ecosystem} value={e.ecosystem}>
+                    {e.ecosystem} ({e.count.toLocaleString()})
+                  </Option>
+                ))}
+              </Select>
+            </Col>
+            <Col xs={24} sm={12} md={6} lg={4}>
+              <Select
+                placeholder="Source"
+                value={source || undefined}
+                allowClear
+                style={{ width: '100%' }}
+                onChange={(v) => { setSource(v || ''); setPage(1); fetchRows(1, pageSize, { source: v || '' }) }}
+              >
+                <Option value="osv"><Tag color="blue" style={{ margin: 0 }}>OSV</Tag></Option>
+                <Option value="snyk"><Tag color="purple" style={{ margin: 0 }}>Snyk</Tag></Option>
+              </Select>
+            </Col>
+            <Col xs={24} sm={12} md={12} lg={7}>
+              <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+                <Button type="primary" icon={<SearchOutlined />} onClick={onSearch}>Search</Button>
+                <Button icon={<ReloadOutlined />} onClick={onReset}>Reset</Button>
+              </Space>
+            </Col>
+          </Row>
+        </Card>
+
+        <Card className="table-card">
+          <Table
+            rowKey="vuln_id"
+            size="small"
+            loading={loading}
+            columns={columns}
+            dataSource={rows}
+            scroll={{ x: 'max-content' }}
+            locale={{ emptyText: <Empty description="No advisories found" /> }}
+            pagination={{
+              current: page,
+              pageSize,
+              total,
+              showSizeChanger: true,
+              pageSizeOptions: ['20', '50', '100'],
+              showTotal: (t) => `${t.toLocaleString()} advisories`,
+              onChange: (p, ps) => { setPage(p); setPageSize(ps); fetchRows(p, ps) },
+            }}
           />
-          <Select placeholder="Ecosystem" value={ecosystem || undefined} allowClear
-            style={{ width: 150 }} onChange={(v) => setEcosystem(v || '')}>
-            {(stats?.by_ecosystem || []).map(e =>
-              <Option key={e.ecosystem} value={e.ecosystem}>{e.ecosystem} ({e.count})</Option>)}
-          </Select>
-          <Select placeholder="Source" value={source || undefined} allowClear
-            style={{ width: 130 }} onChange={(v) => setSource(v || '')}>
-            <Option value="osv">OSV</Option>
-            <Option value="snyk">Snyk</Option>
-          </Select>
-          <Button type="primary" icon={<SearchOutlined />} onClick={onSearch}>Search</Button>
-        </Space>
-      </Card>
-
-      <Card size="small">
-        <Table
-          rowKey="vuln_id" size="small" loading={loading}
-          columns={columns} dataSource={rows}
-          scroll={{ x: 'max-content' }}
-          locale={{ emptyText: <Empty description="No advisories" /> }}
-          pagination={{
-            current: page, pageSize, total, showSizeChanger: true,
-            pageSizeOptions: ['20', '50', '100'],
-            showTotal: (t) => `${t.toLocaleString()} advisories`,
-            onChange: (p, ps) => { setPage(p); setPageSize(ps); fetchRows(p, ps) },
-          }}
-        />
-      </Card>
+        </Card>
+      </div>
 
       <Drawer
-        title={detail?.vuln_id || 'Advisory'} width={640}
-        open={drawerOpen} onClose={() => setDrawerOpen(false)}
+        title={detail?.vuln_id || 'Advisory'}
+        width={640}
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
       >
         {!detail ? <Empty description="Loading…" /> : (
           <Descriptions column={1} bordered size="small">
             <Descriptions.Item label="ID">
-              <Text code copyable>{detail.vuln_id}</Text> {sourceTag(detail.source)}
+              <Space>
+                <Text code copyable>{detail.vuln_id}</Text>
+                {sourceTag(detail.source)}
+              </Space>
             </Descriptions.Item>
             <Descriptions.Item label="Aliases">{(detail.aliases || []).join(', ') || '-'}</Descriptions.Item>
             <Descriptions.Item label="Summary">{detail.summary || '-'}</Descriptions.Item>
@@ -199,12 +294,14 @@ const Vulnerabilities = () => {
                     <div style={{ fontSize: 12, color: '#888' }}>
                       {a.ranges.map((r, j) => (
                         <span key={j}>{(r.events || []).map(ev =>
-                          Object.entries(ev).map(([k, v]) => `${k}:${v}`).join(' ')).join(' → ')}; </span>
+                          Object.entries(ev).map(([k, v]) => `${k}: ${v}`).join(' ')).join(' → ')}; </span>
                       ))}
                     </div>
                   )}
                   {a.versions && a.versions.length > 0 && (
-                    <div style={{ fontSize: 12, color: '#888' }}>versions: {a.versions.slice(0, 12).join(', ')}{a.versions.length > 12 ? '…' : ''}</div>
+                    <div style={{ fontSize: 12, color: '#888' }}>
+                      versions: {a.versions.slice(0, 12).join(', ')}{a.versions.length > 12 ? '…' : ''}
+                    </div>
                   )}
                 </div>
               ))}
