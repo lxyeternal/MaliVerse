@@ -19,47 +19,29 @@ def _prune_empty_parents(leaf_dir, stop_dir):
 
 
 def cleanup_package_files(detection_record, download_dir, unzip_dir, pkgname, version):
-    """Reclaim disk after detection, driven solely by the pyguard tool's flag.
+    """Reclaim disk after detection — unzip tree only.
 
-    - pyguard == 0 (benign): remove BOTH the compressed archive dir and the
-      unzipped tree for this version.
-    - pyguard 1/2/3 (malicious/timeout/error): keep the compressed archive as
-      evidence; remove only the unzipped tree (re-extractable from the archive).
-    - No verdict recorded: leave everything alone.
+    Archives are NO LONGER deleted here. Every archive is retained for a grace
+    window so OSV can catch up, then the daily osv_retention job decides whether
+    to keep it (our pyguard verdict != benign, OR OSV lists it as malicious) or
+    remove it. See PkgMonitor/osv_retention.py.
 
-    Afterwards prune package-level dirs left empty so shell folders never
-    accumulate.
+    At detection time we only remove the unzipped tree — it is large and always
+    re-extractable from the retained archive.
 
-    detection_record shape (subset used here):
-        {
-          "detection_flag": "...",
-          "detection_results": {"pyguard": 0|1|2|3, ...},
-          ...
-        }
+    detection_record is accepted for signature compatibility but no longer gates
+    archive deletion.
     """
-    if not isinstance(detection_record, dict):
-        return
-
-    results = detection_record.get("detection_results") or {}
-    pyguard_flag = results.get("pyguard")
-
-    if pyguard_flag is None:
-        return
-
-    targets = [
-        (unzip_dir, True),                      # unzipped tree: always reclaim
-        (download_dir, pyguard_flag == 0),      # archive: only when benign
-    ]
-
-    for base, should_delete in targets:
-        path = os.path.join(str(base), pkgname, version)
-        if should_delete and os.path.isdir(path):
-            try:
-                shutil.rmtree(path)
-                logger.info(f"Cleaned package files (pyguard={pyguard_flag}): {path}")
-            except Exception as e:
-                logger.error(f"Failed to remove {path}: {e}")
-        _prune_empty_parents(os.path.dirname(path), base)
+    # unzipped tree: always reclaim (re-extractable); archive: kept for the
+    # grace/OSV job.
+    path = os.path.join(str(unzip_dir), pkgname, version)
+    if os.path.isdir(path):
+        try:
+            shutil.rmtree(path)
+            logger.info(f"Cleaned unzip tree: {path}")
+        except Exception as e:
+            logger.error(f"Failed to remove {path}: {e}")
+    _prune_empty_parents(os.path.dirname(path), unzip_dir)
 
 
 # Old name kept for any external callers; behavior is the unified cleanup above.

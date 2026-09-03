@@ -12,7 +12,7 @@ from crawler.pypi_update import UpdateCollector
 from crawler.npm_update import NPMCollector
 from configs.config import MonitorConfig
 from database import PyGuardTaskLogger
-from runtime_config import get_service_schedule
+from runtime_config import get_service_schedule, get_section
 
 MonitorConfig.ensure_monitor_dirs()
 log_file = MonitorConfig.LOGS_DIR / "monitoring.log"
@@ -114,6 +114,41 @@ class MonitoringService:
 
         logger.info(f"[{name}] Monitor thread stopped")
 
+    def _run_osv_cleanup_loop(self):
+        """Daily grace + OSV retention cleanup (see osv_retention.py).
+
+        Config lives in settings.scheduler.pkgmonitor_osv_cleanup:
+          {enabled, interval_sec (default 86400=daily), grace_days (10), dry_run}
+        dry_run defaults True so the first activation only logs what it *would*
+        delete; flip it to false in /admin/config once the numbers look right.
+        """
+        from osv_retention import run_cleanup
+        default_interval = 86400  # daily
+        logger.info("[osv-cleanup] retention thread started")
+        while self.running:
+            enabled, interval = get_service_schedule(
+                "pkgmonitor_osv_cleanup", default_interval, default_enabled=True)
+            cfg = (get_section("scheduler", {}) or {}).get("pkgmonitor_osv_cleanup", {}) or {}
+            grace_days = int(cfg.get("grace_days", 10))
+            dry_run = bool(cfg.get("dry_run", True))
+
+            if enabled:
+                try:
+                    logger.info(f"[osv-cleanup] running (grace={grace_days}d, dry_run={dry_run})")
+                    stats = run_cleanup(grace_days=grace_days, dry_run=dry_run)
+                    logger.info(f"[osv-cleanup] cycle done: {stats}")
+                except Exception as e:
+                    logger.error(f"[osv-cleanup] error: {e}")
+                    import traceback
+                    logger.error(traceback.format_exc())
+            else:
+                logger.info("[osv-cleanup] disabled via config")
+
+            sleep_remaining = interval
+            while sleep_remaining > 0 and self.running:
+                time.sleep(min(30, sleep_remaining))
+                sleep_remaining -= 30
+
     def start(self):
         """Start all three monitors in parallel threads."""
         self.running = True
@@ -142,6 +177,10 @@ class MonitoringService:
                 target=self._run_monitor_loop,
                 args=("npm-update", self.npm_update_monitor, MonitorConfig.NPM_UPDATE_DIR),
                 name="NPM-Update-Monitor"
+            ),
+            threading.Thread(
+                target=self._run_osv_cleanup_loop,
+                name="OSV-Retention-Cleanup"
             ),
         ]
 
