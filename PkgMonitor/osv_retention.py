@@ -109,6 +109,27 @@ def build_osv_index(db):
     return index
 
 
+def _version_candidates(version: str) -> set:
+    """Candidate version strings for matching against OSV's concrete versions.
+
+    Our `version` field is inconsistent: usually a clean "1.2.3", but ~3k pypi
+    records store the whole artifact stem ("pkg_name-18.0.1.0.0-py3-none-any").
+    Comparing that raw string against OSV's "18.0.1.0.0" never matches, which
+    would delete an OSV-listed malicious version. Also try each dash-separated
+    token that starts with a digit (the actual version inside such stems).
+    """
+    v = str(version or "").strip()
+    cands = {v}
+    if "-" in v:
+        for tok in v.split("-"):
+            if tok[:1].isdigit():
+                cands.add(tok)
+    if v[:1] == "v" and v[1:2].isdigit():
+        cands.add(v[1:])
+    cands.discard("")
+    return cands
+
+
 def osv_matches(index, manager: str, name: str, version: str) -> bool:
     """True if OSV lists (manager, name) with an all-versions marker or this version."""
     slot = index.get(manager, {}).get(_norm_name(name, manager))
@@ -116,7 +137,7 @@ def osv_matches(index, manager: str, name: str, version: str) -> bool:
         return False
     if "*" in slot:
         return True
-    return str(version).strip() in slot
+    return bool(_version_candidates(version) & slot)
 
 
 def _remove_archive(local_path: str) -> bool:
@@ -179,7 +200,9 @@ def run_cleanup(grace_days: int = 10, dry_run: bool = True):
             local_path = p.get("local_path") or ""
             pyguard_flag = (p.get("detection_results") or {}).get("pyguard")
 
-            keep_pyguard = pyguard_flag is not None and pyguard_flag != 0
+            # "No verdict" is NOT benign: matching the old cleanup's semantics
+            # (pyguard missing → leave everything alone), never remove on None.
+            keep_pyguard = pyguard_flag is None or pyguard_flag != 0
             keep_osv = osv_matches(index, pm, name, version)
 
             if keep_pyguard or keep_osv:
