@@ -75,76 +75,79 @@ class PyGuardTaskLogger:
             "error": error
         }
         
-        update_ops = {"$push": {"metadata.package_results": package_result}}
+        # Cap the per-package log at the newest N entries. Unbounded $push let a
+        # long/interrupted cycle grow one task doc past MongoDB's 16MB BSON limit
+        # (observed 79MB) and then every later update on the doc failed. Counters
+        # ($inc) stay exact; the list is a bounded recent-history sample.
+        update_ops = {"$push": {"metadata.package_results": {
+            "$each": [package_result], "$slice": -500}}}
         inc_ops = {}
-        
+
         if status == "success":
             inc_ops["metadata.success_packages"] = 1
         elif status == "failed":
             inc_ops["metadata.failed_packages"] = 1
         elif status == "skipped":
             inc_ops["metadata.skipped_packages"] = 1
-        
+
         if inc_ops:
             update_ops["$inc"] = inc_ops
-        
+
         self.db_manager.tasks.update_one(
             {"metadata.task_id": task_id, "task_type": self.task_type},
             update_ops
         )
-        
+
         if detection_results and status == "success":
             self._update_tool_statistics(task_id, package_name, version, detection_results)
     
-    def _update_tool_statistics(self, task_id: str, package_name: str, version: str, 
+    def _update_tool_statistics(self, task_id: str, package_name: str, version: str,
                                detection_results: Dict):
-        task = self.db_manager.tasks.find_one({"metadata.task_id": task_id, "task_type": self.task_type})
-        if not task:
-            return
-        
-        metadata = task.get('metadata', {})
-        tool_stats = metadata.get('tool_statistics', {})
-        malicious_packages_set = set()
+        """Record per-tool stats for one package as a SINGLE atomic update.
+
+        The old implementation read the whole task doc, mutated tool_statistics
+        in Python and $set the entire subtree back for EVERY package. With the
+        unbounded benign/malicious package lists this made the doc grow without
+        limit until updates hit MongoDB's 16MB BSON cap (a 79MB write was
+        observed), and cost O(doc size) traffic per package.
+
+        Now: counters are $inc'd (exact — each package is processed once per
+        cycle) and the per-tool package lists are capped recent samples via
+        $push/$slice. The dashboards read the counters, so their numbers are
+        unchanged; only the (previously unbounded) lists are now bounded.
+        """
         package_info = {"package": package_name, "version": version}
-        
+        inc_ops = {}
+        push_ops = {}
+        any_malicious = False
+
         for tool_name, result_code in detection_results.items():
-            if tool_name not in tool_stats:
-                tool_stats[tool_name] = {
-                    "malicious_count": 0,
-                    "benign_count": 0,
-                    "malicious_packages": [],
-                    "benign_packages": []
-                }
-            
+            base = f"metadata.tool_statistics.{tool_name}"
             if result_code == 1:
-                if package_info not in tool_stats[tool_name]["malicious_packages"]:
-                    tool_stats[tool_name]["malicious_packages"].append(package_info)
-                    tool_stats[tool_name]["malicious_count"] = len(tool_stats[tool_name]["malicious_packages"])
-                malicious_packages_set.add(f"{package_name}@{version}")
+                inc_ops[f"{base}.malicious_count"] = 1
+                push_ops[f"{base}.malicious_packages"] = {
+                    "$each": [package_info], "$slice": -1000}
+                any_malicious = True
             elif result_code == 0:
-                if package_info not in tool_stats[tool_name]["benign_packages"]:
-                    tool_stats[tool_name]["benign_packages"].append(package_info)
-                    tool_stats[tool_name]["benign_count"] = len(tool_stats[tool_name]["benign_packages"])
-        
-        current_malicious = metadata.get('malicious_packages', [])
-        current_malicious_set = {f"{p['package']}@{p['version']}" for p in current_malicious}
-        
-        for pkg_ver in malicious_packages_set:
-            if pkg_ver not in current_malicious_set:
-                # rsplit: scoped npm names ("@scope/name@1.0.0") contain '@' themselves
-                pkg_name, pkg_version = pkg_ver.rsplit('@', 1)
-                current_malicious.append({"package": pkg_name, "version": pkg_version})
-        
-        self.db_manager.tasks.update_one(
-            {"metadata.task_id": task_id, "task_type": self.task_type},
-            {
-                "$set": {
-                    "metadata.tool_statistics": tool_stats,
-                    "metadata.malicious_packages": current_malicious,
-                    "metadata.total_malicious_detected": len(current_malicious)
-                }
-            }
-        )
+                inc_ops[f"{base}.benign_count"] = 1
+                push_ops[f"{base}.benign_packages"] = {
+                    "$each": [package_info], "$slice": -100}
+
+        if not inc_ops:
+            return
+
+        query = {"metadata.task_id": task_id, "task_type": self.task_type}
+
+        if any_malicious:
+            # cycle-level malicious list first, alone: $addToSet dedups the exact
+            # {package, version} doc and modified_count tells us whether it was
+            # genuinely new, which keeps total_malicious_detected exact and live.
+            r = self.db_manager.tasks.update_one(
+                query, {"$addToSet": {"metadata.malicious_packages": package_info}})
+            if r.modified_count == 1:
+                inc_ops["metadata.total_malicious_detected"] = 1
+
+        self.db_manager.tasks.update_one(query, {"$inc": inc_ops, "$push": push_ops})
     
     def add_error(self, task_id: str, error_type: str, message: str, package_name: str = None):
         error_entry = {
@@ -156,7 +159,7 @@ class PyGuardTaskLogger:
         
         self.db_manager.tasks.update_one(
             {"metadata.task_id": task_id, "task_type": self.task_type},
-            {"$push": {"metadata.errors": error_entry}}
+            {"$push": {"metadata.errors": {"$each": [error_entry], "$slice": -200}}}
         )
     
     def complete_task(self, task_id: str, status: str = "completed"):
