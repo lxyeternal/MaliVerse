@@ -10,6 +10,7 @@ from typing import Optional
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from bs4 import BeautifulSoup
 from ..base import RequestsCrawler
 from configs.crawler_config import SOURCES
 from ..content_extractor import ContentExtractor
@@ -216,7 +217,35 @@ class TuxCareCrawler(RequestsCrawler, ContentExtractor):
         self.logger.info(f"✅ Successfully processed and analyzed: {url} (timestamp: {timestamp})")
         return True
     
+    CONTENT_SELECTORS = [".tcl-m-content", "article", ".tcl-contents-wrap", "main"]
+
+    def _extract_content_http(self, url: str) -> Optional[str]:
+        """tuxcare.com is server-rendered but each page is ~650 KB; headless Chrome regularly
+        crashes or times out on it, which lost ~40% of articles. Plain requests is reliable."""
+        try:
+            resp = self.session.get(url, timeout=30)
+            resp.raise_for_status()
+        except Exception as e:
+            self.logger.warning(f"HTTP fetch failed for {url}: {e}")
+            return None
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for selector in self.CONTENT_SELECTORS:
+            elem = soup.select_one(selector)
+            if elem is None:
+                continue
+            text = self.soup_to_text(elem)
+            if text and len(text.strip()) >= 100:
+                return text
+        return None
+
     def extract_content(self, url: str) -> Optional[str]:
+        content = self._extract_content_http(url)
+        if content:
+            return content
+        self.logger.info(f"HTTP extraction empty for {url}, falling back to Selenium")
+        return self._extract_content_selenium(url)
+
+    def _extract_content_selenium(self, url: str) -> Optional[str]:
         """Extract content from a TuxCare article using WebDriver"""
         try:
             self.logger.info(f"📄 Extracting content from: {url}")

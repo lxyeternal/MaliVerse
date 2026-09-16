@@ -9,6 +9,16 @@ from crawler.utils import download_pkg, depresspkg, cleanup_package_files
 from crawler.cascade_tools import CascadeToos
 
 
+
+def _fetch_feed(url, timeout=(10, 30)):
+    """feedparser.parse(url) fetches via urllib with NO timeout — a stalled connection hangs
+    the discovery thread forever. Fetch with requests (explicit timeout) and parse the bytes."""
+    import requests as _requests
+    import feedparser as _feedparser
+    resp = _requests.get(url, timeout=timeout, headers={"User-Agent": "MaliVerse-PkgMonitor/1.0"})
+    resp.raise_for_status()
+    return _feedparser.parse(resp.content)
+
 class ReleaseCollector:
     def __init__(self, url, data_dir=None, task_logger=None):
         self.url = url
@@ -33,7 +43,7 @@ class ReleaseCollector:
 
     def fetch_data(self):
         try:
-            feed = feedparser.parse(self.url)
+            feed = _fetch_feed(self.url)
             if feed.bozo == 0:
                 return feed
             print("Failed to parse feed from the URL.")

@@ -165,12 +165,14 @@ def _remove_archive(local_path: str) -> bool:
     return True
 
 
-def run_cleanup(grace_days: int = 10, dry_run: bool = True):
+def run_cleanup(grace_days: int = 10, dry_run: bool = True, keep_only_malicious: bool = True):
     """Apply the grace + OSV retention policy once.
 
     Args:
         grace_days: only packages older than this (by created_at) are considered.
         dry_run: when True, log what would happen but delete nothing.
+        keep_only_malicious: keep only archives pyguard flagged malicious (or OSV lists);
+            False restores the legacy "keep anything not explicitly benign" rule.
 
     Returns a stats dict.
     """
@@ -179,7 +181,7 @@ def run_cleanup(grace_days: int = 10, dry_run: bool = True):
         index = build_osv_index(db)
         cutoff = (datetime.utcnow() - timedelta(days=grace_days)).isoformat()
         logger.info(f"[osv-retention] grace={grace_days}d cutoff(created_at)<{cutoff} "
-                    f"dry_run={dry_run}")
+                    f"dry_run={dry_run} keep_only_malicious={keep_only_malicious}")
 
         q = {
             "created_at": {"$lt": cutoff},
@@ -200,9 +202,16 @@ def run_cleanup(grace_days: int = 10, dry_run: bool = True):
             local_path = p.get("local_path") or ""
             pyguard_flag = (p.get("detection_results") or {}).get("pyguard")
 
-            # "No verdict" is NOT benign: matching the old cleanup's semantics
-            # (pyguard missing → leave everything alone), never remove on None.
-            keep_pyguard = pyguard_flag is None or pyguard_flag != 0
+            # Retention rule (2026-09-15): keep an archive ONLY when our own analyst flagged
+            # it malicious (pyguard flag 1) or OSV lists it. Benign (0), timeout (2), error (3)
+            # and records with no pyguard verdict at all are disposable — the package can be
+            # re-downloaded from the registry. The previous rule kept every non-benign AND
+            # every verdict-less record (~34k archives), which filled the disk.
+            # --legacy-keep / keep_only_malicious=False restores the old rule.
+            if keep_only_malicious:
+                keep_pyguard = pyguard_flag == 1
+            else:
+                keep_pyguard = pyguard_flag is None or pyguard_flag != 0
             keep_osv = osv_matches(index, pm, name, version)
 
             if keep_pyguard or keep_osv:
@@ -257,6 +266,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="OSV-referenced retention cleanup")
     ap.add_argument("--grace-days", type=int, default=10)
     ap.add_argument("--apply", action="store_true", help="actually delete (default is dry-run)")
+    ap.add_argument("--legacy-keep", action="store_true",
+                    help="keep every non-benign/verdict-less archive (pre-2026-09-15 rule)")
     args = ap.parse_args()
-    result = run_cleanup(grace_days=args.grace_days, dry_run=not args.apply)
+    result = run_cleanup(grace_days=args.grace_days, dry_run=not args.apply,
+                         keep_only_malicious=not args.legacy_keep)
     print(result)

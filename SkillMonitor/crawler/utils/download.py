@@ -87,6 +87,18 @@ def _github_request(url: str, params: dict = None, stream: bool = False) -> requ
     raise requests.exceptions.HTTPError(f"GitHub API rate limited after {MAX_RETRIES} retries: {url}")
 
 
+
+def _default_branch(owner: str, repo: str) -> str:
+    """Resolve a repository's default branch via the API (falls back to 'main')."""
+    try:
+        resp = _github_request(f"https://api.github.com/repos/{owner}/{repo}")
+        branch = (resp.json() or {}).get("default_branch")
+        if branch:
+            return branch
+    except Exception as e:
+        logger.warning(f"Could not resolve default branch for {owner}/{repo}: {e}")
+    return "main"
+
 def parse_github_url(github_url: str) -> Optional[dict]:
     """
     Parse a GitHub URL into components.
@@ -94,6 +106,7 @@ def parse_github_url(github_url: str) -> Optional[dict]:
     Supports:
         https://github.com/{owner}/{repo}/tree/{branch}/{path}
         https://github.com/{owner}/{repo}/blob/{branch}/{path}
+        https://github.com/{owner}/{repo}            (repo root → default branch, whole repo)
 
     Returns:
         Dict with owner, repo, branch, path or None if parsing fails
@@ -104,13 +117,22 @@ def parse_github_url(github_url: str) -> Optional[dict]:
             logger.warning(f"Not a GitHub URL: {github_url}")
             return None
 
-        parts = parsed.path.strip("/").split("/")
-        if len(parts) < 4:
+        parts = [p for p in parsed.path.strip("/").split("/") if p]
+        if len(parts) < 2:
             logger.warning(f"URL too short to parse: {github_url}")
             return None
 
         owner = parts[0]
-        repo = parts[1]
+        repo = parts[1][:-4] if parts[1].endswith(".git") else parts[1]
+
+        # Repository root (https://github.com/{owner}/{repo}[/tree|/blob]) — the skill is the
+        # whole repo. ~18.7k SkillsMP entries use this form; they used to be rejected outright.
+        if len(parts) < 4 or parts[2] not in ("tree", "blob"):
+            if len(parts) > 2 and parts[2] not in ("tree", "blob"):
+                logger.warning(f"Unrecognised GitHub URL form, treating as repo root: {github_url}")
+            branch = _default_branch(owner, repo)
+            return {"owner": owner, "repo": repo, "branch": branch, "path": ""}
+
         # parts[2] is "tree" or "blob"
         branch = parts[3]
         path = "/".join(parts[4:]) if len(parts) > 4 else ""
@@ -148,13 +170,86 @@ def download_skill(github_url: str, save_dir: str) -> Tuple[int, int]:
 
     os.makedirs(save_dir, exist_ok=True)
 
-    file_count, total_size = _download_directory(
-        owner, repo, branch, path, save_dir
-    )
+    if path == "":
+        # Whole repository: one tarball request instead of one Contents-API call per
+        # directory plus one raw fetch per file, with size/type limits (see below).
+        file_count, total_size = _download_repo_tarball(owner, repo, branch, save_dir)
+    else:
+        file_count, total_size = _download_directory(
+            owner, repo, branch, path, save_dir
+        )
 
     logger.info(f"Downloaded {file_count} files ({total_size} bytes) to {save_dir}")
     return file_count, total_size
 
+
+
+# Limits for whole-repository downloads (repo-root skill URLs). A skill's detectable content
+# is SKILL.md + scripts; media, build output and dependencies only cost disk and API budget.
+ROOT_SKIP_DIRS = {"node_modules", ".git", "dist", "build", "vendor", "__pycache__", ".venv", "venv",
+                  "site-packages", "target", ".next", "coverage"}
+ROOT_SKIP_EXT = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".webp", ".bmp", ".psd",
+                 ".mp4", ".mov", ".avi", ".mp3", ".wav", ".ogg", ".pdf", ".zip", ".gz", ".tgz", ".tar",
+                 ".7z", ".rar", ".woff", ".woff2", ".ttf", ".otf", ".eot", ".bin", ".exe", ".dll",
+                 ".so", ".dylib", ".pyc", ".jar", ".whl", ".class", ".parquet", ".sqlite", ".db"}
+ROOT_MAX_FILES = int(os.getenv("ROOT_MAX_FILES", "400"))
+ROOT_MAX_BYTES = int(os.getenv("ROOT_MAX_BYTES", str(10 * 1024 * 1024)))       # 10 MB per skill
+ROOT_MAX_FILE_BYTES = int(os.getenv("ROOT_MAX_FILE_BYTES", str(1024 * 1024)))  # 1 MB per file
+# The tarball must be fetched before it can be filtered; a few repos are hundreds of MB and
+# stalled a download worker for 10-30 min each. Abort past this many streamed bytes.
+ROOT_MAX_TARBALL_BYTES = int(os.getenv("ROOT_MAX_TARBALL_BYTES", str(150 * 1024 * 1024)))
+
+
+def _download_repo_tarball(owner: str, repo: str, branch: str, save_dir: str) -> Tuple[int, int]:
+    """Download a whole repository via the tarball endpoint and extract it with limits."""
+    import tarfile
+    import tempfile
+
+    api_url = f"https://api.github.com/repos/{owner}/{repo}/tarball/{branch}"
+    resp = _github_request(api_url, stream=True)
+    file_count = 0
+    total_size = 0
+    skipped = 0
+    truncated = False
+    with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=True) as tmp:
+        streamed = 0
+        for chunk in resp.iter_content(chunk_size=1 << 16):
+            if chunk:
+                tmp.write(chunk)
+                streamed += len(chunk)
+                if streamed > ROOT_MAX_TARBALL_BYTES:
+                    resp.close()
+                    raise ValueError(f"repository tarball exceeds {ROOT_MAX_TARBALL_BYTES} bytes ({owner}/{repo}@{branch}); not a skill-sized repo")
+        tmp.flush()
+        with tarfile.open(tmp.name, "r:gz") as tar:
+            for member in tar:
+                if not member.isfile():
+                    continue
+                parts = member.name.split("/")[1:]          # drop "{owner}-{repo}-{sha}/" prefix
+                if not parts or any(p in ROOT_SKIP_DIRS for p in parts[:-1]) or ".." in parts:
+                    skipped += 1
+                    continue
+                if os.path.splitext(parts[-1])[1].lower() in ROOT_SKIP_EXT or member.size > ROOT_MAX_FILE_BYTES:
+                    skipped += 1
+                    continue
+                if file_count >= ROOT_MAX_FILES or total_size + member.size > ROOT_MAX_BYTES:
+                    truncated = True
+                    break
+                dest = os.path.join(save_dir, *parts)
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                src = tar.extractfile(member)
+                if src is None:
+                    continue
+                with open(dest, "wb") as out:
+                    out.write(src.read())
+                file_count += 1
+                total_size += member.size
+    if truncated:
+        logger.warning(f"Repo {owner}/{repo}@{branch}: download truncated at {file_count} files / {total_size} bytes "
+                       f"(limits {ROOT_MAX_FILES} files / {ROOT_MAX_BYTES} bytes)")
+    if skipped:
+        logger.info(f"Repo {owner}/{repo}@{branch}: skipped {skipped} media/binary/dependency files")
+    return file_count, total_size
 
 def _download_directory(owner: str, repo: str, branch: str,
                         path: str, save_dir: str) -> Tuple[int, int]:

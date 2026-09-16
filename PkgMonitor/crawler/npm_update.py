@@ -12,6 +12,16 @@ from crawler.utils import download_pkg, depresspkg, cleanup_package_files
 from crawler.cascade_tools import CascadeToos
 
 
+
+def _fetch_feed(url, timeout=(10, 30)):
+    """feedparser.parse(url) fetches via urllib with NO timeout — a stalled connection hangs
+    the discovery thread forever. Fetch with requests (explicit timeout) and parse the bytes."""
+    import requests as _requests
+    import feedparser as _feedparser
+    resp = _requests.get(url, timeout=timeout, headers={"User-Agent": "MaliVerse-PkgMonitor/1.0"})
+    resp.raise_for_status()
+    return _feedparser.parse(resp.content)
+
 class NPMCollector:
     def __init__(self, rss_url: str = "https://registry.npmjs.org/-/rss", data_dir: Optional[str] = None,
                  task_logger: Optional[PyGuardTaskLogger] = None):
@@ -37,7 +47,7 @@ class NPMCollector:
     
     def fetch_data(self):
         try:
-            feed = feedparser.parse(self.rss_url)
+            feed = _fetch_feed(self.rss_url)
             if feed.bozo == 0:
                 return feed
             print("[NPM] Failed to parse RSS feed")

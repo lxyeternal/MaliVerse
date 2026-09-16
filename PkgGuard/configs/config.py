@@ -37,6 +37,7 @@ class PyGuardConfig:
     # External detection tools configuration
     TOOLS_DIR = PYGUARD_ROOT / "tools"
     OSSGADGET_DIR = TOOLS_DIR / "OSSGadget"
+    PKG_DETECTOR_DIR = TOOLS_DIR / "pkg_detector"   # PyGuard v2 static tiers (rules + LightGBM)
     # v0.2.38 consolidated all tools into one `ossgadget` CLI; backdoor detection
     # is now the `detect-backdoor` subcommand (see ossgadget_tool in cascade_tools).
     OSSGADGET_BINARY = OSSGADGET_DIR / "ossgadget"

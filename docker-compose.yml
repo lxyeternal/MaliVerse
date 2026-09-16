@@ -181,6 +181,9 @@ services:
       - PKGGUARD_API_URL=${PKGGUARD_API_URL:-http://pkgguard:8001}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - MONITOR_CHECK_INTERVAL=${MONITOR_CHECK_INTERVAL:-600}
+      # Packages processed concurrently per update monitor (pypi-update / npm-update).
+      # PkgGuard spawns 5 tool processes per package, so 6 => up to 30 tool processes.
+      - PARALLEL_WORKERS=${PARALLEL_WORKERS:-8}
     depends_on:
       mongodb:
         condition: service_healthy

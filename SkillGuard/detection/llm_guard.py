@@ -1,6 +1,8 @@
 """Wrapper for GPU LLM skill scanner"""
 
+import hashlib
 import json
+import os
 import time
 import requests
 from pathlib import Path
@@ -10,6 +12,21 @@ from loguru import logger as _logger
 from configs.config import SkillGuardConfig
 
 logger = _logger.bind(detection=True)
+
+
+# Payload limits for the GPU scanner request (transport only — the scanner's own logic and
+# thresholds are unchanged). Overridable via env without a rebuild.
+MAX_FILES = int(os.getenv("LLM_GUARD_MAX_FILES", "50"))
+# The GPU server rejects any SINGLE file over ~200 KB with 413 (total payload is
+# not the constraint — 800 KB across 8 files is accepted). 256 KB here let such a
+# file through and the whole request failed, so the skill got flag 3 instead of a
+# verdict (351 skills on 2026-09-16). Stay clear of the server's per-file ceiling.
+MAX_FILE_BYTES = int(os.getenv("LLM_GUARD_MAX_FILE_BYTES", str(150 * 1024)))
+# Second server ceiling: the whole request body. Measured 2026-09-16 — 800 KB of
+# content is accepted, 1.0 MB is 413'd. `total` below counts raw content bytes
+# while the server measures the JSON body (escaping inflates it ~10-20%), so keep
+# a margin: 700 KB of content stays under ~900 KB on the wire.
+MAX_PAYLOAD_BYTES = int(os.getenv("LLM_GUARD_MAX_PAYLOAD_BYTES", str(700 * 1024)))
 
 
 class LLMGuard:
@@ -28,15 +45,24 @@ class LLMGuard:
         # settings.endpoints.gpu_scanner_url (change the IP/port from the console
         # without a rebuild); falls back to the GPU_SCANNER_URL env default.
         gpu_url = SkillGuardConfig.GPU_SCANNER_URL
+        # Request timeout is runtime-configurable too. The 60 s default was too
+        # tight: a 50-file / 270 KB skill takes ~90 s on the A5000, so real
+        # verdicts (measured: one "critical" with 4 issues) were being discarded
+        # as flag 2 timeouts. Default 300 s; tune from the console.
+        timeout = SkillGuardConfig.GPU_SCANNER_TIMEOUT
         try:
             from runtime_config import get_section
-            cfg = (get_section("endpoints", {}) or {}).get("gpu_scanner_url")
+            endpoints = get_section("endpoints", {}) or {}
+            cfg = endpoints.get("gpu_scanner_url")
             if cfg:
                 gpu_url = cfg
+            cfg_t = endpoints.get("gpu_scanner_timeout")
+            if cfg_t:
+                timeout = int(cfg_t)
         except Exception:
             pass
         self.gpu_url = (gpu_url or "").rstrip("/")
-        self.timeout = SkillGuardConfig.GPU_SCANNER_TIMEOUT
+        self.timeout = timeout
         self.reports_dir = reports_dir or SkillGuardConfig.REPORTS_DIR / "llm_guard"
         self.reports_dir.mkdir(parents=True, exist_ok=True)
 
@@ -81,15 +107,25 @@ class LLMGuard:
 
             execution_time = time.time() - start_time
 
-            # Save report
-            report_path = self.reports_dir / f"lg_{skill_id}_report.json"
-            report_data = {
-                "skill_id": skill_id,
-                "files_scanned": list(files_content.keys()),
-                "scan_result": scan_result,
-                "execution_time": execution_time,
-            }
-            report_path.write_text(json.dumps(report_data, ensure_ascii=False, indent=2))
+            # Save report — best effort only. The verdict lives in the DB; a file
+            # that cannot be written must never turn a completed scan into flag 3.
+            # (Some skill_ids run past 255 chars, so the naive name raised
+            # OSError "File name too long" and discarded 31 real verdicts.)
+            try:
+                stem = f"lg_{skill_id}_report.json"
+                if len(stem.encode("utf-8")) > 200:
+                    digest = hashlib.sha1(skill_id.encode("utf-8")).hexdigest()[:12]
+                    stem = f"lg_{skill_id[:150]}_{digest}_report.json"
+                report_data = {
+                    "skill_id": skill_id,
+                    "files_scanned": list(files_content.keys()),
+                    "scan_result": scan_result,
+                    "execution_time": execution_time,
+                }
+                (self.reports_dir / stem).write_text(
+                    json.dumps(report_data, ensure_ascii=False, indent=2))
+            except Exception as e:
+                logger.warning(f"[llm-guard] could not write report for {skill_id}: {e}")
 
             # Map result to flag
             flag = self._map_risk_to_flag(scan_result)
@@ -117,22 +153,64 @@ class LLMGuard:
             return self._make_result(3, str(e), execution_time)
 
     def _collect_files(self, skill_path: Path) -> Dict[str, str]:
-        """Traverse directory and collect target file contents."""
-        files_content = {}
+        """Traverse directory and collect target file contents.
 
+        Transport limits only (no change to what the scanner does with the files): the GPU
+        server rejects oversized requests with HTTP 413, which whole-repository skills (a few
+        hundred files) used to trigger. Files are ordered by relevance — SKILL.md / manifests
+        first, then the shallowest and smallest files — and the payload is capped.
+        """
+        candidates = []
+        oversized = 0
         for file_path in skill_path.rglob("*"):
             if not file_path.is_file():
                 continue
             ext = file_path.suffix.lower()
             if ext in SkillGuardConfig.SCAN_EXTENSIONS or file_path.name in SkillGuardConfig.SCAN_FILENAMES:
                 try:
-                    content = file_path.read_text(errors='ignore')
-                    relative_path = str(file_path.relative_to(skill_path))
-                    files_content[relative_path] = content
+                    size = file_path.stat().st_size
                 except Exception:
-                    pass
+                    continue
+                if size > MAX_FILE_BYTES:
+                    oversized += 1
+                    continue
+                relative_path = str(file_path.relative_to(skill_path))
+                candidates.append((self._file_priority(file_path, relative_path), size, relative_path, file_path))
 
+        candidates.sort(key=lambda c: (c[0], c[1]))
+
+        files_content = {}
+        total = 0
+        skipped = 0
+        for _, size, relative_path, file_path in candidates:
+            if len(files_content) >= MAX_FILES or total + size > MAX_PAYLOAD_BYTES:
+                skipped += 1
+                continue
+            try:
+                content = file_path.read_text(errors='ignore')
+                # st_size is the on-disk length; decoding can grow it (and the JSON
+                # body is what the server measures), so re-check before sending.
+                encoded = len(content.encode("utf-8", errors="ignore"))
+                if encoded > MAX_FILE_BYTES:
+                    content = content[:MAX_FILE_BYTES]
+                    encoded = len(content.encode("utf-8", errors="ignore"))
+                files_content[relative_path] = content
+                total += encoded
+            except Exception:
+                pass
+        if skipped or oversized:
+            logger.info(f"[llm-guard] {skill_path.name}: sending {len(files_content)} files "
+                        f"({total} bytes); {skipped} lower-priority files omitted (payload cap), "
+                        f"{oversized} skipped for exceeding {MAX_FILE_BYTES} bytes")
         return files_content
+
+    @staticmethod
+    def _file_priority(file_path: Path, relative_path: str) -> int:
+        """0 = skill manifest, 1 = other top-level, 2 = nested (by depth)."""
+        name = file_path.name.lower()
+        if name in ("skill.md", "readme.md", "manifest.json", "package.json", "plugin.json"):
+            return 0
+        return 1 + relative_path.count("/")
 
     @staticmethod
     def _map_risk_to_flag(scan_result: dict) -> int:

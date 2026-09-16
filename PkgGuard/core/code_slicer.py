@@ -64,10 +64,19 @@ class LLMBasedSlicing(CodeSlicingEngine):
         try:
             data = json.loads(text)
         except json.JSONDecodeError:
-            return {
-                "slices": [],
-                "analysis_summary": "Failed to parse LLM response",
-            }
+            # Slice "code" strings often carry raw newlines / regex backslashes that a
+            # strict parser rejects; retry permissively, then with the shared lenient
+            # extractor (fences, leading prose, first balanced object/array).
+            data = None
+            try:
+                data = json.loads(text, strict=False)
+            except json.JSONDecodeError:
+                data = LLMAgent.loads_lenient(text)
+            if data is None:
+                return {
+                    "slices": [],
+                    "analysis_summary": "Failed to parse LLM response",
+                }
 
         # Already the expected shape.
         if isinstance(data, dict) and isinstance(data.get("slices"), list):

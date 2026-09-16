@@ -278,7 +278,10 @@ class MongoDBStorageManager:
                 "step": AnalysisSteps.VERIFY,
                 "step_number": 3,
                 "result": structured_data,
-                "analyzed_at": datetime.utcnow()
+                "analyzed_at": datetime.utcnow(),
+                # created_at drives the incremental merger (created_at > last merge);
+                # without it structured sources (aikido) were never aggregated.
+                "created_at": datetime.utcnow()
             }
             self.analysis.insert_one(verify_doc)
         

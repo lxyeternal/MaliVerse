@@ -116,7 +116,7 @@ def _run_tool_worker(result_queue: multiprocessing.Queue, tool_name: str, packag
             "pypiwarehouse": lambda: warehouse_tool(package_path),
             "ossgadget": lambda: ossgadget_tool(package_path),
             "guarddog": lambda: guarddog_tool(compressed_path, package_manager),
-            "pyguard": lambda: pyguard_tool(package_path, package_manager)
+            "pyguard": lambda: pyguard_tool(package_path, package_manager, compressed_path)
         }
 
         if tool_name not in tool_functions:

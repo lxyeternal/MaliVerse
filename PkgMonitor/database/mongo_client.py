@@ -4,6 +4,23 @@ from typing import Dict, List, Optional, Any
 import hashlib
 
 
+
+# MongoDB documents are capped at 16 MB; bandit4mal / ossgadget dumps on large packages
+# have exceeded that ("'update' command document too large"). Keep the head of the report
+# and mark the cut so the detail page still renders and the verdict is never lost.
+MAX_REPORT_BYTES = 4 * 1024 * 1024
+
+
+def cap_report(report):
+    if not isinstance(report, str):
+        return report
+    raw = report.encode("utf-8", "ignore")
+    if len(raw) <= MAX_REPORT_BYTES:
+        return report
+    head = raw[:MAX_REPORT_BYTES].decode("utf-8", "ignore")
+    return head + f"\n\n[... report truncated: {len(raw)} bytes total, first {MAX_REPORT_BYTES} kept ...]"
+
+
 class PyGuardDBManager:
     
     def __init__(self, connection_string=None, database=None):
@@ -202,18 +219,23 @@ class PyGuardDBManager:
             "updated_at": detection_time
         }
         
+        # Upsert on the unique key (package_name, version, package_manager). The previous
+        # check-then-insert raced when the release and update feeds picked the same package
+        # at the same time (DuplicateKeyError -> lost result). With upsert the second writer
+        # just overwrites with equivalent data. Keep the original id/created_at if present.
         if existing:
-            # Update existing record
-            doc["updated_at"] = detection_time
-            self.threats.update_one(
-                {"package_name": package_name, "version": version, "package_manager": package_manager},
-                {"$set": doc}
-            )
-            return package_id, str(existing["_id"])
-        else:
-            # Insert new record
-            result = self.threats.insert_one(doc)
-            return package_id, str(result.inserted_id)
+            doc["id"] = existing.get("id", package_id)
+            doc["created_at"] = existing.get("created_at", detection_time)
+            package_id = doc["id"]
+        doc["updated_at"] = detection_time
+        res = self.threats.update_one(
+            {"package_name": package_name, "version": version, "package_manager": package_manager},
+            {"$set": doc},
+            upsert=True,
+        )
+        doc_id = res.upserted_id if res.upserted_id is not None else (existing["_id"] if existing else
+                 self.threats.find_one({"package_name": package_name, "version": version, "package_manager": package_manager}, {"_id": 1})["_id"])
+        return package_id, str(doc_id)
     
     # ==================== Threats Collection Methods (Legacy - kept for compatibility) ====================
     
@@ -348,6 +370,8 @@ class PyGuardDBManager:
         Returns:
             Inserted document ID as string
         """
+        report = cap_report(report)
+
         doc = {
             "package_name": package_name,
             "version": version,
@@ -367,8 +391,19 @@ class PyGuardDBManager:
             "actual_label": None               # Human-confirmed label: malicious / benign
         }
 
-        result_obj = self.details.insert_one(doc)
-        return str(result_obj.inserted_id)
+        # One row per (package, version, manager, tool): upsert so a package processed by
+        # two feeds concurrently does not leave duplicate detail rows. Preserve any existing
+        # admin verification fields.
+        key = {"package_name": package_name, "version": version, "package_manager": package_manager, "tool_name": tool_name}
+        for k in ("verification_status", "verified_by", "verified_at", "verification_note", "actual_label"):
+            doc.pop(k, None)
+        res = self.details.update_one(key, {"$set": doc, "$setOnInsert": {
+            "verification_status": "pending", "verified_by": None, "verified_at": None,
+            "verification_note": "", "actual_label": None}}, upsert=True)
+        if res.upserted_id is not None:
+            return str(res.upserted_id)
+        found = self.details.find_one(key, {"_id": 1})
+        return str(found["_id"]) if found else ""
     
     def get_detection_details(self, package_name: str, version: str) -> List[Dict]:
         """Get all detection details for a specific package version"""

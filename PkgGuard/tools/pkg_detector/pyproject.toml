@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pkg-detector"
+version = "0.1.0"
+description = "Two-tier malicious package detection for PyPI and npm"
+requires-python = ">=3.9"
+dependencies = ["lightgbm>=4.0", "pandas>=1.5", "numpy>=1.23", "rapidfuzz>=3.0", "scikit-learn>=1.2"]
+
+[project.scripts]
+pkg-detector = "detector.scan:main"
+
+[tool.setuptools]
+packages = ["detector"]
+
+[tool.setuptools.package-data]
+detector = ["patterns.json", "top_npm.json", "top_pypi.json", "jsparse/extract.js", "jsparse/package.json", "jsparse/node_modules/**/*"]

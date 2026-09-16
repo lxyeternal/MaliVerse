@@ -17,8 +17,10 @@ from loguru import logger
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from database.mongo_client import PyGuardDBManager
+from database.mongo_client import PyGuardDBManager, cap_report
 from pyguard_client import PyGuardClient
+from crawler.utils.depress_file import depresspkg
+import shutil
 
 LOG_DIR = "/app/pkgmonitor/logs"
 os.makedirs(LOG_DIR, exist_ok=True)
@@ -92,6 +94,27 @@ def rescan_one(doc, stats):
     local_path = doc["local_path"]
     pkg_manager = doc.get("package_manager", "pypi")
 
+    # The unzip tree is removed right after every detection (disk policy: archives are
+    # retained, unzip trees never are). Re-extract from the retained archive when it is
+    # gone, and remove it again once this rescan is done.
+    re_extracted = False
+    try:
+        if not (os.path.isdir(unzip_path) and os.listdir(unzip_path)):
+            if not (local_path and os.path.isfile(local_path)):
+                raise RuntimeError(f"archive missing, cannot re-extract: {local_path}")
+            suffix = f"/{pkg_name}/{version}"
+            unzip_root = unzip_path[:-len(suffix)] if unzip_path.endswith(suffix) else os.path.dirname(os.path.dirname(unzip_path))
+            out = depresspkg(local_path, pkg_name, version, unzip_root)
+            if not (out and os.path.isdir(out) and os.listdir(out)):
+                raise RuntimeError(f"re-extraction produced nothing: {out}")
+            unzip_path = out
+            re_extracted = True
+            logger.info(f"Re-extracted {pkg_name}=={version} -> {unzip_path}")
+    except Exception as e:
+        stats.inc_failed()
+        logger.error(f"[{stats.done}/{stats.total}] {pkg_name}=={version} FAILED before detection: {e}")
+        return
+
     try:
         # detect_tools=None => PkgGuard runs the full default set for the manager
         # (pypi: pyguard,bandit4mal,pypiwarehouse,ossgadget,guarddog; npm: pyguard,ossgadget,guarddog)
@@ -119,6 +142,7 @@ def rescan_one(doc, stats):
         for tool_name, tool_data in results.items():
             detection_results[tool_name] = tool_data["flag"]
             execution_times[tool_name] = tool_data.get("execution_time", 0)
+            tool_report = cap_report(tool_data.get("report", ""))
             db.details.update_one(
                 {"id": pkg_id, "tool_name": tool_name},
                 {"$set": {
@@ -127,7 +151,7 @@ def rescan_one(doc, stats):
                     "package_manager": pkg_manager,
                     "tool_name": tool_name,
                     "result": tool_data["flag"],
-                    "report": tool_data.get("report", ""),
+                    "report": tool_report,
                     "id": pkg_id,
                     "detection_time": now_str,
                     "created_at": now_str,
@@ -175,6 +199,9 @@ def rescan_one(doc, stats):
     except Exception as e:
         stats.inc_failed()
         logger.error(f"[{stats.done}/{stats.total}] {pkg_name}=={version} FAILED: {e}")
+    finally:
+        if re_extracted:
+            shutil.rmtree(unzip_path, ignore_errors=True)
 
 
 def main():

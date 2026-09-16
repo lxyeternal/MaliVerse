@@ -18,7 +18,11 @@ echo "✅ MongoDB started!"
 # - Import all data
 if [ -d "/backups/intelliradar" ]; then
     echo "📦 Restoring intelliradar database from backup..."
-    mongorestore --host ${MONGO_HOST} --db intelliradar /backups/intelliradar/ --drop
+    # Dumps made by Database/backups/local_backup.sh are gzip'd (*.bson.gz); older
+    # dumps were plain. Detect and pass --gzip accordingly.
+    GZ_FLAG=""
+    if ls /backups/intelliradar/*.bson.gz >/dev/null 2>&1; then GZ_FLAG="--gzip"; fi
+    mongorestore --host ${MONGO_HOST} --db intelliradar $GZ_FLAG /backups/intelliradar/ --drop
     echo "✅ Database restoration completed!"
     
     # Show what was restored

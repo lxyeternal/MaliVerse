@@ -290,7 +290,7 @@ class PackageAnalyzer:
     
     # File extension definitions
     PYPI_EXTENSIONS = {'.py', '.sh'}
-    NPM_EXTENSIONS = {'.js', '.json'}
+    NPM_EXTENSIONS = {'.js', '.json', '.mjs', '.cjs', '.ts'}   # .ts/.mjs/.cjs added 2026-09-09: TypeScript-first npm packages
     
     def __init__(
         self,

@@ -50,6 +50,13 @@ RUN cd /tmp \
 # Install yara-python
 RUN pip install --no-cache-dir yara-python
 
+# PyGuard v2 (tools/pkg_detector) runtime deps, kept in their own layer so the heavy
+# .NET / YARA layers above stay cached:
+#   nodejs   - npm feature extractor (detector/jsparse/extract.js, acorn)
+#   libgomp1 - OpenMP runtime required by the lightgbm wheel
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs libgomp1 \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
 # Set working directory
 WORKDIR /app
 

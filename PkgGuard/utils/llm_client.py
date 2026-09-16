@@ -149,6 +149,8 @@ class LLMAgent:
                         llmp[provider]["model"] = svc["model"]
                     if "reasoning_mode" in svc:
                         llmp[provider]["reasoning_mode"] = bool(svc["reasoning_mode"])
+                    if svc.get("reasoning_effort"):          # e.g. "low" for gpt-5.x on the relay
+                        llmp[provider]["reasoning_effort"] = svc["reasoning_effort"]
                     logging.info(f"LLM overlay [{service}]: provider={provider}, model={llmp[provider].get('model')}")
         except Exception as e:
             logging.warning(f"LLM settings overlay skipped: {e}")
@@ -175,16 +177,19 @@ class LLMAgent:
             if text.endswith("```"):
                 text = text[: text.rfind("```")]
             text = text.strip()
-        try:
-            return json.loads(text)
-        except (json.JSONDecodeError, ValueError):
-            pass
+        for candidate in (text,):
+            for strict in (True, False):   # strict=False tolerates raw newlines/control chars in strings
+                try:
+                    return json.loads(candidate, strict=strict)
+                except (json.JSONDecodeError, ValueError):
+                    pass
         m = re.search(r"[{\[].*[}\]]", text, re.DOTALL)
         if m:
-            try:
-                return json.loads(m.group(0))
-            except (json.JSONDecodeError, ValueError):
-                return None
+            for strict in (True, False):
+                try:
+                    return json.loads(m.group(0), strict=strict)
+                except (json.JSONDecodeError, ValueError):
+                    pass
         return None
 
     @staticmethod
@@ -375,6 +380,22 @@ class LLMAgent:
         if not text or not isinstance(text, str):
             return text
 
+        # JSON-mode replies (and most gpt-5.x replies) are already the complete object.
+        # Check that first: the regex patterns below match the innermost object and would
+        # return one nested slice instead of the {"slices": [...]} wrapper.
+        whole = text.strip()
+        if whole.startswith("```"):
+            whole = whole.split("\n", 1)[-1] if "\n" in whole else whole
+            if whole.endswith("```"):
+                whole = whole[: whole.rfind("```")]
+            whole = whole.strip()
+        if whole.startswith(("{", "[")):
+            try:
+                json.loads(whole)
+                return whole
+            except json.JSONDecodeError:
+                pass
+
         for pattern in self.json_patterns:
             matches = re.findall(pattern, text, re.DOTALL | re.IGNORECASE)
             if matches:
@@ -549,6 +570,10 @@ class LLMAgent:
             params["max_completion_tokens"] = max_tokens
             if reasoning_effort:
                 params["reasoning_effort"] = reasoning_effort
+            # gpt-5.x accepts JSON mode alongside max_completion_tokens (verified on the
+            # relay with gpt-5.6-luna); without it the wrapper object is often dropped.
+            if response_format:
+                params["response_format"] = response_format
         else:
             params.update({
                 "temperature": temperature,
@@ -561,6 +586,13 @@ class LLMAgent:
             })
             if response_format:
                 params["response_format"] = response_format
+            # Relay-hosted hybrid models (deepseek-v4-*, glm-5.*) think before answering
+            # and the thinking shares max_tokens with the answer. With reasoning_mode off
+            # we want answers only: on large inputs the thinking alone exhausted the 16k
+            # budget (finish_reason=length, empty content). The relay honours the GLM/
+            # DeepSeek `thinking` switch, which cut a 330 s empty reply to an 87 s valid one.
+            if self.query_type == "custom" and self.config.get("disable_thinking", True):
+                params["extra_body"] = {"thinking": {"type": "disabled"}}
         return params
 
     def _openai_compatible_query(

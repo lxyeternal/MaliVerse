@@ -111,6 +111,42 @@ class ContentExtractor:
             pass
         return table_data
     
+    def soup_to_text(self, element: Tag) -> str:
+        """BeautifulSoup counterpart of parse_elements: same p/heading/table/list rules, no browser.
+        Use it when the page is server-rendered so extraction does not depend on Chrome."""
+        out = ""
+
+        def walk(tag: Tag):
+            nonlocal out
+            for br in tag.find_all("br"):
+                br.replace_with("\n")
+            if tag.name in ('p', 'code', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'):
+                t = tag.get_text().strip()
+                if t:
+                    out += '\n' + t
+                return
+            if tag.name == 'table':
+                out += '\n' + self.parse_table(tag)
+                return
+            if tag.name in ('ul', 'ol'):
+                out += '\n' + self.parse_list_tags(tag)
+                return
+            if tag.name in ('script', 'style', 'iframe', 'svg', 'noscript', 'nav', 'header', 'footer', 'form'):
+                return
+            kids = [c for c in tag.children if isinstance(c, Tag)]
+            if kids:
+                for k in kids:
+                    walk(k)
+            else:
+                t = tag.get_text().strip()
+                if t:
+                    out += '\n' + t
+
+        for child in element.children:
+            if isinstance(child, Tag):
+                walk(child)
+        return out.strip()
+
     def parse_elements(self, driver: webdriver.Chrome, element) -> str:
         """Parse HTML elements and extract content"""
         page_content = ""

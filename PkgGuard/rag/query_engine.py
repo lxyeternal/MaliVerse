@@ -951,6 +951,18 @@ class RAGQueryEngine:
                 prompt += f"- **Risk Indicators:** {', '.join(case['risk_indicators'])}\n"
         
         prompt += """
+                    ## Decision Rules (read carefully)
+                    - "Malicious" means the package ITSELF actively performs harmful behaviour when installed,
+                      imported or used as intended: exfiltrating data/credentials to attacker endpoints,
+                      downloading and executing remote payloads, backdoors, reverse shells, destructive
+                      actions, obfuscated hidden logic, install-time abuse.
+                    - Security weaknesses are NOT malicious: insecure defaults, configurable endpoints the
+                      caller could point somewhere bad, weak validation, potential misuse, missing
+                      sandboxing, "could be abused if..." scenarios. These are vulnerabilities or quality
+                      issues -> is_malicious = false (mention them in the explanation instead).
+                    - Judge ONLY the code shown. Do not assume hypothetical callers, example usage or
+                      values that do not appear in the target code.
+
                     ## Analysis Task
                     Based on the target code and the top-5 similar patterns and top-5 similar code contexts:
 

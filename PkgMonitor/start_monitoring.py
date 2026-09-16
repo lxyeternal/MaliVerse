@@ -3,8 +3,14 @@
 import time
 import sys
 import os
+import socket
+
+# Safety net: any socket operation without an explicit timeout (a library's internal fetch)
+# would otherwise be able to block a monitor thread indefinitely.
+socket.setdefaulttimeout(int(os.getenv("SOCKET_DEFAULT_TIMEOUT", "180")))
 import threading
 from pathlib import Path
+from datetime import datetime
 from loguru import logger
 
 from crawler.pypi_release import ReleaseCollector
@@ -13,6 +19,8 @@ from crawler.npm_update import NPMCollector
 from configs.config import MonitorConfig
 from database import PyGuardTaskLogger
 from runtime_config import get_service_schedule, get_section
+from pkg_queue import PackageQueue
+from types import SimpleNamespace
 
 MonitorConfig.ensure_monitor_dirs()
 log_file = MonitorConfig.LOGS_DIR / "monitoring.log"
@@ -37,6 +45,16 @@ class MonitoringService:
         self.check_interval = check_interval
         self.running = False
 
+        # Persistent discovery queue (see pkg_queue.py). Discovery polls the feeds every
+        # DISCOVER_INTERVAL_SEC regardless of how long processing takes, so nothing that
+        # ever appeared in a feed is lost.
+        self.queue = PackageQueue()
+        self.discover_interval = int(os.getenv("DISCOVER_INTERVAL_SEC", "60"))
+        from pkg_queue import MAX_AGE_HOURS
+        self.queue_max_age_hours = MAX_AGE_HOURS
+        # Max entries handed to parse_data per processing cycle (≈ the feed window sizes)
+        self.batch_size = {"pypi-release": 40, "pypi-update": 100, "npm-update": 100}
+
         # Task loggers
         self.pypi_release_logger = PyGuardTaskLogger(task_type="pypi-release")
         self.pypi_update_logger = PyGuardTaskLogger(task_type="pypi-update")
@@ -55,6 +73,55 @@ class MonitoringService:
             "https://registry.npmjs.org/-/rss",
             task_logger=self.npm_update_logger
         )
+
+    def _run_discovery_loop(self, name: str, monitor):
+        """Poll the feed frequently and push every entry into the persistent queue."""
+        logger.info(f"[{name}] Discovery thread started (every {self.discover_interval}s)")
+        sched_key = {
+            "pypi-release": "pkgmonitor_pypi_release",
+            "pypi-update": "pkgmonitor_pypi_update",
+            "npm-update": "pkgmonitor_npm",
+        }.get(name, "pkgmonitor_" + name.replace("-", "_"))
+        tick = 0
+        while self.running:
+            enabled, _ = get_service_schedule(sched_key, self.check_interval)
+            if enabled:
+                try:
+                    data = monitor.fetch_data()
+                    if data and getattr(data, "entries", None):
+                        new = self.queue.enqueue_entries(name, data.entries)
+                        c = self.queue.counts(name)
+                        if new:
+                            logger.info(f"[{name}] discovery: {new} new entries queued "
+                                        f"(pending={c['pending']}, processing={c['processing']})")
+                    else:
+                        logger.warning(f"[{name}] discovery: feed returned no entries")
+                except Exception as e:
+                    logger.error(f"[{name}] discovery error: {e}")
+                tick += 1
+                if tick % 10 == 0:   # every ~10 min: expire old backlog
+                    try:
+                        ex = self.queue.expire_old(name)
+                        if ex:
+                            logger.warning(f"[{name}] backlog policy: {ex} entries older than "
+                                           f"{self.queue_max_age_hours}h marked expired (not processed)")
+                    except Exception as e:
+                        logger.warning(f"[{name}] expire_old failed: {e}")
+                if tick % 60 == 0:   # roughly hourly: housekeeping + coverage report
+                    try:
+                        st = self.queue.requeue_stale(name)
+                        pg = self.queue.purge_done()
+                        c = self.queue.counts(name)
+                        logger.info(f"[{name}] hourly queue report: pending={c['pending']} processing={c['processing']} "
+                                    f"expired_last_hour={self.queue.expired_last_hours(name, 1)} "
+                                    f"requeued_stale={st} purged={pg}")
+                    except Exception as e:
+                        logger.warning(f"[{name}] queue housekeeping failed: {e}")
+            remaining = self.discover_interval
+            while remaining > 0 and self.running:
+                time.sleep(min(5, remaining))
+                remaining -= 5
+        logger.info(f"[{name}] Discovery thread stopped")
 
     def _run_monitor_loop(self, name: str, monitor, package_dir: Path):
         """
@@ -83,23 +150,32 @@ class MonitoringService:
                     sleep_remaining -= 10
                 continue
 
+            batch = []
             try:
-                logger.info(f"[{name}] Starting detection cycle...")
-
-                data = monitor.fetch_data()
-                if data:
-                    monitor.parse_data(data)
-                else:
-                    logger.warning(f"[{name}] No data fetched from RSS feed")
-
-                logger.info(f"[{name}] Detection cycle completed")
-
+                batch_id = f"{name}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+                batch = self.queue.claim_batch(name, self.batch_size.get(name, 50), batch_id)
+                if batch:
+                    c = self.queue.counts(name)
+                    logger.info(f"[{name}] Starting detection cycle: {len(batch)} queued entries "
+                                f"(still pending={c['pending']})")
+                    # parse_data() expects a feed-like object with .entries — unchanged pipeline
+                    monitor.parse_data(SimpleNamespace(entries=batch))
+                    self.queue.finish(batch, "done")
+                    logger.info(f"[{name}] Detection cycle completed")
+                    batch = []
             except Exception as e:
                 logger.error(f"[{name}] Error in monitoring cycle: {e}")
                 import traceback
                 logger.error(traceback.format_exc())
+                if batch:
+                    self.queue.requeue(batch)
+                    logger.warning(f"[{name}] batch of {len(batch)} returned to the queue")
 
-            logger.info(f"[{name}] Waiting {interval}s ({interval/60:.1f} min) until next cycle...")
+            # Backlog present -> keep going (short breather); empty queue -> configured interval
+            if self.queue.counts(name)["pending"] > 0:
+                interval = min(interval, 5)
+            else:
+                logger.info(f"[{name}] Queue empty; waiting {interval}s until next check...")
 
             # Sleep in small increments; re-read config so pause / interval
             # changes take effect within ~30s instead of a full cycle.
@@ -131,11 +207,14 @@ class MonitoringService:
             cfg = (get_section("scheduler", {}) or {}).get("pkgmonitor_osv_cleanup", {}) or {}
             grace_days = int(cfg.get("grace_days", 10))
             dry_run = bool(cfg.get("dry_run", True))
+            keep_only_malicious = bool(cfg.get("keep_only_malicious", True))
 
             if enabled:
                 try:
-                    logger.info(f"[osv-cleanup] running (grace={grace_days}d, dry_run={dry_run})")
-                    stats = run_cleanup(grace_days=grace_days, dry_run=dry_run)
+                    logger.info(f"[osv-cleanup] running (grace={grace_days}d, dry_run={dry_run}, "
+                                f"keep_only_malicious={keep_only_malicious})")
+                    stats = run_cleanup(grace_days=grace_days, dry_run=dry_run,
+                                        keep_only_malicious=keep_only_malicious)
                     logger.info(f"[osv-cleanup] cycle done: {stats}")
                 except Exception as e:
                     logger.error(f"[osv-cleanup] error: {e}")
@@ -162,7 +241,19 @@ class MonitoringService:
         logger.info(f"  - NPM Update:   {MonitorConfig.NPM_UPDATE_DIR}")
         logger.info("=" * 80)
 
+        # Nothing can legitimately be mid-flight at startup: put any 'processing' entries
+        # (left by a restart during a cycle) back to pending so they are not lost.
+        try:
+            reset = self.queue.requeue_all_processing()
+            if reset:
+                logger.info(f"Queue: {reset} entries left in 'processing' by a previous run were requeued")
+        except Exception as e:
+            logger.warning(f"Queue startup reset failed: {e}")
+
         threads = [
+            threading.Thread(target=self._run_discovery_loop, args=("pypi-release", self.pypi_release_monitor), name="PyPI-Release-Discovery"),
+            threading.Thread(target=self._run_discovery_loop, args=("pypi-update", self.pypi_update_monitor), name="PyPI-Update-Discovery"),
+            threading.Thread(target=self._run_discovery_loop, args=("npm-update", self.npm_update_monitor), name="NPM-Update-Discovery"),
             threading.Thread(
                 target=self._run_monitor_loop,
                 args=("pypi-release", self.pypi_release_monitor, MonitorConfig.PYPI_RELEASE_DIR),

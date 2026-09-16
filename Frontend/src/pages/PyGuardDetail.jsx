@@ -35,6 +35,7 @@ import {
   FileTextOutlined
 } from '@ant-design/icons'
 import { getPkgGuardPackageDetail } from '../services/pkgguardApi'
+import StaticDetectorPanel from '../components/StaticDetectorPanel'
 import './PyGuardDetail.css'
 
 const { Title, Text, Paragraph } = Typography
@@ -456,6 +457,8 @@ const PyGuardDetail = () => {
       
       return (
         <div style={{ padding: '12px' }}>
+          {/* PyGuard v2 decision path: static tiers, rules, ML score, evidence, analyst outcome */}
+          <StaticDetectorPanel report={report} />
           {/* Package-Level Understanding */}
           {(report.package_purpose || report.package_features) && (
             <Card 

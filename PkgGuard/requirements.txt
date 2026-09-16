@@ -14,3 +14,9 @@ fastapi==0.115.6
 uvicorn==0.34.0
 pydantic==2.12.3
 claude-agent-sdk==0.1.20
+# PyGuard v2 static tiers (tools/pkg_detector): LightGBM + feature pipeline
+lightgbm==4.7.0
+pandas==2.3.3
+scikit-learn==1.7.2
+scipy==1.15.3
+rapidfuzz==3.14.5

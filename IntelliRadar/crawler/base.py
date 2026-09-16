@@ -133,7 +133,19 @@ class BaseCrawler(ABC):
         session.headers.update({
             'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
         })
+        session.hooks['response'].append(self._fix_text_encoding)
         return session
+
+    @staticmethod
+    def _fix_text_encoding(response, *args, **kwargs):
+        """When the server sends no charset, requests decodes `.text` as ISO-8859-1 (RFC 2616
+        default) and UTF-8 pages come out as mojibake ("â\x80\x94", broken CJK). Modern
+        HTML/XML/JSON is UTF-8, so default to it; a charset the server does declare wins.
+        Only affects `.text`; `.content` / `.json()` are untouched."""
+        ctype = (response.headers.get('content-type') or '').lower()
+        if 'charset' not in ctype and any(t in ctype for t in ('text/', 'xml', 'json', 'javascript')):
+            response.encoding = 'utf-8'
+        return response
 
 
     def get_link_driver(self) -> webdriver.Chrome:

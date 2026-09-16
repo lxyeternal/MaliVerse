@@ -37,6 +37,7 @@ import {
 } from '@ant-design/icons'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getUploadDetail } from '../services/userDetectApi'
+import StaticDetectorPanel from '../components/StaticDetectorPanel'
 import './UserUploadDetail.css'
 
 const { Title, Text, Paragraph } = Typography
@@ -718,6 +719,8 @@ const UserUploadDetail = () => {
 
       return (
         <div style={{ padding: '12px' }}>
+          {/* PyGuard v2 decision path */}
+          <StaticDetectorPanel report={report} />
           {/* Package-Level Understanding */}
           {(report.package_purpose || report.package_features) && (
             <Card

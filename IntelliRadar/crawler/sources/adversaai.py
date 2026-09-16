@@ -1,7 +1,7 @@
 """
 Adversa AI blog crawler - MCP and Agentic AI security research
 Integrated link collection, content extraction and LLM analysis.
-WordPress site with JS rendering. Requires Selenium for listing and content.
+Server-rendered (2026-09 "ds-blog" layout): listing and content via requests; Selenium is only a content fallback.
 
 Source: https://adversa.ai/blog
 Focus: Monthly MCP Security Digests, Agentic AI security, OpenClaw attacks
@@ -12,6 +12,7 @@ import re
 from datetime import datetime
 from typing import Optional
 from selenium.webdriver.common.by import By
+from bs4 import BeautifulSoup, Tag
 from ..base import RequestsCrawler
 from ..content_extractor import ContentExtractor
 from analysis.intelligence_analyzer import IntelligenceAnalyzer
@@ -81,75 +82,61 @@ class AdversaAICrawler(RequestsCrawler, ContentExtractor):
         except Exception:
             return "None"
 
-    def collect_links(self):
-        """
-        Collect blog post links using Selenium.
-        WordPress with JS rendering.
+    # Listing (2026-09 redesign): posts are <a class="ds-blog-card ..."> (featured + grid) and
+    # <a class="ds-blog-row ..."> (list); the <article> elements on the page are a product
+    # promo block with no links, which is why the old Selenium/<article> parser found nothing
+    # after 2026-07-17. The page is server-rendered, so plain requests is enough.
+    POST_SELECTOR = "a.ds-blog-card[href], a.ds-blog-row[href]"
+    DATE_RE = re.compile(r"([A-Z][a-z]+ \d{1,2}, \d{4})")
+    NON_POST_RE = re.compile(r"/blog/(category|tag|topic|series|page|\d+)(/|$)|/blog/?$")
+    MAX_PAGES = 5
 
-        Structure (after rendering):
-          <article>
-            <h3><a href="/blog/slug/">Title</a></h3>
-            text contains: "APRIL 2, 2026" (date in uppercase)
-          </article>
-        """
+    def _page_url(self, page: int) -> str:
+        return self.blog_url if page <= 1 else f"{self.blog_url}/{page}"
+
+    def discover_posts(self, page: int = 1) -> list:
+        """Return [{url,title,date}] for one listing page, newest first (no DB access)."""
+        posts, seen = [], set()
         try:
-            driver = self.get_list_driver()
-            driver.get(self.blog_url)
-            time.sleep(5)
+            resp = self.session.get(self._page_url(page), timeout=30)
+            resp.raise_for_status()
+        except Exception as e:
+            self.logger.warning(f"Failed to fetch listing page {page}: {e}")
+            return posts
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for a in soup.select(self.POST_SELECTOR):
+            href = a.get("href") or ""
+            if not href or self.NON_POST_RE.search(href):
+                continue
+            url = href if href.startswith("http") else self.base_url + href
+            url = url.split("?")[0].split("#")[0]
+            if url in seen:
+                continue
+            seen.add(url)
+            heading = a.select_one("h1, h2, h3, h4, [class*=title]")
+            title = (heading.get_text(" ", strip=True) if heading else a.get_text(" ", strip=True)).strip()
+            m = self.DATE_RE.search(a.get_text(" ", strip=True))
+            date = self.convert_date_format(m.group(1)) if m else "None"
+            posts.append({"url": url, "title": title, "date": date})
+        # featured card may be older than the grid/list; process strictly newest-first so the
+        # duplicate-stop never fires on an old featured post before newer ones are seen
+        posts.sort(key=lambda x: x["date"] if x["date"] != "None" else "", reverse=True)
+        self.logger.info(f"Found {len(posts)} posts on listing page {page}")
+        return posts
 
-            for _ in range(5):
-                driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-                time.sleep(2)
-
-            articles = driver.find_elements(By.CSS_SELECTOR, "article")
-            self.logger.info(f"Found {len(articles)} article elements")
-
-            for article in articles:
-                try:
-                    blog_links = article.find_elements(By.CSS_SELECTOR, "a[href*='/blog/']")
-                    if not blog_links:
-                        continue
-
-                    full_url = None
-                    for bl in blog_links:
-                        href = bl.get_attribute("href") or ""
-                        if "pinterest.com" in href:
-                            continue
-                        if "/blog/" in href and href.startswith("http"):
-                            full_url = href
-                            break
-
-                    if not full_url:
-                        continue
-
-                    if full_url.rstrip("/") == self.blog_url:
-                        continue
-
-                    try:
-                        h3 = article.find_element(By.TAG_NAME, "h3")
-                        title = h3.text.strip()
-                    except Exception:
-                        title = ""
-
-                    if not title:
-                        continue
-
-                    post_date = ""
-                    article_text = article.text
-                    date_match = re.search(
-                        r'([A-Z]+\s+\d{1,2},\s+\d{4})',
-                        article_text
-                    )
-                    if date_match:
-                        post_date = self.convert_date_format(date_match.group(1))
-
-                    if not self.process_discovered_link_with_analysis(post_date, full_url):
-                        self.logger.info(f"Duplicate found at {full_url}, stopping collection")
+    def collect_links(self):
+        """Collect posts newest-first across listing pages; stop at the first known URL."""
+        try:
+            for page in range(1, self.MAX_PAGES + 1):
+                posts = self.discover_posts(page)
+                if not posts:
+                    self.logger.info(f"No posts on page {page} - reached end of list")
+                    return
+                for post in posts:
+                    if not self.process_discovered_link_with_analysis(post["date"], post["url"]):
+                        self.logger.info(f"Duplicate found at {post['url']}, stopping collection")
                         return
-
-                except Exception as e:
-                    self.logger.warning(f"Error parsing Adversa AI article: {e}")
-
+                self.delay()
         except Exception as e:
             self.logger.error(f"Error collecting Adversa AI links: {e}")
 
@@ -183,32 +170,81 @@ class AdversaAICrawler(RequestsCrawler, ContentExtractor):
         self.logger.info(f"Successfully processed: {url} (timestamp: {timestamp})")
         return True
 
+    CONTENT_SELECTORS = [".ds-blog-prose", "article.ds-blog-post-layout__main", ".entry-content",
+                         ".post-content", ".wp-block-post-content", "article", "main"]
+
+    def _soup_to_text(self, element) -> str:
+        """BeautifulSoup counterpart of ContentExtractor.parse_elements (same p/h/table/list rules)."""
+        out = ""
+
+        def walk(tag):
+            nonlocal out
+            for br in tag.find_all("br"):
+                br.replace_with("\n")
+            if tag.name in ('p', 'code', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'):
+                t = tag.get_text().strip()
+                if t:
+                    out += '\n' + t
+                return
+            if tag.name == 'table':
+                out += '\n' + self.parse_table(tag)
+                return
+            if tag.name in ('ul', 'ol'):
+                out += '\n' + self.parse_list_tags(tag)
+                return
+            if tag.name in ('script', 'style', 'iframe', 'svg', 'noscript', 'nav', 'header', 'footer'):
+                return
+            kids = [c for c in tag.children if isinstance(c, Tag)]
+            if kids:
+                for k in kids:
+                    walk(k)
+            else:
+                t = tag.get_text().strip()
+                if t:
+                    out += '\n' + t
+
+        for child in element.children:
+            if isinstance(child, Tag):
+                walk(child)
+        return out.strip()
+
     def extract_content(self, url: str) -> Optional[str]:
-        """Extract article content using Selenium"""
+        """Extract article text: server-rendered HTML via requests, Selenium only as fallback."""
+        try:
+            resp = self.session.get(url, timeout=30)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for selector in self.CONTENT_SELECTORS:
+                elem = soup.select_one(selector)
+                if elem and len(elem.get_text(" ", strip=True)) > 100:
+                    text = self._soup_to_text(elem)
+                    h1 = soup.select_one("h1")
+                    if h1 and h1.get_text(strip=True) and h1.get_text(strip=True) not in text[:300]:
+                        text = h1.get_text(strip=True) + "\n" + text
+                    if len(text) > 100:
+                        return text
+        except Exception as e:
+            self.logger.warning(f"HTTP content fetch failed for {url}, falling back to Selenium: {e}")
+
         try:
             driver = self.get_content_driver()
             driver.get(url)
             time.sleep(3)
             driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
             time.sleep(1)
-
-            for selector in [".entry-content", ".post-content", "article",
-                             ".wp-block-post-content", "main"]:
+            for selector in self.CONTENT_SELECTORS:
                 try:
                     elem = driver.find_element(By.CSS_SELECTOR, selector)
                     if elem and len(elem.text) > 100:
                         return self.parse_elements(driver, elem)
                 except Exception:
                     continue
-
             try:
                 body = driver.find_element(By.TAG_NAME, "body")
                 return self.parse_elements(driver, body)
             except Exception:
                 pass
-
             return None
-
         except Exception as e:
             self.logger.error(f"Error extracting content from {url}: {e}")
             return None

@@ -39,6 +39,9 @@ const PLAN = [
   { c: "intelliradar_tasks",    mode: "ts", f: "updated_at" },
   { c: "pyguard_tasks",         mode: "ts", f: "timestamp" },
   { c: "skillguard_tasks",      mode: "ts", f: "timestamp" },
+  // vulnerability feed (OSV + Snyk, added 2026-09-09): upserted in place by vuln_id -> full
+  { c: "vuln_advisories",       mode: "full" },
+  { c: "vuln_tasks",            mode: "full" },
   { c: "userdetect_details",    mode: "full" },
   { c: "userdetect_uploads",    mode: "full" },
   { c: "users",                 mode: "full" },

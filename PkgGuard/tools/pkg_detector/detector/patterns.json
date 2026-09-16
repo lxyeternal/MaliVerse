@@ -1,0 +1,20 @@
+{
+ "sensitive_path": "(?i)(\\.ssh[/\\\\]|id_rsa|id_ed25519|\\.aws[/\\\\]credentials|\\.npmrc|\\.pypirc|\\.git-credentials|\\.bash_history|/etc/passwd|/etc/shadow|Local Storage|leveldb|Login Data|\\bCookies\\b|Web Data|\\.config[/\\\\]gcloud|\\.kube[/\\\\]config|\\.docker[/\\\\]config\\.json|\\bwallet|exodus|metamask|electrum|\\.minecraft|discord[/\\\\]|Roaming|%APPDATA%|APPDATA|LOCALAPPDATA|\\.env\\b|keychain|\\.mozilla|Chrome[/\\\\]User Data|BraveSoftware|Opera Software|Yandex)",
+ "persistence": "(?i)(crontab|\\bcron\\b|Start Menu[/\\\\]Programs[/\\\\]Startup|\\\\Startup\\\\|HKCU|HKEY_CURRENT_USER|CurrentVersion\\\\Run|winreg|schtasks|systemd|\\.bashrc|\\.bash_profile|\\.zshrc|\\.profile\\b|launchd|LaunchAgents|\\breg add\\b|rc\\.local)",
+ "hide_window": "(?i)(CREATE_NO_WINDOW|-WindowStyle Hidden|-w hidden|windowsHide|STARTF_USESHOWWINDOW|SW_HIDE|start /min|start /b|pythonw|w\\.exe|\\bstart \\{|\\bstart \\\"|nohup\\b|detached|\\bsetsid\\b|creationflags)",
+ "reverse_shell": "(?i)(/dev/tcp/|pty\\.spawn|\\bnc -e\\b|\\bncat\\b|bash -i|dup2\\(|/bin/sh -i|mkfifo)",
+ "anti_analysis": "(?i)(vmware|virtualbox|vbox|sandbox|sandboxie|\\bwine\\b|IsDebuggerPresent|gettrace|wireshark|procmon|fiddler|taskmgr|ollydbg|x64dbg|ida64|hyper-v|qemu|xen\\b)",
+ "download_exec": "(?i)(\\.exe\\b|\\.bat\\b|\\.ps1\\b|\\.vbs\\b|\\.scr\\b|\\.dll\\b|\\.msi\\b|chmod \\+x|chmod 777|Invoke-WebRequest|Invoke-Expression|\\biwr\\b|\\biex\\b|DownloadString|DownloadFile|-EncodedCommand|\\bwget\\b|\\bcurl\\b|bitsadmin|certutil|mshta|rundll32)",
+ "shell_tools": "(?i)(\\bpowershell\\b|\\bcmd(\\.exe)? /c\\b|/bin/bash|/bin/sh\\b|\\bsudo\\b|\\bxdg-open\\b|\\bosascript\\b)",
+ "webhook_domains": "(?i)(oast\\.(fun|pro|site|live|online|me)|oastify\\.com|burpcollaborator|interact\\.sh|interactsh|pipedream\\.net|requestbin|webhook\\.site|discord(app)?\\.com/api/webhooks|cdn\\.discordapp\\.com/attachments|pastebin\\.com/raw|transfer\\.sh|anonfiles|ngrok\\.(io|app)|\\.pythonanywhere\\.com|dnslog|ceye\\.io|canarytokens|requestcatcher|beeceptor|mockapi\\.io|api\\.telegram\\.org/bot|hookbin|requestinspector|\\.onion\\b|dl\\.dropbox|dropboxusercontent|glitch\\.me|\\.workers\\.dev|api\\.ipify|ip-api\\.com|ipinfo\\.io|https?://[\\w.-]+\\.(rip|lol|ml|tk|ga|cf|gq|xyz|top|icu|buzz|cyou|monster|rest|click|fun|pw|cc)(/|\\b))",
+ "ip_url": "https?://(?!127\\.|0\\.0\\.0\\.0|10\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2\\d|3[01])\\.|255\\.)(\\d{1,3}\\.){3}\\d{1,3}",
+ "url": "https?://[^\\s'\"`<>)]+",
+ "raw_ip": "\\b(?!0\\.0\\.0\\.0)(?!127\\.)(?!10\\.)(?!192\\.168\\.)(?!169\\.254\\.)(?!255\\.)(?!172\\.(1[6-9]|2\\d|3[01])\\.)(\\d{1,3}\\.){3}\\d{1,3}\\b",
+ "discord_token": "(mfa\\.[\\w-]{84}|[MN][A-Za-z\\d]{23,}\\.[\\w-]{6}\\.[\\w-]{27})",
+ "sysinfo_words": "(?i)(hostname|username|getuser|whoami|homedir|userInfo|networkInterfaces|getpass|platform\\.system|os\\.uname|MachineGuid|hwid|uuid\\.getnode|\\bcwd\\b|__dirname)",
+ "b64_like": "[A-Za-z0-9+/]{40,}={0,2}",
+ "hex_like": "(?:[0-9a-fA-F]{2}){24,}",
+ "susp_keywords": "(?i)(subprocess|os\\.system|child_process|\\bexec\\b|\\beval\\b|powershell|/bin/sh|urlopen|requests\\.|http\\.request|fetch\\(|socket|base64|token|password|credential|wallet|discord|webhook|\\.exe\\b|curl |wget )",
+ "code_in_string": "(import |exec\\(|eval\\(|urlopen\\(|subprocess\\.|os\\.system|b64decode\\(|require\\(|child_process|__import__)",
+ "build_tool_cmd": "(?i)^\\s*(git|make|cmake|pip3?|python3?|py|swig|gcc|g\\+\\+|cc|clang|npm|yarn|node|protoc|cython|pkg-config|go|cargo|rustc|ninja|meson|bash\\s+\\./|sh\\s+\\./|\\./configure|sphinx|pandoc|jupyter|conda|which|uname|nvcc|f2py|flake8|black|pytest|coverage|twine|setup\\.py|msbuild|xcodebuild|brew|apt|dpkg|rpm|ldconfig|patchelf|install_name_tool|otool|ldd|nproc|sysctl|xcrun|dotnet|mvn|gradle|java|javac|ant|docker|kubectl|hg|svn|env|echo|ls|cp|mv|mkdir|rm|chmod|tar|unzip|zip|gzip|cat|test|true|false|:$|\\[|\\$\\{?\\w+\\}?|\\\"?\\{|%s)\\b"
+}

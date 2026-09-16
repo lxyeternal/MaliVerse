@@ -112,11 +112,22 @@ class PyGuardClient:
             }
             
             start_time = time.time()
-            response = requests.post(
-                f"{self.api_url}/detect",
-                json=request_data,
-                timeout=self.timeout
-            )
+            # PkgGuard restarts (image rebuilds) used to turn every in-flight package into
+            # an all-tools "error" row. Retry connection-level failures for a short while.
+            response = None
+            for attempt in range(1, 4):
+                try:
+                    response = requests.post(
+                        f"{self.api_url}/detect",
+                        json=request_data,
+                        timeout=self.timeout
+                    )
+                    break
+                except requests.exceptions.ConnectionError as ce:
+                    if attempt == 3:
+                        raise
+                    logger.warning(f"PyGuard API connection failed (attempt {attempt}/3): {ce}; retrying in 20s")
+                    time.sleep(20)
             api_time = time.time() - start_time
             
             if response.status_code != 200:

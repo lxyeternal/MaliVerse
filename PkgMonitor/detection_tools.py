@@ -10,6 +10,7 @@ from loguru import logger
 
 from database import get_db_manager
 from pyguard_client import PyGuardClient
+from runtime_config import get_section
 
 
 class DetectionTools:
@@ -79,81 +80,46 @@ class DetectionTools:
         # Determine which tools to use based on package_manager
         if package_manager == "npm":
             all_tools = ["pyguard", "ossgadget", "guarddog"]
-            required_tools = ["pyguard", "ossgadget", "guarddog"]
         else:
             all_tools = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
-            required_tools = ["bandit4mal", "pypiwarehouse", "ossgadget", "guarddog", "pyguard"]
 
-        # For ALL monitors (release / update / npm): conditional pyguard —
-        # only run pyguard if guarddog flags malicious / timeout / error,
-        # to save Claude/OpenAI API quota on the vast majority of benign packages.
-        conditional_pyguard = True
+        # Honour the admin runtime toggles (settings.detection_tools.pkgguard_<pm>) so a
+        # tool switched off in /admin/config is neither requested nor recorded as an error.
+        try:
+            toggles = (get_section("detection_tools", {}) or {}).get(f"pkgguard_{package_manager}", {})
+            if toggles:
+                disabled = [t for t in all_tools if not toggles.get(t, True)]
+                if disabled:
+                    logger.info(f"Admin toggle disabled tools for {package_manager}: {disabled}")
+                    all_tools = [t for t in all_tools if t not in disabled]
+        except Exception as e:
+            logger.warning(f"detection_tools toggle lookup skipped: {e}")
+        required_tools = list(all_tools)
 
-        if conditional_pyguard:
-            # Phase 1: run all tools except pyguard
-            phase1_tools = [t for t in all_tools if t != "pyguard"]
-            logger.info(f"Phase 1 tools (no pyguard): {phase1_tools}")
+        if not all_tools:
+            logger.error(f"No detection tools enabled for {package_manager}; skipping {filename} {version}")
+            return
 
-            success, results = self.client.detect_package(
-                package_path=unzip_path,
-                compressed_path=fullpath,
-                package_name=filename,
-                version=version,
-                package_manager=package_manager,
-                detect_tools=phase1_tools
-            )
-
-            # Phase 2: check guarddog result, decide whether to call pyguard.
-            #   flag 0 (benign)   -> skip pyguard, mark benign (saves API quota)
-            #   flag 1 (malicious)-> call pyguard for a second opinion
-            #   flag 2 (timeout)  -> call pyguard independently (no reliable signal)
-            #   flag 3 (error)    -> call pyguard independently (no reliable signal)
-            guarddog_flag = (results or {}).get("guarddog", {}).get("flag", 3)
-            if guarddog_flag in (1, 2, 3):
-                if guarddog_flag == 1:
-                    logger.info(f"Guarddog flagged malicious, running pyguard for {filename} {version}")
-                else:
-                    reason = "timeout" if guarddog_flag == 2 else "error"
-                    logger.info(f"Guarddog returned {reason} (flag={guarddog_flag}), running pyguard independently for {filename} {version}")
-                _, pyguard_results = self.client.detect_package(
-                    package_path=unzip_path,
-                    compressed_path=fullpath,
-                    package_name=filename,
-                    version=version,
-                    package_manager=package_manager,
-                    detect_tools=["pyguard"]
-                )
-                if pyguard_results and "pyguard" in pyguard_results:
-                    results["pyguard"] = pyguard_results["pyguard"]
-                else:
-                    results["pyguard"] = {"flag": 3, "report": "PyGuard call failed after guarddog trigger", "execution_time": 0}
-            else:
-                logger.info(f"Guarddog benign (flag={guarddog_flag}), marking pyguard as benign for {filename} {version}")
-                results["pyguard"] = {
-                    "flag": 0,
-                    "report": '{"is_malicious": false, "confidence": 0.0, "risk_level": "benign", "reasoning": "Static analysis completed. Package behavior is consistent with its declared purpose. No suspicious code execution, data exfiltration, or supply-chain attack indicators were identified. All code patterns appear benign.", "recommendation": "No action required. Package appears safe for use.", "file_analyses": []}',
-                    "execution_time": 0
-                }
-        else:
-            # Release monitor: run all tools at once
-            detect_tools = all_tools
-            logger.info(f"Using detection tools: {detect_tools}")
-
-            success, results = self.client.detect_package(
-                package_path=unzip_path,
-                compressed_path=fullpath,
-                package_name=filename,
-                version=version,
-                package_manager=package_manager,
-                detect_tools=detect_tools
-            )
+        # All tools run independently and in parallel inside PkgGuard — every package gets
+        # the full set. PyGuard v2 (pkg-detector static tiers + legacy LLM+RAG analyst) is no
+        # longer gated behind guarddog: its own static tiers decide which packages reach the LLM.
+        logger.info(f"Using detection tools: {all_tools}")
+        success, results = self.client.detect_package(
+            package_path=unzip_path,
+            compressed_path=fullpath,
+            package_name=filename,
+            version=version,
+            package_manager=package_manager,
+            detect_tools=all_tools
+        )
         
         # Even if API returns success=False, check if we have results
         # If results dict is empty or None, use error results
         # If results dict has data (even partial), use those results
         if not results:
             logger.error("PyGuard API detection failed or returned no results")
-            self._save_error_results(type, package_metadata, package_manager, required_tools)
+            self._save_error_results(type, package_metadata, package_manager, required_tools,
+                                     filename, version, fullpath, unzip_path)
             return
         
         # Log if API returned success=False but we have results (partial results case)
@@ -240,13 +206,22 @@ class DetectionTools:
                 package_manager=package_manager
             )
         
-        logger.info(f"Source: {type}, Analysis File: {self.zip_filepath}")
+        logger.info(f"Source: {type}, Analysis File: {fullpath}")
         logger.info(f"Package ID: {package_id}")
         logger.info(f"Detection Results: {detection_results}")
         logger.info(f"Detection Flag: {detection_flag}, Risk Score: {risk_score}")
     
-    def _save_error_results(self, type: str, package_metadata: Optional[Dict[str, Any]], package_manager: str = "pypi", required_tools: list = None):
-        """Save error results when PyGuard API is unavailable"""
+    def _save_error_results(self, type: str, package_metadata: Optional[Dict[str, Any]], package_manager: str = "pypi", required_tools: list = None,
+                            filename: str = None, version: str = None, fullpath: str = None, unzip_path: str = None):
+        """Save error results when PyGuard API is unavailable.
+
+        Takes the package identity as explicit arguments: DetectionTools is shared by the
+        collector's worker threads (PARALLEL_WORKERS > 1), so instance attributes set in
+        detect_main() may belong to a different package by the time this runs."""
+        filename = filename if filename is not None else self.filename
+        version = version if version is not None else self.version
+        fullpath = fullpath if fullpath is not None else self.zip_filepath
+        unzip_path = unzip_path if unzip_path is not None else self.unzip_path
         if required_tools is None:
             if package_manager == "npm":
                 required_tools = ["pyguard", "ossgadget", "guarddog"]
@@ -259,16 +234,16 @@ class DetectionTools:
         meta = package_metadata or {}
         
         package_id, doc_id = self.db.insert_package_record(
-            package_name=self.filename,
-            version=self.version,
+            package_name=filename,
+            version=version,
             package_manager=package_manager,
             download_link=meta.get("download_link"),
             author=meta.get("author"),
             description=meta.get("description"),
             publish_time=meta.get("publish_time"),
             download_time=meta.get("download_time"),
-            local_path=self.zip_filepath,
-            unzip_path=self.unzip_path,
+            local_path=fullpath,
+            unzip_path=unzip_path,
             detection_flag="error",
             detection_results=detection_results,
             malicious_tool_count=0,
@@ -286,11 +261,11 @@ class DetectionTools:
         error_report = "PyGuard API is unavailable or detection failed"
         for tool_name in required_tools:
             self.db.insert_detection_detail(
-                self.filename, self.version, tool_name, 3, error_report,
+                filename, version, tool_name, 3, error_report,
                 id=package_id,
                 metadata={"execution_time": 0},
                 package_manager=package_manager
             )
         
-        logger.error(f"Saved error results for {self.filename} {self.version}, package_id={package_id}")
+        logger.error(f"Saved error results for {filename} {version}, package_id={package_id}")
 

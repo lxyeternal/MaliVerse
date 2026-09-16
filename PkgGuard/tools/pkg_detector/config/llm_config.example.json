@@ -1,0 +1,22 @@
+{
+  "_comment": "Copy to config/llm_config.json and fill in ONE provider. query_type selects it.",
+  "query_type": "openai",
+
+  "openai_api_key": "sk-...",
+  "openai_api_model": "gpt-5.4-mini",
+
+  "azure_api_base": "https://your-resource.openai.azure.com",
+  "azure_api_key": "...",
+  "azure_api_model": "your-deployment-name",
+  "azure_api_version": "2025-01-01-preview",
+
+  "custom_openai_api_base": "http://localhost:8010/v1",
+  "custom_openai_api_key": "...",
+  "custom_openai_api_model": "Qwen3-32B",
+
+  "ollama_host": "localhost",
+  "ollama_port": 11434,
+  "ollama_model": "qwen3:32b",
+
+  "default_temperature": 0
+}

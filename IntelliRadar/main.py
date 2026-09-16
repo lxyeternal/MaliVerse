@@ -3,9 +3,19 @@ Main entry point for IntelliRadar crawler and intelligence merger
 """
 
 import argparse
+import os
 import subprocess
 import time
 from datetime import datetime
+
+# The container has no IPv6 route; on dual-stack hosts urllib3 may pick the AAAA record first and
+# fail with "Network is unreachable" (seen sporadically on koi.ai / socket.dev / medium.com).
+# Force IPv4 for every requests/urllib3 call in this process.
+try:
+    import urllib3.util.connection as _urllib3_conn
+    _urllib3_conn.HAS_IPV6 = False
+except Exception:
+    pass
 from crawler.pipeline import CrawlerPipeline
 from analysis.intelligence_merger import IntelligenceMerger
 from analysis.source_code_collector import SourceCodeCollector
@@ -145,11 +155,25 @@ def run_scheduled_task():
 
         args = Args()
 
-        print("\nStep 1/2: Running crawler")
+        print("\nStep 1/3: Running crawler")
         print("="*60)
         run_crawler(args, task_logger=task_logger, task_id=task_id)
 
-        print("\nStep 2/2: Running merger")
+        # Safety net (2026-09-10): links whose content/analysis failed are saved as
+        # status=pending and, being deduped by URL, were never revisited — thousands
+        # accumulated silently. Retry a bounded batch of recent ones every cycle.
+        print("\nStep 2/3: Retrying pending links")
+        print("="*60)
+        try:
+            from backfill_pending_links import retry_pending
+            retry_stats = retry_pending(limit=int(os.getenv("PENDING_RETRY_PER_CYCLE", "50")))
+            print(f"  pending retry: {retry_stats}")
+            MongoDBStorageManager().db["intelliradar_tasks"].update_one(
+                {"task_id": task_id}, {"$set": {"pending_retry": retry_stats}})
+        except Exception as e:
+            print(f"  pending retry failed: {e}")
+
+        print("\nStep 3/3: Running merger")
         print("="*60)
         run_merger(task_logger=task_logger, task_id=task_id)
 

@@ -282,43 +282,33 @@ def guarddog_tool(zip_filepath: str, package_manager: str = "pypi"):
     return flag, report, execution_time
 
 
-def pyguard_tool(unzip_path: str, package_manager: str = "pypi"):
+def pyguard_tool(unzip_path: str, package_manager: str = "pypi", compressed_path: str = None):
     """
-    Run PyGuard package-level analysis tool (OpenAI/Azure backend via PackageAnalyzer)
+    Run PyGuard v2: pkg-detector static tiers (AST features -> BLOCK rules -> LightGBM /
+    REVIEW rules) with the legacy PyGuard LLM+RAG pipeline as the Tier-3 analyst.
+    ALLOW never touches an LLM; only BLOCK / REVIEW packages are analysed.
+    See detect/pyguard_detector.py.
 
     Args:
-        unzip_path: Path to unzipped package directory
-        package_manager: Package manager type ("pypi" or "npm")
+        unzip_path: Path to unzipped package directory (kept for API compatibility)
+        package_manager: "pypi" or "npm"
+        compressed_path: Path to the package archive (what pkg-detector consumes)
 
     Returns:
         (flag, report, execution_time)
         flag: 0=benign, 1=malicious, 2=timeout, 3=error
-        report: JSON string of PackageAnalysisResult (legacy schema, Frontend-compatible)
+        report: JSON string — legacy PackageAnalysisResult shape + "static_detector" block
     """
-    # Validate package_manager
     if package_manager.lower() not in ["pypi", "npm"]:
         return 3, f"Unsupported package manager for pyguard: {package_manager}. Must be 'pypi' or 'npm'", 0.0
 
-    print(f"PyGuard tool analyzing package: {unzip_path} (package_manager: {package_manager})")
-
+    print(f"PyGuard v2 analyzing package: {compressed_path} (package_manager: {package_manager})")
     start_time = time.time()
     try:
-        from core.package_analyzer import PackageAnalyzer
-        from dataclasses import asdict
-
-        analyzer = PackageAnalyzer()
-        result = analyzer.analyze_package(
-            package_path=unzip_path,
-            package_manager=package_manager.lower(),
-        )
-
-        execution_time = time.time() - start_time
-        flag = 1 if result.is_package_malicious else 0
-        report = json.dumps(asdict(result), ensure_ascii=False, default=str)
-
-        print(f"PyGuard tool detection completed: flag={flag}, time={execution_time:.2f}s")
+        from detect.pyguard_detector import run_pyguard
+        flag, report, execution_time = run_pyguard(unzip_path, compressed_path, package_manager)
+        print(f"PyGuard v2 detection completed: flag={flag}, time={execution_time:.2f}s")
         return flag, report, execution_time
-
     except Exception as e:
         import traceback
         execution_time = time.time() - start_time

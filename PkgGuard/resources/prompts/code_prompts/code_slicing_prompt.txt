@@ -16,6 +16,15 @@ SENSITIVE API CATEGORIES:
 
 CRITICAL SLICING PRINCIPLES:
 
+0. **VERBATIM ONLY — NEVER INVENT CODE** (highest priority, overrides everything below)
+   - Every line in a slice MUST be copied exactly from the INPUT CODE. Do NOT add example usage,
+     demonstration calls, test harnesses, placeholder values, URLs, hosts, credentials or comments
+     that are not in the input. Do NOT "complete" a definition with a call site the file does not
+     contain — if a function/class is only defined and never invoked in the file, include the
+     definition alone.
+   - Fabricated lines make the analysis judge code that does not exist and are treated as a
+     failure of the slicing task.
+
 1. **MINIMIZE REDUNDANCY** - DO NOT duplicate shared code
    - If multiple attack vectors share the SAME data preparation → ONE slice with ALL vectors
    - Example: Info collection + DNS tunneling + HTTP exfiltration → ONE slice (not three)
@@ -49,7 +58,7 @@ CRITICAL SLICING PRINCIPLES:
    - Command construction from parts (cmd = "curl " + url)
    - Environment variables from access to transmission
    - Shell command pipelines as complete units
-   - Function definitions WITH their call sites
+   - Function definitions WITH their call sites (only call sites that exist in the input)
 
 SPECIAL CASES:
 
@@ -114,12 +123,13 @@ ANTI-PATTERNS TO AVOID:
 ❌ Including function definition without its call site
 ❌ Missing intermediate transformation steps (encode → transmit, but no decode)
 ❌ Creating slices for incomplete code fragments
+❌ Adding "example usage" / demo calls / values that are not in the input code
 
 GOOD PATTERNS:
 ✅ ONE slice: data collection + encoding + ALL exfiltration methods
 ✅ ONE slice: hardcoded URL parts + construction + network call
 ✅ ONE slice: base64 string + decode + usage
-✅ ONE slice: function definition + function invocation
+✅ ONE slice: function definition + function invocation (when the invocation exists in the input)
 ✅ Separate slices: credential theft vs reverse shell (different goals)
 
 REMEMBER: Fewer, complete slices > many redundant slices. Focus on DISTINCT security behaviors with COMPLETE context (data + control dependencies).

@@ -33,7 +33,18 @@ logger.add(
 
 SHUTDOWN = False
 TOOL_NAME = os.getenv("RETRY_TOOL", "llm_guard")
-WORKERS = int(os.getenv("RETRY_WORKERS", "4"))
+WORKERS = int(os.getenv("RETRY_WORKERS", "2"))
+# Which stored result codes are worth re-running: 2=timeout, 3=error (both mean
+# "no real verdict"). Override with RETRY_RESULTS="2" to keep the old behaviour.
+RETRY_RESULTS = [int(x) for x in os.getenv("RETRY_RESULTS", "2,3").split(",") if x.strip()]
+# This is a backfill: it shares one SkillGuard API (and one GPU) with the live
+# pipeline, so it stands down whenever a monitor cycle is running and only works
+# the gaps. A cycle is "running" when the NEWEST skill_monitor task says so and
+# it was touched recently — an orphaned running row from a rebuild is ignored
+# after PIPELINE_STALE_MIN so it cannot block the backfill forever.
+PIPELINE_GATE = os.getenv("RETRY_PIPELINE_GATE", "1") not in ("0", "false", "False")
+PIPELINE_POLL_SEC = int(os.getenv("RETRY_GATE_POLL_SEC", "60"))
+PIPELINE_STALE_MIN = int(os.getenv("RETRY_GATE_STALE_MIN", "30"))
 
 
 def _signal_handler(sig, frame):
@@ -81,6 +92,50 @@ class RetryStats:
             )
 
 
+_gate_lock = threading.Lock()
+_gate_cache = {"at": 0.0, "busy": False}
+
+
+def _pipeline_busy(db):
+    """True while a SkillMonitor cycle is actively running (cached ~30 s)."""
+    now = time.time()
+    with _gate_lock:
+        if now - _gate_cache["at"] < 30:
+            return _gate_cache["busy"]
+    busy = False
+    try:
+        newest = db.tasks.find_one({"task_type": "skill_monitor"}, sort=[("_id", -1)])
+        if newest and newest.get("status") in ("running", "started", "processing"):
+            ts = newest.get("updated_at") or newest.get("created_at") or ""
+            busy = True
+            if ts:
+                try:
+                    age_min = (datetime.utcnow() - datetime.fromisoformat(
+                        str(ts).replace("Z", ""))).total_seconds() / 60
+                    if age_min > PIPELINE_STALE_MIN:
+                        busy = False  # orphaned task row, not a live cycle
+                except Exception:
+                    pass
+    except Exception as e:
+        logger.warning(f"pipeline gate check failed ({e}) — proceeding")
+    with _gate_lock:
+        _gate_cache.update(at=now, busy=busy)
+    return busy
+
+
+def _wait_for_idle(db):
+    """Block while the live pipeline is busy. Returns False if shutting down."""
+    announced = False
+    while not SHUTDOWN and PIPELINE_GATE and _pipeline_busy(db):
+        if not announced:
+            logger.info("[gate] pipeline cycle running — backfill paused")
+            announced = True
+        time.sleep(PIPELINE_POLL_SEC)
+    if announced and not SHUTDOWN:
+        logger.info("[gate] pipeline idle — backfill resumed")
+    return not SHUTDOWN
+
+
 def retry_one(doc, stats):
     """Retry one timeout detection, update detail + threat in-place."""
     client = SkillGuardClient()
@@ -90,6 +145,9 @@ def retry_one(doc, stats):
     skill_id = doc["id"]
     detail_id = doc["_detail_id"]
 
+    if not _wait_for_idle(db):
+        return
+
     # Get threat record for path
     threat = db.threats.find_one({"sg_id": sg_id}, {"local_path": 1, "_id": 0})
     if not threat or not threat.get("local_path"):
@@ -97,9 +155,10 @@ def retry_one(doc, stats):
         logger.error(f"{skill_id}: no local_path in threat record")
         return
 
-    skill_path = threat["local_path"].replace(
-        "/app/skillmonitor/packages", "/app/skillguard/packages"
-    )
+    # Pass the raw SkillMonitor path — SkillGuardClient._convert_path maps it to
+    # /app/skillguard/packages/SkillMonitor/... Pre-converting here (to a prefix
+    # without the SkillMonitor segment) made every request 404.
+    skill_path = threat["local_path"]
 
     try:
         success, results = client.detect_skill(
@@ -196,7 +255,7 @@ def main():
 
     # Find all timeout details for target tool
     cursor = db.details.find(
-        {"tool_name": TOOL_NAME, "result": 2},
+        {"tool_name": TOOL_NAME, "result": {"$in": RETRY_RESULTS}},
         {"sg_id": 1, "id": 1, "_id": 1}
     )
 
@@ -212,7 +271,8 @@ def main():
     logger.info("=" * 60)
     logger.info(f"Retry Timeout Detections: {TOOL_NAME}")
     logger.info(f"Total: {total}")
-    logger.info(f"Workers: {WORKERS}")
+    logger.info(f"Workers: {WORKERS} | result codes: {RETRY_RESULTS} | "
+                f"pipeline gate: {'on' if PIPELINE_GATE else 'off'}")
     logger.info("=" * 60)
 
     if total == 0:
