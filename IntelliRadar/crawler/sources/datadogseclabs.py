@@ -23,6 +23,12 @@ from analysis.intelligence_analyzer import IntelligenceAnalyzer
 from utils.time_utils import get_date_only
 
 
+# A listing can pin an older post above newer ones, so one already-collected entry
+# is not proof the rest are known. Stop only after this many consecutive duplicates —
+# duplicate checks hit an in-memory set, so scanning a whole listing page costs nothing.
+MAX_CONSECUTIVE_DUPES = 25
+
+
 class DatadogSecLabsCrawler(RequestsCrawler, ContentExtractor):
     """Crawler for Datadog Security Labs - supply chain security research"""
 
@@ -85,6 +91,7 @@ class DatadogSecLabsCrawler(RequestsCrawler, ContentExtractor):
             return
 
         # Find all article links inside h3 > a or h2 > a
+        consecutive_dupes = 0
         for heading in soup.find_all(["h2", "h3"]):
             try:
                 link_elem = heading.find("a", href=True)
@@ -114,10 +121,16 @@ class DatadogSecLabsCrawler(RequestsCrawler, ContentExtractor):
                             post_date = self.convert_date_format(text)
                             break
 
-                # Check duplicate - stop if found (newest first)
+                # Duplicates: the listing is newest-first apart from pinned/featured
+                # entries, so tolerate a few before concluding we are up to date.
                 if not self.process_discovered_link_with_analysis(post_date, full_url):
-                    self.logger.info(f"Duplicate found at {full_url}, stopping collection")
-                    return
+                    consecutive_dupes += 1
+                    if consecutive_dupes >= MAX_CONSECUTIVE_DUPES:
+                        self.logger.info(
+                            f"{consecutive_dupes} consecutive duplicates (last: {full_url}), stopping")
+                        return
+                    continue
+                consecutive_dupes = 0
 
             except Exception as e:
                 self.logger.warning(f"Error parsing Datadog Security Labs entry: {e}")

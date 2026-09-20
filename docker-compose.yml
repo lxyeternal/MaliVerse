@@ -88,6 +88,7 @@ services:
       # OUTSIDE the container writable layer → container stays thin → no stuck-removal wedge.
       - intelliradar_temp:/app/intelliradar/temp
     environment:
+      - FLARESOLVERR_URL=${FLARESOLVERR_URL:-http://flaresolverr:8191/v1}
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017}
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}

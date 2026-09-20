@@ -37,6 +37,44 @@ _THRESHOLDS = {'pypi': 0.90, 'npm': 0.90}
 _MODEL_CACHE = {}
 _LLM_CACHE = {}
 
+# Routing policy (MaliVerse, 2026-09-20). Tiers 1+2 must give a stable, high-confidence
+# answer in BOTH directions and only the genuinely uncertain package should pay for the
+# analyst. Every knob is read from settings.detection_tools.pyguard_routing (admin
+# console, ~30 s cache) so the trade-offs can be re-weighed without a rebuild.
+#
+#   high_confidence_rules   block rules trusted outright: final BLOCK, no analyst call
+#                           (measured precision: S4_install_time_network_ioc 100%,
+#                            S1_hook_cmd_malicious 80%, S8_discord_token 1.0)
+#   analyst_may_clear_rules the analyst may still overturn the OTHER block rules
+#                           (S2/S6 sit at 66-69%: a third are FPs it does clear, but it
+#                            also cleared 23 real OSV-listed positives)
+#   review_only_needs_shape a review_rule-only hit (0-5% precision family) goes to the
+#                           analyst only when a same-file shape co-occurs; else ALLOW.
+#                           Replay: analyst calls -44%, 3 of 146 malicious lost.
+#   threshold               tier-2 cut (0.9 -> 0.5 recovers 5/65 misses for +0.62% reviews)
+_ROUTING_DEFAULTS = {
+    'high_confidence_rules': ['S4_install_time_network_ioc', 'S1_hook_cmd_malicious', 'S8_discord_token'],
+    'analyst_may_clear_rules': True,
+    'review_only_needs_shape': True,
+    'threshold': None,
+}
+
+
+def _routing():
+    cfg = dict(_ROUTING_DEFAULTS)
+    try:
+        from runtime_config import get_section  # MaliVerse service helper (PYTHONPATH)
+        live = (get_section('detection_tools', {}) or {}).get('pyguard_routing') or {}
+        for k in cfg:
+            if k in live and live[k] is not None:
+                cfg[k] = live[k]
+    except Exception:
+        pass
+    env = os.getenv('PYGUARD_REVIEW_ONLY_NEEDS_SHAPE')
+    if env is not None:
+        cfg['review_only_needs_shape'] = env not in ('0', 'false', 'False')
+    return cfg
+
 
 def _model(eco):
     if eco not in _MODEL_CACHE:
@@ -74,9 +112,21 @@ def analyze(package_path, ecosystem=None, threshold=None, llm_config=None, llm=T
                    detected_by=[], behaviors=[], malicious_files=[], evidence=[])
         return out
 
+    routing = _routing()
+    # Same-file co-occurrence shape (no IOC list) feeds the rules and is recorded for
+    # the evaluation harness; the tier-2 model only reads the columns it was trained on.
+    try:
+        shape = _evidence.shape(package_path)
+    except Exception:
+        shape = {}
+    feats.update(shape)
+
+    if threshold is None and routing.get('threshold') is not None:
+        threshold = float(routing['threshold'])
     thr = threshold if threshold is not None else _THRESHOLDS.get(eco, 0.9)
     fired = _rules.fired(feats, eco)
     detected_by = []
+    gate = None
     if fired:
         verdict, score = 'BLOCK', 1.0
         detected_by = ['rule:' + r for r in fired]
@@ -91,16 +141,37 @@ def analyze(package_path, ecosystem=None, threshold=None, llm_config=None, llm=T
                 detected_by += ['review_rule:' + r for r in review]
         elif review:
             verdict = 'REVIEW'; detected_by = ['review_rule:' + r for r in review]
+            # Pair gate: this family is 0-5% precise on its own. Without a same-file
+            # shape it is a benign CLI tool far more often than not -> ALLOW, and
+            # record why, so the harness can count what the gate kept back.
+            has_shape = any(shape.get(k) for k in ('shape_src_sink_same', 'shape_sink_exec_same',
+                                                     'shape_loader_stealth_same'))
+            if routing.get('review_only_needs_shape') and not has_shape:
+                verdict = 'ALLOW'
+                gate = 'review_only_no_shape'
         else:
             verdict = 'ALLOW'
 
+    high_conf = [r for r in fired if r in set(routing.get('high_confidence_rules') or [])]
     malicious = verdict in ('BLOCK', 'REVIEW')
     evidence = _evidence.collect(package_path) if malicious else []
     out.update(malicious=malicious, verdict=verdict, score=round(score, 4),
                detected_by=detected_by, evidence=evidence, behaviors=[],
-               malicious_files=[], reason='')
+               malicious_files=[], reason='',
+               shape={k: v for k, v in shape.items()},
+               routing={'gate': gate, 'high_confidence': high_conf,
+                        'analyst_called': bool(malicious and llm and not high_conf)})
 
-    # Every malicious verdict -> LLM reasoning for the platform.
+    # A high-confidence rule is the final answer: no analyst call (cost, latency, and no
+    # prompt surface for the package to argue with — one .pth in the wild already
+    # carries text addressed to "the reviewer").
+    if high_conf:
+        out['reason'] = _static_reason(verdict, fired, review, evidence)
+        out['reason_source'] = 'static'
+        out['routing']['skipped_analyst'] = 'high_confidence_rule'
+        return out
+
+    # Every other malicious verdict -> LLM reasoning for the platform.
     if malicious and llm:
         try:
             from . import llm as _llm
@@ -125,11 +196,15 @@ def analyze(package_path, ecosystem=None, threshold=None, llm_config=None, llm=T
                     # REVIEW — rules and the ML model can both false-positive, and the
                     # analyst (legacy PyGuard LLM+RAG) sees the actual code. Upstream
                     # pkg-detector only allowed REVIEW here.
-                    if llm_filter and verdict in ('BLOCK', 'REVIEW'):
+                    may_clear = llm_filter and (verdict == 'REVIEW' or
+                                                (verdict == 'BLOCK' and routing.get('analyst_may_clear_rules')))
+                    if may_clear:
                         out['verdict_before_llm'] = verdict
                         out['verdict'] = 'FILTERED'
                         out['malicious'] = False
                         out['filtered_reason'] = lm.get('false_positive_reason') or lm.get('summary')
+                    else:
+                        out['llm_override_denied'] = True
             else:
                 out['reason'] = _static_reason(verdict, fired, review, evidence)
                 out['reason_source'] = 'static'

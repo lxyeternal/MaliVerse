@@ -531,6 +531,13 @@ def string_features(strings, src_all, recovered):
     return f
 
 
+def _pth_as_python(text):
+    """The executable part of a .pth: site.py exec()s every line that starts with
+    "import". Everything else is a path entry and is dropped, so the AST analysis sees
+    exactly what the interpreter will run at start-up."""
+    return '\n'.join(l for l in text.splitlines() if l.startswith('import'))
+
+
 def read_artifact(path, max_bytes=3_000_000):
     """Return dict name->source for .py files and a dict of other metadata files."""
     py, other = {}, {}
@@ -550,6 +557,8 @@ def read_artifact(path, max_bytes=3_000_000):
                     base = os.path.basename(m.name)
                     if m.name.endswith('.py'):
                         py[m.name] = t.extractfile(m).read().decode('utf-8', 'ignore')
+                    elif m.name.endswith('.pth'):
+                        py[m.name] = _pth_as_python(t.extractfile(m).read().decode('utf-8', 'ignore'))
                     elif base in ('PKG-INFO', 'setup.cfg', 'pyproject.toml', 'METADATA', 'MANIFEST.in', 'requires.txt', 'top_level.txt', 'SOURCES.txt', 'entry_points.txt') or base.lower().startswith('readme'):
                         other[m.name] = t.extractfile(m).read().decode('utf-8', 'ignore')
         else:
@@ -564,6 +573,8 @@ def read_artifact(path, max_bytes=3_000_000):
                     base = os.path.basename(i.filename)
                     if i.filename.endswith('.py'):
                         py[i.filename] = z.read(i).decode('utf-8', 'ignore')
+                    elif i.filename.endswith('.pth'):
+                        py[i.filename] = _pth_as_python(z.read(i).decode('utf-8', 'ignore'))
                     elif base in ('PKG-INFO', 'setup.cfg', 'pyproject.toml', 'METADATA', 'MANIFEST.in', 'requires.txt', 'top_level.txt', 'entry_points.txt') or base.lower().startswith('readme'):
                         other[i.filename] = z.read(i).decode('utf-8', 'ignore')
     except Exception as e:
@@ -599,7 +610,9 @@ def extract(path):
     max_line = 0; n_lines = 0; n_comment = 0
     for name, src in py.items():
         base = os.path.basename(name)
-        is_setup = base == 'setup.py' and name.count('/') <= 1
+        # setup.py runs at install; a .pth runs at every interpreter start — both are
+        # "install-time" context for the inst_* features and the S-rules built on them.
+        is_setup = (base == 'setup.py' and name.count('/') <= 1) or name.endswith('.pth')
         v, parsed = analyze_source(src, is_setup)
         if not parsed:
             feats['meta_parse_fail'] += 1

@@ -36,6 +36,10 @@ def _pypi(f):
         'S4_install_time_network_ioc': inst_exec and smallish and (strong_ioc or g(f, 'str_hide_window') > 0 or g(f, 'str_download_exec') > 0),
         'S5_install_time_sysinfo_exfil': g(f, 'inst_NET') > 0 and (g(f, 'inst_SYSINFO') + g(f, 'inst_ENV') > 0) and g(f, 'flow_sysinfo_to_net') > 0 and (strong_ioc or smallish),
         'S6_reverse_shell_or_persist': ((g(f, 'str_reverse_shell') > 0) or (g(f, 'str_persistence') > 0 and g(f, 'str_hide_window') > 0 and strong_ioc)) and (g(f, 'cap_PROC_EXEC') > 0 or g(f, 'cap_NET') > 0) and small,
+        # Dropper/loader shape, IOC-free: two of decode/download/dynamic-exec plus a stealth
+        # marker in ONE file of a tiny package. Measured 2026-09-20: recovers 5/65 OSV
+        # misses (the laycot/process-mite/swnwall family) at 0.67% FP on recent ALLOWs.
+        'S9_loader_stealth_shape': g(f, 'shape_loader_stealth_same') > 0 and g(f, 'shape_n_code_files') <= 8,
     }
     review = {
         'R6_decode_to_exec': g(f, 'flow_decode_to_exec') > 0,   # P=0.986 pooled but hits versioneer/oletools
@@ -64,6 +68,9 @@ def _npm(f):
         'S5_obfuscated_payload': g(f, 'obf_n_hex_ident') > 30 and g(f, 'rec_susp_kw') > 0 and small,
         'S6_exfil_to_ioc': ((g(f, 'cap_SYSINFO') + g(f, 'cap_ENV')) > 0) and g(f, 'cap_NET') > 0 and (g(f, 'str_webhook_domains') > 0 or g(f, 'hook_webhook') > 0 or g(f, 'rec_webhook') > 0),  # P=0.98
         'S8_discord_token': g(f, 'str_discord_token') > 0,                          # P=1.0
+        # Dropper/loader shape, IOC-free (see the pypi twin). All 8 measured FPs were npm,
+        # so the size cap matters here.
+        'S9_loader_stealth_shape': g(f, 'shape_loader_stealth_same') > 0 and g(f, 'shape_n_code_files') <= 8,
     }
     review = {
         'R4_raw_ip_c2': g(f, 'str_ip_url') > 0 and g(f, 'cap_NET') > 0,   # P=0.94, 1 top5000 FP
@@ -112,6 +119,7 @@ RULE_DESC = {
     'S6_exfil_to_ioc': 'Host/env collection + network + a webhook/collaborator endpoint (data exfiltration)',
     'S7_raw_ip_c2': 'Hardcoded raw public IP used with a network capability',
     'S8_discord_token': 'Stolen Discord token exfiltration',
+    'S9_loader_stealth_shape': 'Loader shape: decode/download/dynamic-exec together with a stealth marker in one file of a tiny package',
     'R1_download_write_exec': 'Download → write-to-disk → execute (dropper chain)',
     'R2_net_to_exec': 'Network response fed into exec/eval (possible remote loader)',
     'R3_exfil_to_ioc': 'Host/env collection with a webhook/collaborator endpoint',

@@ -407,6 +407,14 @@ class ClawHubCollector:
             for member in zf.infolist():
                 if member.is_dir():
                     continue
+                # A symlink is stored as an ordinary entry whose *content* is the
+                # link target, so writing it produces a FILE where a DIRECTORY is
+                # expected: the next member under that name made mkdir raise
+                # FileExistsError and the whole skill failed to download (485
+                # ClawHub skills). Whatever the link points at is extracted on its
+                # own, so skipping the link itself loses nothing.
+                if (member.external_attr >> 16) & 0o170000 == 0o120000:
+                    continue
                 target = (dst_dir / member.filename).resolve()
                 # zip-slip guard: every extracted path must stay under dst_dir
                 if dst_root != target and dst_root not in target.parents:

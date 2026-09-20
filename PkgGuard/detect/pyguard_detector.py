@@ -46,6 +46,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from loguru import logger
+
 from configs.config import PyGuardConfig
 
 PKG_DETECTOR_DIR = PyGuardConfig.PKG_DETECTOR_DIR
@@ -56,6 +58,22 @@ PKG_DETECTOR_DIR = PyGuardConfig.PKG_DETECTOR_DIR
 _MAX_FILES = 10
 _MAX_MEMBER_BYTES = 200_000
 _MANIFESTS = ('setup.py', 'package.json', 'index.js')
+
+# Files above _MAX_MEMBER_BYTES used to be dropped outright. When the dropped file was
+# the one carrying the static evidence the analyst had nothing to look at and the whole
+# package came back as flag 3 — 259 of the last 300 pyguard errors, every one of them
+# npm, because npm ships bundled dist/*.js while pypi ships source. Instead of skipping
+# them we now hand the analyst an EXCERPT built around the evidence lines: the suspicious
+# code still gets reviewed, and a 4 MB minified bundle does not blow up the token bill.
+_SLICE_CONTEXT_LINES = 120          # lines kept either side of an evidence line
+_SLICE_CHARS_AROUND = 4_000         # chars kept either side inside one minified mega-line
+_SLICE_BUDGET_BYTES = 150_000       # total excerpt size, stays under the full-file cap
+_SLICE_SCAN_BYTES = 16 * 1024 * 1024  # do not read a member larger than this to slice it
+_COMMENT_PREFIX = {'.py': '#', '.rb': '#', '.sh': '#', '.pl': '#'}
+
+# Static (AST) slicing replaces the LLM slicing round-trip; set PYGUARD_STATIC_SLICING=0
+# to go back to sending whole files to the slicing model.
+_STATIC_SLICING = os.getenv('PYGUARD_STATIC_SLICING', '1') not in ('0', 'false', 'False')
 
 # Analysis of the last analysed archive, handed from the analyst hook back to run_pyguard()
 # (detector/api.py only keeps a few fields of the analyst's reply, not the full object).
@@ -157,35 +175,126 @@ def _safe_join(root: Path, member: str) -> Optional[Path]:
     return dest
 
 
-def _extract_members(path: str, wanted: List[str], dst: Path) -> List[str]:
-    """Extract only ``wanted`` members (size-capped, path-traversal safe) into dst."""
+
+def _merge_ranges(ranges: List[tuple]) -> List[tuple]:
+    """Merge overlapping/adjacent (start, end) line ranges, 1-based inclusive."""
+    out: List[tuple] = []
+    for start, end in sorted(ranges):
+        if out and start <= out[-1][1] + 1:
+            out[-1] = (out[-1][0], max(out[-1][1], end))
+        else:
+            out.append((start, end))
+    return out
+
+
+def _evidence_excerpt(raw: bytes, hits: List[dict], name: str) -> Optional[str]:
+    """Build an excerpt of an oversized file around the static detector's evidence.
+
+    hits are the evidence records for this file ({'line', 'code', ...}). Returns None
+    when nothing usable could be cut, in which case the caller skips the file as before.
+    """
+    if not hits:
+        return None
+    try:
+        text = raw.decode('utf-8', errors='ignore')
+    except Exception:
+        return None
+    lines = text.splitlines()
+    if not lines:
+        return None
+
+    by_line = {}
+    for h in hits:
+        try:
+            ln = int(h.get('line') or 0)
+        except (TypeError, ValueError):
+            continue
+        if 1 <= ln <= len(lines):
+            by_line.setdefault(ln, h.get('code') or '')
+    if not by_line:
+        return None
+
+    ranges = _merge_ranges([(max(1, ln - _SLICE_CONTEXT_LINES),
+                             min(len(lines), ln + _SLICE_CONTEXT_LINES)) for ln in by_line])
+
+    prefix = _COMMENT_PREFIX.get(os.path.splitext(name)[1].lower(), '//')
+    parts = [f"{prefix} excerpt of {os.path.basename(name)} "
+             f"({len(raw)} bytes, {len(lines)} lines) around static-detector evidence"]
+    used = len(parts[0])
+    for start, end in ranges:
+        if used >= _SLICE_BUDGET_BYTES:
+            break
+        for idx in range(start - 1, end):
+            line = lines[idx]
+            # A minified bundle can be one line of megabytes: centre on the matched
+            # snippet instead of taking the whole line.
+            if len(line) > 2 * _SLICE_CHARS_AROUND:
+                code = (by_line.get(idx + 1) or '').strip()
+                centre = line.find(code[:80]) if code else -1
+                if centre < 0:
+                    centre = 0
+                line = line[max(0, centre - _SLICE_CHARS_AROUND):centre + _SLICE_CHARS_AROUND]
+            if used + len(line) + 1 > _SLICE_BUDGET_BYTES:
+                break
+            parts.append(line)
+            used += len(line) + 1
+    return "\n".join(parts) + "\n" if len(parts) > 1 else None
+
+def _extract_members(path: str, wanted: List[str], dst: Path,
+                     ev: Optional[List[dict]] = None) -> tuple:
+    """Extract only ``wanted`` members (size-capped, path-traversal safe) into dst.
+
+    A member over _MAX_MEMBER_BYTES is not dropped any more: if the static detector
+    reported evidence in it, an excerpt around those lines is written in its place.
+    Returns (written, excerpted).
+    """
     want = set(wanted)
+    hits_by_file: dict = {}
+    for e in (ev or []):
+        hits_by_file.setdefault(e.get('file'), []).append(e)
     written: List[str] = []
+    excerpted: List[str] = []
+
+    # With static slicing on, a big file is NOT pre-trimmed: the AST slicer reduces it
+    # itself, and it must see the whole file to resolve a dependency that lives far from
+    # the evidence line. Pre-trimming would also renumber the lines the evidence refers
+    # to, so the slicer would seed on the wrong statements. The byte excerpt stays as the
+    # fallback for the LLM-slicing path (and for files too big to parse at all).
+    whole_file_limit = _SLICE_SCAN_BYTES if _STATIC_SLICING else _MAX_MEMBER_BYTES
+
+    def _place(name: str, size: int, read_bytes) -> None:
+        """Write a member whole, or as an evidence excerpt when it is oversized."""
+        dest = _safe_join(dst, name)
+        if dest is None:
+            return
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if size < whole_file_limit:
+            dest.write_bytes(read_bytes())
+            written.append(name)
+            return
+        if name not in hits_by_file or size > _SLICE_SCAN_BYTES:
+            return
+        excerpt = _evidence_excerpt(read_bytes(), hits_by_file[name], name)
+        if not excerpt:
+            return
+        dest.write_text(excerpt, encoding='utf-8')
+        written.append(name)
+        excerpted.append(name)
+
     try:
         if tarfile.is_tarfile(path):
             with tarfile.open(path) as t:
                 for m in t.getmembers():
-                    if m.isfile() and m.name in want and m.size < _MAX_MEMBER_BYTES:
-                        dest = _safe_join(dst, m.name)
-                        if dest is None:
-                            continue
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        with t.extractfile(m) as src, open(dest, 'wb') as out:
-                            shutil.copyfileobj(src, out)
-                        written.append(m.name)
+                    if m.isfile() and m.name in want:
+                        _place(m.name, m.size, lambda m=m: t.extractfile(m).read())
         elif zipfile.is_zipfile(path):
             with zipfile.ZipFile(path) as z:
                 for i in z.infolist():
-                    if not i.is_dir() and i.filename in want and i.file_size < _MAX_MEMBER_BYTES:
-                        dest = _safe_join(dst, i.filename)
-                        if dest is None:
-                            continue
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        dest.write_bytes(z.read(i))
-                        written.append(i.filename)
+                    if not i.is_dir() and i.filename in want:
+                        _place(i.filename, i.file_size, lambda i=i: z.read(i))
     except Exception:
         pass
-    return written
+    return written, excerpted
 
 
 # --------------------------------------------------------------------------- legacy PyGuard
@@ -313,12 +422,37 @@ def _patch_llm_retry(max_retries: int = 1):
     _LLM_RETRY_PATCHED = True
 
 
-def _run_legacy_pyguard(workdir: Path, eco: str):
+def _run_legacy_pyguard(workdir: Path, eco: str, ev: Optional[List[dict]] = None):
     from core.package_analyzer import PackageAnalyzer
+    from core.code_slicer import CodeSlicer
 
     _patch_slicer_to_raise()
     _patch_llm_retry()
-    analyzer = PackageAnalyzer()          # legacy defaults: 5 parallel file workers
+
+    slicer = None
+    slicing_spec = None
+    if _STATIC_SLICING:
+        try:
+            from core.static_slicer import HybridSlicing
+            seed_map: Dict[str, List[int]] = {}
+            for e in (ev or []):
+                name, line = e.get('file'), e.get('line')
+                if name and isinstance(line, int):
+                    seed_map.setdefault(name, []).append(line)
+            # Slicing is a dependency problem, so it is solved statically: the analyst
+            # receives the evidence statement plus what it reads and what guards it,
+            # instead of the whole file going into a slicing prompt.
+            slicer = CodeSlicer(HybridSlicing(seed_map=seed_map, workdir=str(workdir)))
+            # File analysis runs in a process pool, and a slicer object cannot cross that
+            # boundary — the configuration has to travel with each task instead.
+            slicing_spec = {'engine': 'static', 'seed_map': seed_map,
+                            'workdir': str(workdir), 'llm_fallback': True}
+        except Exception as e:
+            logger.warning(f"[pyguard-v2] static slicer unavailable, using LLM slicing: {e}")
+
+    analyzer = PackageAnalyzer(slicer=slicer)   # legacy defaults: 5 parallel file workers
+    if slicer is not None:
+        analyzer.slicing_spec = slicing_spec
     result = analyzer.analyze_package(package_path=str(workdir), package_manager=eco)
     return result
 
@@ -341,7 +475,10 @@ def _pyguard_explain(path, eco, verdict, score, rules, feats, cfg, ev=None):
 
     workdir = Path(tempfile.mkdtemp(prefix='pyguard_v2_'))
     try:
-        written = _extract_members(path, wanted, workdir)
+        written, excerpted = _extract_members(path, wanted, workdir, ev)
+        if excerpted:
+            logger.info(f"[pyguard-v2] analysing evidence excerpts for oversized file(s): "
+                        f"{', '.join(excerpted)}")
         if not any(w in ranked for w in written):
             return {'error': 'selected files could not be extracted from the archive'}
         # The files that actually carry the static evidence (as opposed to the manifest
@@ -350,9 +487,11 @@ def _pyguard_explain(path, eco, verdict, score, rules, feats, cfg, ev=None):
         evidence_files = {e['file'] for e in ev}
         evidence_written = [w for w in written if w in evidence_files]
         if evidence_files and not evidence_written:
+            # Nothing left to look at even after excerpting (unreadable, or past
+            # _SLICE_SCAN_BYTES) — keep the static verdict rather than clearing it.
             return {'error': 'evidence-bearing files exceed the analysable size cap; static verdict kept'}
 
-        result = _run_legacy_pyguard(workdir, eco)
+        result = _run_legacy_pyguard(workdir, eco, ev)
         slice_failures = [fr.file_path for fr in result.file_results
                           if str(fr.error or '').startswith('LLM slicing failed')]
 
@@ -451,7 +590,9 @@ def _pyguard_explain(path, eco, verdict, score, rules, feats, cfg, ev=None):
 
 _STATIC_KEYS = ('verdict', 'score', 'detected_by', 'evidence', 'reason', 'reason_source',
                 'behaviors', 'malicious_files', 'llm_confidence', 'llm_disagrees',
-                'llm_override_denied', 'verdict_before_llm', 'filtered_reason', 'llm_error')
+                'llm_override_denied', 'verdict_before_llm', 'filtered_reason', 'llm_error',
+                # routing/shape are what the evaluation harness attributes tiers by
+                'routing', 'shape')
 
 
 def _skeleton(archive: str, eco: str, elapsed: float) -> Dict[str, Any]:

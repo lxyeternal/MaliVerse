@@ -15,6 +15,12 @@ from ..content_extractor import ContentExtractor
 from analysis.intelligence_analyzer import IntelligenceAnalyzer
 
 
+# A listing can pin an older post above newer ones, so one already-collected entry
+# is not proof the rest are known. Stop only after this many consecutive duplicates —
+# duplicate checks hit an in-memory set, so scanning a whole listing page costs nothing.
+MAX_CONSECUTIVE_DUPES = 25
+
+
 class InvariantLabsCrawler(RequestsCrawler, ContentExtractor):
     """Crawler for Invariant Labs blog - MCP security research"""
 
@@ -70,6 +76,7 @@ class InvariantLabsCrawler(RequestsCrawler, ContentExtractor):
 
         post_links = blog_container.find_all("a", href=True)
 
+        consecutive_dupes = 0
         for link in post_links:
             try:
                 href = link.get("href", "")
@@ -94,8 +101,13 @@ class InvariantLabsCrawler(RequestsCrawler, ContentExtractor):
                     continue
 
                 if not self.process_discovered_link_with_analysis(post_date, full_url):
-                    self.logger.info(f"Duplicate found at {full_url}, stopping collection")
-                    return
+                    consecutive_dupes += 1
+                    if consecutive_dupes >= MAX_CONSECUTIVE_DUPES:
+                        self.logger.info(
+                            f"{consecutive_dupes} consecutive duplicates (last: {full_url}), stopping")
+                        return
+                    continue
+                consecutive_dupes = 0
 
             except Exception as e:
                 self.logger.warning(f"Error parsing Invariant Labs blog entry: {e}")

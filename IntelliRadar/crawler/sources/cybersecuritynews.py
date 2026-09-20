@@ -15,6 +15,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from ..base import RequestsCrawler
+import requests
 from configs.crawler_config import SOURCES
 from ..content_extractor import ContentExtractor
 from analysis.intelligence_analyzer import IntelligenceAnalyzer
@@ -103,6 +104,26 @@ class CybersecuritynewsCrawler(RequestsCrawler, ContentExtractor):
         self.logger.info(f"Successfully processed and analyzed: {url} (timestamp: {timestamp})")
         return True
 
+    FLARESOLVERR_URL = os.getenv("FLARESOLVERR_URL", "http://flaresolverr:8191/v1")
+
+    def _fetch_via_flaresolverr(self, url: str, max_timeout_ms: int = 90000):
+        """Render a page through the FlareSolverr sidecar. Returns HTML or None."""
+        try:
+            resp = requests.post(
+                self.FLARESOLVERR_URL,
+                json={"cmd": "request.get", "url": url, "maxTimeout": max_timeout_ms},
+                timeout=max_timeout_ms / 1000 + 30,
+            )
+            payload = resp.json()
+            solution = payload.get("solution") or {}
+            if payload.get("status") == "ok" and solution.get("status") == 200:
+                return solution.get("response")
+            self.logger.warning(
+                f"FlareSolverr returned {payload.get('status')}/{solution.get('status')} for {url}")
+        except Exception as e:
+            self.logger.error(f"FlareSolverr request failed for {url}: {e}")
+        return None
+
     def collect_links(self):
         """
         Collect article links from CyberSecurityNews blog and process them with analysis
@@ -128,10 +149,27 @@ class CybersecuritynewsCrawler(RequestsCrawler, ContentExtractor):
                     print(f"📄 Processing page {page_index}: {page_url}")
                     
                     try:
-                        # Use requests for initial page loading
-                        response = self.session.get(page_url, timeout=30)
-                        response.raise_for_status()                 
-                        soup = BeautifulSoup(response.text, 'html.parser')
+                        # cybersecuritynews.com started answering every plain request
+                        # from this host with nginx 403 (the RSS feed too), so the
+                        # crawler silently collected nothing from 2026-08-11 on. A real
+                        # browser still gets through, so fall back to the FlareSolverr
+                        # sidecar already running for SkillsMP. Selectors are unchanged.
+                        html = None
+                        try:
+                            response = self.session.get(page_url, timeout=30)
+                            if response.status_code == 200:
+                                html = response.text
+                            else:
+                                self.logger.warning(
+                                    f"HTTP {response.status_code} for {page_url}, trying FlareSolverr")
+                        except Exception as e:
+                            self.logger.warning(f"Direct fetch failed for {page_url}: {e}")
+                        if html is None:
+                            html = self._fetch_via_flaresolverr(page_url)
+                        if not html:
+                            print(f"⚠️  Could not fetch page {page_index}")
+                            continue
+                        soup = BeautifulSoup(html, 'html.parser')
                         # Find article blocks - based on your reference code
                         article_blocks = soup.find_all("div", class_="td_module_16 td_module_wrap td-animation-stack")
                         if not article_blocks:

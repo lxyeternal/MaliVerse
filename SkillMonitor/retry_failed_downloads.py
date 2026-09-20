@@ -27,7 +27,11 @@ from crawler.utils.download import download_skill
 
 logger.add(SkillMonitorConfig.LOGS_DIR / "retry_downloads.log", rotation="100 MB", retention="30 days", level="INFO")
 
-RECOVERABLE = re.compile(r"^(Cannot parse GitHub URL|401 |HTTPSConnectionPool|5\d\d )")
+# "[Errno 17] File exists" was our own extractor writing a symlink as a file (fixed
+# 2026-09-17 in clawhub_collector); "File is not a zip file" is usually a truncated
+# body. Both are recoverable on a re-download, unlike 404/409/400 (repo gone/empty).
+RECOVERABLE = re.compile(
+    r"^(Cannot parse GitHub URL|401 |HTTPSConnectionPool|5\d\d |\[Errno 17\] File exists|File is not a zip file)")
 
 
 def redownload(db, doc):

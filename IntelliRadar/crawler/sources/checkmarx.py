@@ -18,6 +18,12 @@ from ..content_extractor import ContentExtractor
 from analysis.intelligence_analyzer import IntelligenceAnalyzer
 from utils.time_utils import get_date_only
 
+# A pinned post can sit above newer ones, so one duplicate does not mean the rest
+# are known. Stop only after this many consecutive already-collected posts
+# (duplicate checks are in-memory, so covering a full listing page is free).
+MAX_CONSECUTIVE_DUPES = 25
+
+
 class CheckmarxCrawler(RequestsCrawler, ContentExtractor):
     """Integrated crawler for Checkmarx Security Blog with link collection, content extraction and LLM analysis"""
     
@@ -68,9 +74,60 @@ class CheckmarxCrawler(RequestsCrawler, ContentExtractor):
                 pass
             self._list_driver = None
     
+    def _collect_links_via_requests(self) -> bool:
+        """Parse the server-rendered listing. Returns True when it handled the page."""
+        try:
+            soup = self.get_soup(self.config["url"])
+            if not soup:
+                return False
+            cards = soup.select(".card-post.card-post__second-version.card-post__v4")
+            if not cards:
+                return False
+            self.logger.info(f"Found {len(cards)} Checkmarx blog cards")
+            consecutive_dupes = 0
+            for card in cards:
+                try:
+                    link = card.find("a", href=True)
+                    if not link:
+                        continue
+                    news_href = link["href"].strip()
+                    # `.card-post__title` holds the publication date on this theme.
+                    date_node = card.select_one(".card-post__title")
+                    datetime_str = date_node.get_text(" ", strip=True).lower() if date_node else ""
+                    formatted_date = self.convert_date_format(datetime_str)
+                    if not formatted_date:
+                        self.logger.warning(f"Could not parse date from: {datetime_str}")
+                        continue
+                    if not self.process_discovered_link_with_analysis(formatted_date, news_href):
+                        # A pinned card at the top must not end the scan (that is what
+                        # silently froze the Veracode feed), so tolerate a few in a row.
+                        consecutive_dupes += 1
+                        if consecutive_dupes >= MAX_CONSECUTIVE_DUPES:
+                            self.logger.info(
+                                f"{consecutive_dupes} consecutive duplicates, stopping")
+                            return True
+                        continue
+                    consecutive_dupes = 0
+                except Exception as e:
+                    self.logger.warning(f"Error parsing Checkmarx card: {e}")
+            return True
+        except Exception as e:
+            self.logger.error(f"Checkmarx requests listing failed: {e}")
+            return False
+
     def collect_links(self):
-        """Collect links from Checkmarx Security Blog"""
-        
+        """Collect links from Checkmarx Security Blog.
+
+        The listing is fully server-rendered (12 `.card-post` cards in the HTML),
+        so plain requests is enough and avoids headless Chrome, which had stopped
+        returning anything here — the crawler reported success with 0 links while
+        the blog kept publishing (last collected post was 2026-08-11). Selenium
+        stays as a fallback and is the only way to page past the first batch via
+        the "Load more" button.
+        """
+        if self._collect_links_via_requests():
+            return
+        self.logger.info("Checkmarx: requests path yielded nothing, falling back to Selenium")
         try:
             # Checkmarx blog uses pagination with "Load more" functionality
             driver = self.get_list_driver()  # Use separate driver for list browsing

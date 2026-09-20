@@ -247,9 +247,31 @@ def _analyze_file_core(
         )
 
 
+def _build_slicer(task: Dict[str, Any]) -> CodeSlicer:
+    """Rebuild the configured slicer inside a pool worker.
+
+    A CodeSlicer instance cannot be handed to a subprocess, so the *configuration*
+    travels in the task dict instead. Without this the worker silently fell back to
+    the default LLM slicer and any slicer passed to PackageAnalyzer was ignored for
+    every parallel run.
+    """
+    spec = task.get("slicing") or {}
+    if spec.get("engine") == "static":
+        try:
+            from .static_slicer import HybridSlicing
+            return CodeSlicer(HybridSlicing(
+                seed_map=spec.get("seed_map") or {},
+                workdir=spec.get("workdir"),
+                llm_fallback=spec.get("llm_fallback", True),
+            ))
+        except Exception as e:                      # pragma: no cover - defensive
+            logger.warning(f"static slicer unavailable in worker, using LLM slicing: {e}")
+    return CodeSlicer()
+
+
 def _multiprocess_file_runner(task: Dict[str, Any]) -> FileAnalysisResult:
     """Entry point for multiprocessing pool."""
-    slicer = CodeSlicer()
+    slicer = _build_slicer(task)
     extractor = APISequenceExtractor()
     detector = MaliceDetector()
     return _analyze_file_core(
@@ -561,24 +583,20 @@ class PackageAnalyzer:
         
         # Step 3: Analyze all files (pass package understanding to each)
         file_tasks: List[Dict[str, Any]] = []
-        
-        for file_path in high_priority_files:
-            file_tasks.append({
-                "file_path": str(file_path),
-                "priority": "high",
-                "package_name": package_path.name,
-                "package_purpose": package_purpose,
-                "package_features": package_features
-            })
-        
-        for file_path in normal_files:
-            file_tasks.append({
-                "file_path": str(file_path),
-                "priority": "normal",
-                "package_name": package_path.name,
-                "package_purpose": package_purpose,
-                "package_features": package_features
-            })
+        slicing_spec = getattr(self, "slicing_spec", None)
+
+        for priority, group in (("high", high_priority_files), ("normal", normal_files)):
+            for file_path in group:
+                task = {
+                    "file_path": str(file_path),
+                    "priority": priority,
+                    "package_name": package_path.name,
+                    "package_purpose": package_purpose,
+                    "package_features": package_features,
+                }
+                if slicing_spec:
+                    task["slicing"] = slicing_spec
+                file_tasks.append(task)
         
         file_results = self._execute_file_tasks(file_tasks)
         

@@ -25,6 +25,12 @@ from analysis.intelligence_analyzer import IntelligenceAnalyzer
 from utils.time_utils import get_date_only
 
 
+# A listing can pin an old post at the top, so a single duplicate is not proof
+# that everything below it is already collected. Stop only after this many in a row
+# (duplicate checks are in-memory, so covering a full listing page is free).
+MAX_CONSECUTIVE_DUPES = 25
+
+
 class PhylumCrawler(RequestsCrawler, ContentExtractor):
     """Crawler for Veracode blog (formerly Phylum) - supply chain security research"""
 
@@ -108,6 +114,7 @@ class PhylumCrawler(RequestsCrawler, ContentExtractor):
                 self.logger.info(f"Page {page_num}: {len(post_cards)} posts")
 
                 page_stopped = False
+                consecutive_dupes = 0
                 for card in post_cards:
                     try:
                         link_elem = card.find_element(By.CSS_SELECTOR, "a.bs-post__trigger")
@@ -129,9 +136,20 @@ class PhylumCrawler(RequestsCrawler, ContentExtractor):
                             title = href.split("/")[-2] if "/" in href else href
 
                         if not self.process_discovered_link_with_analysis(post_date, href):
-                            self.logger.info(f"Duplicate found at {title}, stopping collection")
-                            page_stopped = True
-                            break
+                            # The listing is newest-first EXCEPT for pinned posts, and
+                            # Veracode keeps one pinned at the top. Stopping on the first
+                            # duplicate meant the pinned card ended every run before the
+                            # 10 newer posts behind it were ever seen (nothing collected
+                            # since 2026-07-30). Only stop after a run of duplicates,
+                            # which still ends the scan quickly on an up-to-date feed.
+                            consecutive_dupes += 1
+                            if consecutive_dupes >= MAX_CONSECUTIVE_DUPES:
+                                self.logger.info(
+                                    f"{consecutive_dupes} consecutive duplicates (last: {title}), stopping")
+                                page_stopped = True
+                                break
+                            continue
+                        consecutive_dupes = 0
 
                     except Exception as e:
                         self.logger.warning(f"Error parsing Veracode post card: {e}")

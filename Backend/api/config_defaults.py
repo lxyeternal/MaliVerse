@@ -90,6 +90,20 @@ DEFAULT_SETTINGS = {
             "ossgadget": True,
             "guarddog": True,
         },
+        # pyguard tier routing (see Docs/DETECTOR_EVOLUTION_LOOP.md). Tiers 1+2 decide
+        # the confident cases; only the uncertain package pays for the analyst.
+        #   high_confidence_rules   block rules taken as final, no analyst call
+        #   analyst_may_clear_rules may the analyst overturn the other block rules
+        #   review_only_needs_shape review_rule-only hits need a same-file shape to
+        #                           escalate, otherwise ALLOW (replay: -44% analyst calls,
+        #                           3/146 malicious lost)
+        #   threshold               tier-2 cut; null = model default 0.9
+        "pyguard_routing": {
+            "high_confidence_rules": ["S4_install_time_network_ioc", "S1_hook_cmd_malicious", "S8_discord_token"],
+            "analyst_may_clear_rules": True,
+            "review_only_needs_shape": True,
+            "threshold": None,
+        },
     },
 
     # LLM price list for the cost dashboard (USD per 1M tokens unless currency=CNY,

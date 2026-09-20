@@ -96,9 +96,12 @@ SOURCES = {
     },
     "qianxin": {
         "name": "QianXin Blog",
+        # /blog/page/N/ now 404s — the site dropped that pagination form, so pages
+        # 2-13 were 12 wasted requests and 12 error lines per cycle. Page 1 carries
+        # the 10 most recent posts, which is all an incremental crawl needs.
         "url_pattern": "https://tianwen.qianxin.com/blog/page/{}/",
         "base_url": "https://tianwen.qianxin.com/blog/",
-        "max_pages": 13,
+        "max_pages": 1,
         "needs_selenium": False
     },
     "phylum": {
