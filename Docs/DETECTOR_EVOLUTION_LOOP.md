@@ -191,3 +191,11 @@ capped. Cost parity needs one of: smaller fragments (`PYGUARD_SLICE_FRAGMENT_CHA
 (analyzer change). All three trade coverage for cost — a decision, not a bug.
 Latency on static-only packages (+1.5 s p90) is the `shape()` budget and is the price of
 the shape features; lower `_SHAPE_TIME_BUDGET_S` if it matters more than S9 recall.
+
+### Empirical gate loss (150 review_rule-only packages the old pipeline escalated)
+
+Replayed through the new static tiers: 114 still escalate (they carry a same-file shape),
+**36 (24%) are held back as ALLOW**. Of the 150, exactly 1 had ended malicious after the
+analyst — and the gate kept it. Gate loss on this sample: **0**. (The stored-verdict
+replay over 28k detections had estimated 3 of 146 malicious lost; both readings say the
+review_rule family alone is almost never the signal that catches a real positive.)
