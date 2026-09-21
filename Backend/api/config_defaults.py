@@ -114,6 +114,13 @@ DEFAULT_SETTINGS = {
             "budget_chars": 6000,
             "fragment_chars": 2500,
             "max_fragments": 3,
+            # Each fragment costs one API-modelling call + one RAG-judge call, ~10k fixed
+            # tokens each, so the bill tracks the NUMBER of calls: batch a file's fragments
+            # into one context, skip the judge when modelling found nothing, and cap the
+            # files handed to the analyst.
+            "batch_per_file": True,
+            "skip_judge_on_empty": True,
+            "max_files": 10,
         },
     },
 

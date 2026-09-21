@@ -10,6 +10,7 @@ Supports: PyPI (Python) and NPM (JavaScript) packages
 
 import json
 import logging
+import os
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass, asdict
@@ -151,6 +152,26 @@ def _analyze_file_core(
 
         risk_order = {"benign": 0, "low": 1, "medium": 2, "high": 3, "unknown": 0}
 
+        # Cost anatomy (measured 2026-09-21 on 991 analysed packages): every fragment
+        # cost one API-modelling call (13k-char template) and one RAG-judge call (template
+        # + 5 retrieved cases) — ~10k fixed tokens per call, so the bill tracks the NUMBER
+        # of fragments, not their size (10.7 fragments/pkg -> 21.5 calls/pkg). Two knobs
+        # (settings.detection_tools.pyguard_slicing): `batch_per_file` sends a file's
+        # fragments as ONE context (-> 6.9 files/pkg = 13.9 calls), `skip_judge_on_empty`
+        # drops the judge call when modelling found no API/action sequence (19% of slices).
+        batch, skip_empty = _cost_knobs()
+        n_fragments = len(slices)          # reported as slice_count even when batched
+        if batch and len(slices) > 1:
+            merged = "\n\n".join(
+                f"# --- fragment {j + 1}/{len(slices)}: {s.get('purpose', '')[:60]} ---\n{s.get('code', '')}"
+                for j, s in enumerate(slices) if str(s.get("code", "")).strip())
+            slices = [{
+                "code": merged,
+                "purpose": "; ".join(dict.fromkeys(str(s.get("purpose", "")) for s in slices)),
+                "slice_id": "+".join(str(s.get("slice_id", f"slice_{j}")) for j, s in enumerate(slices)),
+                "file_path": slices[0].get("file_path"),
+            }]
+
         for i, slice_item in enumerate(slices):
             code_context = slice_item.get("code", "")
 
@@ -159,6 +180,22 @@ def _analyze_file_core(
 
             # API Modeling
             api_output: APIModelOutput = extractor.extract(code_context)
+
+            if skip_empty and not api_output.action_sequence and not api_output.api_sequence:
+                # Nothing to judge: no API or action was modelled out of this context.
+                slice_analyses.append({
+                    "slice_id": slice_item.get("slice_id", f"slice_{i}"),
+                    "slice_purpose": slice_item.get("purpose", ""),
+                    "code_snippet": code_context,
+                    "api_sequence": [], "action_sequence": [],
+                    "object_sequence": api_output.object_sequence,
+                    "intention_sequence": api_output.intention_sequence,
+                    "is_malicious": False, "confidence": 0.0, "risk_level": "benign",
+                    "matched_patterns": [],
+                    "llm_reasoning": "no API/action sequence extracted; judge skipped",
+                    "explanation": "", "recommendation": "",
+                })
+                continue
 
             # Malice Detection - build additional context
             context_dict = {
@@ -220,7 +257,7 @@ def _analyze_file_core(
             file_type=file_path.suffix,
             priority=priority,
             slices=[asdict(s) if hasattr(s, '__dict__') else s for s in slices],
-            slice_count=len(slices),
+            slice_count=n_fragments,
             slice_analyses=slice_analyses,
             is_malicious=malicious_count > 0,
             max_confidence=max_confidence,
@@ -245,6 +282,24 @@ def _analyze_file_core(
             analysis_time=(datetime.now() - start_time).total_seconds(),
             error=str(e)
         )
+
+
+
+def _cost_knobs():
+    """batch_per_file / skip_judge_on_empty from settings.detection_tools.pyguard_slicing
+    (env fallback), read per file so the console change applies without a restart."""
+    batch = os.getenv("PYGUARD_BATCH_PER_FILE", "1") not in ("0", "false", "False")
+    skip = os.getenv("PYGUARD_SKIP_JUDGE_ON_EMPTY", "1") not in ("0", "false", "False")
+    try:
+        from runtime_config import get_section
+        cfg = (get_section("detection_tools", {}) or {}).get("pyguard_slicing") or {}
+        if cfg.get("batch_per_file") is not None:
+            batch = bool(cfg["batch_per_file"])
+        if cfg.get("skip_judge_on_empty") is not None:
+            skip = bool(cfg["skip_judge_on_empty"])
+    except Exception:
+        pass
+    return batch, skip
 
 
 def _build_slicer(task: Dict[str, Any]) -> CodeSlicer:

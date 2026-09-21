@@ -286,3 +286,28 @@ the network. Deployed 05:20; within 4 min PkgMonitor was back to 64 completed (1
 next 10 min). 18 packages recorded flag 3 during the outage — rescan when quota returns.
 The halved-slice cost measurement is invalid under the outage and must be re-run once
 the analyst is alive again.
+
+### Why the cost had not come down — the anatomy (991 analysed packages, 09-20 17:45 → 09-21 04:50)
+
+Per analysed package: 7.5 files analysed (8.4 carry evidence — padding is only 0.6), 10.7
+fragments, 6.9 files with ≥1 fragment. **Every fragment cost one API-modelling call (a
+13k-char template + the fragment) and one RAG-judge call (template + 5 retrieved cases +
+the fragment)** — roughly 10k fixed prompt tokens per call regardless of fragment size.
+So 10.7 fragments → 21.5 chat calls per package (measured 25 with package-level calls),
+and halving the fragment size moved almost nothing: the bill tracks the **number of
+calls**, not the characters. The old LLM slicer was cheap because it returned zero
+fragments for most files (median 0) — it did not analyse them.
+
+Fixes (`core/package_analyzer._analyze_file_core`, knobs in `pyguard_slicing`):
+
+| knob | effect | predicted calls/pkg |
+|---|---|---|
+| baseline (size caps only) | — | 21.5 (+overhead → 25 measured) |
+| `batch_per_file` (default on) | a file's fragments become ONE context → one extractor + one judge call | 13.9 |
+| `skip_judge_on_empty` (default on) | no judge call when modelling found no API/action sequence (19% of slices) | ≈ 12.6 |
+| `max_files` (default 10) | files handed to the analyst | 6 → ≈ 8–9 |
+
+Mock test: 3 fragments → 1 extractor + 1 judge call (was 3 + 3); empty sequence → judge
+skipped. Deployed in place 05:49 UTC; the live number waits for the relay quota. Cache hit
+on prompts is 56% (relay), which is why the reported cost is lower than raw prompt tokens
+suggest.

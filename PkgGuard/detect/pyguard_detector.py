@@ -140,6 +140,20 @@ def _npm_entry_points(path: str, names: List[str]) -> List[str]:
     return out
 
 
+
+def _max_files() -> int:
+    """Files handed to the analyst per package — a cost knob
+    (settings.detection_tools.pyguard_slicing.max_files, default _MAX_FILES)."""
+    try:
+        from runtime_config import get_section
+        v = ((get_section('detection_tools', {}) or {}).get('pyguard_slicing') or {}).get('max_files')
+        if v:
+            return max(1, int(v))
+    except Exception:
+        pass
+    return _MAX_FILES
+
+
 def _select_files(path: str, ev: List[Dict[str, Any]]) -> Tuple[List[str], Optional[str]]:
     """Files handed to the legacy analyzer: evidence-bearing files ranked by hit count
     (pkg-detector's ranking), then the top-level manifests / entry points
@@ -160,7 +174,7 @@ def _select_files(path: str, ev: List[Dict[str, Any]]) -> Tuple[List[str], Optio
     for entry in _npm_entry_points(path, names):
         if entry not in ranked:
             ranked.append(entry)
-    ranked = ranked[:_MAX_FILES]
+    ranked = ranked[:_max_files()]
     readmes = [n for n in names if os.path.basename(n).lower() == 'readme.md']
     readme = min(readmes, key=lambda n: n.count('/')) if readmes else None
     return ranked, readme
