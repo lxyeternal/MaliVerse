@@ -323,13 +323,16 @@ def slices_for(archive, eco, max_files=4, max_slices=2):
                 return []
         except Exception:
             return []
-        slicer = StaticSlicing(seed_map={k: sorted(set(v)) for k, v in seeds.items()}, workdir=tmp)
+        # StaticSlicing takes no constructor arguments and returns a SliceOutput; the
+        # seed_map/workdir form belongs to HybridSlicing.
+        slicer = StaticSlicing()
         for fname in sorted(seeds, key=lambda f: -len(seeds[f]))[:max_files]:
             full = os.path.join(tmp, fname)
             if not os.path.isfile(full):
                 continue
             try:
-                frags = slicer.slice(full) or []
+                out = slicer.slice(full, seed_lines=sorted(set(seeds[fname])))
+                frags = list(getattr(out, "slices", None) or [])
             except Exception:
                 continue
             for fr in frags[:max_slices]:

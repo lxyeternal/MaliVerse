@@ -105,6 +105,61 @@ def _all_names(path: str) -> List[str]:
         return []
 
 
+_INSTALL_HOOKS = ('preinstall', 'install', 'postinstall')
+
+
+def _execution_roles(path: str, names: List[str]) -> Dict[str, str]:
+    """Which selected files RUN, and when — the fact the judge was never told.
+
+    Every one of the OSV-listed npm packages the analyst cleared on 2026-09-21 put its
+    payload in the file a `postinstall` hook runs, and that file was selected and ranked
+    first: the judge read the collect-and-send code and called it benign. Shown as
+    ordinary source it is ordinary — `process.env`, an HTTPS request. What makes it
+    malware is that npm executes it on `npm install`, before the user runs anything, and
+    nothing in the prompt said so.
+
+    Returns {file: role} for install-hook targets, package entry points and setup.py.
+    """
+    roles: Dict[str, str] = {}
+    pj = next((n for n in names if os.path.basename(n) == 'package.json' and n.count('/') <= 1), None)
+    if pj:
+        try:
+            if tarfile.is_tarfile(path):
+                with tarfile.open(path) as t:
+                    raw = t.extractfile(t.getmember(pj)).read()
+            else:
+                with zipfile.ZipFile(path) as z:
+                    raw = z.read(pj)
+            meta = json.loads(raw.decode('utf-8', 'ignore'))
+        except Exception:
+            meta = {}
+        scripts = meta.get('scripts') or {}
+        prefix = pj[: -len('package.json')]
+        for hook in _INSTALL_HOOKS:
+            cmd = scripts.get(hook)
+            if not isinstance(cmd, str):
+                continue
+            for ref in re.findall(r'[\w./@-]+\.[cm]?js\b', cmd):
+                ref = ref.lstrip('./')
+                for n in names:
+                    if n == prefix + ref or n.endswith('/' + ref) or os.path.basename(n) == os.path.basename(ref):
+                        roles[n] = f'run automatically by the npm "{hook}" script'
+                        break
+        # The declared entry points run whenever anything imports or invokes the package.
+        # Weaker than an install hook, but still "this executes for the user", which is the
+        # distinction the judge needs.
+        for ref in _npm_entry_points(path, names):
+            roles.setdefault(ref, "the package's declared entry point, loaded whenever the "
+                                  "package is imported or its command is run")
+    for n in names:
+        if os.path.basename(n) == 'setup.py' and n.count('/') <= 1:
+            roles.setdefault(n, 'run automatically when the package is installed from source')
+        elif os.path.basename(n) == '__init__.py' and n.count('/') <= 2:
+            roles.setdefault(n, "the package's import entry point, executed as soon as the "
+                                "package is imported")
+    return roles
+
+
 def _npm_entry_points(path: str, names: List[str]) -> List[str]:
     """Files referenced by the top-level package.json ``main`` / ``bin`` fields."""
     pj = next((n for n in names if os.path.basename(n) == 'package.json' and n.count('/') <= 1), None)
@@ -468,7 +523,8 @@ def _patch_llm_retry(max_retries: int = 1):
     _LLM_RETRY_PATCHED = True
 
 
-def _run_legacy_pyguard(workdir: Path, eco: str, ev: Optional[List[dict]] = None):
+def _run_legacy_pyguard(workdir: Path, eco: str, ev: Optional[List[dict]] = None,
+                        roles: Optional[Dict[str, str]] = None):
     from core.package_analyzer import PackageAnalyzer
     from core.code_slicer import CodeSlicer
 
@@ -499,6 +555,10 @@ def _run_legacy_pyguard(workdir: Path, eco: str, ev: Optional[List[dict]] = None
     analyzer = PackageAnalyzer(slicer=slicer)   # legacy defaults: 5 parallel file workers
     if slicer is not None:
         analyzer.slicing_spec = slicing_spec
+    # `roles` is resolved but deliberately not pushed into the judge prompt: a 15-package
+    # A/B on a model weaker than production caught 5/5 install-time payloads WITHOUT it and
+    # 5/5 with it, so there is no measured reason to carry the extra context. Kept here
+    # because the evaluation harness uses _execution_roles to find the file that runs.
     result = analyzer.analyze_package(package_path=str(workdir), package_manager=eco)
     return result
 
@@ -537,7 +597,7 @@ def _pyguard_explain(path, eco, verdict, score, rules, feats, cfg, ev=None):
             # _SLICE_SCAN_BYTES) — keep the static verdict rather than clearing it.
             return {'error': 'evidence-bearing files exceed the analysable size cap; static verdict kept'}
 
-        result = _run_legacy_pyguard(workdir, eco, ev)
+        result = _run_legacy_pyguard(workdir, eco, ev, roles=_execution_roles(path, _all_names(path)))
         slice_failures = [fr.file_path for fr in result.file_results
                           if str(fr.error or '').startswith('LLM slicing failed')]
 
@@ -582,6 +642,20 @@ def _pyguard_explain(path, eco, verdict, score, rules, feats, cfg, ev=None):
         analysed_paths = {_rel(fr.file_path, workdir) for fr in result.file_results}
         if not is_malicious and evidence_files and not (analysed_paths & set(evidence_written)):
             return {'error': 'evidence-bearing files were not analysed by legacy PyGuard; static verdict kept'}
+        # The evidence-bearing files were handed over, but did the judge see any of their
+        # code? gmgn-trading-kit, idx_form_script, sql-limit-enforcer and soltinel-pro were
+        # all cleared with `slices=0` on the very file holding the payload: selected,
+        # "analysed", sliced into nothing, and the package declared benign on whatever else
+        # was left. A weaker model than production flags every one of them once it is shown
+        # that code, so the failure is that it was never shown.
+        evidence_judged = 0
+        for fr in result.file_results:
+            if _rel(fr.file_path, workdir) not in evidence_files:
+                continue
+            evidence_judged += sum(1 for sa in fr.slice_analyses if sa.get('judged', True))
+        if not is_malicious and evidence_files and evidence_judged == 0:
+            return {'error': ('no evidence-bearing file produced a judged slice '
+                              '(the analyst never saw the flagged code); static verdict kept')}
         if not is_malicious and slices_analysed > 0 and slices_judged == 0:
             # Every slice was skipped, so "benign" here is the absence of an opinion, not
             # one. Clearing on it turned an LLM outage into 137 silently cleared packages

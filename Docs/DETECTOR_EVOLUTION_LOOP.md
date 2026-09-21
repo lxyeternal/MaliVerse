@@ -476,3 +476,50 @@ analyses. Then every harness that wants the judge's own history — this one, a 
 retrain, any future case mining — asks for a few hundred rows by index instead of reading
 the collection. Until then the knowledge-base build needs a window with the pipeline
 stopped; with it, the build is a few seconds of query and a few hundred LLM calls.
+
+## Round 4 (2026-09-21) — the judge was never shown the payload
+
+The round-3 adjudication said tier 3 was the problem, and the obvious reading was that the
+judge needed a better model or a better prompt. Both readings are wrong, and the data says
+so in two steps.
+
+**Step 1 — a weaker model than production catches these.** `tools/exec_context_ab.py`
+replays the judge on the payload file of five OSV-listed npm packages the analyst had
+cleared, plus ten benign controls chosen to be install-time code as well, using
+`gpt-5.4-nano` (production runs gpt-5.6-luna). Each package is judged twice: as today, and
+with one added sentence saying the file is run automatically by the npm install hook.
+
+| arm | caught malicious | benign kept clear |
+|---|---|---|
+| A without execution context | **5/5** | **10/10** |
+| B with execution context | 5/5 | 10/10 |
+
+The sentence changes nothing — the small model already flags every one of them. So the
+execution-context prompt was reverted rather than shipped (`_execution_roles` stays: the
+harness uses it to find the file that runs). Swapping in a stronger judge would have been
+the wrong fix for the same reason.
+
+**Step 2 — what production actually did.** The payload file was selected and ranked first,
+and then sliced into nothing:
+
+| package | payload file | slices stored | verdict |
+|---|---|---|---|
+| gmgn-trading-kit | package/postinstall.cjs | **0** | FILTERED |
+| idx_form_script | package/callback.js | **0** | FILTERED |
+| sql-limit-enforcer | package/main.js | **0** | FILTERED |
+| soltinel-pro | package/postinstall.cjs | **0** | FILTERED |
+
+No error, no failure — the slicer returned an empty list (the old LLM slicer's median was
+zero fragments per file), the judge was handed nothing from the one file that mattered,
+and the package was cleared on whatever else was left. The round-3 guards did not catch
+this: they cover a slice that exists but was not judged, not a file that produced no slice
+at all.
+
+`detect/pyguard_detector.py` now refuses to clear when **no evidence-bearing file produced
+a judged slice** — "the analyst never saw the flagged code; static verdict kept". Covered
+by a third case in `tools/test_outage_guard.py`, which blinds the slicer while the LLM
+works and asserts the package is not cleared.
+
+The lesson for the loop: before concluding that a tier judges badly, check that it was
+shown the evidence. Three separate defects this round were all the same shape — a missing
+input read as a clean answer.

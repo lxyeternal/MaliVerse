@@ -97,6 +97,8 @@ def main():
     import detect.pyguard_detector as bridge
 
     # Force every LLM call to fail the way a quota outage does.
+    _real_init = ax.LLMBasedAPIModeling.__init__
+
     class Dead:
         def perform_query(self, *a, **k):
             raise RuntimeError("Error code: 403 - api key quota exceeded")
@@ -122,6 +124,26 @@ def main():
     if os.getenv("EVOGUARD_PREFIX_CONTROL") != "1":
         assert out.error, "extraction failure must be reported"
 
+    # Third case: the analyst runs fine, but the slicer returns nothing for the file that
+    # carries the evidence. That is how gmgn-trading-kit, idx_form_script,
+    # sql-limit-enforcer and soltinel-pro were cleared in production on 2026-09-21 —
+    # `slices=0` on the postinstall payload, no error, package declared benign. A model
+    # weaker than production flags all four once it is shown that code, so the defect is
+    # that the code never reached it.
+    import core.code_slicer as _cs
+    from core.code_slicer import SliceOutput
+
+    class _Blind:
+        supported_extensions = {".py", ".js", ".cjs", ".mjs", ".ts"}
+
+        @classmethod
+        def supports(cls, file_path):
+            return True
+
+        def slice(self, file_path, seed_lines=None):
+            return SliceOutput(file_path=str(file_path), slices=[],
+                               analysis_summary="slicer found nothing", original_lines=0)
+
     analysed = 0
     for label, maker in (("block-shaped", block_pkg), ("review-shaped", review_pkg)):
         with tempfile.TemporaryDirectory() as tmp:
@@ -141,6 +163,22 @@ def main():
         assert not st.get("filtered_reason"), f"{label}: an LLM outage must never clear the static verdict"
         assert flag in (1, 3), f"{label}: expected malicious(1) or error(3), got {flag}"
     assert analysed, "neither case reached the analyst; the outage path was not exercised"
-    print("PASS: an LLM outage cannot clear a static flag, including via the analyst")
+
+    # Now the slicer-blind case, with the LLM working.
+    ax.LLMBasedAPIModeling.__init__ = _real_init
+    _cs.CodeSlicer.__init__ = lambda self, engine=None: setattr(self, "engine", _Blind()) or None
+    with tempfile.TemporaryDirectory() as tmp:
+        archive = review_pkg(tmp)
+        flag, report, _ = bridge.run_pyguard(None, archive, "pypi")
+    rep = json.loads(report) if isinstance(report, str) else report
+    st = (rep or {}).get("static_detector") or {}
+    print(json.dumps({"case": "no-slices", "flag": flag, "static_verdict": st.get("verdict"),
+                      "filtered_reason": st.get("filtered_reason"),
+                      "llm_error": str(st.get("llm_error"))[:110]}))
+    assert not st.get("filtered_reason"), \
+        "a package whose evidence file produced no slice must not be cleared"
+    assert st.get("verdict") in ("BLOCK", "REVIEW") and flag in (1, 3), \
+        f"expected the static verdict to stand, got {st.get('verdict')}/{flag}"
+    print("PASS: an evidence file that yields no slice cannot clear a static flag")
 
 main()
