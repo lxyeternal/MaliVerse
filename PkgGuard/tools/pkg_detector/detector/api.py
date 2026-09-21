@@ -57,7 +57,56 @@ _ROUTING_DEFAULTS = {
     'analyst_may_clear_rules': True,
     'review_only_needs_shape': True,
     'threshold': None,
+    # provenance x code-shape multiplier: measured 0.58% FP for one recovered package,
+    # so OFF until the tier-2 retrain says otherwise
+    'provenance_escalate': False,
 }
+
+
+_TYPO_CACHE = {}
+
+
+def _provenance(feats, eco, name):
+    """Provenance signals, recorded on every report and (optionally) used as an
+    escalation multiplier.
+
+    Round 2 (2026-09-21) measured archive-only provenance on the 41 packages OSV lists
+    that the code tiers still ALLOW: the best conjunction (no repo/homepage + no author +
+    no README + tiny) is 1.5% FP on recent traffic, and combined with a same-file code
+    shape it is 0.58% FP but recovers exactly one package. Far too loose for a rule, so
+    by default this only RECORDS the signals — the data is what the tier-2 retrain and the
+    harness need — and `provenance_escalate` (settings) turns the multiplier on.
+    """
+    g = lambda k: feats.get(k) or 0
+    try:
+        if eco not in _TYPO_CACHE:
+            from .typosquat import Typo
+            _TYPO_CACHE[eco] = Typo(eco)
+        typo = _TYPO_CACHE[eco].feats(name or '')
+    except Exception:
+        typo = {}
+    if eco == 'npm':
+        no_prov = int(not g('meta_has_repo') and not g('meta_has_homepage'))
+        no_author = int(not g('meta_has_author'))
+        tiny = int(g('meta_n_files') <= 3)
+    else:
+        no_prov = int(not g('meta_has_url') and not g('meta_pkginfo_has_homepage'))
+        no_author = int(not g('meta_has_author_email'))
+        tiny = int(g('meta_n_py') <= 2)
+    out = {
+        'prov_no_provenance': no_prov, 'prov_no_author': no_author,
+        'prov_no_readme': int(not g('meta_has_readme')), 'prov_tiny': tiny,
+        'prov_version_weird': int(g('meta_version_weird')),
+        'prov_typo_le1': int(typo.get('typo_dist_le1') or 0),
+        'prov_typo_le2': int(typo.get('typo_dist_le2') or 0),
+        'prov_typo_contains_top': int(typo.get('typo_contains_top') or 0),
+        'prov_typo_norm_collision': int(typo.get('typo_norm_collision') or 0),
+    }
+    out['prov_conj_noprov_noauthor_noreadme_tiny'] = int(no_prov and no_author and out['prov_no_readme'] and tiny)
+    out['prov_conj_typo_noprov'] = int((out['prov_typo_le2'] or out['prov_typo_contains_top']) and no_prov)
+    out['prov_suspicious'] = int(out['prov_conj_noprov_noauthor_noreadme_tiny'] or
+                                 (out['prov_typo_le1'] and no_prov))
+    return out
 
 
 def _routing():
@@ -120,6 +169,8 @@ def analyze(package_path, ecosystem=None, threshold=None, llm_config=None, llm=T
     except Exception:
         shape = {}
     feats.update(shape)
+    prov = _provenance(feats, eco, feats.get('package') or os.path.basename(package_path))
+    feats.update(prov)
 
     if threshold is None and routing.get('threshold') is not None:
         threshold = float(routing['threshold'])
@@ -151,6 +202,14 @@ def analyze(package_path, ecosystem=None, threshold=None, llm_config=None, llm=T
                 gate = 'review_only_no_shape'
         else:
             verdict = 'ALLOW'
+        # Optional multiplier: suspicious provenance AND a same-file code shape -> the
+        # analyst looks (never a block on its own).
+        if (verdict == 'ALLOW' and routing.get('provenance_escalate') and prov.get('prov_suspicious')
+                and any(shape.get(k) for k in ('shape_src_sink_same', 'shape_sink_exec_same',
+                                                'shape_loader_stealth_same'))):
+            verdict = 'REVIEW'
+            detected_by = detected_by + ['prov_rule:P1_provenance_and_shape']
+            gate = 'provenance_escalated'
 
     high_conf = [r for r in fired if r in set(routing.get('high_confidence_rules') or [])]
     malicious = verdict in ('BLOCK', 'REVIEW')
@@ -159,6 +218,7 @@ def analyze(package_path, ecosystem=None, threshold=None, llm_config=None, llm=T
                detected_by=detected_by, evidence=evidence, behaviors=[],
                malicious_files=[], reason='',
                shape={k: v for k, v in shape.items()},
+               provenance=prov,
                routing={'gate': gate, 'high_confidence': high_conf,
                         'analyst_called': bool(malicious and llm and not high_conf)})
 

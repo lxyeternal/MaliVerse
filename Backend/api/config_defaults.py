@@ -103,6 +103,9 @@ DEFAULT_SETTINGS = {
             "analyst_may_clear_rules": True,
             "review_only_needs_shape": True,
             "threshold": None,
+            # provenance x code-shape escalation (round 2): 0.58% FP for one recovered
+            # package on the measured set — recorded on every report, OFF as a trigger
+            "provenance_escalate": False,
         },
     },
 

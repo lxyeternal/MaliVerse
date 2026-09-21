@@ -592,7 +592,7 @@ _STATIC_KEYS = ('verdict', 'score', 'detected_by', 'evidence', 'reason', 'reason
                 'behaviors', 'malicious_files', 'llm_confidence', 'llm_disagrees',
                 'llm_override_denied', 'verdict_before_llm', 'filtered_reason', 'llm_error',
                 # routing/shape are what the evaluation harness attributes tiers by
-                'routing', 'shape')
+                'routing', 'shape', 'provenance')
 
 
 def _skeleton(archive: str, eco: str, elapsed: float) -> Dict[str, Any]:

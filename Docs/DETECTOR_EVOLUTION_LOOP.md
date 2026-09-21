@@ -199,3 +199,69 @@ Replayed through the new static tiers: 114 still escalate (they carry a same-fil
 analyst — and the gate kept it. Gate loss on this sample: **0**. (The stored-verdict
 replay over 28k detections had estimated 3 of 146 malicious lost; both readings say the
 review_rule family alone is almost never the signal that catches a real positive.)
+
+### Day-after check (2026-09-21 02:20 UTC)
+
+24 h: 30,184 pyguard detections, 997 analyst calls (3.3%), 242 held back by the
+review-only gate, 22 high-confidence skips (S1_hook_cmd_malicious 21, S4 1). The 360
+flag-2 timeouts in that window are the tail of the relay-quota outage (25–55/hour while
+the analyst retried 403s into the 600 s tool limit); since the 17:45 deploy there were 3.
+Throughput ~1,550 pyguard/hour — the 09-16 level. Nothing to act on.
+
+## Round 2 — provenance tier for the name/dependency-confusion misses (in progress)
+
+Signals under test (`tools/provenance_eval.py`, no network): existing `meta_*` features
+(repo/homepage/author/readme/license/size/version shape), `detector.typosquat` name
+distance to the top-N (never computed at inference so far), and our own history for the
+name (versions seen, burst). Scored on the still-missed OSV packages vs 1,200 recent
+ALLOW archives; conjunctions are the candidates, a lone signal is not.
+
+### Round 2 measurement (57 still-missed vs 1,200 recent ALLOW archives)
+
+| signal | recall | FP |
+|---|---|---|
+| no repo/homepage | 31/57 | 21.4% |
+| tiny package (≤3 files / ≤2 .py) | 30/57 | 9.9% |
+| weird version | 27/57 | 24.0% |
+| first time seen | 22/57 | 22.5% |
+| name distance ≤1 to a top package | 1/57 | 2.4% |
+| name contains a top package name | 8/57 | 31.2% |
+| **no provenance + no author + no README + tiny** | **12/57** | **1.50%** |
+| version burst + no provenance | 4/57 | 1.9% |
+| union of the low-FP conjunctions | 16/57 rows = **7 of 41 unique names** (faiss-cpu-avx512 alone is 8 rows) | ≤6% |
+
+Reading: the remaining misses are *not* classic typosquats (those were caught in round 1
+through their `.pth`); name distance alone is worthless here. What is left is
+"no-provenance, tiny, first-seen" packages. Even the best conjunction (1.5% FP) is far too
+loose for a block rule — 1.5% of ~30k/day is ~450 packages/day — and as a bare T3
+escalation it would buy roughly one extra true positive per day for ~450 analyst calls.
+So provenance cannot be a rule on its own; it is being tested as a **multiplier** on a
+code signal (shape / review rule / any evidence) and as a **T2 feature**.
+
+Count by unique name, not by row: the 57 rows are 41 packages, and the union catches 7 —
+chroma-client, faiss-cpu-avx512, pyjstat-smooth, n8n-nodes-sysdiag, blue-string-formatter-utils
+and two kartyk placeholders. Still uncaught: the whole `@emilgroup/*` dependency-confusion
+family, the placeholder `randompkg*` / `kartyk*` set, and SDK-sized packages (`math`,
+`@magda/*`, `@tink/*`) whose only tell is the name's relationship to a private/popular
+package — information that needs the registry (does the scope publish anything else? was
+the name internal before?), i.e. a network-backed source, not archive metadata.
+
+### Round 2 outcome — provenance recorded, not enforced
+
+Provenance as a multiplier on a same-file code shape: 8/57 rows at 0.58% FP, but the 8
+rows are **one package** (`faiss-cpu-avx512`, 8 versions). At ~30k packages/day that
+trigger would add ~175 analyst calls per day to recover one name. Rejected as a rule.
+
+Shipped instead (2026-09-21 03:23 UTC, `api._provenance`): every report now carries
+`static_detector.provenance` — no-provenance / no-author / no-README / tiny /
+weird-version, the typosquat distances (computed at inference for the first time), and
+the two conjunctions — plus the knob `pyguard_routing.provenance_escalate` (default
+false) that turns the provenance × shape multiplier into a REVIEW. Behaviour is
+unchanged; the point is to collect the signal on all traffic so the tier-2 retrain (OSV
+labels vs benign corpus) can weigh it against the code features instead of us guessing.
+
+What archive metadata cannot do: the `@emilgroup/*` dependency-confusion family, the
+`randompkg*` / `kartyk*` placeholders and SDK-sized names. Telling those apart needs the
+registry — whether the scope publishes other packages, whether the name was private
+before, download history. That is a network-backed source with its own latency and cost,
+so it is a design decision, not a tier tweak.
