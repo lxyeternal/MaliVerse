@@ -129,50 +129,34 @@ def pick_archives(db, osv, n_mal, n_ben, seed=17):
     return mal[: n_mal * 2], ben[: n_ben * 2]
 
 
-def cases_from_reports(db, osv, n_mal, n_ben, scan=25000):
-    """Labelled slices straight out of stored reports — no archive touched.
+def cases_from_reports(db, osv, n_mal, n_ben, scan=3000,
+                       eval_json="/app/pkgguard/logs/eval_round3.json",
+                       judged_before="2026-09-21T04:50:00"):
+    """Labelled slices straight out of stored reports, fetched BY NAME.
 
     Every analysed package already has its slices in `pyguard_details.report`:
     `code_snippet` plus the modelled `api_sequence` / `action_sequence`. Rebuilding those
-    from archives means extracting tarballs, which on this host competes with the live
-    pipeline for disk (detections fell from 108 to 37 per five minutes while it ran) and
-    re-pays for the extractor call. Reading them back costs one Mongo scan.
+    from archives means extracting tarballs, which competes with the live pipeline for
+    disk. But scanning the reports is no better: they hold the slice code, so a
+    twenty-five-thousand-document walk pulls gigabytes of JSON through the same MongoDB
+    the pipeline writes every detection to, and live detections fell from 23 to 2 per
+    three minutes while it ran.
 
-    The labels are the interesting part. A malware case here is a slice from a package OSV
-    lists at that exact version — including, above all, the ones our own judge cleared.
-    That is the lesson the knowledge base is missing: this code, which we called benign, is
-    malware. Benign cases come from packages nobody lists that the analyst cleared, i.e.
-    the confusable ones that drive false positives.
+    So choose the packages first, from `pyguard_threats` (small documents, indexed by
+    name), and then fetch only those few dozen reports. Two hundred targeted reads
+    instead of twenty-five thousand blobs.
+
+    The labels are the interesting part. A malware case is a slice from a package OSV
+    lists — including, above all, the ones our own judge cleared. That is the lesson the
+    knowledge base is missing: this code, which we called benign, is malware. Benign cases
+    come from packages nobody lists that we cleared, i.e. the confusable ones that drive
+    false positives.
     """
-    mal, ben = [], []
-    seen = set()
-    for d in db.pyguard_details.find(
-            {"tool_name": "pyguard"},
-            {"report": 1, "package_name": 1, "version": 1, "_id": 0}).sort([("_id", -1)]).limit(scan):
-        if len(mal) >= n_mal * 2 and len(ben) >= n_ben * 2:
-            break
+    def rows_from(doc, label, eco, name, version):
         try:
-            rep = json.loads(d.get("report") or "{}")
+            rep = json.loads(doc.get("report") or "{}")
         except Exception:
-            continue
-        eco = rep.get("package_manager")
-        if eco not in ("pypi", "npm"):
-            continue
-        name, version = d.get("package_name"), d.get("version")
-        listed = norm_name(name, eco) in osv.get(eco, ())
-        st = rep.get("static_detector") or {}
-        cleared = bool(st.get("filtered_reason")) or st.get("verdict") == "FILTERED"
-        if listed:
-            label, bucket, want = "malware", mal, n_mal * 2
-        elif cleared:
-            label, bucket, want = "benign", ben, n_ben * 2
-        else:
-            continue
-        if len(bucket) >= want:
-            continue
-        key = (eco, norm_name(name, eco))
-        if key in seen:
-            continue
+            return None
         for fr in rep.get("file_results") or []:
             for sa in fr.get("slice_analyses") or []:
                 code = str(sa.get("code_snippet") or "")
@@ -180,17 +164,90 @@ def cases_from_reports(db, osv, n_mal, n_ben, scan=25000):
                 apis = [a for a in (sa.get("api_sequence") or []) if a]
                 if len(code.strip()) < 120 or not (actions or apis):
                     continue
-                seen.add(key)
-                bucket.append({
-                    "label": label, "eco": eco, "name": name, "version": version,
-                    "file": fr.get("file_path") or "", "code": code[:6000],
-                    "actions": actions[:30], "apis": apis[:30],
-                })
+                return {"label": label, "eco": eco, "name": name, "version": version,
+                        "file": fr.get("file_path") or "", "code": code[:6000],
+                        "actions": actions[:30], "apis": apis[:30]}
+        return None
+
+    # Malware: the packages the evaluation already identified as OSV-listed and analysed,
+    # fetched one by one. Only ~5% of packages ever reach the analyst, so picking names
+    # from the threats collection and hoping they carry slices finds nothing — these are
+    # known to carry them.
+    mal = []
+    if eval_json and os.path.isfile(eval_json):
+        ev = json.load(open(eval_json))
+        for m in (ev.get("misses") or []):
+            if len(mal) >= n_mal:
                 break
-            else:
+            if m.get("outcome") not in ("T3_CLEARED", "T3_CATCH"):
                 continue
+            q = {"tool_name": "pyguard", "package_name": m.get("name")}
+            if m.get("version"):
+                q["version"] = m["version"]
+            d = db.pyguard_details.find_one(q, {"report": 1, "_id": 0})
+            if not d:
+                continue
+            r = rows_from(d, "malware", m.get("ecosystem"), m.get("name"), m.get("version"))
+            if r:
+                mal.append(r)
+
+    # Two phases, always. `report` holds the slice code, so projecting it while walking a
+    # collection pulls gigabytes through the same MongoDB the pipeline writes every
+    # detection to — that is what dropped live detections from 23 to 2 per three minutes.
+    # Phase one selects packages with a projection that excludes `report`; phase two
+    # fetches the few dozen reports actually wanted.
+    def fetch_row(name, version, eco, label):
+        q = {"tool_name": "pyguard", "package_name": name}
+        if version:
+            q["version"] = version
+        d = db.pyguard_details.find_one(q, {"report": 1, "version": 1, "_id": 0})
+        return rows_from(d, label, eco, name, version) if d else None
+
+    if len(mal) < n_mal:
+        seen_mal = {(r["eco"], norm_name(r["name"], r["eco"])) for r in mal}
+        for d in db.pyguard_details.find(
+                {"result": 1, "tool_name": "pyguard"},
+                {"package_name": 1, "version": 1, "package_manager": 1, "_id": 0}
+        ).sort([("_id", -1)]).limit(scan or 3000):
+            if len(mal) >= n_mal:
+                break
+            name = d.get("package_name")
+            for eco in ("npm", "pypi"):
+                nm = norm_name(name, eco)
+                if nm in osv.get(eco, ()) and (eco, nm) not in seen_mal:
+                    seen_mal.add((eco, nm))
+                    r = fetch_row(name, d.get("version"), eco, "malware")
+                    if r:
+                        mal.append(r)
+                    break
+
+    # Benign: packages nobody lists that we cleared, from a window when the analyst was
+    # actually answering — since the relay quota ran out on 2026-09-21 04:50 nothing gets
+    # judged, so recent flag-0 rows carry no slice the judge ever saw.
+    ben, seen = [], set()
+    q = {"tool_name": "pyguard", "result": 0}
+    if judged_before:
+        # Cut with _id, not detection_time: ObjectIds carry their creation time, so this
+        # seeks into the index instead of walking every newer document first.
+        from bson import ObjectId
+        from datetime import datetime
+        q["_id"] = {"$lt": ObjectId.from_datetime(datetime.fromisoformat(judged_before))}
+    for d in db.pyguard_details.find(
+            q, {"package_name": 1, "version": 1, "_id": 0}
+    ).sort([("_id", -1)]).limit(scan or 3000):
+        if len(ben) >= n_ben:
             break
-    return mal[: n_mal], ben[: n_ben]
+        name = d.get("package_name")
+        for eco in ("npm", "pypi"):
+            nm = norm_name(name, eco)
+            if nm in osv.get(eco, ()) or (eco, nm) in seen:
+                continue
+            r = fetch_row(name, d.get("version"), eco, "benign")
+            if r and r["eco"] == eco:
+                seen.add((eco, nm))
+                ben.append(r)
+            break
+    return mal, ben
 
 
 def build_cases_from_reports(agent, rows, label, log_every=10):

@@ -455,7 +455,24 @@ Re-slicing archives competes for disk with package downloads and unpacking; read
 reports back pulls gigabytes of JSON through the same MongoDB the pipeline writes every
 detection to. Neither is safe to run at scale beside the pipeline on this host.
 
-To finish it: run in a quiet window (pipeline paused, or overnight), or make the report
-scan incremental — a few thousand documents per pass with a watermark and a pause between
-passes — so the working set never displaces the pipeline's. The tooling is ready either
-way; what is missing is a window, not code.
+Three rewrites of the collection step later, the real obstacle is a data-modelling one,
+and it is worth stating plainly because it will block every future evolution round the
+same way.
+
+**The analyst's slices live inside `pyguard_details.report`, a large JSON blob, and
+nothing indexed says whether a package reached the analyst at all.** Only ~5% ever do. So
+every way of finding those rows is a scan of a collection whose documents are enormous:
+
+* projecting `report` while scanning pulls gigabytes (this is what starved the pipeline);
+* projecting only the names and then `find_one`-ing each candidate does thousands of
+  point reads of those same enormous documents, because most candidates turn out to have
+  no slices;
+* `pyguard_threats.detection_results.pyguard` is not indexed either, so it cannot narrow
+  the candidate set first.
+
+The fix is one field: set an indexed marker (say `analyst_ran: true`, or a
+`slice_count` integer) when `detect/pyguard_detector.py` writes a detail row with slice
+analyses. Then every harness that wants the judge's own history — this one, a tier-2
+retrain, any future case mining — asks for a few hundred rows by index instead of reading
+the collection. Until then the knowledge-base build needs a window with the pipeline
+stopped; with it, the build is a few seconds of query and a few hundred LLM calls.
