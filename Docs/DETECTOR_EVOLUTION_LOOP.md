@@ -404,3 +404,31 @@ analysed when there is room.
 Measured on 117 recent packages: files handed to the analyst 648 -> 638 (-1.5%, so cost
 is unchanged), of which tests/examples/docs 58 -> 25. Thirty-three junk files traded for
 twenty-three that actually run. On pyjstat-smooth the malicious module now ranks first.
+
+### Measured and rejected: an npm install-payload rule
+
+The adjudication made the shape look obvious — `"postinstall": "node postinstall.cjs"` with
+the collect-and-send inside that file, which our npm rules never read because they only
+match the hook COMMAND. The extractor already computes `inst_*` from the hook's target
+file (PyPI uses them in `S5_install_time_sysinfo_exfil`; npm had no equivalent), so the
+rule was one line away. `tools/hook_payload_probe.py` scored the candidates first:
+
+| candidate | analyst-cleared npm | npm missed entirely | benign FP |
+|---|---|---|---|
+| inst_NET + inst_SYSINFO/ENV, not a build tool | 4/18 | **0/46** | 0.60% |
+| + small package | 3/18 | 0/46 | 0.60% |
+| inst_NET + inst_PROC_EXEC | 0/18 | 0/46 | 0.60% |
+| any install-time suspicious capability | 7/18 | 0/46 | 2.20% |
+
+The middle column decides it: **zero** of the 46 npm packages no tier flagged carry this
+shape. It only appears on packages some other rule already caught, so it cannot raise
+recall — its only use would be forbidding the analyst to clear them, and 0.6% of npm
+traffic is hundreds of new false positives a day to recover four packages. Rejected as a
+rule; recorded as a tier-2 feature candidate alongside provenance.
+
+What this leaves: the packages we miss outright are still the name-and-registry cases
+round 2 identified (typosquats like `openaii`, `langgrap`, `ollamaa`, dependency
+confusion), which archive contents cannot decide. The packages we flag and then throw
+away are a *judge* problem — an independent gpt-5.5 reading the same evidence called 12 of
+the 24 malicious and 6 uncertain, where our analyst cleared all 24. That is the lever with
+something left in it, and it is what the knowledge-base work targets.
