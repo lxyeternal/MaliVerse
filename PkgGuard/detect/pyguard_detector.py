@@ -154,6 +154,26 @@ def _max_files() -> int:
     return _MAX_FILES
 
 
+_MAX_ANCILLARY = 2      # slots an analyst budget may spend on tests/examples/docs
+
+_ANCILLARY_DIRS = frozenset({
+    'test', 'tests', 'testing', '__tests__', 'spec', 'specs', 'example', 'examples',
+    'sample', 'samples', 'demo', 'demos', 'doc', 'docs', 'documentation', 'benchmark',
+    'benchmarks', 'fixtures', 'fixture', 'e2e', '__mocks__', 'mocks',
+})
+_ANCILLARY_FILE = re.compile(
+    r'(^|/)(test_[^/]+|conftest)\.py$|[._-](test|spec)\.[cm]?[jt]sx?$|(^|/)example[^/]*\.[a-z]+$',
+    re.IGNORECASE)
+
+
+def _is_ancillary(name: str) -> int:
+    """1 for files that ship with a package but never run for its users."""
+    parts = name.split('/')
+    if any(p.lower() in _ANCILLARY_DIRS for p in parts[:-1]):
+        return 1
+    return 1 if _ANCILLARY_FILE.search(name) else 0
+
+
 def _select_files(path: str, ev: List[Dict[str, Any]]) -> Tuple[List[str], Optional[str]]:
     """Files handed to the legacy analyzer: evidence-bearing files ranked by hit count
     (pkg-detector's ranking), then the top-level manifests / entry points
@@ -164,7 +184,12 @@ def _select_files(path: str, ev: List[Dict[str, Any]]) -> Tuple[List[str], Optio
     by_file: Dict[str, int] = {}
     for e in ev:
         by_file[e['file']] = by_file.get(e['file'], 0) + 1
-    ranked = sorted(by_file, key=lambda f: -by_file[f])
+    # Rank shipping code above examples/tests/docs. Hit count alone let a package's own
+    # example file win the budget: pyjstat-smooth 2.5.1 was cleared on
+    # `examples/example.py` fetching a public dataset while the obfuscated import-time
+    # payload sat in the library module. Ancillary files are demoted, never dropped, so a
+    # payload hidden in tests/ is still analysed when there is room for it.
+    ranked = sorted(by_file, key=lambda f: (_is_ancillary(f), -by_file[f], f))
     names = _all_names(path)
     for manifest in _MANIFESTS:
         for n in names:
@@ -174,7 +199,14 @@ def _select_files(path: str, ev: List[Dict[str, Any]]) -> Tuple[List[str], Optio
     for entry in _npm_entry_points(path, names):
         if entry not in ranked:
             ranked.append(entry)
-    ranked = ranked[:_max_files()]
+    # Spend the budget on code that runs. pyjstat-smooth filled 5 of its 8 slots with
+    # vendored JS under docs/build/html/_static; every one of those is an analyst call
+    # that can only ever come back benign, and a benign file is what the judge then
+    # reports. At most `_MAX_ANCILLARY` non-shipping files, and only once the shipping
+    # ones are in.
+    shipping = [f for f in ranked if not _is_ancillary(f)]
+    ancillary = [f for f in ranked if _is_ancillary(f)]
+    ranked = (shipping + ancillary[:_MAX_ANCILLARY])[:_max_files()]
     readmes = [n for n in names if os.path.basename(n).lower() == 'readme.md']
     readme = min(readmes, key=lambda n: n.count('/')) if readmes else None
     return ranked, readme

@@ -386,3 +386,21 @@ OpenAI key must not leak into production traffic. `settings.llm.pkgguard_evolve`
 evolution context reports openai/gpt-5.5 + openai embeddings, the pipeline context still
 reports custom/gpt-5.6-luna + relay embeddings. Every evolution tool refuses to start
 unless `LLM_CONTEXT=pkgguard_evolve` is set.
+
+### Analyst file selection: spend the budget on code that runs (2026-09-21)
+
+Files were ranked by evidence hit count alone, so a package's own documentation and
+examples competed with its shipping code for the 10-file budget. `pyjstat-smooth` 2.5.1
+spent 5 of 8 slots on vendored JS under `docs/build/html/_static/` and was cleared on
+`examples/example.py` fetching a public dataset, while the obfuscated import-time payload
+sat unread in `pyjstat/pyjstat.py`. The independent adjudication called 2.5.14 malicious
+for exactly that file.
+
+`_is_ancillary` now demotes tests / examples / docs / fixtures / mocks (by directory and
+by filename convention), and at most `_MAX_ANCILLARY` (2) of them may take a slot, after
+the shipping files. Demoted, never dropped — a payload hidden in `tests/` is still
+analysed when there is room.
+
+Measured on 117 recent packages: files handed to the analyst 648 -> 638 (-1.5%, so cost
+is unchanged), of which tests/examples/docs 58 -> 25. Thirty-three junk files traded for
+twenty-three that actually run. On pyjstat-smooth the malicious module now ranks first.

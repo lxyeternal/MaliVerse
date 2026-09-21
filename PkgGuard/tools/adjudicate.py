@@ -59,13 +59,26 @@ def local(path):
     return (path or "").replace(ARCHIVE_HOST_PREFIX, ARCHIVE_LOCAL_PREFIX)
 
 
-def populations(db, which, n, seed=13):
+def osv_index(db):
+    idx = defaultdict(set)
+    for d in db.intelliradar_analysis.find({"source": "osv", "step": "verify"},
+                                           {"result.Package Name": 1, "result.Package Manager": 1, "_id": 0}):
+        r = d.get("result") or {}
+        pm = (r.get("Package Manager") or "").lower()
+        if pm in ("pypi", "npm"):
+            idx[pm].add(norm_name(r.get("Package Name"), pm))
+    return idx
+
+
+def populations(db, which, n, seed=13, scan=9000, osv=None):
     """Pick the packages whose label is genuinely in dispute, newest first."""
     rows = []
+    # Reports are large JSON blobs; scanning tens of thousands of them costs minutes of
+    # pure parsing. Walk newest-first and stop as soon as the population is full.
     cur = db.pyguard_details.find(
         {"tool_name": "pyguard"},
         {"report": 1, "result": 1, "package_name": 1, "version": 1, "_id": 0},
-    ).sort([("_id", -1)]).limit(40000)
+    ).sort([("_id", -1)]).limit(scan)
     for d in cur:
         try:
             rep = json.loads(d.get("report") or "{}")
@@ -73,13 +86,22 @@ def populations(db, which, n, seed=13):
             continue
         st = rep.get("static_detector") or {}
         by = [str(b) for b in (st.get("detected_by") or [])]
-        if not by:
+        if not by and which != "osv_missed":
             continue
         s_rules = [b for b in by if b.startswith("rule:")]
         r_rules = [b for b in by if b.startswith("review_rule:")]
         cleared = bool(st.get("filtered_reason")) or st.get("verdict") == "FILTERED"
+        eco = rep.get("package_manager")
+        listed = bool(osv) and norm_name(d.get("package_name"), eco) in (osv.get(eco) or set())
         keep = False
-        if which == "s_rule_cleared":
+        if which == "osv_cleared":
+            # the packages OSV calls malicious and our analyst waved through: if a stronger
+            # model can see it in the same slices, tier 3 is fixable; if it cannot, the
+            # evidence we hand the analyst is what needs fixing
+            keep = listed and cleared
+        elif which == "osv_missed":
+            keep = listed and not by
+        elif which == "s_rule_cleared":
             keep = bool(s_rules) and cleared
         elif which == "review_only_cleared":
             keep = bool(r_rules) and not s_rules and cleared
@@ -91,6 +113,8 @@ def populations(db, which, n, seed=13):
             keep = "rule:S9_loader_stealth_shape" in by
         if not keep:
             continue
+        if len(rows) >= n * 12:
+            break
         rows.append({
             "name": d.get("package_name"), "version": d.get("version"),
             "eco": rep.get("package_manager"), "flag": d.get("result"),
@@ -152,8 +176,14 @@ def code_for(archive, eco, budget=14000):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--population", required=True,
-                    choices=["s_rule_cleared", "review_only_cleared", "zero_yield_review", "shape_rule"])
+                    choices=["s_rule_cleared", "review_only_cleared", "zero_yield_review",
+                             "shape_rule", "osv_cleared", "osv_missed", "from_eval"])
     ap.add_argument("-n", type=int, default=40)
+    ap.add_argument("--scan", type=int, default=9000, help="how many recent reports to walk")
+    ap.add_argument("--eval-json", default="/tmp/eval_round3.json",
+                    help="for --population from_eval: the evaluation output to read")
+    ap.add_argument("--outcome", default="T3_CLEARED",
+                    help="for --population from_eval: which outcome to adjudicate")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -167,7 +197,27 @@ def main():
     agent = LLMAgent()
     print(f"adjudicator: {agent.query_type} / {agent._get_current_model()}", flush=True)
 
-    rows = populations(db, args.population, args.n)
+    if args.population == "from_eval":
+        # The evaluation harness matches OSV by name AND version; a name-only match pulls in
+        # clean versions of packages that were compromised in some other release, which is
+        # how a first pass at this came back "0% malicious" on packages that were never
+        # the malicious version in the first place.
+        ev = json.load(open(args.eval_json))
+        rows = []
+        for m in ev.get("misses") or []:
+            if m.get("outcome") != args.outcome:
+                continue
+            rows.append({"name": m.get("name"), "version": m.get("version"),
+                         "eco": m.get("ecosystem"), "flag": m.get("flag"),
+                         "rules": [str(r) for r in (m.get("rules") or [])],
+                         "score": m.get("score"),
+                         "filtered_reason": str(m.get("filtered_reason") or "")[:200],
+                         "archive": None})
+        random.Random(13).shuffle(rows)
+        rows = rows[: args.n]
+    else:
+        osv = osv_index(db) if args.population.startswith("osv") else None
+        rows = populations(db, args.population, args.n, scan=args.scan, osv=osv)
     print(f"population {args.population}: {len(rows)} packages", flush=True)
 
     tally = Counter()
