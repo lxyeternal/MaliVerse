@@ -85,33 +85,50 @@ def main():
 
     db = MongoClient(os.getenv("MONGODB_URL", "mongodb://mongodb:27017/"))[
         os.getenv("MONGO_DATABASE", "intelliradar")]
-    from kb_update import osv_names, pick_archives, slices_for   # same selection logic
-    from core.api_extractor import APISequenceExtractor
-    extractor = APISequenceExtractor()
+    from kb_update import osv_names, cases_from_reports
+    extractor = None
 
+    # Held-out packages only: anything the knowledge base was built from is excluded, and
+    # the samples come from stored reports so no archive is extracted (re-slicing archives
+    # starved the live pipeline for disk on 2026-09-21).
+    used = set()
+    staged_cases = os.path.join(STAGING, "case_knowledge.pkl")
+    if os.path.isfile(staged_cases):
+        # Read the exclusion set out of the staged base itself: the cases added from our
+        # traffic carry `source: maliverse-reports` and a `<eco>:<name>@<version>:<file>`
+        # filename. Deriving it here means the hold-out cannot silently break if the
+        # builder and the evaluator are run out of order.
+        import pickle
+        from rag.knowledge_builder import PatternKnowledge, CaseKnowledge
+        sys.modules['__main__'].PatternKnowledge = PatternKnowledge
+        sys.modules['__main__'].CaseKnowledge = CaseKnowledge
+        try:
+            with open(staged_cases, "rb") as fh:
+                for c in pickle.load(fh).values():
+                    if (getattr(c, "extracted_features", {}) or {}).get("source") == "maliverse-reports":
+                        fn = getattr(c, "filename", "")
+                        if ":" in fn and "@" in fn:
+                            used.add(fn.split(":", 1)[1].split("@")[0])
+        except Exception as e:
+            print(f"  warning: could not read the staged hold-out set ({e}); "
+                  f"results would be contaminated", flush=True)
+            sys.exit(1)
     osv = osv_names(db)
-    mal_items, ben_items = pick_archives(db, osv, args.n_mal, args.n_ben, seed=99)
-
+    mal_rows, ben_rows = cases_from_reports(db, osv, args.n_mal * 6, args.n_ben * 6)
     samples = []
-    for items, label, want in ((mal_items, "malware", args.n_mal), (ben_items, "benign", args.n_ben)):
+    for rows, label, want in ((mal_rows, "malware", args.n_mal), (ben_rows, "benign", args.n_ben)):
         got = 0
-        for archive, eco, name, version, _ in items:
+        for r in rows:
             if got >= want:
                 break
-            try:
-                sl = slices_for(archive, eco, max_files=2, max_slices=1)
-            except Exception:
+            if r["name"] in used:
                 continue
-            if not sl:
-                continue
-            fname, code = sl[0]
-            api = extractor.extract(code)
-            if getattr(api, "error", None) or (not api.action_sequence and not api.api_sequence):
-                continue
-            samples.append({"label": label, "name": f"{eco}:{name}@{version}", "file": fname,
-                            "code": code, "api": api.action_sequence or api.api_sequence})
+            samples.append({"label": label, "name": f"{r['eco']}:{r['name']}@{r['version']}",
+                            "file": r["file"], "code": r["code"],
+                            "api": r["actions"] or r["apis"]})
             got += 1
-        print(f"  prepared {got} {label} samples", flush=True)
+        print(f"  prepared {got} held-out {label} samples "
+              f"({len(rows)} available, {len(used)} names excluded)", flush=True)
 
     json.dump(samples, open("/tmp/kb_eval_samples.json", "w"), default=str)
     print(f"\nevaluating {len(samples)} samples against both knowledge bases", flush=True)

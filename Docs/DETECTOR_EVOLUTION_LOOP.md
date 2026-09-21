@@ -432,3 +432,30 @@ confusion), which archive contents cannot decide. The packages we flag and then 
 away are a *judge* problem — an independent gpt-5.5 reading the same evidence called 12 of
 the 24 malicious and 6 uncertain, where our analyst cleared all 24. That is the lever with
 something left in it, and it is what the knowledge-base work targets.
+
+### Knowledge-base update: tooled, not run — the host cannot absorb it live
+
+The tier-3 knowledge base is from October 2025 (304 patterns, 1,326 cases) and none of it
+is the malware we are missing now. `tools/kb_update.py` builds new cases from our own
+ground truth — malware = slices from packages OSV lists at that version (above all the
+ones our judge cleared: "this code, which we called benign, is malware"), benign = slices
+from unlisted packages the analyst cleared, i.e. the confusable ones — and stages them
+next to the shipped base. `tools/kb_eval.py` then scores both bases on held-out packages
+(catch on OSV-listed vs clear on unlisted) and only a win justifies `--promote`. The
+hold-out set is derived from the staged base itself, so it cannot silently overlap.
+
+Both attempts were stopped to protect the pipeline, and the reason is worth recording:
+
+| approach | what it did | effect on the live pipeline |
+|---|---|---|
+| `--from-archives` (first attempt) | extract each tarball, re-slice it | detections 108 -> 37 per 5 min; builder processes in state D (blocked on disk) |
+| stored reports (second attempt) | read `slice_analyses` back out of Mongo | detections ~23 -> 2 per 3 min while scanning 25k report blobs |
+
+Re-slicing archives competes for disk with package downloads and unpacking; reading the
+reports back pulls gigabytes of JSON through the same MongoDB the pipeline writes every
+detection to. Neither is safe to run at scale beside the pipeline on this host.
+
+To finish it: run in a quiet window (pipeline paused, or overnight), or make the report
+scan incremental — a few thousand documents per pass with a watermark and a pause between
+passes — so the working set never displaces the pipeline's. The tooling is ready either
+way; what is missing is a window, not code.

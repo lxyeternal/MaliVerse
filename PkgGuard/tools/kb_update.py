@@ -129,6 +129,116 @@ def pick_archives(db, osv, n_mal, n_ben, seed=17):
     return mal[: n_mal * 2], ben[: n_ben * 2]
 
 
+def cases_from_reports(db, osv, n_mal, n_ben, scan=25000):
+    """Labelled slices straight out of stored reports — no archive touched.
+
+    Every analysed package already has its slices in `pyguard_details.report`:
+    `code_snippet` plus the modelled `api_sequence` / `action_sequence`. Rebuilding those
+    from archives means extracting tarballs, which on this host competes with the live
+    pipeline for disk (detections fell from 108 to 37 per five minutes while it ran) and
+    re-pays for the extractor call. Reading them back costs one Mongo scan.
+
+    The labels are the interesting part. A malware case here is a slice from a package OSV
+    lists at that exact version — including, above all, the ones our own judge cleared.
+    That is the lesson the knowledge base is missing: this code, which we called benign, is
+    malware. Benign cases come from packages nobody lists that the analyst cleared, i.e.
+    the confusable ones that drive false positives.
+    """
+    mal, ben = [], []
+    seen = set()
+    for d in db.pyguard_details.find(
+            {"tool_name": "pyguard"},
+            {"report": 1, "package_name": 1, "version": 1, "_id": 0}).sort([("_id", -1)]).limit(scan):
+        if len(mal) >= n_mal * 2 and len(ben) >= n_ben * 2:
+            break
+        try:
+            rep = json.loads(d.get("report") or "{}")
+        except Exception:
+            continue
+        eco = rep.get("package_manager")
+        if eco not in ("pypi", "npm"):
+            continue
+        name, version = d.get("package_name"), d.get("version")
+        listed = norm_name(name, eco) in osv.get(eco, ())
+        st = rep.get("static_detector") or {}
+        cleared = bool(st.get("filtered_reason")) or st.get("verdict") == "FILTERED"
+        if listed:
+            label, bucket, want = "malware", mal, n_mal * 2
+        elif cleared:
+            label, bucket, want = "benign", ben, n_ben * 2
+        else:
+            continue
+        if len(bucket) >= want:
+            continue
+        key = (eco, norm_name(name, eco))
+        if key in seen:
+            continue
+        for fr in rep.get("file_results") or []:
+            for sa in fr.get("slice_analyses") or []:
+                code = str(sa.get("code_snippet") or "")
+                actions = [a for a in (sa.get("action_sequence") or []) if a]
+                apis = [a for a in (sa.get("api_sequence") or []) if a]
+                if len(code.strip()) < 120 or not (actions or apis):
+                    continue
+                seen.add(key)
+                bucket.append({
+                    "label": label, "eco": eco, "name": name, "version": version,
+                    "file": fr.get("file_path") or "", "code": code[:6000],
+                    "actions": actions[:30], "apis": apis[:30],
+                })
+                break
+            else:
+                continue
+            break
+    return mal[: n_mal], ben[: n_ben]
+
+
+def build_cases_from_reports(agent, rows, label, log_every=10):
+    """Turn stored slices into CaseKnowledge: one insight call and two embeddings each."""
+    from rag.knowledge_builder import CaseKnowledge
+
+    cases, tally = [], Counter()
+    for i, r in enumerate(rows, 1):
+        try:
+            raw = agent.perform_query(
+                messages=[{"role": "system", "content": INSIGHT_SYSTEM},
+                          {"role": "user", "content":
+                           f"label: {label}\npackage: {r['name']}@{r['version']} ({r['eco']})\n"
+                           f"file: {r['file']}\nmodelled actions: {', '.join(r['actions'])}\n"
+                           f"modelled APIs: {', '.join(r['apis'])}\n\ncode:\n{r['code']}"}],
+                response_format={"type": "json_object"})
+            ins = agent.loads_lenient(raw) or {}
+        except Exception:
+            tally["insight_error"] += 1
+            continue
+        try:
+            ctx = agent.generate_embedding(r["code"])
+            seq_text = " ".join(r["actions"]) or " ".join(r["apis"])
+            seq = agent.generate_embedding(seq_text) if seq_text else np.zeros(agent.dimension, dtype=np.float32)
+        except Exception:
+            tally["embed_error"] += 1
+            continue
+        cases.append(CaseKnowledge(
+            sequence_id=0, filename=f"{r['eco']}:{r['name']}@{r['version']}:{r['file']}",
+            label=label, pattern_id=-1,
+            case_action_sequence=[{"id": a, "first_id": ""} for a in r["actions"]],
+            code_context=r["code"],
+            extracted_features={"action_count": len(r["actions"]),
+                                "unique_actions": len(set(r["actions"])),
+                                "code_length": len(r["code"]),
+                                "source": "maliverse-reports", "ecosystem": r["eco"]},
+            similarity_embedding=np.asarray(ctx, dtype=np.float32),
+            action_sequence_embedding=np.asarray(seq, dtype=np.float32),
+            case_summary=str(ins.get("case_summary") or "")[:500],
+            key_behaviors=list(ins.get("key_behaviors") or [])[:8],
+            risk_indicators=list(ins.get("risk_indicators") or [])[:8],
+        ))
+        tally["built"] += 1
+        if i % log_every == 0:
+            print(f"  {label}: {i}/{len(rows)} -> {len(cases)} cases {dict(tally)}", flush=True)
+    return cases, tally
+
+
 def slices_for(archive, eco, max_files=4, max_slices=2):
     """Evidence-seeded static slices — the same view the analyst gets, without an LLM."""
     import tarfile, tempfile, zipfile
@@ -338,6 +448,9 @@ def main():
     ap.add_argument("--malware", type=int, default=150)
     ap.add_argument("--benign", type=int, default=150)
     ap.add_argument("--promote", action="store_true")
+    ap.add_argument("--from-archives", action="store_true",
+                    help="re-slice archives instead of reading stored reports (heavy disk I/O; "
+                         "it starved the live pipeline on 2026-09-21)")
     args = ap.parse_args()
 
     if args.promote:
@@ -356,15 +469,28 @@ def main():
     extractor = APISequenceExtractor()
 
     osv = osv_names(db)
-    mal_items, ben_items = pick_archives(db, osv, args.malware, args.benign)
-    print(f"candidate archives: {len(mal_items)} OSV-listed, {len(ben_items)} not listed", flush=True)
-
-    mal_cases, mt = build_cases(agent, extractor, mal_items, "malware", args.malware)
-    ben_cases, bt = build_cases(agent, extractor, ben_items, "benign", args.benign)
+    if args.from_archives:
+        mal_items, ben_items = pick_archives(db, osv, args.malware, args.benign)
+        print(f"candidate archives: {len(mal_items)} OSV-listed, {len(ben_items)} not listed", flush=True)
+        mal_cases, mt = build_cases(agent, extractor, mal_items, "malware", args.malware)
+        ben_cases, bt = build_cases(agent, extractor, ben_items, "benign", args.benign)
+    else:
+        mal_rows, ben_rows = cases_from_reports(db, osv, args.malware, args.benign)
+        print(f"stored slices: {len(mal_rows)} OSV-listed, {len(ben_rows)} analyst-cleared", flush=True)
+        mal_cases, mt = build_cases_from_reports(agent, mal_rows, "malware")
+        ben_cases, bt = build_cases_from_reports(agent, ben_rows, "benign")
     print(f"built: {len(mal_cases)} malware cases {dict(mt)} | {len(ben_cases)} benign cases {dict(bt)}")
 
     if not mal_cases and not ben_cases:
         sys.exit("no cases built; nothing to stage")
+    # Record what went in so the evaluation can hold these packages out — scoring a
+    # knowledge base on the cases it was built from measures nothing.
+    used = sorted({c.filename.split(":")[1].split("@")[0] for c in mal_cases + ben_cases
+                   if ":" in c.filename and "@" in c.filename})
+    try:
+        json.dump(used, open("/app/pkgguard/logs/kb_update_used_names.json", "w"))
+    except Exception:
+        pass
     added, meta = merge(mal_cases + ben_cases)
     print(f"staged {added} new cases -> {STAGING}")
     print(json.dumps(meta, indent=1))
