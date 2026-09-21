@@ -311,3 +311,78 @@ Mock test: 3 fragments → 1 extractor + 1 judge call (was 3 + 3); empty sequenc
 skipped. Deployed in place 05:49 UTC; the live number waits for the relay quota. Cache hit
 on prompts is 56% (relay), which is why the reported cost is lower than raw prompt tokens
 suggest.
+
+## Round 3 (2026-09-21) — two ways an unjudged slice was reading as "benign"
+
+Measured first, on 168 OSV-listed packages the v2 pipeline scanned:
+
+| outcome | packages |
+|---|---|
+| T1 catch (block rule) | 26 |
+| T2 catch (model / review rule) | 29 |
+| missed by T1+T2 (never reached the analyst) | 73 |
+| **flagged by T1/T2 and then cleared by the analyst** | **24** |
+| error / timeout | 16 |
+
+Tier 3 still adds **zero** catches and now destroys 24. Across 582 analysed packages it
+called a slice malicious 28 times against 6,198 benign — it is not a judge, it is a
+clearing house. Two defects turned that bias into silent recall loss.
+
+**1. A failed modelling call looked exactly like an empty one.** `core/api_extractor.py`
+caught every exception and returned four empty sequences. With `skip_judge_on_empty` (the
+09-21 cost knob) an empty result records the slice as benign and skips the judge, so
+during the relay quota outage **137 packages were cleared to flag 0 with not one real
+judgement**. npm was saved by accident: `package.json` has no static slice, falls back to
+the LLM slicer, and that failure was already alarmed — a pure-Python package had nothing
+to raise a hand. `APIModelOutput.error` now carries the reason, the analyzer records the
+slice as an LLM-stage failure, and the bridge refuses to clear on it.
+
+**2. An empty extraction is not evidence of innocence.** A file reaches the analyst
+*because* it carries detector evidence; "no API modelled here" means the modelling missed
+it. Slices now carry `judged`, and `detect/pyguard_detector.py` keeps the static verdict
+when a package has no judged slice at all (`slices_judged == 0`). The judge call is still
+skipped, so the cost saving is intact.
+
+Regression test: `tools/test_outage_guard.py` builds a block-shaped and a review-shaped
+pure-Python package, forces every LLM call to fail, and asserts neither is cleared. The
+negative control (which strips the new error field) reproduces the bug: the review package
+comes back FILTERED / flag 0, and with the fix REVIEW / flag 3. Empty extraction never
+occurred in 3,645 slices while the analyst was healthy, so the change only alters what
+happens when the LLM is broken.
+
+### Per-rule measurement on 30,000 detections (traffic / analyst-cleared / confirmed / OSV)
+
+| signal | traffic | cleared | confirmed | OSV |
+|---|---|---|---|---|
+| review_rule:R3_net_to_exec | 632 | 209 | 8 | 7 |
+| rule:S6_exfil_to_ioc | 380 | 233 | 147 | 0 |
+| review_rule:R3_exfil_to_ioc | 253 | 201 | 9 | 11 |
+| rule:S2_exfil_flow | 250 | 153 | 97 | 0 |
+| review_rule:R4_reverse_shell_any | 168 | 137 | 0 | 0 |
+| review_rule:R5_raw_ip_c2 | 153 | 131 | 0 | 0 |
+| rule:S1_hook_cmd_malicious | 40 | 0 | 40 | 0 |
+| rule:S9_loader_stealth_shape | 82 | 55 | 27 | 1 |
+
+Routing replay over 29,995 detections:
+
+| policy | analyst calls | malicious kept | OSV kept | OSV lost | re-flagged |
+|---|---|---|---|---|---|
+| P0 current | 1641 | 263 | 19 | 0 | 0 |
+| P1 trust block rules | 1116 | 263 | 19 | 0 | 294 |
+| P3 P1 + same-file pair gate | 693 | 255 | 18 | 1 | 294 |
+
+P1 costs 32% fewer analyst calls and loses no OSV package. Its whole risk sits in the 294
+packages a block rule flagged and the analyst cleared — if those are真 malware, P1 is a
+recall gain too. The analyst cannot answer that about itself, hence `tools/adjudicate.py`.
+
+### Offline evolution channel (2026-09-21)
+
+Evolution work must not run on the pipeline's LLM configuration, and the user's official
+OpenAI key must not leak into production traffic. `settings.llm.pkgguard_evolve`
+(provider `openai`, model `gpt-5.5`) is selected only by `LLM_CONTEXT=pkgguard_evolve`;
+`utils/llm_client.py` gained a per-context embedding override (`embedding_provider` /
+`embedding_model` on a service block) so offline work can embed on OpenAI while
+`settings.llm.embedding` keeps the pipeline on the relay. Verified both ways: the
+evolution context reports openai/gpt-5.5 + openai embeddings, the pipeline context still
+reports custom/gpt-5.6-luna + relay embeddings. Every evolution tool refuses to start
+unless `LLM_CONTEXT=pkgguard_evolve` is set.

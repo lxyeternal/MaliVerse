@@ -514,7 +514,9 @@ def _pyguard_explain(path, eco, verdict, score, rules, feats, cfg, ev=None):
             for sa in fr.slice_analyses:
                 reasoning = str(sa.get('llm_reasoning') or '')
                 explanation = str(sa.get('explanation') or '')
-                if reasoning.startswith('Detection failed') or explanation.startswith(
+                # `extraction_error` is the API-modelling call failing; without it an
+                # outage looks exactly like "this code calls nothing interesting".
+                if sa.get('extraction_error') or reasoning.startswith('Detection failed') or explanation.startswith(
                         ('Analysis failed', 'Error occurred during detection')):
                     rag_failures.append(_rel(fr.file_path, workdir))
         file_errors = [_rel(fr.file_path, workdir) for fr in result.file_results
@@ -539,11 +541,21 @@ def _pyguard_explain(path, eco, verdict, score, rules, feats, cfg, ev=None):
 
         is_malicious = bool(result.is_package_malicious)
         slices_analysed = sum(len(fr.slice_analyses) for fr in result.file_results)
+        # A slice the judge never saw (empty modelling, failed call) proves nothing. Older
+        # reports have no `judged` key; treat those as judged so historical data still reads.
+        slices_judged = sum(1 for fr in result.file_results for sa in fr.slice_analyses
+                            if sa.get('judged', True))
         files_analysed = len(result.file_results)
 
         analysed_paths = {_rel(fr.file_path, workdir) for fr in result.file_results}
         if not is_malicious and evidence_files and not (analysed_paths & set(evidence_written)):
             return {'error': 'evidence-bearing files were not analysed by legacy PyGuard; static verdict kept'}
+        if not is_malicious and slices_analysed > 0 and slices_judged == 0:
+            # Every slice was skipped, so "benign" here is the absence of an opinion, not
+            # one. Clearing on it turned an LLM outage into 137 silently cleared packages
+            # on 2026-09-21; keep the static verdict and let the rescan job re-run it.
+            return {'error': ('legacy PyGuard produced no judged slice '
+                              f'({slices_analysed} slice(s) skipped); static verdict kept')}
         if not is_malicious and (slice_failures or rag_failures or file_errors):
             return {'error': (
                 f'legacy PyGuard LLM stage failed (slicing={len(slice_failures)}, '
@@ -587,13 +599,13 @@ def _pyguard_explain(path, eco, verdict, score, rules, feats, cfg, ev=None):
         # legacy figure is kept in the report (legacy_confidence) for display.
         legacy_conf = max((fr.max_confidence for fr in result.file_results), default=0.0)
         confidence = 1.0
-        if slices_analysed > 0:
+        if slices_judged > 0:
             fp_reason = '; '.join(benign_notes) or 'all analysed slices judged benign'
         else:
             fp_reason = 'code slicer found no security-relevant behaviour in the selected files'
         analysis['legacy_confidence'] = legacy_conf
         summary = (f"Legacy PyGuard (LLM+RAG) analysed {files_analysed} file(s) / "
-                   f"{slices_analysed} slice(s) and found no malicious behaviour.")
+                   f"{slices_judged} judged slice(s) and found no malicious behaviour.")
         return {'is_malicious': False, 'confidence': float(confidence), 'malicious_files': [],
                 'summary': summary, 'false_positive_reason': fp_reason[:600]}
     finally:

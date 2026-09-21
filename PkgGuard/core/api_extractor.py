@@ -12,11 +12,18 @@ from configs.config import PyGuardConfig
 
 @dataclass
 class APIModelOutput:
-    """Simple output: 4 sequences only"""
+    """Four sequences, plus why they are empty when they are.
+
+    `error` separates "the model ran and found no API/action" from "the call failed"
+    (quota, auth, timeout, unparseable reply). Downstream they look identical — both are
+    empty sequences — and treating a failure as "nothing to judge" would silently clear a
+    BLOCK/REVIEW package. Callers MUST check `error` before drawing a benign conclusion.
+    """
     api_sequence: List[str]
     action_sequence: List[str]
     object_sequence: List[str]
     intention_sequence: List[str]
+    error: Optional[str] = None
     
 
 class APIModelingEngine:
@@ -107,7 +114,8 @@ class LLMBasedAPIModeling(APIModelingEngine):
                 api_sequence=[],
                 action_sequence=[],
                 object_sequence=[],
-                intention_sequence=[]
+                intention_sequence=[],
+                error=str(e)[:300] or e.__class__.__name__,
             )
 
 

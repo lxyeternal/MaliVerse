@@ -182,6 +182,19 @@ class LLMAgent:
                     if svc.get("reasoning_effort"):          # e.g. "low" for gpt-5.x on the relay
                         llmp[provider]["reasoning_effort"] = svc["reasoning_effort"]
                     logging.info(f"LLM overlay [{service}]: provider={provider}, model={llmp[provider].get('model')}")
+                # Per-context embedding override. Only a service block that explicitly sets
+                # `embedding_provider` gets one; every other context keeps the platform-wide
+                # settings.llm.embedding. This exists so offline work (knowledge-base rebuild,
+                # evaluation) can run on a different provider than the live pipeline without
+                # touching the pipeline's configuration.
+                if svc.get("embedding_provider"):
+                    ep = svc["embedding_provider"]
+                    config["embedding_backend"] = ep
+                    if svc.get("embedding_model"):
+                        embp.setdefault(ep, {})["model"] = svc["embedding_model"]
+                    if svc.get("embedding_dimension"):
+                        embp.setdefault(ep, {})["dimension"] = svc["embedding_dimension"]
+                    logging.info(f"Embedding overlay [{service}]: provider={ep}, model={embp.get(ep, {}).get('model')}")
         except Exception as e:
             logging.warning(f"LLM settings overlay skipped: {e}")
         return config

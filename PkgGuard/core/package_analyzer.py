@@ -181,6 +181,27 @@ def _analyze_file_core(
             # API Modeling
             api_output: APIModelOutput = extractor.extract(code_context)
 
+            if api_output.error:
+                # The modelling CALL failed (quota / auth / timeout / bad reply). Its empty
+                # sequences are not evidence of harmlessness, so this slice is recorded as
+                # an LLM-stage failure: `detect/pyguard_detector.py` counts a reasoning that
+                # starts with "Detection failed" and refuses to let a benign conclusion
+                # clear the static verdict. Never fold this into the empty-skip below.
+                slice_analyses.append({
+                    "slice_id": slice_item.get("slice_id", f"slice_{i}"),
+                    "slice_purpose": slice_item.get("purpose", ""),
+                    "code_snippet": code_context,
+                    "api_sequence": [], "action_sequence": [],
+                    "object_sequence": [], "intention_sequence": [],
+                    "is_malicious": False, "confidence": 0.0, "risk_level": "unknown",
+                    "matched_patterns": [],
+                    "judged": False,
+                    "extraction_error": api_output.error,
+                    "llm_reasoning": f"Detection failed: API modeling failed ({api_output.error})",
+                    "explanation": "", "recommendation": "",
+                })
+                continue
+
             if skip_empty and not api_output.action_sequence and not api_output.api_sequence:
                 # Nothing to judge: no API or action was modelled out of this context.
                 slice_analyses.append({
@@ -190,8 +211,14 @@ def _analyze_file_core(
                     "api_sequence": [], "action_sequence": [],
                     "object_sequence": api_output.object_sequence,
                     "intention_sequence": api_output.intention_sequence,
-                    "is_malicious": False, "confidence": 0.0, "risk_level": "benign",
+                    "is_malicious": False, "confidence": 0.0, "risk_level": "unknown",
                     "matched_patterns": [],
+                    # Unjudged, not benign. Skipping the judge saves the call; it does not
+                    # produce evidence of innocence. A file was handed to the analyst
+                    # because it carried detector evidence, so "the model saw no API here"
+                    # means the modelling missed it, not that the code is safe. The bridge
+                    # refuses to clear a package whose every slice is unjudged.
+                    "judged": False,
                     "llm_reasoning": "no API/action sequence extracted; judge skipped",
                     "explanation": "", "recommendation": "",
                 })
@@ -234,6 +261,7 @@ def _analyze_file_core(
 
             # Store slice analysis
             slice_analyses.append({
+                "judged": True,
                 "slice_id": slice_item.get("slice_id"),
                 "slice_purpose": slice_item.get("purpose", ""),
                 "code_snippet": code_context,
