@@ -107,6 +107,14 @@ DEFAULT_SETTINGS = {
             # package on the measured set — recorded on every report, OFF as a trigger
             "provenance_escalate": False,
         },
+        # Static-slicer sizes = the analyst cost knob (chars handed to the RAG judge).
+        # 2026-09-21: 12000/5000 measured 25 LLM calls and 436k tokens per analysed
+        # package (09-16 baseline 14 / 154k); halved to bring cost toward parity.
+        "pyguard_slicing": {
+            "budget_chars": 6000,
+            "fragment_chars": 2500,
+            "max_fragments": 3,
+        },
     },
 
     # LLM price list for the cost dashboard (USD per 1M tokens unless currency=CNY,

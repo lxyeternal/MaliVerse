@@ -43,6 +43,22 @@ from .code_slicer import CodeSlicingEngine, SliceOutput
 # fragment (head + tail kept: definitions first, seed statement last), 3 per seeded file.
 SLICE_BUDGET_CHARS = int(os.getenv("PYGUARD_SLICE_BUDGET", "12000"))
 FRAGMENT_MAX_CHARS = int(os.getenv("PYGUARD_SLICE_FRAGMENT_CHARS", "5000"))
+
+
+def _sizes():
+    """Slice sizes are the cost knob, so they are runtime settings
+    (settings.detection_tools.pyguard_slicing: budget_chars, fragment_chars, max_fragments)
+    with the env/module defaults as fallback — retune from the console, no restart."""
+    budget, frag, maxf = SLICE_BUDGET_CHARS, FRAGMENT_MAX_CHARS, MAX_FRAGMENTS_PER_FILE
+    try:
+        from runtime_config import get_section
+        cfg = (get_section("detection_tools", {}) or {}).get("pyguard_slicing") or {}
+        budget = int(cfg.get("budget_chars") or budget)
+        frag = int(cfg.get("fragment_chars") or frag)
+        maxf = int(cfg.get("max_fragments") or maxf)
+    except Exception:
+        pass
+    return budget, frag, maxf
 # How many hops of transitive data dependencies to follow.
 MAX_DEPTH = 6
 # When the AST slice cannot be produced (unparseable file, unsupported syntax, slicer
@@ -234,8 +250,9 @@ class _PythonSlicer:
         # A file the static detector found no evidence in only contributes risky-call
         # seeds of its own; one merged fragment is enough for the analyst and costs a
         # single extractor + RAG round instead of up to four.
-        cap = MAX_FRAGMENTS_PER_FILE if seed_lines else 1
-        return _emit_line_slices(self.lines, wanted_lines, SLICE_BUDGET_CHARS, cap=cap)
+        budget, _, maxf = _sizes()
+        cap = maxf if seed_lines else 1
+        return _emit_line_slices(self.lines, wanted_lines, budget, cap=cap)
 
 
 # Every fragment handed downstream costs one API-modelling call and one RAG-judge call
@@ -295,7 +312,7 @@ def _emit_line_slices(lines: List[str], wanted: Set[int], budget: int,
         if used >= budget:
             break
         code = "\n".join(lines[start - 1:end])
-        code = _trim_fragment(code, FRAGMENT_MAX_CHARS)
+        code = _trim_fragment(code, _sizes()[1])
         if len(code) > budget - used:
             code = code[: budget - used]
         if not code.strip():
@@ -317,7 +334,7 @@ def _context_window(lines: List[str], seed_lines: List[int]) -> List[Dict[str, A
     for ln in seed_lines:
         wanted.update(range(max(1, ln - FALLBACK_CONTEXT_LINES),
                             min(len(lines), ln + FALLBACK_CONTEXT_LINES) + 1))
-    out = _emit_line_slices(lines, wanted, SLICE_BUDGET_CHARS)
+    out = _emit_line_slices(lines, wanted, _sizes()[0])
     for item in out:
         item["purpose"] = (f"context window (+/-{FALLBACK_CONTEXT_LINES} lines) around "
                            f"detector evidence; AST slice unavailable")
@@ -331,9 +348,10 @@ def _slice_javascript(path: str, seed_lines: Optional[List[int]]) -> List[Dict[s
     if not _JS_SLICER.is_file():
         logger.warning(f"[static-slice] js slicer missing at {_JS_SLICER}")
         return []
+    budget, frag, maxf = _sizes()
     payload = json.dumps({"file": path, "seedLines": seed_lines or [],
-                          "budget": SLICE_BUDGET_CHARS,
-                          "maxFragments": MAX_FRAGMENTS_PER_FILE if seed_lines else 1})
+                          "budget": budget, "fragmentMax": frag,
+                          "maxFragments": maxf if seed_lines else 1})
     try:
         proc = subprocess.run(
             ["node", str(_JS_SLICER)], input=payload, capture_output=True,

@@ -42,6 +42,36 @@ KNOWN_TOKEN_MODELS = frozenset({
 })
 
 
+
+# --- quota / auth circuit breaker (module-level, shared by every agent in the process)
+_NON_RETRYABLE_MARKERS = ("quota exceeded", "permission_error", "insufficient_quota",
+                          "invalid api key", "incorrect api key", "authentication",
+                          "error code: 401", "error code: 403", "error code: 400")
+_BREAKER = {"until": 0.0, "reason": "", "last_log": 0.0}
+_BREAKER_SECONDS = int(os.getenv("LLM_BREAKER_SECONDS", "120"))
+
+
+def _is_non_retryable(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(m in msg for m in _NON_RETRYABLE_MARKERS)
+
+
+def _open_breaker(reason: str) -> None:
+    _BREAKER["until"] = time.time() + _BREAKER_SECONDS
+    _BREAKER["reason"] = reason[:200]
+
+
+def _breaker_open() -> bool:
+    now = time.time()
+    if now >= _BREAKER["until"]:
+        return False
+    if now - _BREAKER["last_log"] > 60:
+        _BREAKER["last_log"] = now
+        logging.warning(f"[llm] breaker open for {int(_BREAKER['until'] - now)}s more "
+                        f"(last error: {_BREAKER['reason'][:120]})")
+    return True
+
+
 class LLMAgent:
     # ------------------------------------------------------------------ #
     # Construction & configuration
@@ -610,6 +640,9 @@ class LLMAgent:
         wait_time = self.config.get("retry_wait_time", 10)
         wait_increment = self.config.get("retry_wait_increment", 5)
 
+        if _breaker_open():
+            return ""
+
         for attempt in range(self.max_attempts):
             try:
                 params = self._build_chat_completion_params(
@@ -639,6 +672,16 @@ class LLMAgent:
                 msg = completion.choices[0].message
                 return getattr(msg, "content", None) or ""
             except Exception as e:
+                # A quota / auth refusal will not change on retry. Retrying it anyway cost
+                # 10+15+20+25 s of sleeps per LLM call, ~25 calls per analysed package —
+                # every PkgMonitor worker blocked ~30 min per package and throughput
+                # collapsed to zero when the relay's daily limit ran out (2026-09-21 04:50).
+                # Fail immediately and open a short breaker so the next calls skip the
+                # network entirely; the package is recorded as error and rescanned later.
+                if _is_non_retryable(e):
+                    _open_breaker(str(e))
+                    logging.warning(f"[{self.query_type}] non-retryable LLM error, failing fast: {str(e)[:160]}")
+                    return ""
                 logging.warning(f"[{self.query_type}] attempt {attempt + 1} failed: {e}")
                 time.sleep(wait_time)
                 wait_time += wait_increment

@@ -265,3 +265,24 @@ What archive metadata cannot do: the `@emilgroup/*` dependency-confusion family,
 registry — whether the scope publishes other packages, whether the name was private
 before, download history. That is a network-backed source with its own latency and cost,
 so it is a design decision, not a tier tweak.
+
+### Cost round (2026-09-21): slice sizes become a runtime knob and are halved
+
+User decision: deploy the cost reduction and measure. Slice sizes now come from
+`settings.detection_tools.pyguard_slicing` (`budget_chars`, `fragment_chars`,
+`max_fragments`; env/module defaults as fallback) so they can be retuned from the console.
+Set to 6000 / 2500 / 3 (was 12000 / 5000 / 3). Isolated check: `agt-cli` 28,974 → 14,473
+chars handed to the analyst, synthetic exfil/dropper chains intact. Live measurement follows.
+
+### 2026-09-21 04:50 — relay daily quota out again; retry loop stalled the whole pipeline
+
+The relay key hit its daily limit (600; monthly now 10,000) at 04:50. `utils/llm_client.py`
+retried the 403 five times with 10/15/20/25 s sleeps — ~70 s per LLM call, ~25 calls per
+analysed package — so every PkgMonitor worker sat ~30 min on one package and completed
+detections fell to **0** for the window. Fix: quota/auth errors (403/401/400, "quota
+exceeded", "permission_error") are non-retryable and fail immediately, and a
+module-level breaker (`LLM_BREAKER_SECONDS`, default 120) makes the following calls skip
+the network. Deployed 05:20; within 4 min PkgMonitor was back to 64 completed (126 in the
+next 10 min). 18 packages recorded flag 3 during the outage — rescan when quota returns.
+The halved-slice cost measurement is invalid under the outage and must be re-run once
+the analyst is alive again.

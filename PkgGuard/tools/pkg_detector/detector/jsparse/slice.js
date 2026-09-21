@@ -116,7 +116,7 @@ function isInteresting(node) {
 
 // ---------------------------------------------------------------- slicing
 
-function sliceFile(src, seedLines, budget, maxFragments) {
+function sliceFile(src, seedLines, budget, maxFragments, fragmentMax) {
   const ast = parse(src);
   const parents = buildParents(ast);
 
@@ -222,8 +222,9 @@ function sliceFile(src, seedLines, budget, maxFragments) {
     if (used >= budget) break;
     const end = Math.min(e, s + (budget - used));
     let code = src.slice(s, end);
-    if (code.length > FRAGMENT_MAX) {
-      const half = Math.max(200, Math.floor((FRAGMENT_MAX - 60) / 2));
+    const fragMax = fragmentMax || FRAGMENT_MAX;
+    if (code.length > fragMax) {
+      const half = Math.max(200, Math.floor((fragMax - 60) / 2));
       code = code.slice(0, half).trimEnd() + `\n/* ... ${code.length - 2 * half} chars omitted ... */\n` + code.slice(-half).trimStart();
     }
     if (!code.trim()) continue;
@@ -247,7 +248,7 @@ process.stdin.on('end', () => {
   try {
     const req = JSON.parse(input);
     const src = fs.readFileSync(req.file, 'utf8');
-    const out = sliceFile(src, req.seedLines || [], req.budget || DEFAULT_BUDGET, req.maxFragments);
+    const out = sliceFile(src, req.seedLines || [], req.budget || DEFAULT_BUDGET, req.maxFragments, req.fragmentMax);
     process.stdout.write(JSON.stringify(out));
   } catch (e) {
     process.stdout.write(JSON.stringify({ ok: false, error: String(e && e.message || e).slice(0, 300) }));
