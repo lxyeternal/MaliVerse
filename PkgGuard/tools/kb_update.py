@@ -69,7 +69,22 @@ def local(path):
     return (path or "").replace(ARCHIVE_HOST_PREFIX, ARCHIVE_LOCAL_PREFIX)
 
 
-def osv_names(db):
+OSV_CACHE = "/app/pkgguard/logs/osv_names.json"
+
+
+def osv_names(db, cache=OSV_CACHE, max_age_h=24):
+    """Malicious package names per ecosystem, cached.
+
+    There are 1.1M OSV verify records and no index that helps this scan, so every tool
+    that rebuilt the set spent minutes before its first useful call — and two of them
+    running at once did it twice. The set changes slowly; a day-old cache is fine.
+    """
+    if cache and os.path.isfile(cache) and (time.time() - os.path.getmtime(cache)) < max_age_h * 3600:
+        try:
+            raw = json.load(open(cache))
+            return {k: set(v) for k, v in raw.items()}
+        except Exception:
+            pass
     idx = defaultdict(set)
     for d in db.intelliradar_analysis.find({"source": "osv", "step": "verify"},
                                            {"result.Package Name": 1, "result.Package Manager": 1, "_id": 0}):
@@ -77,6 +92,11 @@ def osv_names(db):
         pm = (r.get("Package Manager") or "").lower()
         if pm in ("pypi", "npm"):
             idx[pm].add(norm_name(r.get("Package Name"), pm))
+    if cache:
+        try:
+            json.dump({k: sorted(v) for k, v in idx.items()}, open(cache, "w"))
+        except Exception:
+            pass
     return idx
 
 
@@ -87,7 +107,7 @@ def pick_archives(db, osv, n_mal, n_ben, seed=17):
     cur = db.pyguard_threats.find(
         {"local_path": {"$exists": True, "$ne": ""}},
         {"local_path": 1, "package_manager": 1, "package_name": 1, "version": 1,
-         "detection_results": 1, "_id": 0}).sort([("_id", -1)]).limit(60000)
+         "detection_results": 1, "_id": 0}).sort([("_id", -1)]).limit(25000)
     for t in cur:
         eco = t.get("package_manager")
         if eco not in ("pypi", "npm"):
