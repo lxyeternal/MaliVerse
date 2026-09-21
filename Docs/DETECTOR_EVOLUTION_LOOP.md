@@ -523,3 +523,24 @@ works and asserts the package is not cleared.
 The lesson for the loop: before concluding that a tier judges badly, check that it was
 shown the evidence. Three separate defects this round were all the same shape — a missing
 input read as a clean answer.
+
+### Round 4 verified in place (2026-09-21, after deploy)
+
+Re-running the deployed detector over the real archives, without writing to the database:
+
+| package | before | after |
+|---|---|---|
+| gmgn-trading-kit@1.7.2 | flag 0 (FILTERED) | **flag 1 (BLOCK)** |
+| soltinel-pro@0.2.1 | flag 0 (FILTERED) | **flag 1 (BLOCK)** |
+| idx_form_script@999.0.4 | flag 0 (FILTERED) | **flag 1 (BLOCK)** |
+| sql-limit-enforcer@10.0.0 | flag 0 (FILTERED) | **flag 1 (BLOCK)** |
+
+Twelve recently cleared npm packages re-run through the same build stayed at flag 0
+(eleven ALLOW, one FILTERED). Four OSV-listed packages recovered, no false positive added,
+and no model was changed: production still runs gpt-5.6-luna through the relay.
+
+Still outstanding: these rows are flag 0 in the database until a rescan, which needs the
+relay quota; and the same defect will have cleared other packages that OSV does not list,
+which only a rescan of FILTERED reports with `slice_count == 0` would find. The
+`analyst_ran` / `slice_count` marker added this round makes that query cheap for
+detections from now on — older rows still need a report scan.
