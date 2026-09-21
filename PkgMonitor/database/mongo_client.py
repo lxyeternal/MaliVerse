@@ -2,6 +2,7 @@ from pymongo import MongoClient, ASCENDING, DESCENDING
 from datetime import datetime
 from typing import Dict, List, Optional, Any
 import hashlib
+import json
 
 
 
@@ -19,6 +20,27 @@ def cap_report(report):
         return report
     head = raw[:MAX_REPORT_BYTES].decode("utf-8", "ignore")
     return head + f"\n\n[... report truncated: {len(raw)} bytes total, first {MAX_REPORT_BYTES} kept ...]"
+
+
+def _analyst_marker(tool_name: str, report: str) -> Dict:
+    """`analyst_ran` / `slice_count` for a pyguard report, so judged packages are findable.
+
+    Cheap and best-effort: a report that will not parse simply gets no marker rather than
+    failing the write. Only judged slices count — one the judge skipped (empty modelling,
+    failed call) proves nothing and must not look like an opinion.
+    """
+    if tool_name != "pyguard" or not report:
+        return {}
+    try:
+        rep = json.loads(report)
+    except Exception:
+        return {}
+    n = 0
+    for fr in (rep.get("file_results") or []):
+        for sa in (fr.get("slice_analyses") or []):
+            if sa.get("judged", True):
+                n += 1
+    return {"analyst_ran": n > 0, "slice_count": n}
 
 
 class PyGuardDBManager:
@@ -62,6 +84,10 @@ class PyGuardDBManager:
         self.details.create_index([("tool_name", ASCENDING)])
         self.details.create_index([("result", ASCENDING)])
         self.details.create_index([("id", ASCENDING)])  # Index for package ID
+        # Find the ~5% of packages the tier-3 analyst actually judged without reading the
+        # `report` blobs of the other 95% (see _analyst_marker).
+        self.details.create_index([("analyst_ran", ASCENDING), ("_id", DESCENDING)],
+                                  partialFilterExpression={"analyst_ran": True})
     
     # ==================== ID Generation Method ====================
     
@@ -373,6 +399,12 @@ class PyGuardDBManager:
         report = cap_report(report)
 
         doc = {
+            # Indexed marker for "the tier-3 analyst actually judged this package".
+            # Only ~5% of packages reach it, and its slices live inside `report`, a blob
+            # too large to scan: mining the judge's own history for a knowledge-base
+            # rebuild had to read the whole collection to find them, which starved the
+            # live pipeline for IO. `slice_count` makes that a few hundred indexed reads.
+            **_analyst_marker(tool_name, report),
             "package_name": package_name,
             "version": version,
             "package_manager": package_manager,
