@@ -35,12 +35,17 @@ def _analyst_marker(tool_name: str, report: str) -> Dict:
         rep = json.loads(report)
     except Exception:
         return {}
+    files = rep.get("file_results") or []
     n = 0
-    for fr in (rep.get("file_results") or []):
+    for fr in files:
         for sa in (fr.get("slice_analyses") or []):
             if sa.get("judged", True):
                 n += 1
-    return {"analyst_ran": n > 0, "slice_count": n}
+    # `analyst_files` separates "never went to the analyst" (an ALLOW package: no files at
+    # all) from "went, and the judge was shown nothing" (files analysed, zero judged
+    # slices). Without it both look identical and the second — the defect that cleared
+    # gmgn-trading-kit and three others — cannot be queried for.
+    return {"analyst_ran": n > 0, "slice_count": n, "analyst_files": len(files)}
 
 
 class PyGuardDBManager:
@@ -84,10 +89,17 @@ class PyGuardDBManager:
         self.details.create_index([("tool_name", ASCENDING)])
         self.details.create_index([("result", ASCENDING)])
         self.details.create_index([("id", ASCENDING)])  # Index for package ID
-        # Find the ~5% of packages the tier-3 analyst actually judged without reading the
-        # `report` blobs of the other 95% (see _analyst_marker).
-        self.details.create_index([("analyst_ran", ASCENDING), ("_id", DESCENDING)],
-                                  partialFilterExpression={"analyst_ran": True})
+        # NOT created here. The index that finds judged packages cheaply is worth having
+        # (see _analyst_marker), but `details` holds 2.5M documents whose `report` field
+        # carries the slice code, and even a partial index scans every one of them to
+        # decide membership — ~35 minutes. `create_index` is synchronous, so building it
+        # at client init stopped package processing for the whole build on 2026-09-21.
+        # The marker field is written regardless; create the index once, by hand, in a
+        # quiet window:
+        #   docker exec MaliVerse-Database mongosh intelliradar --eval \
+        #     'db.pyguard_details.createIndex({analyst_ran:1,_id:-1},
+        #       {partialFilterExpression:{analyst_ran:true}, name:"analyst_ran_1__id_-1"})'
+        # Index builds do not block reads or writes; only this call did.
     
     # ==================== ID Generation Method ====================
     
