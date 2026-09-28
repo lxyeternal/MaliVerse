@@ -26,7 +26,8 @@ class IntelligenceMerger:
         self.db = mongodb_manager.db
         
         # 高可信度数据源 (置信度100%)
-        self.high_confidence_sources = {'github', 'snykdb', 'osv'}
+        # Curated malicious-package databases (human-confirmed entries).
+        self.high_confidence_sources = {'github', 'snykdb', 'osv', 'aikido'}
         
         # 字段映射关系
         self.field_mappings = {
@@ -359,25 +360,30 @@ class IntelligenceMerger:
         return f"IR-{date_formatted}-{package_manager}-{package_hash}"
     
     def _calculate_confidence(self, package_data: List[Dict]) -> Dict:
-        """计算置信度信息"""
-        total_sources = len(package_data)
-        high_confidence_count = sum(1 for item in package_data 
-                                  if item['source'] in self.high_confidence_sources)
-        
-        # 基础分数：高可信度源占比 * 0.7 + 总源数量因子 * 0.3
-        base_score = (high_confidence_count / total_sources) * 0.7
-        source_factor = min(total_sources / 5, 1.0) * 0.3  # 最多5个源达到满分
-        
-        quality_score = base_score + source_factor
-        
-        # 确定置信度等级
-        if quality_score >= 0.8:
+        """计算置信度信息
+
+        Counts DISTINCT sources, not records: record counts depend on how often a
+        source re-reports (and once on duplicate imports), and a ratio of trusted
+        records made extra corroboration LOWER the score.
+          high   any curated database (osv/github/snykdb/aikido)   0.80-1.00
+          medium >=2 independent non-curated sources               0.50-0.69
+          low    a single non-curated source (one blog/vendor)     0.30
+        Within a level the score grows with the number of distinct sources.
+        """
+        sources = {item['source'] for item in package_data}
+        total_sources = len(sources)
+        high_confidence_count = len(sources & self.high_confidence_sources)
+
+        if high_confidence_count:
             level = "high"
-        elif quality_score >= 0.6:
+            quality_score = 0.8 + 0.2 * min((total_sources - 1) / 4, 1.0)
+        elif total_sources >= 2:
             level = "medium"
+            quality_score = 0.5 + 0.19 * min((total_sources - 2) / 3, 1.0)
         else:
             level = "low"
-        
+            quality_score = 0.3
+
         return {
             'quality_score': round(quality_score, 2),
             'level': level,
