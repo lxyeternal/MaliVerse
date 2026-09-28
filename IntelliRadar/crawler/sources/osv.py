@@ -28,22 +28,14 @@ class OSVCrawler(ContentExtractor):
         
         # 确保目录存在
         self._ensure_directories()
-        
-        # 加载已处理的ID（从数据库）
-        self.processed_ids = self._load_processed_ids_from_db()
+
+        # 仅在没有同步水位（首次运行）时才加载全部已存 ID，见 run()
+        self.processed_ids: Set[str] = set()
         
     def _ensure_directories(self):
         """确保OSV仓库克隆目录存在"""
         Path(self.content_dir).mkdir(parents=True, exist_ok=True)
         
-    def _load_processed_ids_from_db(self) -> Set[str]:
-        """从数据库加载已经处理过的OSV ID集合"""
-        if self.storage:
-            return self.storage.get_existing_osv_ids()
-        else:
-            print("⚠️ 未提供storage_manager，无法加载已处理的ID")
-            return set()
-    
     def clone_or_pull_repo(self):
         """克隆或更新OSV仓库"""
         try:
@@ -115,7 +107,7 @@ class OSVCrawler(ContentExtractor):
                 "summary": osv_data.get("summary", ""),
                 "package_manager": package_manager,
                 "package_name": package_names[0] if package_names else "",  # 使用第一个包名
-                "package_versions": list(set(package_versions)) if package_versions else ["*"],
+                "package_versions": sorted(set(package_versions)) if package_versions else ["*"],
                 "references": osv_data.get("references", []),
                 "credits": osv_data.get("credits", []),
                 "published": osv_data.get("published", ""),
@@ -128,83 +120,69 @@ class OSVCrawler(ContentExtractor):
             print(f"❌ 提取包信息失败: {e}")
             return None
     
-    def process_osv_files(self, package_manager: str) -> int:
-        """处理指定包管理器的OSV文件"""
-        print(f"🔍 正在处理 {package_manager} 包...")
-        
-        # 确定路径映射
-        path_map = {'npm': 'npm', 'pypi': 'pypi', 'nuget': 'nuget', 'rubygems': 'rubygems'}
-        osv_dir = os.path.join(self.osv_repo_path, "osv", "malicious", path_map[package_manager])
-        
-        if not os.path.exists(osv_dir):
-            print(f"⚠️ 目录不存在: {osv_dir}")
-            return 0
-        
-        json_files = self._get_json_files(osv_dir)
-        print(f"📁 找到 {len(json_files)} 个JSON文件")
-        
-        new_count = 0
-        skipped_count = 0
-        
-        for json_file in json_files:
-            try:
-                # 从文件名提取ID
-                file_name = os.path.basename(json_file)
-                expected_id = file_name.replace('.json', '')
-                
-                # 检查是否已处理（基于数据库中的OSV ID）
-                if expected_id in self.processed_ids:
-                    skipped_count += 1
-                    continue
-                
-                # 读取并解析JSON文件
-                with open(json_file, 'r', encoding='utf-8') as f:
-                    osv_data = json.load(f)
-                
-                # 验证ID是否匹配
-                actual_id = osv_data.get("id", "")
-                if actual_id != expected_id:
-                    print(f"⚠️ ID不匹配: 文件名={expected_id}, 内容ID={actual_id}")
-                
-                # 如果实际ID也已处理，跳过
-                if actual_id and actual_id in self.processed_ids:
-                    skipped_count += 1
-                    continue
-                
-                # 提取包信息（生成简化JSON结构）
-                package_info = self._extract_package_info(osv_data, package_manager)
-                if package_info and self.storage:
-                    try:
-                        # 保存到数据库
-                        self.storage.save_osv_vulnerability_data(package_info)
-                        
-                        # 添加到已处理列表（内存中）
-                        self.processed_ids.add(actual_id or expected_id)
-                        new_count += 1
-                        
-                    except Exception as e:
-                        print(f"⚠️ 保存到数据库失败 {package_info.get('package_name', 'unknown')}: {e}")
-                
-            except Exception as e:
-                print(f"❌ 处理文件失败 {json_file}: {e}")
-                continue
-        
-        print(f"✅ {package_manager} 处理完成: 新增={new_count}, 跳过={skipped_count}")
-        return new_count
-    
-    
-    def collect_links(self) -> int:
-        """收集链接 - OSV爬虫不需要此功能，返回0"""
-        return 0
-    
-    def extract_content(self, url: str, driver=None) -> Optional[str]:
-        """提取内容 - OSV爬虫不需要此功能"""
+    ECOSYSTEMS = ('npm', 'pypi', 'nuget', 'rubygems')
+
+    def _ecosystem_of(self, rel_path: str) -> Optional[str]:
+        """osv/malicious/<eco>/<pkg>/<ID>.json -> eco, else None."""
+        parts = rel_path.split('/')
+        if len(parts) >= 4 and parts[0] == 'osv' and parts[1] == 'malicious' \
+                and parts[2] in self.ECOSYSTEMS and rel_path.endswith('.json'):
+            return parts[2]
         return None
-    
+
+    def _changed_files(self, repo, since: str, head: str) -> List[str]:
+        """Files added / modified / renamed-into osv/malicious between two commits."""
+        out = repo.git.diff('--name-only', '--diff-filter=AMR', f'{since}..{head}',
+                            '--', *[f'osv/malicious/{e}' for e in self.ECOSYSTEMS])
+        return [p for p in out.splitlines() if self._ecosystem_of(p)]
+
+    def _all_files(self, repo) -> List[str]:
+        out = repo.git.ls_files('--', *[f'osv/malicious/{e}' for e in self.ECOSYSTEMS])
+        return [p for p in out.splitlines() if self._ecosystem_of(p)]
+
+    def _process_files(self, rel_paths: List[str], skip_known: bool) -> Dict[str, int]:
+        """Upsert every file; return counters. Database errors propagate so the
+        caller does not advance the sync watermark past unsaved changes."""
+        stats = {"inserted": 0, "updated": 0, "unchanged": 0, "skipped_known": 0,
+                 "pending_id": 0, "unparseable": 0}
+        for eco in self.ECOSYSTEMS:
+            stats[f"{eco}_new"] = 0
+        for rel in rel_paths:
+            eco = self._ecosystem_of(rel)
+            expected_id = os.path.basename(rel)[:-len('.json')]
+            if skip_known and expected_id in self.processed_ids:
+                stats["skipped_known"] += 1
+                continue
+            try:
+                with open(os.path.join(self.osv_repo_path, rel), 'r', encoding='utf-8') as f:
+                    osv_data = json.load(f)
+            except (OSError, ValueError) as e:
+                print(f"❌ 无法解析 {rel}: {e}")
+                stats["unparseable"] += 1
+                continue
+            # ossf commits new reports with an empty id and assigns MAL-* in a later
+            # commit; that commit renames/modifies the file, so it is picked up then.
+            if not osv_data.get("id"):
+                stats["pending_id"] += 1
+                continue
+            if skip_known and osv_data["id"] in self.processed_ids:
+                stats["skipped_known"] += 1
+                continue
+            package_info = self._extract_package_info(osv_data, eco)
+            if not package_info:
+                stats["unparseable"] += 1
+                continue
+            outcome = self.storage.upsert_osv_record(package_info)
+            stats[outcome] += 1
+            if outcome == "inserted":
+                stats[f"{eco}_new"] += 1
+                self.processed_ids.add(osv_data["id"])
+        return stats
+
     def run(self) -> dict:
-        """运行OSV爬虫主流程"""
+        """增量同步 OSV 恶意包：只处理上次同步 commit 之后新增/修改的文件。"""
         print("🚀 启动OSV恶意包爬虫...")
-        
+
         if not self.storage:
             error_msg = "未提供storage_manager，无法保存数据"
             print(f"❌ {error_msg}")
@@ -214,54 +192,51 @@ class OSVCrawler(ContentExtractor):
                 "error": error_msg,
                 "total_new_packages": 0
             }
-        
+
         start_time = time.time()
-        total_new_packages = 0
-        
         try:
-            # 1. 克隆或更新仓库
             self.clone_or_pull_repo()
-            
-            # 2. 处理npm包
-            print("\n📦 处理npm包...")
-            npm_count = self.process_osv_files('npm')
-            total_new_packages += npm_count
+            repo = git.Repo(self.osv_repo_path)
+            head = repo.head.commit.hexsha
+            since = self.storage.get_osv_sync_commit()
 
-            # 3. 处理pypi包
-            print("\n🐍 处理PyPI包...")
-            pypi_count = self.process_osv_files('pypi')
-            total_new_packages += pypi_count
+            if since == head:
+                mode, files = "incremental", []
+            elif since and self._is_ancestor(repo, since, head):
+                mode, files = "incremental", self._changed_files(repo, since, head)
+            else:
+                # First run (or history rewritten): walk every file, skipping IDs
+                # already stored. Fails loudly if the ID set cannot be loaded.
+                mode, files = "full", self._all_files(repo)
+                self.processed_ids = self.storage.get_existing_osv_ids()
 
-            # 4. 处理nuget包
-            print("\n📦 处理NuGet包...")
-            nuget_count = self.process_osv_files('nuget')
-            total_new_packages += nuget_count
+            print(f"📁 模式={mode} since={since[:10] if since else None} head={head[:10]} 文件={len(files)}")
+            stats = self._process_files(files, skip_known=(mode == "full"))
+            self.storage.set_osv_sync_commit(head, {"mode": mode, "files": len(files), **stats})
 
-            # 5. 处理rubygems包
-            print("\n💎 处理RubyGems包...")
-            rubygems_count = self.process_osv_files('rubygems')
-            total_new_packages += rubygems_count
-
+            new_total = stats["inserted"]
             elapsed_time = time.time() - start_time
-
             result = {
                 "source": "osv",
                 "status": "success",
-                "total_new_packages": total_new_packages,
-                "npm_packages": npm_count,
-                "pypi_packages": pypi_count,
-                "nuget_packages": nuget_count,
-                "rubygems_packages": rubygems_count,
+                "mode": mode,
+                "commit": head,
+                "files_considered": len(files),
+                "links_discovered": new_total + stats["updated"],
+                "total_new_packages": new_total,
+                "updated_packages": stats["updated"],
+                "pending_id": stats["pending_id"],
+                "npm_packages": stats["npm_new"],
+                "pypi_packages": stats["pypi_new"],
+                "nuget_packages": stats["nuget_new"],
+                "rubygems_packages": stats["rubygems_new"],
                 "execution_time": round(elapsed_time, 2),
                 "storage_location": "MongoDB Analysis Collection"
             }
-            
-            print(f"\n✅ OSV爬虫执行完成!")
-            print(f"📊 新增包总数: {total_new_packages}")
-            print(f"⏱️ 执行时间: {elapsed_time:.2f}秒")
-            
+            print(f"✅ OSV同步完成: 新增={new_total} 更新={stats['updated']} 未变={stats['unchanged']} "
+                  f"待分配ID={stats['pending_id']} 耗时={elapsed_time:.1f}s")
             return result
-            
+
         except Exception as e:
             error_msg = f"OSV爬虫执行失败: {e}"
             print(f"❌ {error_msg}")
@@ -271,6 +246,14 @@ class OSVCrawler(ContentExtractor):
                 "error": error_msg,
                 "total_new_packages": 0
             }
+
+    @staticmethod
+    def _is_ancestor(repo, commit: str, head: str) -> bool:
+        try:
+            repo.git.merge_base('--is-ancestor', commit, head)
+            return True
+        except git.GitCommandError:
+            return False
 
 
 def create_osv_crawler(storage_manager=None) -> OSVCrawler:

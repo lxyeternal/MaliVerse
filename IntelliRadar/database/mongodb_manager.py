@@ -37,7 +37,8 @@ class MongoDBStorageManager:
         self.analysis = self.db[Collections.ANALYSIS]
         self.threat_intelligence = self.db[Collections.THREAT_INTELLIGENCE]
         self.pipeline_tasks = self.db[Collections.PIPELINE_TASKS]
-        
+        self.sync_state = self.db[Collections.SYNC_STATE]
+
         # Thread lock for safe operations
         self._lock = threading.Lock()
         
@@ -347,62 +348,82 @@ class MongoDBStorageManager:
             print(f"Error saving SnykDB analysis result for {url}: {e}")
     
     def get_existing_osv_ids(self) -> Set[str]:
-        """Get all existing OSV IDs from database to avoid duplicates"""
-        try:
-            # Query all OSV entries and extract IDs from the result field
-            cursor = self.analysis.find(
-                {"source": "osv", "step": "verify"},
-                {"result.OSV ID": 1, "_id": 0}
-            )
-            
-            ids = set()
-            for doc in cursor:
-                osv_id = doc.get("result", {}).get("OSV ID", "")
-                if osv_id:
-                    ids.add(osv_id)
-            
-            print(f"📊 Loaded {len(ids)} existing OSV IDs from database")
-            return ids
-            
-        except Exception as e:
-            print(f"❌ Error loading existing OSV IDs: {e}")
-            return set()
-    
-    def save_osv_vulnerability_data(self, osv_data: dict) -> str:
-        """Save OSV vulnerability data directly (no URL, data from local git repo)"""
-        timestamp = generate_timestamp()
-        
-        try:
-            # Prepare analysis document for OSV data
-            analysis_doc = {
-                "timestamp": timestamp,
-                "source": "osv",
-                "url": "",  # OSV doesn't have URL since it's from local git repo
-                "post_date": osv_data.get("published", ""),
-                "step": "verify",
-                "result": {
-                    "OSV ID": osv_data.get("id", ""),
-                    "Aliases": osv_data.get("aliases", []),
-                    "Attack Method": osv_data.get("summary", ""),
-                    "Package Manager": osv_data.get("package_manager", ""),
-                    "Package Name": osv_data.get("package_name", ""),
-                    "Package Version": osv_data.get("package_versions", []),
-                    "References": osv_data.get("references", []),
-                    "Credits": osv_data.get("credits", [])
-                },
-                "created_at": datetime.utcnow()
-            }
-            
-            # Insert into analysis collection
-            self.analysis.insert_one(analysis_doc)
-            
-            print(f"✅ Saved OSV data: {osv_data.get('id', 'unknown')} (timestamp: {timestamp})")
-            return timestamp
-            
-        except Exception as e:
-            print(f"❌ Error saving OSV data: {e}")
-            raise
-    
+        """All OSV IDs already stored. Raises on failure: an empty set here would
+        make the crawler re-insert the whole repository (this happened several
+        times and left ~870k duplicate records)."""
+        ids = set()
+        for doc in self.analysis.find({"source": "osv", "step": "verify"},
+                                      {"result.OSV ID": 1, "_id": 0}):
+            osv_id = doc.get("result", {}).get("OSV ID", "")
+            if osv_id:
+                ids.add(osv_id)
+        print(f"📊 Loaded {len(ids)} existing OSV IDs from database")
+        return ids
+
+    def get_osv_sync_commit(self) -> Optional[str]:
+        """Last ossf/malicious-packages commit whose changes were fully stored."""
+        doc = self.sync_state.find_one({"_id": "osv"})
+        return doc.get("commit") if doc else None
+
+    def set_osv_sync_commit(self, commit: str, stats: dict = None):
+        self.sync_state.update_one(
+            {"_id": "osv"},
+            {"$set": {"commit": commit, "updated_at": datetime.utcnow(), "last_stats": stats or {}}},
+            upsert=True)
+
+    @staticmethod
+    def _osv_result(osv_data: dict) -> dict:
+        return {
+            "OSV ID": osv_data.get("id", ""),
+            "Aliases": osv_data.get("aliases", []),
+            "Attack Method": osv_data.get("summary", ""),
+            "Package Manager": osv_data.get("package_manager", ""),
+            "Package Name": osv_data.get("package_name", ""),
+            "Package Version": osv_data.get("package_versions", []),
+            "References": osv_data.get("references", []),
+            "Credits": osv_data.get("credits", [])
+        }
+
+    def upsert_osv_record(self, osv_data: dict) -> str:
+        """Store one OSV advisory, keyed by its OSV ID.
+
+        Returns "inserted", "updated" or "unchanged". An update refreshes
+        created_at so the merger's watermark picks the package up again."""
+        osv_id = osv_data.get("id", "")
+        if not osv_id:
+            raise ValueError("OSV record without an ID")
+        result = self._osv_result(osv_data)
+        key = {"source": "osv", "step": "verify", "result.OSV ID": osv_id}
+        existing = self.analysis.find_one(key, {"result": 1})
+
+        if existing is None:
+            try:
+                self.analysis.insert_one({
+                    "timestamp": generate_timestamp(),
+                    "source": "osv",
+                    "url": "",  # OSV doesn't have URL since it's from local git repo
+                    "post_date": osv_data.get("published", ""),
+                    "step": "verify",
+                    "result": result,
+                    "created_at": datetime.utcnow()
+                })
+                return "inserted"
+            except DuplicateKeyError:
+                return "unchanged"
+
+        def comparable(r):
+            r = dict(r or {})
+            r["Package Version"] = sorted(map(str, r.get("Package Version") or []))
+            return r
+
+        if comparable(existing.get("result")) == comparable(result):
+            return "unchanged"
+        self.analysis.update_one(
+            {"_id": existing["_id"]},
+            {"$set": {"result": result, "post_date": osv_data.get("published", ""),
+                      "created_at": datetime.utcnow()}})
+        return "updated"
+
     def _update_link_analysis_status(self, url: str, has_analysis: bool):
         """Update the has_analysis status for a link and set status to completed if it has analysis"""
         try:

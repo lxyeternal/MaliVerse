@@ -42,6 +42,14 @@ class MongoDBSchema:
         self.analysis.create_index([("timestamp", ASCENDING), ("step", ASCENDING)])
         self.analysis.create_index([("source", ASCENDING), ("created_at", DESCENDING)])
         self.analysis.create_index([("step", ASCENDING)])
+        # One record per OSV advisory. Records ingested before ossf assigned an ID
+        # carry "" and are excluded (the crawler no longer writes them).
+        try:
+            self.analysis.create_index(
+                [("result.OSV ID", ASCENDING)], unique=True, name="osv_id_unique",
+                partialFilterExpression={"source": "osv", "result.OSV ID": {"$gt": ""}})
+        except Exception as e:
+            print(f"⚠️ Could not create unique OSV ID index (duplicates present?): {e}")
         
         self.threat_intelligence.create_index([("id", ASCENDING)], unique=True)
         self.threat_intelligence.create_index([("package_name", ASCENDING)])
@@ -167,6 +175,7 @@ class Collections:
     ANALYSIS = "intelliradar_analysis"
     THREAT_INTELLIGENCE = "intelliradar_threat"
     PIPELINE_TASKS = "intelliradar_tasks"
+    SYNC_STATE = "intelliradar_sync_state"
 
 
 class DocumentStatus:
