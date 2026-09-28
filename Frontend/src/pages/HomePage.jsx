@@ -128,7 +128,7 @@ const HomePage = () => {
       'npm': '#cb3837',
       'maven': '#f58220',
       'nuget': '#004880',
-      'rubygems': '#cc342d',
+      'rubygem': '#cc342d',
       'go': '#00add8'
     }
     return colors[pm?.toLowerCase()] || '#64748b'

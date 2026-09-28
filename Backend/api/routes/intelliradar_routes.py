@@ -35,30 +35,15 @@ async def get_threats(
 ):
     """Get threat intelligence list"""
     try:
-        # Map frontend filter values to regex patterns covering all DB variants
-        _PM_PATTERNS = {
-            "npm": "^npm$",
-            "pypi": "^(pypi|pip)$",
-            "rubygems": "^(rubygems?|gem)$",
-            "nuget": "^nuget$",
-            "skill": "^(skill|skills\\.sh|clawhub|openclaw)$",
-            "maven": "^(maven|maven central)$",
-            "vscode": "^(vscode|vsix|vsc|vs\\s*code|open\\s*vsx).*",
-            "github": "^github",
-            "go": "^go$",
-            "docker": "^docker",
-            "crates.io": "^(crates\\.io|rust\\s*crate)$",
-            "composer": "^(composer|packagist)",
-            "mcp": "^mcp$",
-        }
+        # The threat table stores one of 13 canonical ecosystems (IntelliRadar
+        # analysis/ecosystem.py). Older links may still use the previous names.
+        _PM_ALIASES = {"rubygems": "rubygem", "crates.io": "crates", "composer": "packagist",
+                       "pip": "pypi"}
 
         filter_dict = {}
         if package_manager:
-            pattern = _PM_PATTERNS.get(package_manager.lower())
-            if pattern:
-                filter_dict["package_manager"] = {"$regex": pattern, "$options": "i"}
-            else:
-                filter_dict["package_manager"] = {"$regex": f"^{package_manager}$", "$options": "i"}
+            pm = package_manager.strip().lower()
+            filter_dict["package_manager"] = _PM_ALIASES.get(pm, pm)
         if confidence_level:
             filter_dict["metadata.confidence_level"] = {"$regex": f"^{confidence_level}$", "$options": "i"}
         if package_name:

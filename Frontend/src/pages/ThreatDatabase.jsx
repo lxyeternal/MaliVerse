@@ -72,18 +72,19 @@ const ThreatDatabase = () => {
   const [pagination, setPagination] = useState(getInitialPagination())
 
   const packageManagerOptions = [
+    // The 13 canonical ecosystems stored in the threat table
     { value: 'npm', label: 'NPM', color: '#cb3837' },
     { value: 'pypi', label: 'PyPI', color: '#3776ab' },
-    { value: 'rubygems', label: 'RubyGems', color: '#701516' },
+    { value: 'rubygem', label: 'RubyGems', color: '#701516' },
     { value: 'nuget', label: 'NuGet', color: '#004880' },
-    { value: 'skill', label: 'Skill', color: '#722ed1' },
     { value: 'maven', label: 'Maven', color: '#f89820' },
-    { value: 'vscode', label: 'VSCode', color: '#007acc' },
-    { value: 'github', label: 'GitHub', color: '#333333' },
     { value: 'go', label: 'Go', color: '#00add8' },
-    { value: 'docker', label: 'Docker', color: '#2496ed' },
-    { value: 'crates.io', label: 'Crates.io', color: '#dea584' },
-    { value: 'composer', label: 'Composer', color: '#885630' },
+    { value: 'crates', label: 'Crates.io', color: '#dea584' },
+    { value: 'packagist', label: 'Packagist', color: '#885630' },
+    { value: 'vscode', label: 'VSCode', color: '#007acc' },
+    { value: 'chrome', label: 'Chrome', color: '#4285f4' },
+    { value: 'wordpress', label: 'WordPress', color: '#21759b' },
+    { value: 'skill', label: 'Skill', color: '#722ed1' },
     { value: 'mcp', label: 'MCP', color: '#eb2f96' },
   ]
 

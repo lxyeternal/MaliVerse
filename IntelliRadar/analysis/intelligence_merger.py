@@ -14,8 +14,10 @@ import hashlib
 
 try:
     from .version_spec import parse_specs
+    from .ecosystem import canonical_ecosystem, is_package_name
 except ImportError:
     from analysis.version_spec import parse_specs
+    from analysis.ecosystem import canonical_ecosystem, is_package_name
 
 
 class IntelligenceMerger:
@@ -217,6 +219,8 @@ class IntelligenceMerger:
                     
                 # 为每个包名创建一条记录
                 for package_name in package_names:
+                    if not isinstance(package_name, str):
+                        continue
                     normalized_item = {
                         'source': item.get('source'),
                         'url': item.get('url'),
@@ -231,14 +235,21 @@ class IntelligenceMerger:
         return normalized
     
     def _group_by_package(self, normalized_data: List[Dict]) -> Dict[str, List[Dict]]:
-        """按包名和包管理器分组"""
+        """按包名和包管理器分组
+
+        Only the 13 canonical ecosystems enter the threat table, and only rows that
+        name a package (see analysis/ecosystem.py); everything else is dropped here."""
         grouped = defaultdict(list)
-        
+
         for item in normalized_data:
             result = item['original_result']
             package_name = item['package_name']
-            package_manager = result.get('Package Manager', 'unknown')
-            
+            package_manager = canonical_ecosystem(result.get('Package Manager'))
+            if package_manager is None or not is_package_name(
+                    package_name, package_manager,
+                    curated=item.get('source') in self.high_confidence_sources):
+                continue
+
             # 创建唯一键
             key = f"{package_manager}::{package_name}"
             grouped[key].append(item)
