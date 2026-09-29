@@ -47,6 +47,7 @@ log = logging.getLogger("backfill")
 SKIP_SOURCES = {"snykdb", "osv", "aikido"}
 GITHUB_PAUSE = 0.8          # s between API calls (5000/h with a token)
 ARTICLE_PAUSE = 1.0
+LLM_DOWN_AFTER = 3          # consecutive failed LLM calls that stop a batch
 
 
 def _crawler_for(source: str):
@@ -100,8 +101,8 @@ def process_links(storage, links, log_prefix="backfill", github_pause=GITHUB_PAU
     grouped so at most one crawler/browser is alive at a time.
 
     stored_only: analyse the content already stored for each link; no crawler/browser.
-    The batch stops at the first failed LLM call — the model is down, and every further
-    link would only wait out the client's retries."""
+    The batch stops after LLM_DOWN_AFTER failed LLM calls in a row — the model is down,
+    and every further link would only wait out the client's retries."""
     import requests
     links = sorted(links, key=lambda l: (0 if l["source"] == "github" else 1, l["source"], l.get("post_date") or ""))
     session = requests.Session()
@@ -111,6 +112,7 @@ def process_links(storage, links, log_prefix="backfill", github_pause=GITHUB_PAU
     stats = {}
     t0 = time.time()
     prev_src = None
+    consecutive_llm_failed = 0
     for i, link in enumerate(links, 1):
         src = link["source"]
         outcome = "skipped"
@@ -159,9 +161,13 @@ def process_links(storage, links, log_prefix="backfill", github_pause=GITHUB_PAU
         stats[outcome] = stats.get(outcome, 0) + 1
         if i % 50 == 0 or i == len(links):
             log.info(f"[{log_prefix}] [{i}/{len(links)}] {stats} elapsed={int(time.time() - t0)}s")
-        if outcome == "llm_failed":
+        # One failed call can be the article (a huge package list the model gives up on);
+        # several in a row means the model is down.
+        consecutive_llm_failed = consecutive_llm_failed + 1 if outcome == "llm_failed" else 0
+        if consecutive_llm_failed >= LLM_DOWN_AFTER:
             stats["stopped_llm_down"] = len(links) - i
-            log.warning(f"[{log_prefix}] LLM call failed; stopping, {len(links) - i} links left for the next run")
+            log.warning(f"[{log_prefix}] {LLM_DOWN_AFTER} LLM calls failed in a row; stopping, "
+                        f"{len(links) - i} links left for the next run")
             break
     for c in crawlers.values():
         try:
