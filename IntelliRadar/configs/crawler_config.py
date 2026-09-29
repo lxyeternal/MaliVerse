@@ -136,8 +136,7 @@ SOURCES = {
         ],
         "max_pages": 3,
         "needs_selenium": False,
-        "delay": 1,
-        "enable_analysis": False
+        "delay": 1
     },
     "cybersecuritynews": {
         "name": "Cyber Security News",
@@ -152,8 +151,7 @@ SOURCES = {
             }
         },
         "needs_selenium": True,
-        "delay": 2,
-        "enable_analysis": False
+        "delay": 2
     },
     "rhisac": {
         "name": "RH-ISAC Blog",

@@ -55,7 +55,7 @@ class CrawlerPipeline:
             'securityaffairs': SecurityaffairsCrawler,
             'fortinet': FortinetCrawler,
             'reversinglabs': ReversingLabsCrawler,
-            'tuxcare': TuxCareCrawler, # need to be fixed
+            'tuxcare': TuxCareCrawler,
             'cybersecuritynews': CybersecuritynewsCrawler,
             'socketdev': SocketCrawler,
             'checkmarx': CheckmarxCrawler,

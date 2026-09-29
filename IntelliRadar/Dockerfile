@@ -27,9 +27,6 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Claude Code CLI
-RUN curl -fsSL https://claude.ai/install.sh | bash
-
 # Set working directory
 WORKDIR /app
 
@@ -53,8 +50,7 @@ RUN mkdir -p /opt/google \
 COPY . /app/intelliradar
 
 # Set ChromeDriver execution permissions
-RUN chmod +x /app/intelliradar/drivers/linux/chromedriver \
-    && chmod +x /app/intelliradar/drivers/macos/chromedriver
+RUN chmod +x /app/intelliradar/drivers/linux/chromedriver
 
 # Configure Chrome user
 RUN groupadd -r chrome && useradd -r -g chrome -G audio,video chrome \

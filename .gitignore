@@ -37,6 +37,7 @@ node_modules/
 *.db
 *.sqlite
 Database/backups/
+Database/migration_backups/
 
 # Output and temporary files
 output/

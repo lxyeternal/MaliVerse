@@ -447,7 +447,7 @@ class MongoDBStorageManager:
                 {"$set": update_fields}
             )
         except Exception as e:
-            self.logger.error(f"Error updating analysis status for {url}: {e}")
+            print(f"❌ Error updating analysis status for {url}: {e}")
     
     def save_github_analysis_result(self, url: str, timestamp: str, structured_data: dict):
         """Save GitHub structured data as analysis result in MongoDB"""
@@ -490,55 +490,6 @@ class MongoDBStorageManager:
     
     # Removed get_source_stats method (no longer needed)
     
-    def get_all_stats(self) -> Dict:
-        """Get statistics for all sources"""
-        try:
-            # Aggregate statistics from all sources
-            pipeline = [
-                {
-                    "$group": {
-                        "_id": "$source",
-                        "total_links": {"$sum": 1},
-                        "with_content": {"$sum": {"$cond": ["$has_content", 1, 0]}},
-                        "with_analysis": {"$sum": {"$cond": ["$has_analysis", 1, 0]}},
-                        "latest_collection": {"$max": "$collected_at"}
-                    }
-                }
-            ]
-            
-            results = list(self.links.aggregate(pipeline))
-            
-            stats = {}
-            total_all_links = 0
-            total_all_content = 0
-            
-            for result in results:
-                source = result["_id"]
-                total_links = result["total_links"]
-                with_content = result["with_content"]
-                
-                stats[source] = {
-                    "total_links": total_links,
-                    "with_content": with_content,
-                    "with_analysis": result["with_analysis"],
-                    "latest_collection": result["latest_collection"]
-                }
-                
-                total_all_links += total_links
-                total_all_content += with_content
-            
-            stats["_summary"] = {
-                "total_sources": len(results),
-                "total_links": total_all_links,
-                "total_content": total_all_content
-            }
-            
-            return stats
-            
-        except Exception as e:
-            print(f"❌ Error getting all stats: {e}")
-            return {"_summary": {"total_sources": 0, "total_links": 0, "total_content": 0}}
-    
     def get_content_by_timestamp(self, source: str, timestamp: str) -> Optional[str]:
         """Retrieve content by timestamp"""
         try:
@@ -552,28 +503,6 @@ class MongoDBStorageManager:
         except Exception as e:
             print(f"❌ Error retrieving content: {e}")
             return None
-    
-    def search_links(self, source: str = None, start_date: Optional[str] = None, 
-                    end_date: Optional[str] = None) -> List[Dict]:
-        """Search links by date range, optionally filter by source"""
-        try:
-            # Build query
-            query = {}
-            if source:
-                query["source"] = source
-            if start_date:
-                query.setdefault("post_date", {})["$gte"] = start_date
-            if end_date:
-                query.setdefault("post_date", {})["$lte"] = end_date
-            
-            # Execute query
-            cursor = self.links.find(query).sort("post_date", DESCENDING)
-            
-            return list(cursor)
-            
-        except Exception as e:
-            print(f"❌ Error searching links: {e}")
-            return []
     
     def get_all_sources(self) -> List[str]:
         """Get list of all available sources"""

@@ -93,7 +93,6 @@ services:
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - PYTHONPATH=/app/intelliradar
-      - LLM_SERVICE_URL=${LLM_SERVICE_URL:-http://llmservice:8002}
     depends_on:
       mongodb:
         condition: service_healthy

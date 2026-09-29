@@ -402,87 +402,6 @@ class IntelligenceMerger:
             'total_count': total_sources
         }
     
-    def _normalize_package_versions(self, package_versions: Any) -> List[str]:
-        """
-        标准化包版本信息，将各种表示"所有版本"的格式统一为 ["*"]
-        
-        Args:
-            package_versions: 包版本信息，可能是字符串、列表等
-            
-        Returns:
-            List[str]: 标准化后的版本信息列表，如果处理失败则返回原始数据
-        """
-        try:
-            # 定义表示"所有版本"的模式
-            all_version_patterns = {"*", ">= 0", "", "[0,)", ">=0", "> 0", "[0,∞)", "all", "[0,]", "[*]" }
-            
-            # 如果是None或空，返回 ["*"]
-            if not package_versions:
-                return ["*"]
-            
-            # 如果是字符串
-            if isinstance(package_versions, str):
-                cleaned_version = package_versions.strip()
-                if cleaned_version in all_version_patterns:
-                    return ["*"]
-                return [cleaned_version]
-            
-            # 如果是列表
-            if isinstance(package_versions, list):
-                if not package_versions:
-                    return ["*"]
-                
-                # 检查列表中是否有任何一个元素表示"所有版本"
-                has_universal_version = False
-                normalized_versions = []
-                
-                for version in package_versions:
-                    if isinstance(version, str):
-                        cleaned = version.strip()
-                        if cleaned in all_version_patterns:
-                            has_universal_version = True
-                            break  # 只要发现一个全版本标识符就可以跳出
-                        else:
-                            normalized_versions.append(cleaned)
-                    else:
-                        normalized_versions.append(str(version))
-                
-                # 如果有任何一个版本表示"所有版本"，直接返回 ["*"]
-                if has_universal_version:
-                    return ["*"]
-                
-                # 去重并排序具体版本
-                if not normalized_versions:
-                    return ["*"]
-                
-                unique_versions = list(set(normalized_versions))
-                return sorted(unique_versions)
-            
-            # 其他类型处理：转为字符串处理
-            return [str(package_versions)]
-            
-        except Exception as e:
-            # 如果处理过程中出现任何异常，返回原始数据
-            print(f"⚠️  版本标准化失败，返回原始数据: {e}")
-            
-            # 尝试将原始数据转换为合适的格式，避免再次抛出异常
-            try:
-                if isinstance(package_versions, list):
-                    return package_versions
-                elif isinstance(package_versions, str):
-                    return [package_versions]
-                elif package_versions is None:
-                    return ["*"]
-                else:
-                    # 尝试转换为字符串，如果失败则返回默认值
-                    try:
-                        return [str(package_versions)]
-                    except Exception:
-                        return ["*"]
-            except Exception:
-                # 如果连基本的类型检查都失败，返回安全的默认值
-                return ["*"]
-    
     def _merge_versions(self, package_data: List[Dict]) -> List[str]:
         """合并包版本信息 - OSV 优先级最高"""
         # 优先级：OSV > GitHub > SnykDB > 其他
@@ -521,15 +440,6 @@ class IntelligenceMerger:
         filtered_versions = [v for v in all_versions if v and v.strip()]
         return sorted(filtered_versions)
     
-    def _extract_repository_url(self, package_data: List[Dict]) -> str:
-        """提取仓库URL - 保留原方法兼容性"""
-        for item in package_data:
-            result = item['original_result']
-            repo_url = result.get('Repository URL') or result.get('URL')
-            if repo_url:
-                return repo_url if isinstance(repo_url, str) else repo_url[0]
-        return ""
-    
     def _extract_repository_urls_as_list(self, package_data: List[Dict]) -> List[str]:
         """提取所有仓库URL作为列表"""
         repository_urls = set()
@@ -544,40 +454,6 @@ class IntelligenceMerger:
                     repository_urls.add(repo_url)
         
         return list(repository_urls)
-    
-    def _build_credit_info(self, package_data: List[Dict]) -> Dict:
-        """构建数据源信息"""
-        sources = []
-        
-        for item in package_data:
-            result = item['original_result']
-            
-            # 提取发现者信息
-            discoverer = self._extract_discoverer(result)
-            
-            source_info = {
-                "discoverer": discoverer,
-                "data_source": item['source'],
-                "discovery_date": self._normalize_date(item['post_date']),
-                "source_link": item['url']
-            }
-            sources.append(source_info)
-        
-        return {
-            "sources": sources,
-            "collected_at": datetime.utcnow().isoformat() + "Z"
-        }
-    
-    def _extract_discoverer(self, result: Dict) -> str:
-        """提取发现者信息"""
-        discoverer = result.get('Discoverer', result.get('Credits', ''))
-        
-        if isinstance(discoverer, list):
-            return ', '.join(discoverer)
-        elif isinstance(discoverer, str):
-            return discoverer
-        else:
-            return "Unknown"
     
     def _normalize_date(self, date_str):
         """Normalize date to ISO format. Returns None for invalid/missing dates."""
@@ -715,77 +591,6 @@ class IntelligenceMerger:
         
         return list(all_iocs)
     
-    def _merge_all_sources_info(self, package_data: List[Dict], field_names: List[str]) -> List[str]:
-        """合并所有来源的信息字段（如 references, credit）"""
-        all_values = set()
-        
-        for item in package_data:
-            result = item['original_result']
-            
-            # 添加来源信息
-            source = item.get('source', '')
-            if source:
-                all_values.add(f"Source: {source}")
-            
-            # 合并指定字段的所有值
-            for field_name in field_names:
-                value = result.get(field_name)
-                if value and value != "" and value != []:
-                    if isinstance(value, list):
-                        non_empty_values = [v for v in value if v and v != ""]
-                        all_values.update(non_empty_values)
-                    else:
-                        all_values.add(value)
-        
-        return list(all_values)
-    
-    def _merge_version_with_priority(self, package_data: List[Dict]) -> str:
-        """按优先级合并版本字段：OSV > GitHub > SnykDB > 其他投票选择"""
-        # 定义来源优先级
-        source_priority = {
-            'osv': 1,
-            'github': 2, 
-            'snykdb': 3
-        }
-        
-        version_candidates = []
-        
-        for item in package_data:
-            result = item['original_result']
-            source = item.get('source', '').lower()
-            
-            # 获取版本字段
-            version_fields = self.field_mappings.get('version', [])
-            for field_name in version_fields:
-                version = result.get(field_name)
-                if version and version != "":
-                    priority = source_priority.get(source, 999)  # 其他来源优先级最低
-                    version_candidates.append({
-                        'version': version,
-                        'priority': priority,
-                        'source': source
-                    })
-        
-        if not version_candidates:
-            return ""
-        
-        # 按优先级排序
-        version_candidates.sort(key=lambda x: x['priority'])
-        
-        # 如果有高优先级来源（OSV、GitHub、SnykDB），直接使用
-        if version_candidates[0]['priority'] <= 3:
-            return version_candidates[0]['version']
-        
-        # 其他来源使用投票选择（选择最常见的版本）
-        version_counts = {}
-        for candidate in version_candidates:
-            version = candidate['version']
-            version_counts[version] = version_counts.get(version, 0) + 1
-        
-        # 返回出现次数最多的版本
-        most_common_version = max(version_counts, key=version_counts.get)
-        return most_common_version
-    
     def _merge_fix_method_with_default(self, package_data: List[Dict]) -> str:
         """合并修复方法，为非 SnykDB 来源设置默认值"""
         fix_method_fields = self.field_mappings.get('fix_method', [])
@@ -803,15 +608,6 @@ class IntelligenceMerger:
         
         # 如果没有找到 SnykDB 的 Fix Method，返回默认值
         return "Remove this malicious package from project"
-    
-    def _calculate_severity(self, confidence_info: Dict) -> str:
-        """根据置信度计算严重程度"""
-        if confidence_info['high_confidence_count'] >= 2:
-            return "high"
-        elif confidence_info['high_confidence_count'] >= 1:
-            return "medium"
-        else:
-            return "low"
     
     def save_merged_results(self, merged_results: List[Dict]) -> int:
         """Save merged results. Only items that passed the incremental filter

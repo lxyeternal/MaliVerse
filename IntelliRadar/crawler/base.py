@@ -110,23 +110,6 @@ class BaseCrawler(ABC):
         return True
 
 
-    def save_link_only(self, date: str, url: str) -> bool:
-        """Save discovered link without processing content"""
-        if self.is_url_collected(url):
-            self.logger.info(f"URL already collected, stopping: {url}")
-            return False
-            
-        self.storage.save_link_entry(
-            source=self.source_name,
-            url=url,
-            post_date=date
-        )
-        
-        self._collected_urls.add(url)
-        self.logger.info(f"Saved new link: {url}")
-        return True
-
-
     def get_session(self) -> requests.Session:
         """Get configured requests session"""
         session = requests.Session()
@@ -336,83 +319,3 @@ class RequestsCrawler(BaseCrawler):
         return None
 
 
-class SeleniumCrawler(BaseCrawler):
-    """Base class for crawlers using Selenium with separate drivers for links and content"""
-    
-    def __init__(self, source_name: str, enable_content_processing: bool = True):
-        super().__init__(source_name, enable_content_processing)
-        self.link_driver = None
-        self.content_driver = None
-
-
-    def start_link_driver(self):
-        """Start Chrome driver for link collection"""
-        if self.link_driver is None:
-            self.link_driver = self.get_link_driver()
-            self.logger.info("🔗 Link collection driver started")
-
-
-    def stop_link_driver(self):
-        """Stop Chrome driver for link collection"""
-        if self.link_driver:
-            self.link_driver.quit()
-            self.link_driver = None
-            self.logger.info("🔗 Link collection driver stopped")
-
-
-    def start_content_driver(self):
-        """Start Chrome driver for content extraction"""
-        if self.content_driver is None:
-            self.content_driver = self.get_content_driver()
-            self.logger.info("📄 Content extraction driver started")
-
-
-    def stop_content_driver(self):
-        """Stop Chrome driver for content extraction"""
-        if self.content_driver:
-            self.content_driver.quit()
-            self.content_driver = None
-            self.logger.info("📄 Content extraction driver stopped")
-
-
-    def get_link_page(self, url: str) -> bool:
-        """Navigate to URL using link driver with error handling"""
-        try:
-            if self.link_driver is None:
-                self.start_link_driver()
-            self.link_driver.get(url)
-            return True
-        except Exception as e:
-            self.logger.error(f"Failed to load page with link driver {url}: {e}")
-            return False
-
-
-    def get_content_page(self, url: str) -> bool:
-        """Navigate to URL using content driver with error handling"""
-        try:
-            if self.content_driver is None:
-                self.start_content_driver()
-            self.content_driver.get(url)
-            return True
-        except Exception as e:
-            self.logger.error(f"Failed to load page with content driver {url}: {e}")
-            return False
-
-
-    def run(self) -> Dict[str, any]:
-        """Override run to handle both drivers lifecycle"""
-        try:
-            self.start_link_driver()
-            
-            if self.enable_content_processing:
-                self.start_content_driver()
-            
-            return super().run()
-        finally:
-            # Quit each driver independently — a hang/exception quitting one must
-            # not skip the other (that was one path leaking chrome processes).
-            for stop in (self.stop_link_driver, self.stop_content_driver):
-                try:
-                    stop()
-                except Exception as e:
-                    self.logger.warning(f"driver cleanup failed: {e}")
