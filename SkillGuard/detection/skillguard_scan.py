@@ -90,8 +90,10 @@ async def _run_agent(skill_path: str) -> dict:
     # config control plane (settings.secrets.providers.relay + settings.llm.skillguard).
     agent_model = os.getenv("AGENT_MODEL", "claude-haiku-4-5-20251001")
     try:
-        from runtime_config import get_section
-        relay = ((get_section("secrets", {}) or {}).get("providers", {}) or {}).get("relay") or {}
+        from runtime_config import get_section, provider_credentials, platform_of
+        ctx = os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME") or "skillguard"
+        # per-platform relay credentials (userdetect / skillguard), else the shared ones
+        relay = provider_credentials(platform_of(ctx) or "skillguard").get("relay") or {}
         if relay.get("base_url"):
             base = relay["base_url"].rstrip("/")
             if base.endswith("/v1"):
@@ -104,8 +106,7 @@ async def _run_agent(skill_path: str) -> dict:
         # monitoring (LLM_SERVICE_NAME=skillguard, no context) → settings.llm.skillguard
         # (deepseek-v4-flash). The two are configured independently in the admin console.
         llm = get_section("llm", {}) or {}
-        ctx = os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME") or "skillguard"
-        svc = llm.get(ctx) or llm.get("skillguard") or {}
+        svc =llm.get(ctx) or llm.get("skillguard") or {}
         if svc.get("model"):
             agent_model = svc["model"]
         # Claude Code also uses a "haiku" model internally — keep it on our model too.

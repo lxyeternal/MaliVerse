@@ -104,21 +104,23 @@ class LLMClient:
 
           1. settings.secrets.providers — relay {base_url,api_key} → the `custom`
              provider blocks (LLM + embedding); openai {api_key} → the `openai`
-             blocks. Lets you set the 中转站 URL/Key and official OpenAI Key once.
+             blocks. Resolved per platform (providers.by_platform.<platform>, else
+             the shared keys) so one platform draining its quota leaves the others up.
           2. settings.llm.embedding {provider,model} — selects embedding_backend.
           3. settings.llm.<LLM_CONTEXT or LLM_SERVICE_NAME> — per-service provider/
              model/reasoning (LLM_CONTEXT lets UserDetect pick its own model).
         """
         try:
-            from runtime_config import get_section
+            from runtime_config import get_section, provider_credentials, platform_of
         except Exception:
             return config
         try:
             llmp = config.setdefault("llm_providers", {})
             embp = config.setdefault("embedding_providers", {})
+            service = os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME", "")
 
             # 1) Provider credentials (relay → custom, official → openai)
-            provs = (get_section("secrets", {}) or {}).get("providers", {}) or {}
+            provs = provider_credentials(platform_of(service))
             relay = provs.get("relay") or {}
             if relay.get("base_url") or relay.get("api_key"):
                 for block in (llmp.setdefault("custom", {}), embp.setdefault("custom", {})):
@@ -139,8 +141,7 @@ class LLMClient:
                 embp[emb["provider"]]["model"] = emb["model"]
 
             # 3) Per-service LLM provider/model
-            service = os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME", "")
-            svc = (get_section("llm", {}) or {}).get(service) if service else None
+            svc =(get_section("llm", {}) or {}).get(service) if service else None
             if svc:
                 provider = svc.get("provider")
                 if provider and provider in llmp:

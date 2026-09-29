@@ -98,13 +98,14 @@ class LLMAgent:
         admin console without a rebuild. No-op (file config unchanged) when unset or
         Mongo is unreachable — so default behavior is exactly the file's."""
         try:
-            from runtime_config import get_section
+            from runtime_config import get_section, provider_credentials
         except Exception:
             return config
         try:
             # 1) Provider credentials from settings.secrets.providers (relay → the
-            #    custom_openai endpoint incl. embeddings; official openai key).
-            provs = (get_section("secrets", {}) or {}).get("providers", {}) or {}
+            #    custom_openai endpoint incl. embeddings; official openai key), using
+            #    IntelliRadar's own keys when set so other platforms cannot drain them.
+            provs = provider_credentials("intelliradar")
             relay = provs.get("relay") or {}
             if relay.get("base_url"):
                 config["custom_openai_api_base"] = relay["base_url"]

@@ -68,6 +68,34 @@ def get_service_schedule(service, default_interval, default_enabled=True):
     return enabled, interval
 
 
+# Platforms with their own optional credentials, so one platform exhausting a key's
+# quota (pyguard, most of all) cannot stop the others. Anything not listed, or a
+# platform without its own value, uses the shared settings.secrets.providers keys.
+PLATFORMS = ("intelliradar", "pkgguard", "skillguard", "userdetect")
+
+
+def platform_of(context):
+    """Map an LLM context (LLM_CONTEXT / LLM_SERVICE_NAME) to its platform:
+    'pkgguard_evolve' -> 'pkgguard', 'userdetect' -> 'userdetect'."""
+    base = (context or "").split("_", 1)[0]
+    return base if base in PLATFORMS else None
+
+
+def provider_credentials(platform):
+    """Return {"relay": {base_url, api_key}, "openai": {api_key}} for a platform.
+
+    Each field comes from settings.secrets.providers.by_platform.<platform> when set
+    there, otherwise from the shared settings.secrets.providers.<relay|openai>."""
+    provs = (get_section("secrets", {}) or {}).get("providers", {}) or {}
+    own = ((provs.get("by_platform") or {}).get(platform) or {}) if platform else {}
+    out = {}
+    for name in ("relay", "openai"):
+        merged = {k: v for k, v in (provs.get(name) or {}).items() if v}
+        merged.update({k: v for k, v in (own.get(name) or {}).items() if v})
+        out[name] = merged
+    return out
+
+
 def log_llm_usage(service, provider, model, prompt_tokens, completion_tokens, cached_tokens=0):
     """Best-effort: record one LLM call's token usage into the `llm_usage` collection.
     Never raises (usage logging must not break detection)."""

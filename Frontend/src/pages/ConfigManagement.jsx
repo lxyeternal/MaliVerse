@@ -26,6 +26,16 @@ const PROVIDER_LABEL = {
 }
 const PROVIDER_COLOR = { custom: 'blue', openai: 'green', azure: 'geekblue', ollama: 'purple' }
 
+// Platforms that can carry their own credentials (settings.secrets.providers.by_platform),
+// so one platform exhausting a key's quota does not stop the others. Unset fields
+// fall back to the shared credentials above.
+const CREDENTIAL_PLATFORMS = [
+  { key: 'intelliradar', label: 'IntelliRadar — threat intelligence' },
+  { key: 'pkgguard', label: 'PkgGuard — pyguard package detection' },
+  { key: 'skillguard', label: 'SkillGuard — skill monitoring' },
+  { key: 'userdetect', label: 'UserDetect — user uploads' },
+]
+
 // Friendly labels for detection-tool groups (per-pipeline tool profiles).
 const TOOL_GROUP_LABEL = {
   skillguard: 'SkillGuard — User detection (user-facing)',
@@ -108,6 +118,9 @@ const ConfigManagement = () => {
   const [relayKey, setRelayKey] = useState('')
   const [openaiKey, setOpenaiKey] = useState('')
   const [savingProviders, setSavingProviders] = useState(false)
+  // Per-platform credential form: { [platform]: { relayBase, relayKey, openaiKey } }
+  const [platCreds, setPlatCreds] = useState({})
+  const [savingPlatform, setSavingPlatform] = useState(null)
   const [usage, setUsage] = useState([])
   const [usageByTool, setUsageByTool] = useState([])
   const [usageTotals, setUsageTotals] = useState({})
@@ -182,6 +195,33 @@ const ConfigManagement = () => {
   const providers = secrets?.providers || {}
   const relayCfg = providers.relay || {}
   const openaiCfg = providers.openai || {}
+  const byPlatform = providers.by_platform || {}
+
+  const setPlatField = (p, field, v) =>
+    setPlatCreds((c) => ({ ...c, [p]: { ...(c[p] || {}), [field]: v } }))
+
+  const savePlatform = async (p, clear = false) => {
+    setSavingPlatform(p)
+    try {
+      let value
+      if (clear) {
+        value = { by_platform: { [p]: null } }
+      } else {
+        const f = platCreds[p] || {}
+        const own = { relay: {}, openai: {} }
+        if ((f.relayBase || '').trim()) own.relay.base_url = f.relayBase.trim()
+        if ((f.relayKey || '').trim()) own.relay.api_key = f.relayKey.trim()
+        if ((f.openaiKey || '').trim()) own.openai.api_key = f.openaiKey.trim()
+        value = { by_platform: { [p]: own } }
+      }
+      await updateSecret('providers', value)
+      message.success(clear ? `${p}: now uses the shared credentials` : `${p}: credentials saved`)
+      setPlatCreds((c) => ({ ...c, [p]: {} }))
+      load()
+    } catch (e) {
+      message.error(e.message || 'Save failed')
+    } finally { setSavingPlatform(null) }
+  }
 
   // ─────────────────────────── Models tab ───────────────────────────
   const ModelsTab = (
@@ -247,7 +287,7 @@ const ConfigManagement = () => {
   const ProvidersTab = (
     <Card size="small" title={<span><ApiOutlined /> Provider credentials (the 4 modes)</span>}>
       <Alert type="info" showIcon style={{ marginBottom: 16 }}
-        message="Set credentials once — every service reads them at runtime, no rebuild."
+        message="Shared credentials — the default for every platform that has none of its own (below). Read at runtime, no rebuild."
         description="Keys are write-only and masked after saving. Leave a field blank to keep its current value." />
 
       <Title level={5}><CloudServerOutlined /> Relay (中转站) &nbsp;
@@ -311,6 +351,57 @@ const ConfigManagement = () => {
             message.error(e.message || 'Save failed')
           } finally { setSavingProviders(false) }
         }}>Save credentials</Button>
+
+      <Divider />
+      <Title level={5}><ApiOutlined /> Per-platform credentials</Title>
+      <Alert type="warning" showIcon style={{ marginBottom: 12 }}
+        message="Give each platform its own key so one platform using up its quota cannot stop the others."
+        description={<>A platform uses its own value for every field set here and the shared
+          credentials above for the rest. Which provider (relay or OpenAI) a platform calls is
+          still chosen in the <b>Models</b> tab. <b>Use shared</b> removes the platform's own values.</>} />
+      {CREDENTIAL_PLATFORMS.map(({ key: p, label }) => {
+        const own = byPlatform[p] || {}
+        const ownRelay = own.relay || {}
+        const ownOpenai = own.openai || {}
+        const f = platCreds[p] || {}
+        const hasOwn = isConfigured(ownRelay.api_key) || isConfigured(ownRelay.base_url) ||
+          isConfigured(ownOpenai.api_key)
+        const dirty = !!((f.relayBase || '').trim() || (f.relayKey || '').trim() || (f.openaiKey || '').trim())
+        return (
+          <Card key={p} size="small" style={{ marginBottom: 12 }}
+            title={<span>{label} &nbsp;
+              <Tag color={hasOwn ? 'success' : 'default'}>{hasOwn ? 'own credentials' : 'uses shared'}</Tag></span>}
+            extra={<Space>
+              <Popconfirm title={`Remove ${p}'s own credentials and use the shared ones?`}
+                disabled={!hasOwn} onConfirm={() => savePlatform(p, true)}>
+                <Button size="small" disabled={!hasOwn} loading={savingPlatform === p}>Use shared</Button>
+              </Popconfirm>
+              <Button size="small" type="primary" icon={<SaveOutlined />} disabled={!dirty}
+                loading={savingPlatform === p} onClick={() => savePlatform(p)}>Save</Button>
+            </Space>}>
+            <Row gutter={12}>
+              <Col span={8}>
+                <Text type="secondary">Relay base URL</Text>
+                <Input value={f.relayBase || ''} placeholder="blank = keep / shared"
+                  onChange={(e) => setPlatField(p, 'relayBase', e.target.value)} />
+                <div style={{ marginTop: 4 }}><CurrentSecret value={ownRelay.base_url} /></div>
+              </Col>
+              <Col span={8}>
+                <Text type="secondary">Relay API key</Text>
+                <Input.Password value={f.relayKey || ''} placeholder="blank = keep / shared"
+                  onChange={(e) => setPlatField(p, 'relayKey', e.target.value)} />
+                <div style={{ marginTop: 4 }}><CurrentSecret value={ownRelay.api_key} /></div>
+              </Col>
+              <Col span={8}>
+                <Text type="secondary">OpenAI API key</Text>
+                <Input.Password value={f.openaiKey || ''} placeholder="blank = keep / shared"
+                  onChange={(e) => setPlatField(p, 'openaiKey', e.target.value)} />
+                <div style={{ marginTop: 4 }}><CurrentSecret value={ownOpenai.api_key} /></div>
+              </Col>
+            </Row>
+          </Card>
+        )
+      })}
 
       <Divider />
       <Title level={5}><CloudServerOutlined /> GPU scanner (llm_guard)</Title>

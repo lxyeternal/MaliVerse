@@ -43,11 +43,13 @@ KNOWN_TOKEN_MODELS = frozenset({
 
 
 
-# --- quota / auth circuit breaker (module-level, shared by every agent in the process)
+# --- quota / auth circuit breaker, one per credential (endpoint + key) in the process.
+# Keyed by credential because platforms can have their own keys: pyguard exhausting
+# its key must not stop a userdetect call in the same process that uses another key.
 _NON_RETRYABLE_MARKERS = ("quota exceeded", "permission_error", "insufficient_quota",
                           "invalid api key", "incorrect api key", "authentication",
                           "error code: 401", "error code: 403", "error code: 400")
-_BREAKER = {"until": 0.0, "reason": "", "last_log": 0.0}
+_BREAKERS: Dict[str, Dict] = {}
 _BREAKER_SECONDS = int(os.getenv("LLM_BREAKER_SECONDS", "120"))
 
 
@@ -56,19 +58,27 @@ def _is_non_retryable(exc: Exception) -> bool:
     return any(m in msg for m in _NON_RETRYABLE_MARKERS)
 
 
-def _open_breaker(reason: str) -> None:
-    _BREAKER["until"] = time.time() + _BREAKER_SECONDS
-    _BREAKER["reason"] = reason[:200]
+def _credential_key(client) -> str:
+    import hashlib
+    raw = f"{getattr(client, 'base_url', '')}|{getattr(client, 'api_key', '')}"
+    return hashlib.sha1(raw.encode()).hexdigest()[:12]
 
 
-def _breaker_open() -> bool:
+def _open_breaker(key: str, reason: str) -> None:
+    b = _BREAKERS.setdefault(key, {"until": 0.0, "reason": "", "last_log": 0.0})
+    b["until"] = time.time() + _BREAKER_SECONDS
+    b["reason"] = reason[:200]
+
+
+def _breaker_open(key: str) -> bool:
+    b = _BREAKERS.get(key)
     now = time.time()
-    if now >= _BREAKER["until"]:
+    if not b or now >= b["until"]:
         return False
-    if now - _BREAKER["last_log"] > 60:
-        _BREAKER["last_log"] = now
-        logging.warning(f"[llm] breaker open for {int(_BREAKER['until'] - now)}s more "
-                        f"(last error: {_BREAKER['reason'][:120]})")
+    if now - b["last_log"] > 60:
+        b["last_log"] = now
+        logging.warning(f"[llm] breaker open for {int(b['until'] - now)}s more "
+                        f"(last error: {b['reason'][:120]})")
     return True
 
 
@@ -134,21 +144,23 @@ class LLMAgent:
 
           1. settings.secrets.providers — relay {base_url,api_key} → the `custom`
              provider blocks (LLM + embedding); openai {api_key} → the `openai`
-             blocks. Lets you set the 中转站 URL/Key and official OpenAI Key once.
+             blocks. Resolved per platform (providers.by_platform.<platform>, else
+             the shared keys) so one platform draining its quota leaves the others up.
           2. settings.llm.embedding {provider,model} — selects embedding_backend.
           3. settings.llm.<LLM_CONTEXT or LLM_SERVICE_NAME> — per-service provider/
              model/reasoning (LLM_CONTEXT lets UserDetect pick its own model).
         """
         try:
-            from runtime_config import get_section
+            from runtime_config import get_section, provider_credentials, platform_of
         except Exception:
             return config
         try:
             llmp = config.setdefault("llm_providers", {})
             embp = config.setdefault("embedding_providers", {})
+            service = os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME", "")
 
             # 1) Provider credentials (relay → custom, official → openai)
-            provs = (get_section("secrets", {}) or {}).get("providers", {}) or {}
+            provs = provider_credentials(platform_of(service))
             relay = provs.get("relay") or {}
             if relay.get("base_url") or relay.get("api_key"):
                 for block in (llmp.setdefault("custom", {}), embp.setdefault("custom", {})):
@@ -169,8 +181,7 @@ class LLMAgent:
                 embp[emb["provider"]]["model"] = emb["model"]
 
             # 3) Per-service LLM provider/model
-            service = os.getenv("LLM_CONTEXT") or os.getenv("LLM_SERVICE_NAME", "")
-            svc = (get_section("llm", {}) or {}).get(service) if service else None
+            svc =(get_section("llm", {}) or {}).get(service) if service else None
             if svc:
                 provider = svc.get("provider")
                 if provider and provider in llmp:
@@ -653,7 +664,8 @@ class LLMAgent:
         wait_time = self.config.get("retry_wait_time", 10)
         wait_increment = self.config.get("retry_wait_increment", 5)
 
-        if _breaker_open():
+        cred = _credential_key(self.llm_client)
+        if _breaker_open(cred):
             return ""
 
         for attempt in range(self.max_attempts):
@@ -692,7 +704,7 @@ class LLMAgent:
                 # Fail immediately and open a short breaker so the next calls skip the
                 # network entirely; the package is recorded as error and rescanned later.
                 if _is_non_retryable(e):
-                    _open_breaker(str(e))
+                    _open_breaker(cred, str(e))
                     logging.warning(f"[{self.query_type}] non-retryable LLM error, failing fast: {str(e)[:160]}")
                     return ""
                 logging.warning(f"[{self.query_type}] attempt {attempt + 1} failed: {e}")
