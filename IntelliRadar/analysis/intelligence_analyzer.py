@@ -15,6 +15,10 @@ sys.path.insert(0, str(intelliradar_path))
 
 from utils.llm_client import LLMAgent
 
+# analyze_content() error for a failed LLM call (retryable), as opposed to
+# "No threat indicators found" (the article has nothing to extract).
+LLM_FAILED = "LLM analysis failed"
+
 
 class IntelligenceAnalyzer:
     """Core threat intelligence analysis engine"""
@@ -83,11 +87,18 @@ class IntelligenceAnalyzer:
         return sorted(list(threat_indicators))
 
     def _query_llm(self, messages: List[Dict[str, str]]) -> Optional[str]:
+        """Return the model's reply, or None when the call failed.
+
+        perform_query returns "" once its retries are exhausted (quota, auth,
+        network). That must count as a failure: treating it as a reply marked
+        99 articles analysed with no result during the 2026-09-21 quota outage.
+        A model that finds nothing answers "[{}]", which is not empty."""
         try:
             response = self.llm_agent.perform_query(messages=messages)
-            if response:
+            if response and str(response).strip():
                 return response
-            return ""
+            self.logger.error("LLM returned an empty reply (call failed); analysis will be retried")
+            return None
         except Exception as e:
             self.logger.error(f"LLM query failed: {e}")
             return None
@@ -118,7 +129,7 @@ class IntelligenceAnalyzer:
             if 'unified' in self.prompts:
                 unified_result = self._analyze_unified(content, threat_indicators)
                 if unified_result is None:
-                    result['error'] = "Unified analysis failed"
+                    result['error'] = LLM_FAILED
                     return result
                 result['step3_output'] = unified_result
             else:

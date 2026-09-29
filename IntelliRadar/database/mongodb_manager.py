@@ -232,7 +232,13 @@ class MongoDBStorageManager:
         # Automatically determine has_content and has_analysis
         has_content = bool(content and content.strip())
         has_analysis = bool(analysis_result or structured_data)
-        
+        # A failed LLM call leaves the link pending so retry_pending() analyses the
+        # stored content again, instead of the article being marked processed with
+        # no result (analysis.intelligence_analyzer.LLM_FAILED).
+        llm_failed = bool(analysis_result and analysis_result.get("error") == "LLM analysis failed")
+        if llm_failed:
+            has_analysis = False
+
         # Create unified link document
         link_doc = {
             "timestamp": timestamp,
@@ -240,7 +246,8 @@ class MongoDBStorageManager:
             "url": url,
             "post_date": get_date_only(post_date) or post_date,
             "collected_at": get_current_collected_at(),
-            "status": DocumentStatus.PROCESSED if (has_content or has_analysis) else DocumentStatus.PENDING,
+            "status": DocumentStatus.PROCESSED if (has_content or has_analysis) and not llm_failed
+                      else DocumentStatus.PENDING,
             "has_content": has_content,
             "has_analysis": has_analysis,
             "created_at": datetime.utcnow(),
@@ -266,8 +273,8 @@ class MongoDBStorageManager:
             }
             self.content.insert_one(content_doc)
         
-        # Save analysis results if provided
-        if analysis_result:
+        # Save analysis results if provided (a failed LLM call is retried, not recorded)
+        if analysis_result and not llm_failed:
             self.save_analysis_results(source, timestamp, analysis_result, url, post_date)
         elif structured_data:
             # For structured data sources, save as verify step

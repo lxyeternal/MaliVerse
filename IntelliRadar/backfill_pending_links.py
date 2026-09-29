@@ -37,6 +37,7 @@ sys.path.insert(0, "/app/intelliradar")
 from database.mongodb_manager import MongoDBStorageManager as MongoDBManager  # noqa: E402
 from database.mongodb_schema import DocumentStatus  # noqa: E402
 from crawler.sources.github import fetch_advisory_structured, github_api_token  # noqa: E402
+from analysis.intelligence_analyzer import LLM_FAILED  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - backfill - %(levelname)s - %(message)s",
                     handlers=[logging.StreamHandler(),
@@ -68,12 +69,20 @@ def backfill_github(storage: MongoDBManager, link: dict, session, token) -> str:
 
 
 def backfill_article(storage: MongoDBManager, link: dict, crawler, analyzer) -> str:
-    content = crawler.extract_content(link["url"])
-    if not content or not str(content).strip():
-        return "no_content"
-    storage.save_content(link["source"], link["timestamp"], content, link["url"], link.get("post_date", ""))
-    storage.links.update_one({"url": link["url"]}, {"$set": {"has_content": True}})
+    # Links whose LLM call failed already have their content stored; analyse that
+    # instead of fetching the page again (a second content row would also collide
+    # with the unique timestamp index).
+    stored = storage.content.find_one({"timestamp": link["timestamp"]}, {"content": 1})
+    content = (stored or {}).get("content")
+    if not (content and str(content).strip()):
+        content = crawler.extract_content(link["url"]) if crawler is not None else None
+        if not content or not str(content).strip():
+            return "no_content"
+        storage.save_content(link["source"], link["timestamp"], content, link["url"], link.get("post_date", ""))
+        storage.links.update_one({"url": link["url"]}, {"$set": {"has_content": True}})
     result = analyzer.analyze_content(content)
+    if result and result.get("error") == LLM_FAILED:
+        return "llm_failed"          # stays pending; retried next cycle (attempts counted)
     if not result or result.get("error") or not any(k in result for k in ("step3_output", "verify_output")):
         # Content fetched but nothing extractable: mark processed so it is not retried forever
         storage.links.update_one({"url": link["url"]},
@@ -86,9 +95,13 @@ def backfill_article(storage: MongoDBManager, link: dict, crawler, analyzer) -> 
 
 
 def process_links(storage, links, log_prefix="backfill", github_pause=GITHUB_PAUSE, article_pause=ARTICLE_PAUSE,
-                  max_attempts=None):
+                  max_attempts=None, stored_only=False):
     """Process a list of pending link docs; returns outcome counts. Sources are processed
-    grouped so at most one crawler/browser is alive at a time."""
+    grouped so at most one crawler/browser is alive at a time.
+
+    stored_only: analyse the content already stored for each link; no crawler/browser.
+    The batch stops at the first failed LLM call — the model is down, and every further
+    link would only wait out the client's retries."""
     import requests
     links = sorted(links, key=lambda l: (0 if l["source"] == "github" else 1, l["source"], l.get("post_date") or ""))
     session = requests.Session()
@@ -115,19 +128,19 @@ def process_links(storage, links, log_prefix="backfill", github_pause=GITHUB_PAU
                 outcome = backfill_github(storage, link, session, token)
                 time.sleep(github_pause)
             else:
-                if src not in crawlers:
+                if src not in crawlers and not stored_only:
                     try:
                         crawlers[src] = _crawler_for(src)
                     except Exception as e:
                         log.warning(f"[{log_prefix}] cannot build crawler for {src}: {e}")
                         crawlers[src] = None
-                if crawlers[src] is None:
+                if not stored_only and crawlers[src] is None:
                     outcome = "no_crawler"
                 else:
                     if analyzer is None:
                         from analysis.intelligence_analyzer import IntelligenceAnalyzer
                         analyzer = IntelligenceAnalyzer()
-                    outcome = backfill_article(storage, link, crawlers[src], analyzer)
+                    outcome = backfill_article(storage, link, crawlers.get(src), analyzer)
                     time.sleep(article_pause)
         except Exception as e:
             outcome = "error"
@@ -146,6 +159,10 @@ def process_links(storage, links, log_prefix="backfill", github_pause=GITHUB_PAU
         stats[outcome] = stats.get(outcome, 0) + 1
         if i % 50 == 0 or i == len(links):
             log.info(f"[{log_prefix}] [{i}/{len(links)}] {stats} elapsed={int(time.time() - t0)}s")
+        if outcome == "llm_failed":
+            stats["stopped_llm_down"] = len(links) - i
+            log.warning(f"[{log_prefix}] LLM call failed; stopping, {len(links) - i} links left for the next run")
+            break
     for c in crawlers.values():
         try:
             if c and hasattr(c, "cleanup"):
@@ -187,9 +204,30 @@ def main():
     ap.add_argument("--older-than-days", type=int, default=0,
                     help="only links collected more than N days ago (use 30 to avoid overlapping the "
                          "scheduled per-cycle retry, which handles the last 30 days)")
+    ap.add_argument("--stored-content", action="store_true",
+                    help="analyse stored article content that has no analysis record at all (e.g. "
+                         "articles marked processed while the LLM was failing), regardless of link status")
     a = ap.parse_args()
 
     storage = MongoDBManager()
+    if a.stored_content:
+        analysed = set(storage.analysis.distinct("timestamp", {"source": {"$nin": list(SKIP_SOURCES | {"github"})}}))
+        cq = {"source": {"$nin": list(SKIP_SOURCES | {"github"})}}
+        if a.sources:
+            cq["source"] = {"$in": [s.strip() for s in a.sources.split(",") if s.strip()]}
+        stamps = [c["timestamp"] for c in storage.content.find(cq, {"timestamp": 1}) if c["timestamp"] not in analysed]
+        links = list(storage.links.find({"timestamp": {"$in": stamps}},
+                                        {"url": 1, "timestamp": 1, "source": 1, "post_date": 1, "_id": 0}))
+        if a.limit:
+            links = links[:a.limit]
+        by_src = {}
+        for l in links:
+            by_src[l["source"]] = by_src.get(l["source"], 0) + 1
+        log.info(f"stored content without analysis: {len(stamps)} (with link row: {len(links)}) {by_src} dry={a.dry}")
+        if not a.dry:
+            log.info(f"done: {process_links(storage, links, log_prefix='stored', article_pause=0, stored_only=True)}")
+        return
+
     q = {"status": DocumentStatus.PENDING, "has_analysis": {"$ne": True}}
     if a.older_than_days:
         q["collected_at"] = {"$lt": (datetime.utcnow() - timedelta(days=a.older_than_days)).strftime("%Y-%m-%dT%H:%M:%S")}
