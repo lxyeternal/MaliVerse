@@ -362,13 +362,23 @@ class XMirrorCrawler(RequestsCrawler, ContentExtractor):
         stream = self._decode_rsc_stream(html)
         if not stream:
             return None
-        match = re.search(r'"defaultData":\{"code":200,.*?"content":"\$(\d+)"', stream, re.DOTALL)
+        # Long bodies are an RSC text reference ("content":"$13"); short ones are inlined
+        # as a JSON string ("content":"<div>...</div>").
+        match = re.search(r'"defaultData":\{"code":200,.*?"content":"((?:[^"\\]|\\.)*)"', stream, re.DOTALL)
         if not match:
             return None
-        body_html = self._rsc_text_chunk(stream, match.group(1))
+        raw = match.group(1)
+        if re.fullmatch(r"\$\d+", raw):
+            body_html = self._rsc_text_chunk(stream, raw[1:])
+        else:
+            try:
+                body_html = json.loads(f'"{raw}"')
+            except ValueError:
+                body_html = None
         if not body_html:
             return None
-        return self.html_to_text(body_html)
+        # image-only bulletins (posters, calendars) have no text -> None
+        return self.html_to_text(body_html) or None
 
     def extract_content_via_selenium(self, url: str) -> Optional[str]:
         """Bounded headless-Chrome fallback (eager load + short waits)"""

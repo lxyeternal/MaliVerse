@@ -201,7 +201,19 @@ class SonatypeCrawler(RequestsCrawler, ContentExtractor):
             self.logger.warning(f"Error extracting date from {url}: {e}")
             return "None"
 
+    # HubSpot blog, server-rendered: the post body is #hs_cos_wrapper_post_body inside <article>.
+    CONTENT_SELECTORS = ("#hs_cos_wrapper_post_body", "article", "main")
+
     def extract_content(self, url: str) -> Optional[str]:
+        # Headless Chrome regularly hit the 120 s page-load limit on these ~190 KB pages;
+        # plain requests returns the same server-rendered article in a second.
+        content = self.extract_article_http(url, self.CONTENT_SELECTORS)
+        if content:
+            return content
+        self.logger.info(f"HTTP extraction empty for {url}, falling back to Selenium")
+        return self._extract_content_selenium(url)
+
+    def _extract_content_selenium(self, url: str) -> Optional[str]:
         """Extract content from Sonatype blog article"""
         try:
             driver = self.get_content_driver()

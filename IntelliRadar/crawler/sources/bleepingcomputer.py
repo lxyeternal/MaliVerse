@@ -121,19 +121,38 @@ class BleepingcomputerCrawler(RequestsCrawler, ContentExtractor):
         self.logger.info(f"Successfully processed and analyzed: {url} (timestamp: {timestamp})")
         return True
 
+    def _list_items_http(self, page_url: str):
+        """[(date, url), ...] from a server-rendered tag page, or None to fall back to
+        Selenium. Entries without a date are ads/promos (e.g. /mgo/103/) and skipped."""
+        try:
+            resp = self.session.get(page_url, timeout=30)
+            resp.raise_for_status()
+        except Exception as e:
+            self.logger.warning(f"HTTP list fetch failed for {page_url}: {e}")
+            return None
+        wrap = BeautifulSoup(resp.text, "html.parser").select_one("#bc-home-news-main-wrap")
+        if wrap is None:
+            return None
+        items = []
+        for li in wrap.select(".bc_latest_news_text"):
+            a, d = li.find("a"), li.select_one(".bc_news_date")
+            href = (a.get("href") or "").strip() if a else ""
+            if not href.startswith("http") or d is None:
+                continue
+            items.append((self.convert_date_format(d.get_text(strip=True).lower()), href))
+        return items
+
     def collect_links(self):
         """
         Collect article links from BleepingComputer blog with pagination and process them with analysis
         Based on bleepingcomputer_blog() logic from Collection code
         """
         print(f"🔗 Starting link collection for {self.name}")
-        
+
         try:
-            driver = self.get_list_driver()
-            
             # Process pages based on configuration
             max_pages = self.config.get("max_pages", 10)
-            
+
             for page_index in range(1, max_pages):
                 try:
                     # Get page URL - first page uses base_url, others use url_patterns
@@ -142,9 +161,19 @@ class BleepingcomputerCrawler(RequestsCrawler, ContentExtractor):
                     else:
                         url_pattern = self.config.get("url_patterns", "https://www.bleepingcomputer.com/tag/supply-chain-attack/page/{}/")
                         page_url = url_pattern.format(page_index)
-                    
+
                     print(f"📄 Processing BleepingComputer page {page_index}/{max_pages - 1}: {page_url}")
-                    
+
+                    items = self._list_items_http(page_url)
+                    if items is not None:
+                        print(f"📊 Found {len(items)} news items on page {page_index} (http)")
+                        for formatted_date, li_url in items:
+                            print(f"bleepingcomputer {formatted_date} {li_url}")
+                            if not self.process_discovered_link_with_analysis(formatted_date, li_url):
+                                return
+                        continue
+
+                    driver = self.get_list_driver()
                     driver.get(page_url)
                     
                     # Wait for main news container to load and stop loading immediately
@@ -196,7 +225,20 @@ class BleepingcomputerCrawler(RequestsCrawler, ContentExtractor):
         
         print(f"🎯 Link collection completed. Found {self.stats['links_discovered']} articles")
 
+    # Article body, most specific first. .articleBody is the text only; .article_section
+    # also carries the title/byline.
+    CONTENT_SELECTORS = (".articleBody", ".article_section")
+
     def extract_content(self, url: str, driver=None) -> Optional[str]:
+        # Server-rendered; plain requests returns the full article, while headless Chrome
+        # stopped getting past the page load (articles timed out, saved without content).
+        content = self.extract_article_http(url, self.CONTENT_SELECTORS)
+        if content:
+            return content
+        self.logger.info(f"HTTP extraction empty for {url}, falling back to Selenium")
+        return self._extract_content_selenium(url)
+
+    def _extract_content_selenium(self, url: str) -> Optional[str]:
         """
         Extract article content from BleepingComputer using Selenium
         Based on bleepingcomputer_content() logic from Collection code

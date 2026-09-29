@@ -136,7 +136,20 @@ class QianxinCrawler(RequestsCrawler, ContentExtractor):
         self.logger.info(f"Successfully processed and analyzed: {url} (timestamp: {timestamp})")
         return True
     
+    # tianwen.qianxin.com is a static blog (Hexo-style): the post body is <article> /
+    # .post-content. The server is slow, so the request timeout is generous.
+    CONTENT_SELECTORS = (".post-content", "article")
+
     def extract_content(self, url: str) -> Optional[str]:
+        # Headless Chrome hit the 120 s page-load limit on every article (none saved since
+        # 2026-08-27); plain requests gets the same page.
+        content = self.extract_article_http(url, self.CONTENT_SELECTORS, timeout=60)
+        if content:
+            return content
+        self.logger.info(f"HTTP extraction empty for {url}, falling back to Selenium")
+        return self._extract_content_selenium(url)
+
+    def _extract_content_selenium(self, url: str) -> Optional[str]:
         """Extract content from QianXin blog article"""
         try:
             driver = self.get_content_driver()

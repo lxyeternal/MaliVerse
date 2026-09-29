@@ -284,6 +284,57 @@ class RequestsCrawler(BaseCrawler):
             self.logger.error(f"Failed to get soup for {url}: {e}")
             return None
 
+    FLARESOLVERR_URL = os.getenv("FLARESOLVERR_URL", "http://flaresolverr:8191/v1")
+
+    def _fetch_via_flaresolverr(self, url: str, max_timeout_ms: int = 90000) -> Optional[str]:
+        """Render a page through the FlareSolverr sidecar (gets past Cloudflare's JS
+        challenge, which blocks both requests and our headless Chrome). HTML or None."""
+        try:
+            resp = requests.post(
+                self.FLARESOLVERR_URL,
+                json={"cmd": "request.get", "url": url, "maxTimeout": max_timeout_ms},
+                timeout=max_timeout_ms / 1000 + 30,
+            )
+            payload = resp.json()
+            solution = payload.get("solution") or {}
+            if payload.get("status") == "ok" and solution.get("status") == 200:
+                return solution.get("response")
+            self.logger.warning(
+                f"FlareSolverr returned {payload.get('status')}/{solution.get('status')} for {url}")
+        except Exception as e:
+            self.logger.error(f"FlareSolverr request failed for {url}: {e}")
+        return None
+
+    def extract_article_http(self, url: str, selectors, min_chars: int = 100,
+                             timeout: Optional[int] = None, flaresolverr: bool = False) -> Optional[str]:
+        """Article text from a server-rendered page: the first selector whose text is at
+        least `min_chars` long, flattened with ContentExtractor.soup_to_text. Returns None
+        (caller falls back to Selenium) when the page cannot be fetched or no selector
+        matches. Most article pages are server-rendered; headless Chrome timing out or
+        being blocked was the main cause of articles saved without content.
+        flaresolverr: when the plain request is refused (Cloudflare), retry the page
+        through the FlareSolverr sidecar before giving up."""
+        soup = None
+        try:
+            response = self.session.get(url, timeout=timeout or config.TIMEOUT)
+            response.raise_for_status()
+            soup = BeautifulSoup(response.text, 'html.parser')
+        except Exception as e:
+            self.logger.warning(f"HTTP fetch failed for {url}: {e}")
+        if soup is None and flaresolverr:
+            html = self._fetch_via_flaresolverr(url)
+            soup = BeautifulSoup(html, 'html.parser') if html else None
+        if soup is None:
+            return None
+        for selector in selectors:
+            elem = soup.select_one(selector)
+            if elem is None:
+                continue
+            text = self.soup_to_text(elem)
+            if text and len(text.strip()) >= min_chars:
+                return text
+        return None
+
 
 class SeleniumCrawler(BaseCrawler):
     """Base class for crawlers using Selenium with separate drivers for links and content"""

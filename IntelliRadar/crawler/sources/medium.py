@@ -442,11 +442,18 @@ class MediumCrawler(RequestsCrawler, ContentExtractor):
 
     def extract_content(self, url: str, driver=None) -> Optional[str]:
         """
-        Extract article content from Medium.
-        Tries a plain HTTP fetch first (cheap), then Selenium (the original path).
-        Returns None if both are blocked / fail.
+        Extract article content from Medium: the author's/publication's RSS feed first
+        (not behind Cloudflare), then a plain HTTP fetch, then Selenium.
+        Returns None if all fail (article older than the feed window and page blocked).
         """
         print(f"🔍 Extracting content from: {url}")
+
+        try:
+            content = self._extract_content_feed(url)
+            if content:
+                return content
+        except Exception as e:
+            print(f"⚠️  author feed extraction error for {url}: {e}")
 
         try:
             content = self._extract_content_requests(url)
@@ -462,6 +469,47 @@ class MediumCrawler(RequestsCrawler, ContentExtractor):
         except Exception as e:
             print(f"❌ Error extracting content from {url}: {e}")
 
+        return None
+
+    @staticmethod
+    def _author_feed_url(url: str) -> Optional[str]:
+        """medium.com/@user/slug -> medium.com/feed/@user; medium.com/pub/slug ->
+        medium.com/feed/pub; sub.medium.com/slug -> sub.medium.com/feed."""
+        m = re.match(r"^(https?://)([^/]+)/([^/?#]+)/[^/]+", url)
+        if not m:
+            return None
+        scheme, host, first = m.groups()
+        if host in ("medium.com", "www.medium.com"):
+            return f"{scheme}medium.com/feed/{first}"
+        if host.endswith(".medium.com"):
+            return f"{scheme}{host}/feed"
+        return None
+
+    def _extract_content_feed(self, url: str) -> Optional[str]:
+        """Full article text from the author's / publication's RSS feed.
+
+        Article pages sit behind a Cloudflare JS challenge ("Just a moment...", 403) that
+        blocks requests, headless Chrome and FlareSolverr alike; the per-author and
+        per-publication feeds are not challenged and carry the whole post in
+        <content:encoded> for their ~10 newest entries (tag feeds carry no body)."""
+        feed = self._author_feed_url(url)
+        if not feed:
+            return None
+        try:
+            response = self.session.get(feed, timeout=30)
+            response.raise_for_status()
+        except Exception as e:
+            print(f"⚠️  author feed fetch failed for {feed}: {e}")
+            return None
+        post_id = url.split("?")[0].rstrip("/").rsplit("-", 1)[-1]
+        for item in re.findall(r"<item>(.*?)</item>", response.text, re.S):
+            if post_id not in item:
+                continue
+            m = re.search(r"<content:encoded><!\[CDATA\[(.*?)\]\]></content:encoded>", item, re.S)
+            if not m:
+                return None
+            content = self.soup_to_text(BeautifulSoup(m.group(1), 'html.parser'))
+            return content if content and len(content) >= self.MIN_CONTENT_CHARS else None
         return None
 
     def run(self) -> dict:

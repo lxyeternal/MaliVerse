@@ -212,7 +212,18 @@ class BackslashCrawler(RequestsCrawler, ContentExtractor):
         self.logger.info(f"Successfully processed: {url} (timestamp: {timestamp})")
         return True
 
+    # Webflow blog: the post body is the .w-richtext block (the old article/main/
+    # .rich-text-block selectors no longer exist on the page).
+    CONTENT_SELECTORS = (".w-richtext", ".rich-text-block", "article", "main")
+
     def extract_content(self, url: str) -> Optional[str]:
+        content = self.extract_article_http(url, self.CONTENT_SELECTORS)
+        if content:
+            return content
+        self.logger.info(f"HTTP extraction empty for {url}, falling back to Selenium")
+        return self._extract_content_selenium(url)
+
+    def _extract_content_selenium(self, url: str) -> Optional[str]:
         """Extract article content using Selenium"""
         try:
             driver = self.get_content_driver()

@@ -74,10 +74,15 @@ class CheckmarxCrawler(RequestsCrawler, ContentExtractor):
                 pass
             self._list_driver = None
     
-    def _collect_links_via_requests(self) -> bool:
+    # Checkmarx Zero (the research team: malicious-package campaigns, CVE write-ups) is
+    # published under /zero-post/ and listed on /zero/, not on /blog/ — none of it was
+    # collected before 2026-09-29. Same card markup as the blog listing.
+    ZERO_LISTING_URL = "https://checkmarx.com/zero/"
+
+    def _collect_links_via_requests(self, listing_url: Optional[str] = None) -> bool:
         """Parse the server-rendered listing. Returns True when it handled the page."""
         try:
-            soup = self.get_soup(self.config["url"])
+            soup = self.get_soup(listing_url or self.config["url"])
             if not soup:
                 return False
             cards = soup.select(".card-post.card-post__second-version.card-post__v4")
@@ -125,6 +130,7 @@ class CheckmarxCrawler(RequestsCrawler, ContentExtractor):
         stays as a fallback and is the only way to page past the first batch via
         the "Load more" button.
         """
+        self._collect_links_via_requests(self.ZERO_LISTING_URL)
         if self._collect_links_via_requests():
             return
         self.logger.info("Checkmarx: requests path yielded nothing, falling back to Selenium")

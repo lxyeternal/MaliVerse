@@ -104,25 +104,7 @@ class CybersecuritynewsCrawler(RequestsCrawler, ContentExtractor):
         self.logger.info(f"Successfully processed and analyzed: {url} (timestamp: {timestamp})")
         return True
 
-    FLARESOLVERR_URL = os.getenv("FLARESOLVERR_URL", "http://flaresolverr:8191/v1")
-
-    def _fetch_via_flaresolverr(self, url: str, max_timeout_ms: int = 90000):
-        """Render a page through the FlareSolverr sidecar. Returns HTML or None."""
-        try:
-            resp = requests.post(
-                self.FLARESOLVERR_URL,
-                json={"cmd": "request.get", "url": url, "maxTimeout": max_timeout_ms},
-                timeout=max_timeout_ms / 1000 + 30,
-            )
-            payload = resp.json()
-            solution = payload.get("solution") or {}
-            if payload.get("status") == "ok" and solution.get("status") == 200:
-                return solution.get("response")
-            self.logger.warning(
-                f"FlareSolverr returned {payload.get('status')}/{solution.get('status')} for {url}")
-        except Exception as e:
-            self.logger.error(f"FlareSolverr request failed for {url}: {e}")
-        return None
+    MAX_CONSECUTIVE_DUPES = 5   # search results are relevance-ordered, not strictly by date
 
     def collect_links(self):
         """
@@ -143,8 +125,16 @@ class CybersecuritynewsCrawler(RequestsCrawler, ContentExtractor):
                 url_template = term_config.get("url")
                 
                 print(f"📊 Will search {max_pages} pages for '{search_term}'")
-                
+                # A duplicate ends only THIS search term, and only after a few in a row:
+                # returning on the first one ended the whole crawl before the next term,
+                # so the npm term never ran once the pypi results began with a known
+                # article (nothing collected 2026-08-11 → 2026-09-29).
+                consecutive_dupes = 0
+                term_done = False
+
                 for page_index in range(1, max_pages + 1):
+                    if term_done:
+                        break
                     page_url = url_template.format(page_index)
                     print(f"📄 Processing page {page_index}: {page_url}")
                     
@@ -205,9 +195,15 @@ class CybersecuritynewsCrawler(RequestsCrawler, ContentExtractor):
                                 
                                 # Use enhanced pipeline processing method with LLM analysis
                                 if not self.process_discovered_link_with_analysis(formatted_date, article_link):
-                                    # Found duplicate, but continue processing other articles
-                                    return
-                                
+                                    consecutive_dupes += 1
+                                    if consecutive_dupes >= self.MAX_CONSECUTIVE_DUPES:
+                                        print(f"⏹  {consecutive_dupes} known articles in a row, "
+                                              f"done with '{search_term}'")
+                                        term_done = True
+                                        break
+                                    continue
+                                consecutive_dupes = 0
+
                             except Exception as e:
                                 print(f"❌ Error processing article: {e}")
                                 continue
@@ -224,7 +220,18 @@ class CybersecuritynewsCrawler(RequestsCrawler, ContentExtractor):
         
         print(f"🎯 Link collection completed. Found {self.stats['links_discovered']} articles")
 
+    CONTENT_SELECTORS = (".td-post-content", ".tdb_single_content")
+
     def extract_content(self, url: str, driver=None) -> Optional[str]:
+        # Server-rendered (Newspaper theme): plain requests takes ~1 s where headless
+        # Chrome took 40-75 s per article; FlareSolverr if the host is refused again.
+        content = self.extract_article_http(url, self.CONTENT_SELECTORS, flaresolverr=True)
+        if content:
+            return content
+        self.logger.info(f"HTTP extraction empty for {url}, falling back to Selenium")
+        return self._extract_content_selenium(url)
+
+    def _extract_content_selenium(self, url: str, driver=None) -> Optional[str]:
         """
         Extract article content from CyberSecurityNews using Selenium
         Based on your reference implementation
