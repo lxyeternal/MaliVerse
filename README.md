@@ -1,533 +1,255 @@
-# MaliVerse - Malicious Package Intelligence Platform
+<p align="center">
+  <img src="Docs/images/logo.svg" width="128" height="128" alt="MaliVerse logo">
+</p>
 
-**MaliVerse** is a comprehensive threat intelligence platform that monitors, analyzes, and detects malicious components across major package managers. It provides real-time threat detection, intelligent analysis, and proactive security protection for software supply chains.
+<h1 align="center">MaliVerse</h1>
 
-## 🚀 Features
+<p align="center">
+  Knowledge-driven software supply chain security: a threat-intelligence database, real-time malicious package detection for npm and PyPI, and security scanning for AI agent skills, in one self-hosted platform.
+</p>
 
-### Core Capabilities
-- **Real-time Threat Monitoring**: Continuous monitoring of malicious packages across multiple package managers
-- **Intelligent Analysis**: Advanced threat analysis with confidence scoring and risk assessment
-- **Multi-source Intelligence**: Aggregates data from 28+ authoritative security sources
-- **Skill / Agent Security**: Detects malicious Claude/agent **skills** from SkillsMP and ClawHub
-- **User Upload Detection**: Authenticated users submit packages/skills for on-demand scanning (quota-based)
-- **User Account Dashboard**: Per-user page (`/account`) showing detection quota, intelligence view limit, usage stats and recent detection history
-- **Admin Console**: User management (`/admin/users`) to view usage, set per-user **view limit** & **detection quota**, change **role**, enable/disable accounts and top up quota; plus detection **verification** review (`/admin`) and a blog/article CMS
-- **Blog / CMS**: Built-in article system for publishing threat analysis and research
-- **Advanced Search**: Multi-dimensional search capabilities with filtering and sorting
-- **Statistical Analytics**: Comprehensive statistics and trend analysis
-- **RESTful API**: Full-featured API for integration with external systems
-- **Automated Detection**: AI-powered malicious code detection and analysis
-- **Auth**: JWT (bcrypt) + Google Sign-In, role-based access (user / admin); admin accounts bootstrapped from `ADMIN_EMAILS`
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-### Supported Package Managers
-- **NPM** (Node.js packages)
-- **PyPI** (Python packages)
-- **Maven** (Java packages)
-- **NuGet** (.NET packages)
-- **Cargo** (Rust packages)
-- **RubyGems** (Ruby packages)
+<p align="center">
+  <a href="https://www.maliverse.org">Live platform</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="Docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="Docs/API.md">API</a>
+</p>
 
-## 🏗️ Architecture
+![A tour of MaliVerse: home, threat database, threat detail, vulnerabilities, package detection, skill detection, ClawHub, statistics and reports](Docs/images/tour.gif)
 
-MaliVerse adopts a **microservices architecture** with complete decoupling of components:
+Every day attackers publish malicious packages to npm and PyPI, and AI agent marketplaces have become a new way to ship them. What is known about these attacks is spread over vendor blogs, advisories and databases, and new releases come out faster than anyone can review them. MaliVerse works on both halves of the problem: it collects everything already reported into one deduplicated database, and it scans every new release as it is published to catch what nobody has reported yet.
+
+The public deployment at **[maliverse.org](https://www.maliverse.org)** tracks about **255,000 malicious packages** in **13 ecosystems**, gathered from **30 intelligence sources**, plus **62,000 vulnerability advisories**. It has scanned more than **55,000 ClawHub skills**.
+
+## Why MaliVerse
+
+- **One answer for "is this package known to be malicious?"** OSV, GitHub Advisories, Snyk, Aikido, Socket and more than twenty research blogs each see part of the picture. MaliVerse merges them into one record per package, lists the affected versions, and tells you how many independent sources agree.
+- **Detection that does not wait for a report.** New npm and PyPI releases are downloaded within minutes and scanned by several independent detectors. Agent skills from ClawHub and SkillsMP get the same treatment.
+- **Self-hosted and configurable while it runs.** Everything runs in Docker on your own machine. LLM providers, models, detection tools and schedules are changed from an admin page and take effect in about 30 seconds, with no rebuild.
+
+## Features
+
+### A threat database built from 30 sources
+
+IntelliRadar crawls curated databases (OSV, GitHub Advisory, Snyk, Aikido, Socket, Phylum) and security research blogs. An LLM pulls the affected packages and versions out of each article. Records are merged by package and deduplicated by OSV ID, so the same campaign reported by five vendors becomes one entry. Search and filter by name, ecosystem, source, confidence and date.
+
+![The IntelliRadar threat database](Docs/images/screenshots/intelliradar.png)
+
+### Every threat, with its evidence
+
+A threat page shows the affected versions, what the package does, and every source that reported it, with a link back to the original. Confidence comes from how many **distinct** sources agree: any curated database makes it high, two or more other sources make it medium, and a single blog post makes it low.
+
+![A threat with affected versions, sources and attack description](Docs/images/screenshots/threat-detail.png)
+
+### Vulnerabilities, kept apart
+
+Public CVE advisories from OSV and Snyk have their own feed. A vulnerable package is not a malicious one, so the two databases never mix.
+
+![The vulnerability feed](Docs/images/screenshots/vulnerabilities.png)
+
+### Real-time package detection for npm and PyPI
+
+PkgMonitor polls the npm and PyPI release feeds every minute and puts new releases in a queue, so nothing published during a long scan scrolls out of the feed unseen. Each release is downloaded and sent to PkgGuard, which runs all of its detectors in parallel.
+
+![Live detections of new npm and PyPI releases](Docs/images/screenshots/pkgguard.png)
+
+### A report for every package
+
+The package report shows each tool's verdict and the files and code that triggered it. The main detector, `pyguard`, works in three tiers: static AST features and block rules, a LightGBM model, and an LLM + RAG analyst. Only the 2–3% of packages the static tiers flag ever reach the LLM, and the analyst reads just the files that carry the evidence, so the cost per package stays low.
+
+![A package detection report with per-tool verdicts](Docs/images/screenshots/pkgguard-detail.png)
+
+### Security scanning for AI agent skills
+
+SkillMonitor collects skills from the ClawHub and SkillsMP marketplaces, both incrementally and in a weekly full scan. SkillGuard checks each one with static rules, an LLM classifier, and an agent-based deep scan. Each skill gets a risk score and a report that names the files and instructions that look dangerous.
+
+| Skills | Skill report |
+|---|---|
+| ![Scanned agent skills](Docs/images/screenshots/skillguard.png) | ![A skill detection report](Docs/images/screenshots/skillguard-detail.png) |
+
+### A whole marketplace at a glance
+
+The ClawHub page shows how far scanning has got across the entire marketplace, the share of malicious skills, risk-score distribution, and the authors with the most flagged skills.
+
+![Scan coverage and results for the ClawHub marketplace](Docs/images/screenshots/clawhub.png)
+
+### Statistics and reports
+
+The dashboard breaks the threat database down by confidence, ecosystem and source. A built-in editor publishes threat analyses and research write-ups on the same site.
+
+| Statistics | Reports |
+|---|---|
+| ![Statistics dashboard](Docs/images/screenshots/statistics.png) | ![Reports and articles](Docs/images/screenshots/reports.png) |
+
+### Upload your own
+
+Signed-in users can upload a package or a skill and get the same full report. Uploads are limited by a quota that admins set per user.
+
+### An admin console instead of config files
+
+Users and quotas, LLM providers and keys (shared or per pipeline), models, which detection tools run for each pipeline, schedules, pricing and log retention are all stored in the database and edited at `/admin/config`. Token usage and cost are recorded for every LLM call and shown per service.
+
+## How it works
+
+![MaliVerse architecture](Docs/images/maliverse-architecture.png)
+
+Each component runs in its own Docker container, and they all share one MongoDB database. Data flows one way: the collectors write to MongoDB, call the stateless detection APIs and store the verdicts, and the backend serves the results to the web UI.
+
+| Module | Container | Port | What it does |
+|---|---|---|---|
+| `Frontend/` | MaliVerse-Frontend | 443 | React 18 + Ant Design UI, served by Nginx, which also proxies `/api` |
+| `Backend/` | MaliVerse-Backend | 20001 | FastAPI gateway: authentication (JWT, Google Sign-In), queries, admin and config APIs |
+| `IntelliRadar/` | MaliVerse-IntelliRadar | — | Intelligence crawlers, LLM extraction, the threat merger, and the OSV / Snyk vulnerability collector |
+| `PkgMonitor/` | MaliVerse-PkgMonitor | — | npm / PyPI feed discovery, the download queue, and archive retention |
+| `PkgGuard/` | MaliVerse-PkgGuard | 8001 | Stateless package detection API that runs every tool in parallel |
+| `SkillMonitor/` | MaliVerse-SkillMonitor | — | ClawHub / SkillsMP collectors |
+| `SkillGuard/` | MaliVerse-SkillGuard | 8004 | Stateless skill detection API |
+| `UserDetect/` | MaliVerse-UserDetect | 8003 | User uploads and quotas |
+| `LLMService/` | MaliVerse-LLMService | 8002 | Standalone LLM API (built, currently unused) |
+| `Database/` | MaliVerse-Database | 27017 | MongoDB 7.0 (`intelliradar` database) |
+| — | MaliVerse-FlareSolverr | — | Gets past the Cloudflare challenge in front of SkillsMP |
+
+### Detection tools
+
+Every tool reports `0` benign, `1` malicious, `2` timeout or `3` error, and each one can be switched on or off per pipeline from the admin console.
+
+**PkgGuard (packages)**
+
+| Tool | Method | Ecosystems |
+|---|---|---|
+| `pyguard` | AST features → block rules → LightGBM, plus review rules; flagged packages go to an LLM + RAG analyst that reads only the evidence-bearing files | npm, PyPI |
+| `guarddog` | Datadog GuardDog heuristics | npm, PyPI |
+| `bandit4mal` | Bandit adapted to malware patterns | PyPI |
+| `pypiwarehouse` | YARA rules from the PyPI malware checks | PyPI |
+| `ossgadget` | Microsoft OSSGadget backdoor detection (off by default, slow) | npm, PyPI |
+
+**SkillGuard (skills)**
+
+| Tool | Method |
+|---|---|
+| `skill_security_scan` | Static and heuristic rules over the skill's files |
+| `llm_guard` | LLM classifier served from a GPU host (optional) |
+| `skillguard_scan` | Agent-based deep scan (Claude Agent SDK); costly, so used for user uploads only |
+| `clawdex` | External Clawdex API |
+
+### Intelligence sources
+
+- **Curated databases:** OSV (ossf/malicious-packages), GitHub Advisory, Snyk, Aikido, Socket.dev, Phylum.
+- **Research blogs and news:** AdversaAI, Backslash, BleepingComputer, Checkmarx, Check Point, CyberSecurityNews, Datadog, Datadog Security Labs, Fortinet, Invariant Labs, JFrog, Koi Security, Medium, Qianxin, ReversingLabs, RH-ISAC, SecurityAffairs, Sonatype, The Hacker News, TuxCare, XMirror.
+
+Each crawler is one file in `IntelliRadar/crawler/sources/`.
+
+## Quick start
+
+### Requirements
+
+- Docker with Docker Compose v2
+- 8 GB of RAM or more (MongoDB, headless Chrome and the detectors all run at once)
+- 50 GB of free disk to start. Downloaded packages pile up over time; old benign archives are pruned automatically.
+- An LLM API key: OpenAI or any OpenAI-compatible endpoint. Without one the platform still runs, but LLM-backed analysis returns errors.
+
+### 1. Configure
+
+```bash
+git clone https://github.com/lxyeternal/MaliVerse.git
+cd MaliVerse
+cp .env.example .env
+```
+
+Set at least these in `.env`:
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | JWT signing key. Generate one with `openssl rand -hex 32`. **Never deploy the default.** |
+| `ADMIN_EMAILS` | Comma-separated email addresses that become admins once registered |
+| `CORS_ORIGINS`, `PRODUCTION_ORIGIN` | Your public URL, if the UI is served from a domain |
+
+### 2. Start
+
+```bash
+docker compose up -d --build
+docker compose ps        # every MaliVerse-* container should be running
+```
+
+The first build takes a while: the images include Chrome, .NET (for OSSGadget), Node and YARA. A new deployment starts with an empty database. Collection starts by itself, and the UI fills up over the first few hours.
+
+### 3. Create the admin account
+
+1. Open `https://<your-host>/register` and register with one of the `ADMIN_EMAILS`.
+2. Run `docker compose restart backend`. Admins are promoted at startup, and only accounts that already exist are promoted.
+
+### 4. Set up the LLM and data sources
+
+Sign in as the admin and open **`/admin/config`**:
+
+- **Providers:** an OpenAI key, or the base URL and key of an OpenAI-compatible endpoint. Credentials can also be set per platform (IntelliRadar, PkgGuard, SkillGuard, user uploads), so one exhausted quota does not stop the others.
+- **Models:** the model each pipeline uses.
+- **Detection tools:** which tools run for npm, PyPI and each skill pipeline.
+- **Secrets:** an optional GitHub token (raises the API rate limit for skill downloads) and an Aikido cookie.
+- **Endpoints:** the optional GPU scanner URL for `llm_guard`.
+
+These settings live in the MongoDB `settings` collection and take effect in about 30 seconds. The defaults are in `Backend/api/config_defaults.py`.
+
+## Development
+
+Code is edited on the host and runs in containers, so **a code change takes effect only after the service is rebuilt**:
+
+```bash
+docker compose up -d --build pkgguard          # rebuild one service
+docker compose logs -f pkgguard                # follow its logs
+docker exec -it MaliVerse-PkgGuard bash        # open a shell inside it
+```
+
+Every Python service has the same layout: code in `/app/<service>`, logs mounted from `./Logs/<Service>`, downloaded packages from `./Packages/<Service>`.
 
 ```
 MaliVerse/
-├── Backend/               # FastAPI backend service (API Gateway)
-│   ├── api/
-│   │   ├── main.py        # Main API application
-│   │   ├── auth.py        # Authentication & authorization
-│   │   ├── database.py    # Database connections
-│   │   ├── models.py      # Data models
-│   │   └── routes/        # API route handlers
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── IntelliRadar/          # Threat intelligence collection service
-│   ├── crawler/           # Multi-source web crawlers
-│   │   ├── pipeline.py    # Processing pipeline
-│   │   └── sources/       # 28 threat intelligence sources
-│   ├── downloader/        # Package downloaders
-│   ├── database/          # Database management
-│   ├── main.py            # Main scheduler
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── PkgGuard/              # Python package detection service (API)
-│   ├── api_server.py      # FastAPI service (Port 8001)
-│   ├── core/              # Core analysis modules
-│   ├── rag/               # RAG-based pattern matching
-│   ├── tools/             # Static analysis tools (bandit4mal, OSSGadget, YARA)
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── PkgMonitor/            # Real-time package monitoring service
-│   ├── crawler/           # RSS feed crawlers
-│   ├── database/          # Database operations
-│   ├── pyguard_client.py  # PkgGuard API client
-│   ├── start_monitoring.py # Main monitoring loop
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── SkillGuard/            # Skill file detection service (API)
-│   ├── api_server.py      # FastAPI service (Port 8004)
-│   ├── detection/         # Detection tools
-│   ├── tools/             # Security scanners
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── SkillMonitor/          # Skill file collection & monitoring service
-│   ├── crawler/           # Skill marketplace crawler (curl_cffi)
-│   ├── database/          # Database operations
-│   ├── skillguard_client.py # SkillGuard API client
-│   ├── start_monitoring.py  # Main monitoring loop
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── LLMService/            # Standalone LLM API service (built, but currently UNUSED —
-│   ├── app/               #   detection services call the LLM directly, not through this)
-│   │   ├── main.py        # FastAPI service (Port 8002)
-│   │   └── llm_agent.py   # LLM agent implementation
-│   ├── configs/
-│   │   └── llm_config.json # LLMService's own config (the ONLY surviving llm_config.json)
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── UserDetect/            # User-uploaded package detection service
-│   ├── api_server.py      # FastAPI service (Port 8003)
-│   ├── configs/           # Service configuration
-│   ├── database/          # Database operations
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── Frontend/              # React frontend application
-│   ├── src/
-│   │   ├── components/    # Reusable UI components
-│   │   ├── pages/         # Application pages
-│   │   └── services/      # API service layer
-│   ├── nginx.conf         # Nginx reverse proxy
-│   ├── Dockerfile
-│   └── package.json
-│
-├── Database/              # Database initialization
-│   ├── scripts/
-│   │   ├── init-mongo.js
-│   │   └── init-db.sh
-│   └── backups/
-│
-├── Logs/                  # Centralized logging (mounted into containers)
-│   ├── IntelliRadar/
-│   ├── PkgGuard/
-│   ├── PkgMonitor/
-│   ├── SkillGuard/
-│   ├── SkillMonitor/
-│   ├── LLMService/
-│   └── UserDetect/
-│
-├── Packages/              # Downloaded packages (mounted into containers)
-│   ├── IntelliRadar/
-│   ├── PkgMonitor/
-│   ├── SkillGuard/       # Shared by SkillGuard + SkillMonitor
-│   └── UserDetect/
-│
-└── docker-compose.yml     # Container orchestration
+├── Backend/        FastAPI gateway
+├── Frontend/       React UI + Nginx
+├── IntelliRadar/   intelligence crawlers, LLM analysis, merger, vulnerability feed
+├── PkgMonitor/     npm / PyPI monitoring and retention
+├── PkgGuard/       package detection API and tools (tools/pkg_detector, guarddog, ...)
+├── SkillMonitor/   skill marketplace collectors
+├── SkillGuard/     skill detection API and tools
+├── UserDetect/     user upload service
+├── LLMService/     standalone LLM API (unused)
+├── Database/       MongoDB init scripts and sync tooling
+├── Docs/           architecture, API, schema, detector evaluation notes
+└── docker-compose.yml
 ```
 
-## 🔧 Microservices Architecture
+Further reading:
 
-### Service Overview
+| Document | What it covers |
+|---|---|
+| [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) | Services, data flows, internal APIs |
+| [Docs/API.md](Docs/API.md) | The public REST API |
+| [Docs/DATABASE.md](Docs/DATABASE.md) | MongoDB collections |
+| [Docs/DETECTOR_EVOLUTION_LOOP.md](Docs/DETECTOR_EVOLUTION_LOOP.md) | How detector recall and false positives are measured against OSV |
+| [Changelogs/CHANGELOG.md](Changelogs/CHANGELOG.md) | Change history |
 
-| Module | Service | Container | Port | Description |
-|--------|---------|-----------|------|-------------|
-| `Backend/` | backend | MaliVerse-Backend | 20001 | API Gateway & Authentication |
-| `IntelliRadar/` | intelliradar | MaliVerse-IntelliRadar | - | Threat Intelligence Collection |
-| `PkgGuard/` | pkgguard | MaliVerse-PkgGuard | 8001 | Python Package Detection API |
-| `PkgMonitor/` | pkgmonitor | MaliVerse-PkgMonitor | - | Real-time Package Monitoring |
-| `SkillGuard/` | skillguard | MaliVerse-SkillGuard | 8004 | Skill File Detection API |
-| `SkillMonitor/` | skillmonitor | MaliVerse-SkillMonitor | - | Skill File Collection & Monitoring |
-| `LLMService/` | llmservice | MaliVerse-LLMService | 8002 | Standalone LLM API service (built but currently unused) |
-| `Database/` | db-init | MaliVerse-Database-Init | - | One-shot DB restore/init (exits after run) |
-| — | flaresolverr | MaliVerse-FlareSolverr | - | Cloudflare-challenge solver (used by SkillMonitor for skillsmp.com) |
-| `UserDetect/` | userdetect | MaliVerse-UserDetect | 8003 | User-uploaded Package/Skill Detection |
-| `Frontend/` | frontend | MaliVerse-Frontend | 443 | Web UI (React + Nginx) |
-| `Database/` | mongodb | MaliVerse-Database | 27017 | MongoDB 7.0 (single `intelliradar` DB) |
+## Responsible use
 
-### Service Communication Architecture
+MaliVerse downloads and stores **real malware** for analysis.
 
-![MaliVerse Architecture](./Docs/images/maliverse-architecture.png)
+- Run it on an isolated host, and keep the detection containers off networks that hold sensitive data.
+- Never install, import or run anything under `Packages/`.
+- Some knowledge-base files in this repository (`PkgGuard/rag/`, `SkillGuard/tools/skillguard/KnowledgeStore/`) quote code from real malicious packages, including the attackers' own tokens and URLs. They are kept as research data.
 
-> 📐 **Deep dive**: see [Docs/ARCHITECTURE.md](./Docs/ARCHITECTURE.md) for data
-> flows, detection pipelines, and internal service APIs;
-> [Docs/DATABASE.md](./Docs/DATABASE.md) for the MongoDB collection schemas.
+## Third-party tools
 
-### Key Design Principles
+MaliVerse bundles or builds on [GuardDog](https://github.com/DataDog/guarddog), [Bandit4Mal](https://github.com/lyvd/bandit4mal), [OSSGadget](https://github.com/microsoft/OSSGadget), [skill-security-scan](SkillGuard/tools/skill-security-scan/) and [OSV malicious-packages](https://github.com/ossf/malicious-packages). Each keeps its own license in its directory.
 
-1. **Decoupled Services**: Each service is independently deployable and scalable
-2. **API-First**: All inter-service communication through well-defined APIs
-3. **Shared Database**: MongoDB serves as the central data store
-4. **Containerized**: Docker containers for consistent deployment
-5. **Health Checks**: Built-in health monitoring for all services
-6. **Centralized Logging**: Unified logging directory for all services
-7. **🆕 DB-driven runtime config**: LLM models/keys, detection-tool toggles, schedules, pricing and secrets live in the MongoDB `settings` collection and are edited from the admin console (`/admin/config`) — changes apply live (~30s), no rebuild. Each service reads them via its own `runtime_config.py`.
+## Contributing
 
-## 🌐 Network Configuration
+Issues and pull requests are welcome. New intelligence sources are especially useful: a crawler is a single file in `IntelliRadar/crawler/sources/`.
 
-### Port Architecture
-MaliVerse uses a flexible network configuration that supports deployment on any server:
+## License
 
-```
-External Access:
-├── Frontend (HTTPS): https://YOUR_SERVER_IP (Port 443)
-├── Backend API: http://YOUR_SERVER_IP:20001
-├── PkgGuard API: http://YOUR_SERVER_IP:8001
-├── SkillGuard API: http://YOUR_SERVER_IP:8004
-└── Database: Internal only (Port 27017)
-
-Internal Container Network (maliverse-network):
-├── Frontend:     nginx:80        → External:443
-├── Backend:      fastapi:8000    → External:20001
-├── PkgGuard:     fastapi:8001    → External:8001
-├── LLMService:   fastapi:8002    → External:8002  (built, currently unused)
-├── UserDetect:   fastapi:8003    → External:8003
-├── SkillGuard:   fastapi:8004    → External:8004
-├── IntelliRadar: python          (Internal only)
-├── PkgMonitor:   python          (Internal only)
-├── SkillMonitor: python          (Internal only)
-├── FlareSolverr: node            (Internal only)
-└── MongoDB:      mongo:27017     (Internal + External:27017)
-```
-
-### Key Network Features
-- **Portable Configuration**: Uses relative API paths (`/api`) for maximum portability
-- **Reverse Proxy**: Nginx automatically proxies `/api/*` requests to backend
-- **CORS Enabled**: Supports cross-origin requests for development and production
-- **SSL Ready**: Frontend serves on port 443 for HTTPS deployment
-- **Service Discovery**: Docker network enables service-to-service communication
-
-## 🛠️ Technology Stack
-
-### Backend Services
-- **Framework**: FastAPI (Python 3.11)
-- **Database**: MongoDB 7.0
-- **Authentication**: JWT with bcrypt
-- **Web Scraping**: curl_cffi (TLS impersonation) + BeautifulSoup + Selenium
-- **AI/ML**: Per-service LLM clients (relay/中转站 or official OpenAI, configured in DB `settings`) + RAG (FAISS)
-- **Containerization**: Docker + Docker Compose
-
-### Frontend
-- **Framework**: React 18
-- **UI Library**: Ant Design
-- **State Management**: React Query
-- **Routing**: React Router
-- **Styling**: CSS Modules + Ant Design
-- **Charts**: Recharts
-- **Animations**: Framer Motion
-- **Web Server**: Nginx
-
-### Analysis Tools
-- **Static Analysis**: Modified Bandit4Mal
-- **Package Analysis**: Microsoft OSSGadget
-- **Pattern Matching**: RAG with FAISS vector database
-- **Code Understanding**: LLM-based analysis
-
-## 🚀 Quick Start - Super Simple Deployment!
-
-### Prerequisites
-- **Docker** + **Docker Compose v2** (`docker compose`, not the old `docker-compose`)
-- **Git**
-- **Free host ports**: 443 (frontend), 20001 (backend), 8001 (pkgguard), 8002 (llmservice), 8003 (userdetect), 8004 (skillguard), 27017 (mongodb). Port 443 needs root/privileged bind.
-- **RAM**: 8GB+ recommended (MongoDB + a headless Chrome in IntelliRadar + the detection services)
-- **Disk**: the repo ships a pre-populated MongoDB backup that db-init restores automatically. It is **large** (tens of GB once restored — `pyguard_details` alone is ~13GB). Budget **60GB+** free, more with ongoing collection.
-
-### Deployment 🎯
-
-**Step 1: Clone the repository**
-```bash
-git clone <repository-url>
-cd MaliVerse
-```
-
-**Step 2: Create your `.env`**
-
-Compose auto-loads a `.env` file from the project directory. Copy the template and set at least the security values:
-```bash
-cp .env.example .env
-```
-Edit `.env` and set:
-- `SECRET_KEY` — a strong random string (JWT signing). **Change it.**
-- `ADMIN_EMAILS` — comma-separated emails that become admins (use the email you will register with).
-- For a real HTTPS deployment behind your domain: `CORS_ORIGINS`, `PRODUCTION_ORIGIN` (your domain) and `ENABLE_HSTS=true`.
-
-> Everything else has safe defaults baked into `docker-compose.yml`, so `.env` only needs your secrets/domain. (`project.env` is **not** used by compose — ignore it.)
-
-> **🎯 LLM configuration is NOT done in files.** There is no `llm_config.json` to edit for the detection services. LLM providers/models/keys live in the database and are set from the **admin console after deploy** (Step 5). The `LLMService` container exists but is currently unused.
-
-**Step 3: Build and start everything**
-```bash
-docker compose up -d --build
-```
-This builds all images, starts MongoDB, and the one-shot `db-init` container **restores the bundled database** (threats, packages, skills, articles, default settings) before the app services come up. First build takes a while (the images include .NET, Chrome, YARA, etc.); the DB restore is large.
-
-**Step 4: Create the admin account**
-
-The admin bootstrap only *promotes existing* accounts — it never creates one. So:
-1. Open the frontend (`https://<host>`), **register** using an email you listed in `ADMIN_EMAILS`.
-2. Restart the backend so it re-runs the promotion: `docker compose restart backend` (it also re-checks on every startup).
-
-That account is now `role: admin`.
-
-**Step 5: Configure LLM providers (required for detection)**
-
-Log in as the admin and open **`/admin/config`**. Under **Providers/Models**, set your LLM credentials — either the relay (`secrets.providers.relay` base_url + key) or official OpenAI (`secrets.providers.openai` key) — and pick the per-pipeline models. Changes apply live (~30s), no rebuild. Optionally set the aikido cookie and GitHub token there for those intel sources, and the GPU-scanner URL for SkillGuard's `llm_guard` tool.
-
-> **Without LLM credentials** the app still runs and you can browse all the pre-loaded data — but LLM-backed detection (pyguard, skillguard_scan, IntelliRadar analysis) will error until Step 5 is done.
-
-**Access**: `https://YOUR_SERVER_IP` (port 443).
-
-> The convenience script `./deploy.sh` wraps a clean rebuild (down → prune → `up -d --build`). `docker compose up -d --build` is the canonical path.
-
-### Verify Deployment
-
-Check all services are running:
-```bash
-docker compose ps
-```
-
-You should see these containers running:
-- `MaliVerse-Frontend`
-- `MaliVerse-Backend`
-- `MaliVerse-Database`
-- `MaliVerse-IntelliRadar`
-- `MaliVerse-PkgGuard`
-- `MaliVerse-PkgMonitor`
-- `MaliVerse-SkillGuard`
-- `MaliVerse-SkillMonitor`
-- `MaliVerse-LLMService`
-- `MaliVerse-UserDetect`
-
-### Troubleshooting
-
-If any service fails:
-```bash
-docker compose logs <service>   # Check logs
-docker compose restart <service> # Restart service
-```
-
-### Environment Variables
-
-Environment variables have safe defaults in `docker-compose.yml`. For
-production, put secrets in a gitignored `.env` file (see `.env.example`):
-
-```bash
-# Database
-MONGODB_URL=mongodb://mongodb:27017
-DATABASE_NAME=intelliradar
-USER_DATABASE_NAME=intelliradar
-
-# Security — MUST set a strong unique value in production.
-# Rotating SECRET_KEY invalidates existing sessions (everyone re-logs in once).
-SECRET_KEY=<generate a strong 48+ char random string>
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-
-# Auth / accounts
-DEFAULT_USER_VIEW_LIMIT=500          # default intelligence rows a user can browse
-DEFAULT_DETECTION_QUOTA=10           # default detection cases per new user
-# Comma-separated emails auto-promoted to admin on Backend startup.
-# Only promotes accounts that already exist; never creates accounts.
-ADMIN_EMAILS=you@example.com
-
-# Service Configuration
-DOCKER_ENV=true
-PYTHONPATH=/app/{service}            # e.g. /app/backend, /app/pkgguard
-```
-
-> 🔐 **Secret management**: the real `SECRET_KEY` / `ADMIN_EMAILS` live in a
-> local `.env` (gitignored) — never commit them. `.env.example` documents the keys.
-
-## 📊 Documentation
-
-- 📖 **API Reference** (client-facing endpoints): [Docs/API.md](Docs/API.md)
-- 📐 **Architecture** (services, data flows, internal APIs): [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md)
-- 🗄️ **Database Schema** (all MongoDB collections): [Docs/DATABASE.md](Docs/DATABASE.md)
-- 📝 **Changelog**: [Changelogs/CHANGELOG.md](Changelogs/CHANGELOG.md)
-
-## 🛡️ Security Features
-
-- **JWT Authentication**: Secure user authentication and authorization
-- **Password Hashing**: bcrypt for secure password storage
-- **Input Validation**: Comprehensive input validation and sanitization
-- **CORS Protection**: Configurable CORS policies
-- **Rate Limiting**: API rate limiting to prevent abuse
-- **Health Monitoring**: Continuous health checks for all services
-- **Container Isolation**: Docker network isolation for services
-
-## 📈 Data Sources
-
-### IntelliRadar Intelligence Sources (28+)
-
-MaliVerse aggregates threat intelligence from multiple authoritative sources.
-Source crawlers live in `IntelliRadar/crawler/sources/`. Current set includes:
-AdversaAI, Aikido, Backslash, BleepingComputer, Checkmarx, Checkpoint,
-CyberSecurityNews, DatadogHQ, Datadog Security Labs, Fortinet, GitHub Advisory,
-Invariant Labs, JFrog, Koi Security, Medium, OSV, Phylum, Qianxin,
-ReversingLabs, RHISAC, SecurityAffairs, Snyk, SnykDB, Socket.dev, Sonatype,
-The Hacker News, TuxCare, and XMirror.
-
-A representative subset:
-
-| Source | Type | Description |
-|--------|------|-------------|
-| Aikido | Security Platform | Package vulnerability database |
-| BleepingComputer | News | Security news and threat reports |
-| Checkmarx | Security Research | Supply chain security research |
-| Checkpoint | Threat Intelligence | Malware and threat analysis |
-| CyberSecurityNews | News | Latest security incidents |
-| DatadogHQ | Security Blog | Security advisories |
-| Fortinet | Threat Research | FortiGuard threat intelligence |
-| GitHub Advisory | Official | GitHub security advisories |
-| JFrog | Security Research | Xray security research |
-| Medium | Blogs | Security researcher blogs |
-| OSV | Database | Open Source Vulnerabilities |
-| Phylum | Security Platform | Package risk analysis |
-| Qianxin | Threat Intelligence | Chinese threat intelligence |
-| ReversingLabs | Malware Analysis | Malware threat intelligence |
-| RHISAC | Information Sharing | Retail threat intelligence |
-| SecurityAffairs | News | Security news and analysis |
-| Snyk | Security Platform | Vulnerability database |
-| SnykDB | Database | Snyk vulnerability database |
-| Socket.dev | Security Platform | Package security analysis |
-| Sonatype | Security Research | OSS Index intelligence |
-| TuxCare | Security | Linux security advisories |
-| XMirror | Chinese Platform | Chinese security intelligence |
-
-### PkgGuard Detection Capabilities (packages)
-
-Five tools run in parallel per package (result codes `0=benign, 1=malicious,
-2=timeout, 3=error`):
-
-- **pyguard**: LLM + RAG semantic analysis (slice → API-triple extraction → FAISS dual-similarity retrieval → LLM verdict; LLM configured in DB `settings`)
-- **bandit4mal**: Modified Bandit static analysis (PyPI only)
-- **pypiwarehouse**: YARA malware-pattern rules (PyPI only)
-- **ossgadget**: Microsoft OSSGadget backdoor detection (v0.2.38)
-- **guarddog**: Datadog GuardDog heuristics
-
-> npm packages run only `pyguard`, `ossgadget`, `guarddog` (bandit4mal/pypiwarehouse are PyPI-only). The per-pipeline tool set is toggleable in `settings.detection_tools` (`pkgguard_pypi` / `pkgguard_npm`).
-
-### SkillGuard Detection Capabilities (skills)
-
-- **skill_security_scan**: static/heuristic skill scan
-- **llm_guard**: LLM judgment (optional GPU scanner)
-- **skillguard_scan**: project's own detector (primary, low false-positive)
-- **clawdex**: external Clawdex API
-
-
-## 🔧 Service Configuration
-
-### IntelliRadar Configuration
-- **Collection Frequency**: Continuous loop — runs a full crawl+merge cycle, then waits ~10 min before the next (`main.py schedule`)
-- **Data Sources**: 28+ threat intelligence sources
-- **Processing Pipeline**: Link discovery → Content extraction → LLM analysis (extract → relation → verify) → merge into `intelliradar_threat`
-- **Package Download**: Optional source-code collection for PyPI/npm packages (`collect` subcommand)
-
-### PkgGuard Configuration
-- **Analysis Mode**: On-demand via API (Port 8001), stateless — the caller persists results
-- **Detection Methods**: Static analysis (bandit4mal, YARA, OSSGadget, GuardDog) + LLM + RAG (`pyguard`)
-- **Knowledge Base**: FAISS vector database with malicious patterns/cases
-- **LLM config**: from the DB `settings` collection (`/admin/config`) — no `claude login`, no config file
-
-> **No Claude login required.** The `pyguard` tool runs on an OpenAI-compatible path (relay or official OpenAI) configured in DB settings. The older Claude-Agent-SDK detector under `PkgGuard/tools/claude_detector/` is retired and kept only as a rollback branch. Verify with `curl http://localhost:8001/health`.
-
-### PkgMonitor Configuration
-- **Monitoring Interval**: 10 minutes (600 seconds, configurable via `MONITOR_CHECK_INTERVAL`)
-- **Monitoring Mode**: Three parallel threads:
-  - `pypi-release`: New PyPI package releases
-  - `pypi-update`: PyPI package updates
-  - `npm-update`: NPM package updates
-- **Detection**: Automatic PkgGuard analysis for new/updated packages
-
-### SkillGuard / SkillMonitor Configuration
-- **SkillGuard**: Stateless detection API (Port 8004). Tools: `skill_security_scan`, `llm_guard`, `skillguard_scan`, `clawdex` — toggled per pipeline in `settings.detection_tools` (`skillguard`, `skillguard_clawhub`, `skillguard_skillsmp_inc`, `skillguard_skillsmp_full`). `skillguard_scan` (Claude-Agent SDK, high cost) is reserved for user uploads (UserDetect)
-- **SkillMonitor**: Two collectors — **ClawHub** (clawhub.ai REST API, incremental by `updatedAt` watermark) and **SkillsMP** (skillsmp.com behind a Cloudflare JS challenge → fetched via the **FlareSolverr** sidecar). Sends downloaded skills to the SkillGuard API and persists results
-- **Incremental interval**: default 2 hours (`settings.scheduler.skillmonitor_incremental`); a weekly full scan runs separately
-
-## 🌐 Deployment Flexibility
-
-### Option 1: Default Configuration (Recommended)
-Works on **any server** — see the full [Deployment](#deployment-) steps above (clone → `.env` → `docker compose up -d --build` → register admin → `/admin/config`):
-```bash
-git clone <repository-url>
-cd MaliVerse
-cp .env.example .env      # then set SECRET_KEY + ADMIN_EMAILS
-docker compose up -d --build
-```
-
-**Access URLs:**
-- Frontend: `https://YOUR_SERVER_IP` (Port 443)
-- Backend API: `http://YOUR_SERVER_IP:20001`
-- PkgGuard API: `http://YOUR_SERVER_IP:8001`
-- SkillGuard API: `http://YOUR_SERVER_IP:8004`
-
-### Option 2: Custom Port Configuration
-Modify `docker-compose.yml`:
-```yaml
-frontend:
-  ports:
-    - "YOUR_FRONTEND_PORT:80"
-backend:
-  ports:
-    - "YOUR_API_PORT:8000"
-pkgguard:
-  ports:
-    - "YOUR_PKGGUARD_PORT:8001"
-```
-
-
-## 🐳 Docker Configuration
-
-### Container Convention
-
-All Python services follow a unified container layout:
-
-```
-/app/{service}/              # Application code (COPY . /app/{service}/)
-/app/{service}/logs/         # Logs directory   (volume: ./Logs/{Dir})
-/app/{service}/packages/     # Packages dir     (volume: ./Packages/{Dir})
-
-WORKDIR    = /app/{service}
-PYTHONPATH = /app/{service}
-```
-
-Where `{service}` is the **lowercase** service name (e.g. `backend`, `pkgguard`, `userdetect`).
-
-### Volume Mounts
-
-| Service | Host Path | Container Path |
-|---------|-----------|----------------|
-| mongodb | `mongodb_data` (named volume) | `/data/db` |
-| intelliradar | `./Logs/IntelliRadar` | `/app/intelliradar/logs` |
-| | `./Packages/IntelliRadar` | `/app/intelliradar/packages` |
-| llmservice | `./Logs/LLMService` | `/app/llmservice/logs` |
-| pkgguard | `./Logs/PkgGuard` | `/app/pkgguard/logs` |
-| | `./Packages` | `/app/pkgguard/packages` |
-| pkgmonitor | `./Logs/PkgMonitor` | `/app/pkgmonitor/logs` |
-| | `./Packages/PkgMonitor` | `/app/pkgmonitor/packages` |
-| userdetect | `./Logs/UserDetect` | `/app/userdetect/logs` |
-| | `./Packages/UserDetect` | `/app/userdetect/packages` |
-| skillguard | `./Logs/SkillGuard` | `/app/skillguard/logs` |
-| | `./Packages/SkillGuard` | `/app/skillguard/packages` |
-| skillmonitor | `./Logs/SkillMonitor` | `/app/skillmonitor/logs` |
-| | `./Packages/SkillMonitor` | `/app/skillmonitor/packages` |
-
-> **Note**: PkgGuard and SkillGuard mount the entire `./Packages` directory since they analyze package/skill paths produced by multiple collectors. The collector services (SkillMonitor, PkgMonitor) write into their own `./Packages/<Service>` subdirectories.
-
-### Maintenance
-
-```bash
-# Remove all dangling images (unused layers from previous builds)
-docker image prune -f
-```
-
-
----
-
-**MaliVerse** - Protecting software supply chains through intelligent threat detection and analysis.
+To be decided before the public release.
