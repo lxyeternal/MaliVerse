@@ -25,6 +25,7 @@ import {
   ClockCircleOutlined,
   DatabaseOutlined,
   GithubOutlined,
+  LinkOutlined,
   StarOutlined,
   CloudOutlined
 } from '@ant-design/icons'
@@ -34,6 +35,9 @@ import {
   searchSkillGuardSkills
 } from '../services/skillguardApi'
 import './SkillGuardDatabase.css'
+
+const PLATFORM_COLOR = { SkillsMP: 'cyan', ClawHub: 'purple', SkillHub: 'geekblue', 'skills.sh': 'gold' }
+const PLATFORMS = Object.keys(PLATFORM_COLOR)
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -204,28 +208,27 @@ const SkillGuardDatabase = () => {
       width: 110,
       align: 'center',
       render: (platform) => {
-        const color = platform === 'ClawHub' ? 'purple' : 'cyan'
+        const color = PLATFORM_COLOR[platform] || 'cyan'
         return (
           <Tag color={color} icon={<CloudOutlined />}>
             {platform || 'Unknown'}
           </Tag>
         )
       },
-      filters: [
-        { text: 'SkillsMP', value: 'SkillsMP' },
-        { text: 'ClawHub', value: 'ClawHub' },
-      ],
+      filters: PLATFORMS.map((p) => ({ text: p, value: p })),
       onFilter: (value, record) => record.platform === value,
     },
     {
-      title: 'GitHub',
+      title: 'Source',
       dataIndex: 'github_url',
       key: 'github_url',
       width: 80,
       align: 'center',
       render: (url) => url ? (
         <a href={url} target="_blank" rel="noopener noreferrer">
-          <GithubOutlined style={{ fontSize: 16 }} />
+          {url.includes('github.com')
+            ? <GithubOutlined style={{ fontSize: 16 }} />
+            : <LinkOutlined style={{ fontSize: 16 }} />}
         </a>
       ) : '-',
     },
@@ -391,7 +394,7 @@ const SkillGuardDatabase = () => {
                 style={{ width: '100%' }}
               >
                 <Option value="skill_security_scan">Security Scan</Option>
-                <Option value="llm_guard">LLM Guard</Option>
+                <Option value="cisco_skill_scanner">Cisco Skill Scanner</Option>
                 <Option value="clawdex">Clawdex</Option>
                 <Option value="skillguard_scan">SkillGuard Scan</Option>
               </Select>
@@ -405,8 +408,7 @@ const SkillGuardDatabase = () => {
                 allowClear
                 style={{ width: '100%' }}
               >
-                <Option value="SkillsMP">SkillsMP</Option>
-                <Option value="ClawHub">ClawHub</Option>
+                {PLATFORMS.map((p) => <Option key={p} value={p}>{p}</Option>)}
               </Select>
             </Col>
             <Col xs={24} md={12} lg={4}>

@@ -285,7 +285,7 @@
   text-transform: uppercase;
   border-radius: 0;
   margin-bottom: var(--space-1);
-  align-self: flex-start;
+  align-self: center;
 }
 
 .section-badge .anticon {

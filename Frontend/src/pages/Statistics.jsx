@@ -1,591 +1,326 @@
 import React, { useMemo } from 'react'
 import { useQuery } from 'react-query'
-import { Card, Row, Col, Statistic, Typography, Spin, Progress, Tag } from 'antd'
+import { Link } from 'react-router-dom'
+import { Spin, Tooltip, Row, Col, Card, Statistic, Table, Tag } from 'antd'
 import {
   BarChartOutlined,
   DatabaseOutlined,
-  SecurityScanOutlined,
-  BugOutlined,
+  WarningOutlined,
   SafetyCertificateOutlined,
+  BugOutlined,
   GlobalOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-  ExclamationCircleOutlined,
-  ClockCircleOutlined,
+  CloudServerOutlined,
+  FileSearchOutlined,
+  PieChartOutlined,
+  ThunderboltOutlined,
   RadarChartOutlined,
-  ExperimentOutlined,
-  ThunderboltOutlined
+  ArrowRightOutlined,
 } from '@ant-design/icons'
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend
-} from 'recharts'
 import { getStatistics, getPkgGuardStatistics, getSkillGuardStatistics } from '../services/api'
 import './Statistics.css'
 
-const { Title, Text } = Typography
+// Display names for the raw values stored by the collectors and scanners.
+const ECOSYSTEM_NAMES = {
+  npm: 'npm', pypi: 'PyPI', maven: 'Maven', nuget: 'NuGet', rubygem: 'RubyGems',
+  go: 'Go', crates: 'crates.io', packagist: 'Packagist', vscode: 'VS Code',
+  chrome: 'Chrome', mcp: 'MCP', skill: 'Agent skills', wordpress: 'WordPress',
+}
+const SOURCE_NAMES = {
+  osv: 'OSV', github: 'GitHub Advisories', aikido: 'Aikido', snykdb: 'Snyk',
+  phylum: 'Phylum', socketdev: 'Socket', sonatype: 'Sonatype', medium: 'Medium',
+  checkmarx: 'Checkmarx', bleepingcomputer: 'BleepingComputer', jfrog: 'JFrog',
+  reversinglabs: 'ReversingLabs', qianxin: 'QiAnXin', rhisac: 'RH-ISAC', datadoghq: 'Datadog', thehackernews: 'The Hacker News',
+}
+const TOOL_NAMES = {
+  skill_security_scan: 'Skill Security Scan',
+  cisco_skill_scanner: 'Cisco Skill Scanner',
+  llm_guard: 'LLM Guard',
+  clawdex: 'Clawdex',
+  skillguard_scan: 'SkillGuard Scan',
+}
+// Tools no longer run on new skills; their rows are history.
+const RETIRED_TOOLS = new Set(['llm_guard'])
 
-// Color constants
-const COLORS = {
-  primary: '#3b82f6',
-  success: '#22c55e',
-  warning: '#f59e0b',
-  error: '#ef4444',
-  purple: '#8b5cf6',
-  cyan: '#06b6d4',
-  pink: '#ec4899'
+const fmt = (n) => (n ?? 0).toLocaleString('en-US')
+const pct = (part, whole, digits = 1) => (whole > 0 ? ((part / whole) * 100).toFixed(digits) : '0.0')
+
+/** One bar split by verdict; the legend underneath carries the numbers. */
+function VerdictStrip({ parts, total, label }) {
+  const shown = parts.filter((p) => p.value > 0)
+  return (
+    <div className="stx-strip" aria-label={label}>
+      <div className="stx-strip__bar">
+        {shown.map((p) => (
+          <Tooltip key={p.key} title={`${p.name}: ${fmt(p.value)} (${pct(p.value, total, 2)}%)`}>
+            <span className={`stx-strip__seg stx-tone-${p.key}`} style={{ flexGrow: p.value }} />
+          </Tooltip>
+        ))}
+      </div>
+      <div className="stx-strip__legend">
+        {parts.map((p) => (
+          <div key={p.key} className="stx-legend-item">
+            <i className={`stx-dot stx-tone-${p.key}`} />
+            <span className="stx-legend-name">{p.name}</span>
+            <span className="stx-legend-value">{fmt(p.value)}</span>
+            <span className="stx-legend-pct">{pct(p.value, total)}%</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
-const PACKAGE_MANAGER_COLORS = {
-  npm: '#cb3837',
-  pypi: '#3776ab',
-  maven: '#f89820',
-  nuget: '#004880',
-  unknown: '#64748b'
+/** Ranked horizontal bars: label, bar scaled to the largest row, value. */
+function RankedBars({ rows, unit }) {
+  const max = Math.max(1, ...rows.map((r) => r.value))
+  return (
+    <div className="stx-ranked">
+      {rows.map((r, i) => (
+        <div key={r.key} className="stx-ranked__row">
+          <span className="stx-ranked__name">{r.name}</span>
+          <span className="stx-ranked__track">
+            <span
+              className="stx-ranked__fill"
+              style={{ width: `${Math.max(0.8, (r.value / max) * 100)}%`, background: BAR_COLORS[i % BAR_COLORS.length] }}
+            />
+          </span>
+          <span className="stx-ranked__value" title={`${fmt(r.value)} ${unit}`}>{fmt(r.value)}</span>
+        </div>
+      ))}
+    </div>
+  )
 }
 
-const PIE_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6']
+const BAR_COLORS = ['#1890ff', '#13c2c2', '#722ed1', '#2f54eb', '#eb2f96', '#fa8c16', '#52c41a', '#faad14', '#08979c', '#597ef7', '#9254de', '#f759ab', '#36cfc9']
+
+/** A row of four headline numbers, same cards as the PkgGuard / SkillGuard pages. */
+function StatRow({ items }) {
+  return (
+    <Row gutter={[16, 16]} className="stx-stat-row">
+      {items.map((it) => (
+        <Col key={it.title} xs={24} sm={12} lg={6}>
+          <Card className="stx-stat-card">
+            <Statistic title={it.title} value={it.value ?? 0} prefix={it.icon} valueStyle={{ color: it.color }} />
+          </Card>
+        </Col>
+      ))}
+    </Row>
+  )
+}
+
+/** Engine heading: icon, name, one-line description, link to its database page. */
+function SectionHead({ icon, name, summary, link }) {
+  return (
+    <div className="stx-section-head">
+      <div>
+        <h3 className="stx-section-title">{icon} {name}</h3>
+        <p className="stx-section-summary">{summary}</p>
+      </div>
+      {link && (
+        <Link to={link.to} className="stx-section-link">
+          {link.label} <ArrowRightOutlined />
+        </Link>
+      )}
+    </div>
+  )
+}
+
+const verdictParts = (s) => [
+  { key: 'malicious', name: 'Malicious', value: s?.malicious_detections || 0 },
+  { key: 'benign', name: 'Benign', value: s?.clean_detections || 0 },
+  { key: 'timeout', name: 'Timed out', value: s?.timeout_detections || 0 },
+  { key: 'error', name: 'Error', value: s?.error_detections || 0 },
+]
 
 const Statistics = () => {
-  // Fetch IntelliRadar statistics
-  const {
-    data: intelliRadarStats,
-    isLoading: intelliRadarLoading
-  } = useQuery('intelliradar-statistics', getStatistics, {
-    refetchInterval: 60000
-  })
+  const { data: intel, isLoading: l1 } = useQuery('intelliradar-statistics', getStatistics, { refetchInterval: 60000 })
+  const { data: pkg, isLoading: l2 } = useQuery('pyguard-statistics', getPkgGuardStatistics, { refetchInterval: 60000 })
+  const { data: skill, isLoading: l3 } = useQuery('skillguard-statistics', getSkillGuardStatistics, { refetchInterval: 60000 })
 
-  // Fetch PyGuard statistics
-  const {
-    data: pyguardStats,
-    isLoading: pyguardLoading
-  } = useQuery('pyguard-statistics', getPkgGuardStatistics, {
-    refetchInterval: 60000
-  })
+  const ecosystems = useMemo(
+    () => (intel?.package_managers || [])
+      .filter((r) => r._id)
+      .map((r) => ({ key: r._id, name: ECOSYSTEM_NAMES[r._id] || r._id, value: r.count }))
+      .sort((a, b) => b.value - a.value),
+    [intel?.package_managers]
+  )
+  const sources = useMemo(
+    () => (intel?.data_sources || [])
+      .filter((r) => r._id)
+      .slice(0, 10)
+      .map((r) => ({ key: r._id, name: SOURCE_NAMES[r._id] || r._id, value: r.count })),
+    [intel?.data_sources]
+  )
+  const confidence = intel?.confidence_distribution || {}
+  const confidenceTotal = (confidence.high || 0) + (confidence.medium || 0) + (confidence.low || 0)
 
-  // Fetch SkillGuard statistics
-  const {
-    data: skillguardStats,
-    isLoading: skillguardLoading
-  } = useQuery('skillguard-statistics', getSkillGuardStatistics, {
-    refetchInterval: 60000
-  })
+  const pkgParts = useMemo(() => verdictParts(pkg), [pkg])
+  const pkgTotal = pkgParts.reduce((n, p) => n + p.value, 0)
+  const skillParts = useMemo(() => verdictParts(skill), [skill])
+  const skillTotal = skillParts.reduce((n, p) => n + p.value, 0)
 
-  const isLoading = intelliRadarLoading || pyguardLoading || skillguardLoading
+  const tools = useMemo(
+    () => Object.entries(skill?.tool_stats || {})
+      .map(([key, t]) => ({ key, name: TOOL_NAMES[key] || key, retired: RETIRED_TOOLS.has(key), ...t }))
+      .sort((a, b) => (a.retired - b.retired) || (b.total - a.total)),
+    [skill?.tool_stats]
+  )
 
-  // All useMemo hooks MUST be before any conditional return (Rules of Hooks)
-  const packageManagerData = useMemo(() =>
-    intelliRadarStats?.package_managers
-      ?.filter(pm => ['npm', 'pypi', 'maven', 'nuget'].includes(pm._id?.toLowerCase()))
-      ?.slice(0, 5)
-      ?.map(pm => ({
-        name: pm._id?.toUpperCase() || 'Unknown',
-        value: pm.count,
-        color: PACKAGE_MANAGER_COLORS[pm._id?.toLowerCase()] || '#64748b'
-      })) || []
-  , [intelliRadarStats?.package_managers])
-
-  const confidenceData = useMemo(() => [
-    { name: 'High', value: intelliRadarStats?.confidence_distribution?.high || 0, color: COLORS.success },
-    { name: 'Medium', value: intelliRadarStats?.confidence_distribution?.medium || 0, color: COLORS.warning },
-    { name: 'Low', value: intelliRadarStats?.confidence_distribution?.low || 0, color: COLORS.error }
-  ], [intelliRadarStats?.confidence_distribution])
-
-  const dataSourcesData = useMemo(() =>
-    intelliRadarStats?.data_sources?.slice(0, 8)?.map(ds => ({
-      name: ds._id,
-      count: ds.count
-    })) || []
-  , [intelliRadarStats?.data_sources])
-
-  const pyguardResultData = useMemo(() => [
-    { name: 'Benign', value: pyguardStats?.clean_detections || 0, color: COLORS.success },
-    { name: 'Malicious', value: pyguardStats?.malicious_detections || 0, color: COLORS.error },
-    { name: 'Timeout', value: pyguardStats?.timeout_detections || 0, color: COLORS.warning },
-    { name: 'Error', value: pyguardStats?.error_detections || 0, color: '#64748b' }
-  ], [pyguardStats])
-
-  const skillguardResultData = useMemo(() => [
-    { name: 'Benign', value: skillguardStats?.clean_detections || 0, color: COLORS.success },
-    { name: 'Malicious', value: skillguardStats?.malicious_detections || 0, color: COLORS.error },
-    { name: 'Timeout', value: skillguardStats?.timeout_detections || 0, color: COLORS.warning },
-    { name: 'Error', value: skillguardStats?.error_detections || 0, color: '#64748b' }
-  ], [skillguardStats])
-
-  const totalConfidence = useMemo(() => confidenceData.reduce((sum, d) => sum + d.value, 0), [confidenceData])
-  const totalPyguardDetections = useMemo(() => pyguardResultData.reduce((sum, d) => sum + d.value, 0), [pyguardResultData])
-  const totalSkillguardDetections = useMemo(() => skillguardResultData.reduce((sum, d) => sum + d.value, 0), [skillguardResultData])
-
-  // Polished donut: rounded segments, total in the center, custom legend
-  // with value + percent. No overlapping outer labels.
-  const renderDonut = (data, total, centerLabel = 'Detections') => {
-    const filtered = data.filter(d => d.value > 0)
+  if (l1 || l2 || l3) {
     return (
-      <div className="donut-wrap">
-        <div className="donut-chart">
-          <ResponsiveContainer width="100%" height={232}>
-            <PieChart>
-              <Pie
-                data={filtered}
-                cx="50%"
-                cy="50%"
-                innerRadius={70}
-                outerRadius={96}
-                paddingAngle={3}
-                cornerRadius={6}
-                dataKey="value"
-                stroke="none"
-              >
-                {filtered.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip
-                formatter={(value, name) => [value.toLocaleString(), name]}
-                contentStyle={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, boxShadow: '0 6px 20px rgba(15,23,42,0.12)' }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="donut-center">
-            <div className="donut-center-value">{total.toLocaleString()}</div>
-            <div className="donut-center-label">{centerLabel}</div>
-          </div>
-        </div>
-        <div className="donut-legend">
-          {data.map((d, index) => {
-            const pct = total > 0 ? ((d.value / total) * 100).toFixed(1) : '0.0'
-            return (
-              <div className="donut-legend-item" key={index}>
-                <span className="donut-legend-dot" style={{ background: d.color }} />
-                <span className="donut-legend-name">{d.name}</span>
-                <span className="donut-legend-val">{d.value.toLocaleString()}</span>
-                <span className="donut-legend-pct">{pct}%</span>
-              </div>
-            )
-          })}
-        </div>
+      <div className="statistics-page stx-loading">
+        <Spin size="large" />
       </div>
     )
   }
 
-  if (isLoading) {
-    return (
-      <div className="statistics-page">
-        <div className="statistics-loading">
-          <Spin size="large" tip="Loading statistics..." />
-        </div>
-      </div>
-    )
-  }
+  const toolColumns = [
+    {
+      title: 'Scanner',
+      dataIndex: 'name',
+      key: 'name',
+      render: (name, t) => (
+        <span className="stx-tool-name">
+          {name}
+          {t.retired && <Tag style={{ marginLeft: 8 }}>retired</Tag>}
+        </span>
+      ),
+    },
+    { title: 'Skills scanned', dataIndex: 'total', key: 'total', align: 'right', render: fmt },
+    {
+      title: 'Malicious',
+      dataIndex: 'malicious',
+      key: 'malicious',
+      align: 'right',
+      render: (v) => <span style={{ color: '#ff4d4f', fontWeight: 600 }}>{fmt(v)}</span>,
+    },
+    { title: 'Benign', dataIndex: 'benign', key: 'benign', align: 'right', render: (v) => <span style={{ color: '#52c41a' }}>{fmt(v)}</span> },
+    {
+      title: 'Flag rate',
+      key: 'rate',
+      width: 220,
+      render: (_, t) => {
+        const rate = t.total > 0 ? t.malicious / t.total : 0
+        return (
+          <span className="stx-rate">
+            <span className="stx-rate__track">
+              <span className="stx-rate__fill" style={{ width: `${rate * 100}%` }} />
+            </span>
+            <span className="stx-rate__value">{(rate * 100).toFixed(1)}%</span>
+          </span>
+        )
+      },
+    },
+  ]
 
   return (
     <div className="statistics-page">
-      {/* Header */}
       <div className="unified-hero">
-        <h2 className="unified-hero-title">
-          <BarChartOutlined /> Statistics Dashboard
-        </h2>
+        <h2 className="unified-hero-title"><BarChartOutlined /> Platform Statistics</h2>
         <p className="unified-hero-subtitle">
-          Comprehensive analytics for threat intelligence and malicious package detection
+          {fmt(intel?.total_threats)} malicious packages tracked across {ecosystems.length} ecosystems,{' '}
+          {fmt(pkg?.total_packages)} packages and {fmt(skill?.total_skills)} agent skills scanned
         </p>
         <div className="unified-hero-badge">
           <span className="unified-hero-badge-label">Powered by</span>
-          <span className="unified-hero-badge-value">All Engines</span>
+          <span className="unified-hero-badge-value">IntelliRadar + PkgGuard + SkillGuard</span>
         </div>
       </div>
 
-      <div className="statistics-content">
-        {/* IntelliRadar Section */}
-        <div className="statistics-section">
-          <div className="section-title-row">
-            <div className="section-title-content">
-              <RadarChartOutlined className="section-icon intelliradar-icon" />
-              <div>
-                <Title level={2} className="section-title">IntelliRadar</Title>
-                <Text className="section-subtitle">Threat Intelligence Platform</Text>
-              </div>
-            </div>
-            <Tag color="blue" className="section-tag">Intelligence Collection</Tag>
-          </div>
+      <div className="database-content stx-content">
+        {/* IntelliRadar */}
+        <SectionHead
+          icon={<RadarChartOutlined />}
+          name="IntelliRadar"
+          summary="Known malicious packages, merged from advisory databases and security research feeds"
+          link={{ to: '/database', label: 'View database' }}
+        />
+        <StatRow items={[
+          { title: 'Malicious Packages', value: intel?.total_threats, icon: <WarningOutlined />, color: '#ff4d4f' },
+          { title: 'High Confidence', value: confidence.high, icon: <SafetyCertificateOutlined />, color: '#52c41a' },
+          { title: 'Data Sources', value: intel?.data_sources?.length, icon: <CloudServerOutlined />, color: '#1890ff' },
+          { title: "Today's Discoveries", value: intel?.today_threats_count, icon: <FileSearchOutlined />, color: '#722ed1' },
+        ]} />
+        <Row gutter={[16, 16]} className="stx-chart-row">
+          <Col xs={24} lg={12}>
+            <Card className="stx-chart-card" title={<><GlobalOutlined /> Threats by Ecosystem</>}>
+              <RankedBars rows={ecosystems} unit="packages" />
+            </Card>
+          </Col>
+          <Col xs={24} lg={12}>
+            <Card className="stx-chart-card" title={<><DatabaseOutlined /> Records by Source (Top 10)</>}>
+              <RankedBars rows={sources} unit="records" />
+              <p className="stx-note">A package reported by several sources counts once per source.</p>
+            </Card>
+          </Col>
+        </Row>
+        <Card className="stx-chart-card stx-block" title={<><PieChartOutlined /> Confidence Distribution</>}>
+          <VerdictStrip
+            label="Confidence distribution"
+            total={confidenceTotal}
+            parts={[
+              { key: 'high', name: 'High', value: confidence.high || 0 },
+              { key: 'medium', name: 'Medium', value: confidence.medium || 0 },
+              { key: 'low', name: 'Low', value: confidence.low || 0 },
+            ]}
+          />
+        </Card>
 
-          {/* IntelliRadar Core Metrics */}
-          <Row gutter={[20, 20]} className="metrics-row">
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card intelliradar-card">
-                <Statistic
-                  title="Total Threats"
-                  value={intelliRadarStats?.total_threats || 0}
-                  prefix={<BugOutlined />}
-                  valueStyle={{ color: COLORS.error }}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card intelliradar-card">
-                <Statistic
-                  title="High Confidence"
-                  value={intelliRadarStats?.confidence_distribution?.high || 0}
-                  prefix={<CheckCircleOutlined />}
-                  valueStyle={{ color: COLORS.success }}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card intelliradar-card">
-                <Statistic
-                  title="Data Sources"
-                  value={intelliRadarStats?.data_sources?.length || 0}
-                  prefix={<GlobalOutlined />}
-                  valueStyle={{ color: COLORS.primary }}
-                  suffix="+"
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card intelliradar-card">
-                <Statistic
-                  title="Source Code Collected"
-                  value={intelliRadarStats?.source_code_stats?.packages_with_source || 0}
-                  prefix={<DatabaseOutlined />}
-                  valueStyle={{ color: COLORS.purple }}
-                />
-              </Card>
-            </Col>
-          </Row>
+        {/* PkgGuard */}
+        <SectionHead
+          icon={<BugOutlined />}
+          name="PkgGuard"
+          summary="New npm and PyPI releases, scanned by several independent detectors shortly after publication"
+          link={{ to: '/pyguard', label: 'View packages' }}
+        />
+        <StatRow items={[
+          { title: 'Total Packages', value: pkg?.total_packages, icon: <DatabaseOutlined />, color: '#1890ff' },
+          { title: 'Malicious Packages', value: pkg?.malicious_packages, icon: <WarningOutlined />, color: '#ff4d4f' },
+          { title: 'Benign Packages', value: pkg?.benign_packages, icon: <SafetyCertificateOutlined />, color: '#52c41a' },
+          { title: 'Total Detections', value: pkg?.total_detections, icon: <BugOutlined />, color: '#722ed1' },
+        ]} />
+        <Card className="stx-chart-card stx-block" title={<><PieChartOutlined /> Detector Verdicts</>}>
+          <VerdictStrip label="PkgGuard detector verdicts" total={pkgTotal} parts={pkgParts} />
+          <p className="stx-note">
+            One run per detector per package. Detectors often disagree, so a package can be
+            flagged by one and cleared by another.
+          </p>
+        </Card>
 
-          {/* IntelliRadar Charts */}
-          <Row gutter={[20, 20]} className="charts-row">
-            <Col xs={24} lg={8}>
-              <Card className="chart-card" title={<><SafetyCertificateOutlined /> Confidence Distribution</>}>
-                <div className="progress-list">
-                  {confidenceData.map((item, index) => {
-                    const percentage = totalConfidence > 0 ? ((item.value / totalConfidence) * 100).toFixed(1) : 0
-                    return (
-                      <div key={index} className="progress-item">
-                        <div className="progress-header">
-                          <Text strong>{item.name}</Text>
-                          <Text>{item.value.toLocaleString()} ({percentage}%)</Text>
-                        </div>
-                        <Progress
-                          percent={parseFloat(percentage)}
-                          strokeColor={item.color}
-                          showInfo={false}
-                        />
-                      </div>
-                    )
-                  })}
-                </div>
-              </Card>
-            </Col>
+        {/* SkillGuard */}
+        <SectionHead
+          icon={<ThunderboltOutlined />}
+          name="SkillGuard"
+          summary="Agent skills from ClawHub, SkillsMP, SkillHub and skills.sh, scanned after download"
+          link={{ to: '/skillguard', label: 'View skills' }}
+        />
+        <StatRow items={[
+          { title: 'Total Skills', value: skill?.total_skills, icon: <DatabaseOutlined />, color: '#1890ff' },
+          { title: 'Malicious Skills', value: skill?.malicious_skills, icon: <WarningOutlined />, color: '#ff4d4f' },
+          { title: 'Benign Skills', value: skill?.benign_skills, icon: <SafetyCertificateOutlined />, color: '#52c41a' },
+          { title: 'Total Detections', value: skill?.total_detections, icon: <ThunderboltOutlined />, color: '#722ed1' },
+        ]} />
+        <Row gutter={[16, 16]} className="stx-chart-row">
+          <Col xs={24} lg={10}>
+            <Card className="stx-chart-card" title={<><PieChartOutlined /> Scanner Verdicts</>}>
+              <VerdictStrip label="SkillGuard scanner verdicts" total={skillTotal} parts={skillParts} />
+            </Card>
+          </Col>
+          <Col xs={24} lg={14}>
+            <Card className="stx-chart-card stx-table-card" title={<><BarChartOutlined /> By Scanner</>}>
+              <Table
+                dataSource={tools}
+                columns={toolColumns}
+                rowKey="key"
+                pagination={false}
+                size="small"
+                rowClassName={(t) => (t.retired ? 'stx-retired' : '')}
+              />
+            </Card>
+          </Col>
+        </Row>
 
-            <Col xs={24} lg={8}>
-              <Card className="chart-card" title={<><DatabaseOutlined /> Package Managers</>}>
-                <div className="progress-list">
-                  {packageManagerData.map((item, index) => {
-                    const total = packageManagerData.reduce((sum, d) => sum + d.value, 0)
-                    const percentage = total > 0 ? ((item.value / total) * 100).toFixed(1) : 0
-                    return (
-                      <div key={index} className="progress-item">
-                        <div className="progress-header">
-                          <div className="progress-label">
-                            <span className="color-dot" style={{ backgroundColor: item.color }} />
-                            <Text strong>{item.name}</Text>
-                          </div>
-                          <Text>{item.value.toLocaleString()}</Text>
-                        </div>
-                        <Progress
-                          percent={parseFloat(percentage)}
-                          strokeColor={item.color}
-                          showInfo={false}
-                        />
-                      </div>
-                    )
-                  })}
-                </div>
-              </Card>
-            </Col>
-
-            <Col xs={24} lg={8}>
-              <Card className="chart-card" title={<><GlobalOutlined /> Top Data Sources</>}>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={dataSourcesData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }} barCategoryGap="28%">
-                    <defs>
-                      <linearGradient id="dsBarGradient" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#3D7BFD" />
-                        <stop offset="100%" stopColor="#7C3AED" />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid horizontal={false} stroke="#eef2f7" />
-                    <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis dataKey="name" type="category" tick={{ fill: '#475569', fontSize: 12, fontWeight: 500 }} width={92} axisLine={false} tickLine={false} />
-                    <Tooltip
-                      cursor={{ fill: 'rgba(61,123,253,0.06)' }}
-                      formatter={(value) => [value.toLocaleString(), 'Records']}
-                      contentStyle={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, boxShadow: '0 6px 20px rgba(15,23,42,0.12)' }}
-                    />
-                    <Bar dataKey="count" fill="url(#dsBarGradient)" radius={[0, 6, 6, 0]} barSize={16} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </Card>
-            </Col>
-          </Row>
-        </div>
-
-        {/* Divider */}
-        <div className="section-divider" />
-
-        {/* PyGuard Section */}
-        <div className="statistics-section">
-          <div className="section-title-row">
-            <div className="section-title-content">
-              <ExperimentOutlined className="section-icon pyguard-icon" />
-              <div>
-                <Title level={2} className="section-title">PkgGuard</Title>
-                <Text className="section-subtitle">Malicious Package Detection Engine</Text>
-              </div>
-            </div>
-            <Tag color="green" className="section-tag">Detection Analysis</Tag>
-          </div>
-
-          {/* PyGuard Core Metrics */}
-          <Row gutter={[20, 20]} className="metrics-row">
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card pyguard-card">
-                <Statistic
-                  title="Total Packages Scanned"
-                  value={pyguardStats?.total_packages || 0}
-                  prefix={<DatabaseOutlined />}
-                  valueStyle={{ color: COLORS.primary }}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card pyguard-card">
-                <Statistic
-                  title="Malicious Detected"
-                  value={pyguardStats?.malicious_packages || 0}
-                  prefix={<CloseCircleOutlined />}
-                  valueStyle={{ color: COLORS.error }}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card pyguard-card">
-                <Statistic
-                  title="Benign Packages"
-                  value={pyguardStats?.benign_packages || 0}
-                  prefix={<CheckCircleOutlined />}
-                  valueStyle={{ color: COLORS.success }}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card pyguard-card">
-                <Statistic
-                  title="Total Detections"
-                  value={pyguardStats?.total_detections || 0}
-                  prefix={<SecurityScanOutlined />}
-                  valueStyle={{ color: COLORS.purple }}
-                />
-              </Card>
-            </Col>
-          </Row>
-
-          {/* PyGuard Charts */}
-          <Row gutter={[20, 20]} className="charts-row">
-            <Col xs={24} lg={12}>
-              <Card className="chart-card" title={<><SecurityScanOutlined /> Detection Results Distribution</>}>
-                <div className="progress-list">
-                  {pyguardResultData.map((item, index) => {
-                    const percentage = totalPyguardDetections > 0 ? ((item.value / totalPyguardDetections) * 100).toFixed(1) : 0
-                    return (
-                      <div key={index} className="progress-item">
-                        <div className="progress-header">
-                          <div className="progress-label">
-                            <span className="color-dot" style={{ backgroundColor: item.color }} />
-                            <Text strong>{item.name}</Text>
-                          </div>
-                          <Text>{item.value.toLocaleString()} ({percentage}%)</Text>
-                        </div>
-                        <Progress
-                          percent={parseFloat(percentage)}
-                          strokeColor={item.color}
-                          showInfo={false}
-                        />
-                      </div>
-                    )
-                  })}
-                </div>
-              </Card>
-            </Col>
-
-            <Col xs={24} lg={12}>
-              <Card className="chart-card" title={<><BarChartOutlined /> Detection Overview</>}>
-                {renderDonut(pyguardResultData, totalPyguardDetections)}
-              </Card>
-            </Col>
-          </Row>
-
-          {/* PyGuard Tool Statistics */}
-          <Row gutter={[20, 20]} className="tool-row-extra">
-            <Col xs={24}>
-              <Card className="chart-card" title={<><ExperimentOutlined /> Detection Tool Performance</>}>
-                <div className="tool-stats-grid">
-                  {[
-                    { name: 'PyGuard LLM', icon: <ExperimentOutlined />, color: COLORS.purple },
-                    { name: 'Bandit4Mal', icon: <SecurityScanOutlined />, color: COLORS.primary },
-                    { name: 'GuardDog', icon: <SafetyCertificateOutlined />, color: COLORS.success },
-                    { name: 'OSSGadget', icon: <DatabaseOutlined />, color: COLORS.warning },
-                    { name: 'PyPIWarehouse', icon: <BugOutlined />, color: COLORS.error }
-                  ].map((tool, index) => (
-                    <div key={index} className="tool-stat-card" style={{ borderColor: tool.color }}>
-                      <div className="tool-icon" style={{ color: tool.color }}>
-                        {tool.icon}
-                      </div>
-                      <Text strong className="tool-name">{tool.name}</Text>
-                      <Text type="secondary" className="tool-count">
-                        ~{Math.floor((pyguardStats?.total_detections || 0) / 5).toLocaleString()} detections
-                      </Text>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            </Col>
-          </Row>
-        </div>
-
-        {/* Divider */}
-        <div className="section-divider" />
-
-        {/* SkillGuard Section */}
-        <div className="statistics-section">
-          <div className="section-title-row">
-            <div className="section-title-content">
-              <ThunderboltOutlined className="section-icon skillguard-icon" />
-              <div>
-                <Title level={2} className="section-title">SkillGuard</Title>
-                <Text className="section-subtitle">Claude Skills Security Scanner</Text>
-              </div>
-            </div>
-            <Tag color="orange" className="section-tag">AI Security</Tag>
-          </div>
-
-          {/* SkillGuard Core Metrics */}
-          <Row gutter={[20, 20]} className="metrics-row">
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card skillguard-card">
-                <Statistic
-                  title="Total Skills Scanned"
-                  value={skillguardStats?.total_skills || 0}
-                  prefix={<DatabaseOutlined />}
-                  valueStyle={{ color: COLORS.warning }}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card skillguard-card">
-                <Statistic
-                  title="Malicious Detected"
-                  value={skillguardStats?.malicious_skills || 0}
-                  prefix={<CloseCircleOutlined />}
-                  valueStyle={{ color: COLORS.error }}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card skillguard-card">
-                <Statistic
-                  title="Benign Skills"
-                  value={skillguardStats?.benign_skills || 0}
-                  prefix={<CheckCircleOutlined />}
-                  valueStyle={{ color: COLORS.success }}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Card className="metric-card skillguard-card">
-                <Statistic
-                  title="Total Detections"
-                  value={skillguardStats?.total_detections || 0}
-                  prefix={<SecurityScanOutlined />}
-                  valueStyle={{ color: COLORS.purple }}
-                />
-              </Card>
-            </Col>
-          </Row>
-
-          {/* SkillGuard Charts */}
-          <Row gutter={[20, 20]} className="charts-row">
-            <Col xs={24} lg={12}>
-              <Card className="chart-card" title={<><SecurityScanOutlined /> Detection Results Distribution</>}>
-                <div className="progress-list">
-                  {skillguardResultData.map((item, index) => {
-                    const percentage = totalSkillguardDetections > 0 ? ((item.value / totalSkillguardDetections) * 100).toFixed(1) : 0
-                    return (
-                      <div key={index} className="progress-item">
-                        <div className="progress-header">
-                          <div className="progress-label">
-                            <span className="color-dot" style={{ backgroundColor: item.color }} />
-                            <Text strong>{item.name}</Text>
-                          </div>
-                          <Text>{item.value.toLocaleString()} ({percentage}%)</Text>
-                        </div>
-                        <Progress
-                          percent={parseFloat(percentage)}
-                          strokeColor={item.color}
-                          showInfo={false}
-                        />
-                      </div>
-                    )
-                  })}
-                </div>
-              </Card>
-            </Col>
-
-            <Col xs={24} lg={12}>
-              <Card className="chart-card" title={<><BarChartOutlined /> Detection Overview</>}>
-                {renderDonut(skillguardResultData, totalSkillguardDetections)}
-              </Card>
-            </Col>
-          </Row>
-
-          {/* SkillGuard Tool Statistics */}
-          <Row gutter={[20, 20]} className="tool-row-extra">
-            <Col xs={24}>
-              <Card className="chart-card" title={<><ExperimentOutlined /> Detection Tool Performance</>}>
-                <div className="tool-stats-grid">
-                  {[
-                    { key: 'skill_security_scan', name: 'Skill Security Scan', icon: <SecurityScanOutlined />, color: COLORS.primary },
-                    { key: 'llm_guard', name: 'LLM Guard', icon: <ExperimentOutlined />, color: COLORS.purple },
-                    { key: 'skillguard_scan', name: 'SkillGuard Scan', icon: <SafetyCertificateOutlined />, color: COLORS.warning }
-                  ].map((tool, index) => {
-                    const ts = skillguardStats?.tool_stats?.[tool.key]
-                    return (
-                      <div key={index} className="tool-stat-card tool-stat-card-wide" style={{ borderColor: tool.color }}>
-                        <div className="tool-icon" style={{ color: tool.color }}>
-                          {tool.icon}
-                        </div>
-                        <Text strong className="tool-name">{tool.name}</Text>
-                        <Text type="secondary" className="tool-count">
-                          {ts ? `${ts.malicious} malicious / ${ts.total} total` : '0 detections'}
-                        </Text>
-                      </div>
-                    )
-                  })}
-                </div>
-              </Card>
-            </Col>
-          </Row>
-        </div>
+        <p className="stx-foot">Figures refresh every few minutes.</p>
       </div>
     </div>
   )

@@ -88,6 +88,7 @@ const HomePage = () => {
   }, [])
 
   const formatNumber = (num) => {
+    if (num >= 1e6) return (num / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M+'
     if (num >= 1000) {
       return (num / 1000).toFixed(1) + 'K+'
     }
@@ -298,7 +299,7 @@ const HomePage = () => {
                   Real-time monitoring with multi-source validation.
                 </p>
                 <ul className="product-features">
-                  <li><CheckCircleOutlined /> 23k+ malicious packages</li>
+                  <li><CheckCircleOutlined /> {loading ? '…' : formatNumber(statistics.total_threats)} malicious packages</li>
                   <li><CheckCircleOutlined /> 7x24 real-time monitoring</li>
                   <li><CheckCircleOutlined /> Multi-source validation</li>
                 </ul>
@@ -563,7 +564,7 @@ const HomePage = () => {
                       <Col span={12}>
                         <div className="detection-stat">
                           <div className="detection-stat-value" style={{ color: '#ff4d4f' }}>
-                            {formatNumber(skillguardStats.tool_stats?.skillguard_scan?.malicious || 0)}
+                            {formatNumber(skillguardStats.malicious_skills || 0)}
                           </div>
                           <div className="detection-stat-label">Malicious</div>
                         </div>
@@ -571,7 +572,7 @@ const HomePage = () => {
                       <Col span={12}>
                         <div className="detection-stat">
                           <div className="detection-stat-value" style={{ color: '#52c41a' }}>
-                            {formatNumber(skillguardStats.tool_stats?.skillguard_scan?.benign || 0)}
+                            {formatNumber(skillguardStats.benign_skills || 0)}
                           </div>
                           <div className="detection-stat-label">Benign</div>
                         </div>
@@ -579,7 +580,7 @@ const HomePage = () => {
                       <Col span={12}>
                         <div className="detection-stat">
                           <div className="detection-stat-value" style={{ color: '#722ed1' }}>
-                            {formatNumber(skillguardStats.tool_stats?.skillguard_scan?.total || 0)}
+                            {formatNumber(skillguardStats.total_detections || 0)}
                           </div>
                           <div className="detection-stat-label">Total Detections</div>
                         </div>

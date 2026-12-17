@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Suspense, lazy } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from 'react-query'
 import { Layout } from 'antd'
@@ -6,32 +6,32 @@ import Navigation from './components/Navigation'
 import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
 import ErrorBoundary from './components/ErrorBoundary'
-import HomePage from './pages/HomePage'
-import ThreatDatabase from './pages/ThreatDatabase'
-import Vulnerabilities from './pages/Vulnerabilities'
-import ThreatDetail from './pages/ThreatDetail'
-import Search from './pages/Search'
-import Statistics from './pages/Statistics'
-import PipelineMonitor from './pages/PipelineMonitor'
-import PyGuardDatabase from './pages/PyGuardDatabase'
-import PyGuardDetail from './pages/PyGuardDetail'
-import SkillGuardDatabase from './pages/SkillGuardDatabase'
-import SkillGuardDetail from './pages/SkillGuardDetail'
-import UserUpload from './pages/UserUpload'
-import UserUploadDetail from './pages/UserUploadDetail'
-import AdminVerify from './pages/AdminVerify'
-import AuthPage from './pages/Auth'
-import About from './pages/About'
-import Reports from './pages/Reports'
-import ReportDetail from './pages/ReportDetail'
-import ArticleManager from './pages/ArticleManager'
-import ArticleEditor from './pages/ArticleEditor'
-import UserManagement from './pages/UserManagement'
-import ConfigManagement from './pages/ConfigManagement'
-import Account from './pages/Account'
-import ClawHubAnalysis from './pages/ClawHubAnalysis'
-import NotFound from './pages/NotFound'
 import './App.css'
+const HomePage = lazy(() => import('./pages/HomePage'))
+const ThreatDatabase = lazy(() => import('./pages/ThreatDatabase'))
+const Vulnerabilities = lazy(() => import('./pages/Vulnerabilities'))
+const ThreatDetail = lazy(() => import('./pages/ThreatDetail'))
+const Search = lazy(() => import('./pages/Search'))
+const Statistics = lazy(() => import('./pages/Statistics'))
+const PipelineMonitor = lazy(() => import('./pages/PipelineMonitor'))
+const PyGuardDatabase = lazy(() => import('./pages/PyGuardDatabase'))
+const PyGuardDetail = lazy(() => import('./pages/PyGuardDetail'))
+const SkillGuardDatabase = lazy(() => import('./pages/SkillGuardDatabase'))
+const SkillGuardDetail = lazy(() => import('./pages/SkillGuardDetail'))
+const UserUpload = lazy(() => import('./pages/UserUpload'))
+const UserUploadDetail = lazy(() => import('./pages/UserUploadDetail'))
+const AdminVerify = lazy(() => import('./pages/AdminVerify'))
+const AuthPage = lazy(() => import('./pages/Auth'))
+const About = lazy(() => import('./pages/About'))
+const Reports = lazy(() => import('./pages/Reports'))
+const ReportDetail = lazy(() => import('./pages/ReportDetail'))
+const ArticleManager = lazy(() => import('./pages/ArticleManager'))
+const ArticleEditor = lazy(() => import('./pages/ArticleEditor'))
+const UserManagement = lazy(() => import('./pages/UserManagement'))
+const ConfigManagement = lazy(() => import('./pages/ConfigManagement'))
+const Account = lazy(() => import('./pages/Account'))
+const ClawHubAnalysis = lazy(() => import('./pages/ClawHubAnalysis'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 const { Content } = Layout
 
@@ -55,6 +55,7 @@ function App() {
           <Layout className="app-layout">
             <Navigation />
             <Content className="app-content">
+              <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/database" element={<ThreatDatabase />} />
@@ -84,6 +85,7 @@ function App() {
                 <Route path="/register" element={<AuthPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </Suspense>
             </Content>
             <Footer />
           </Layout>

@@ -1,606 +1,276 @@
-/* Statistics Page */
+/* Statistics page — same building blocks as the PkgGuard / SkillGuard / ClawHub pages:
+   unified-hero banner, antd stat cards, titled chart cards. */
 
 .statistics-page {
-  min-height: calc(100vh - var(--header-height));
-  background: var(--color-bg-primary);
+  min-height: 100vh;
 }
 
-.statistics-loading {
+.stx-loading {
   display: flex;
-  justify-content: center;
   align-items: center;
-  min-height: 400px;
+  justify-content: center;
+  min-height: 60vh;
 }
 
-/* Header */
-.statistics-header {
-  background: var(--color-primary-900);
-  padding: var(--space-12) var(--page-padding-x);
+/* ---------- engine section heads ---------- */
+
+.stx-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 40px 0 16px;
+}
+
+.stx-content > .stx-section-head:first-child {
+  margin-top: 8px;
+}
+
+.stx-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-primary-900, #0A0E1A);
+}
+
+.stx-section-title .anticon {
+  color: #1890ff;
+}
+
+.stx-section-summary {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: #6B7280;
+}
+
+.stx-section-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1890ff;
+}
+
+.stx-section-link:hover {
+  color: #40a9ff;
+}
+
+/* ---------- cards ---------- */
+
+.stx-stat-row,
+.stx-chart-row {
+  margin-bottom: 16px;
+}
+
+.stx-stat-card,
+.stx-chart-card {
+  height: 100%;
+  border-radius: 8px;
+}
+
+.stx-block {
+  margin-bottom: 16px;
+}
+
+.stx-chart-card .ant-card-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.stx-chart-card .ant-card-head-title .anticon {
+  color: #1890ff;
+}
+
+.stx-table-card .ant-card-body {
+  padding: 0;
+}
+
+.stx-table-card .ant-table {
+  border-radius: 0 0 8px 8px;
+}
+
+.stx-tool-name {
+  font-weight: 500;
+}
+
+.stx-retired td {
+  color: #9CA3AF !important;
+}
+
+.stx-note {
+  margin: 14px 0 0;
+  font-size: 0.8125rem;
+  color: #6B7280;
+}
+
+.stx-foot {
+  margin: 32px 0 0;
+  font-size: 0.8125rem;
+  color: #9CA3AF;
   text-align: center;
-  position: relative;
+}
+
+/* ---------- ranked bars ---------- */
+
+.stx-ranked {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stx-ranked__row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 5rem;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.stx-ranked__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #374151;
+}
+
+.stx-ranked__track {
+  height: 10px;
+  border-radius: 5px;
+  background: #F0F2F5;
   overflow: hidden;
 }
 
-.statistics-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 40px 40px;
-  pointer-events: none;
+.stx-ranked__fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
 }
 
-.statistics-header-content {
-  position: relative;
-  max-width: var(--container-7xl);
-  margin: 0 auto;
-  text-align: center;
+.stx-ranked__value {
+  text-align: right;
+  font-weight: 600;
+  color: #1F2937;
+  font-variant-numeric: tabular-nums;
 }
 
-.statistics-title {
-  color: white !important;
-  font-size: var(--text-3xl) !important;
-  font-weight: var(--font-bold) !important;
-  margin-bottom: var(--space-3) !important;
+/* ---------- verdict strip ---------- */
+
+.stx-strip__bar {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #F0F2F5;
+}
+
+.stx-strip__seg {
+  display: block;
+  min-width: 3px;
+  cursor: default;
+}
+
+.stx-strip__legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 12px 24px;
+  margin-top: 18px;
+}
+
+.stx-legend-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+}
+
+.stx-legend-name {
+  font-size: 0.8125rem;
+  color: #6B7280;
+}
+
+.stx-legend-value {
+  grid-column: 2;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1F2937;
+  font-variant-numeric: tabular-nums;
+}
+
+.stx-legend-pct {
+  grid-column: 2;
+  font-size: 0.75rem;
+  color: #9CA3AF;
+}
+
+.stx-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* antd status colours, as on the database pages */
+.stx-tone-malicious { background: #ff4d4f; }
+.stx-tone-benign    { background: #52c41a; }
+.stx-tone-timeout   { background: #faad14; }
+.stx-tone-error     { background: #8c8c8c; }
+.stx-tone-high      { background: #52c41a; }
+.stx-tone-medium    { background: #faad14; }
+.stx-tone-low       { background: #ff7a45; }
+
+/* ---------- flag-rate bar in the scanner table ---------- */
+
+.stx-rate {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
+  gap: 10px;
 }
 
-.statistics-subtitle {
-  color: var(--color-primary-300) !important;
-  font-size: var(--text-lg) !important;
+.stx-rate__track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #F0F2F5;
+  overflow: hidden;
 }
 
-/* Content */
-.statistics-content {
+.stx-rate__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #ff4d4f;
+}
+
+.stx-rate__value {
+  width: 3.25rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .stx-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stx-ranked__row {
+    grid-template-columns: 6rem minmax(0, 1fr) 4.5rem;
+  }
+}
+
+/* same container as the database pages (their CSS is not loaded on this route) */
+.stx-content {
   max-width: var(--container-7xl);
   margin: 0 auto;
   padding: var(--space-8) var(--page-padding-x);
-}
-
-/* Section */
-.statistics-section {
-  margin-bottom: var(--space-8);
-}
-
-.section-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-6);
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-bg-secondary); border: 1px solid var(--color-border);
-  border-radius: var(--rounded-xl);
-}
-
-.section-title-content {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.section-icon {
-  font-size: var(--icon-lg);
-  padding: var(--space-3);
-  border-radius: var(--rounded-xl);
-}
-
-.intelliradar-icon {
-  background: var(--color-blue-100); border: 1px solid var(--color-blue-200);
-  color: var(--color-blue-500);
-}
-
-.pyguard-icon {
-  background: var(--color-success-100); border: 1px solid var(--color-success-200);
-  color: var(--color-success-500);
-}
-
-.skillguard-icon {
-  background: var(--color-warning-100); border: 1px solid var(--color-warning-100);
-  color: var(--color-warning-500);
-}
-
-.section-title {
-  font-size: var(--text-2xl) !important;
-  font-weight: var(--font-bold) !important;
-  color: var(--color-primary-900) !important;
-  margin: 0 !important;
-}
-
-.section-subtitle {
-  font-size: var(--text-sm) !important;
-  color: var(--color-primary-500) !important;
-}
-
-.section-tag {
-  font-size: var(--text-sm) !important;
-  font-weight: var(--font-medium) !important;
-  padding: var(--space-1) var(--space-3) !important;
-  border-radius: var(--rounded-full) !important;
-}
-
-.section-divider {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-primary-200), var(--color-primary-300), var(--color-primary-200), transparent);
-  margin: var(--space-10) 0;
-  border-radius: 1px;
-}
-
-/* Metrics Row */
-.metrics-row {
-  margin-bottom: var(--space-6);
-}
-
-/* Metric Card */
-.metric-card {
-  background: white !important;
-  border-radius: var(--rounded-xl) !important;
-  border: none !important;
-  box-shadow: var(--shadow-card) !important;
-  transition: all var(--transition-fast) var(--ease-in-out) !important;
-  height: 100%;
-  position: relative;
-  overflow: hidden;
-}
-
-.metric-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 4px;
-}
-
-.metric-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg) !important;
-}
-
-/* Gradient left borders for metric cards */
-.intelliradar-card {
-  border-top: none !important;
-}
-
-.intelliradar-card::before {
-  background: linear-gradient(180deg, var(--color-blue-500), var(--color-blue-400));
-}
-
-.intelliradar-card:hover {
-  box-shadow: var(--shadow-hover-blue) !important;
-}
-
-.pyguard-card {
-  border-top: none !important;
-}
-
-.pyguard-card::before {
-  background: linear-gradient(180deg, var(--color-success-500), var(--color-success-400));
-}
-
-.pyguard-card:hover {
-  box-shadow: var(--shadow-hover-green) !important;
-}
-
-.skillguard-card {
-  border-top: none !important;
-}
-
-.skillguard-card::before {
-  background: linear-gradient(180deg, var(--color-warning-500), var(--color-warning-400));
-}
-
-.skillguard-card:hover {
-  box-shadow: var(--shadow-hover-amber) !important;
-}
-
-.metric-card .ant-card-body {
-  padding-left: calc(var(--space-5) + 4px) !important;
-}
-
-.metric-card .ant-statistic-title {
-  font-size: var(--text-sm) !important;
-  font-weight: var(--font-medium) !important;
-  color: var(--color-primary-500) !important;
-}
-
-.metric-card .ant-statistic-content {
-  font-size: var(--text-2xl) !important;
-  font-weight: var(--font-bold) !important;
-}
-
-.metric-card .ant-statistic-content-prefix {
-  margin-right: var(--space-2);
-}
-
-/* Chart Card */
-.chart-card {
-  background: white !important;
-  border-radius: var(--rounded-xl) !important;
-  border: none !important;
-  box-shadow: var(--shadow-card) !important;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  transition: all var(--transition-fast) var(--ease-in-out) !important;
-}
-
-.chart-card:hover {
-  box-shadow: none;
-}
-
-.chart-card .ant-card-head {
-  border-bottom: none !important;
-  padding: var(--space-4) var(--space-5) !important;
-  min-height: auto !important;
-  flex-shrink: 0;
-  position: relative;
-}
-
-.chart-card .ant-card-head::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: var(--space-5);
-  right: var(--space-5);
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-primary-200), var(--color-primary-100), transparent);
-  border-radius: 1px;
-}
-
-.chart-card .ant-card-head-title {
-  font-size: var(--text-base) !important;
-  font-weight: var(--font-semibold) !important;
-  color: var(--color-primary-800) !important;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.chart-card .ant-card-body {
-  padding: var(--space-5) !important;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-/* =============================================
-   CRITICAL: Equal-height card alignment fix
-   Override Ant Design's default align-items: flex-start
-   ============================================= */
-.charts-row {
-  display: flex !important;
-  align-items: stretch !important;
-  flex-wrap: wrap !important;
-}
-
-.charts-row > .ant-col {
-  display: flex !important;
-}
-
-.charts-row .chart-card {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.charts-row .chart-card .ant-card-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Progress List — distribute items evenly in available space */
-.progress-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  flex: 1;
-  justify-content: space-between;
-}
-
-.progress-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.progress-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.progress-label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.color-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.progress-item .ant-progress {
-  margin: 0 !important;
-}
-
-/* Rounded, slightly taller distribution bars (override global square bars) */
-.progress-item .ant-progress-inner {
-  background: #eef2f7 !important;
-  border-radius: 999px !important;
-  height: 10px !important;
-}
-
-.progress-item .ant-progress-line,
-.progress-item .ant-progress-bg {
-  height: 10px !important;
-  border-radius: 999px !important;
-}
-
-.progress-header .ant-typography {
-  font-size: 14px;
-  color: var(--color-primary-900);
-}
-
-.progress-header > .ant-typography:last-child {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ============================================================
-   Donut chart (Detection Overview): center total + custom legend
-   ============================================================ */
-.donut-wrap {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  flex: 1;
-  flex-wrap: wrap;
-}
-
-.donut-chart {
-  position: relative;
-  flex: 1 1 240px;
-  min-width: 220px;
-}
-
-.donut-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.donut-center-value {
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--color-primary-900);
-  font-variant-numeric: tabular-nums;
-}
-
-.donut-center-label {
-  margin-top: 5px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
-}
-
-.donut-legend {
-  flex: 1 1 210px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.donut-legend-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 13px;
-  border-radius: 10px;
-  background: #f8fafc;
-  border: 1px solid #eef2f7;
-  transition: background var(--transition-fast) var(--ease-in-out);
-}
-
-.donut-legend-item:hover {
-  background: #f1f5ff;
-}
-
-.donut-legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.donut-legend-name {
-  font-weight: 600;
-  font-size: 13px;
-  color: #334155;
-}
-
-.donut-legend-val {
-  margin-left: auto;
-  font-weight: 700;
-  font-size: 13px;
-  color: #0f172a;
-  font-variant-numeric: tabular-nums;
-}
-
-.donut-legend-pct {
-  width: 50px;
-  text-align: right;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #94a3b8;
-}
-
-/* Tool Stats Grid */
-.tool-stats-grid {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-/* Tool Stat Card */
-.tool-stat-card {
-  background: var(--color-bg-secondary); border: 1px solid var(--color-border);
-  border-radius: var(--rounded-xl);
-  padding: var(--space-6) var(--space-5);
-  text-align: center;
-  border: 2px solid;
-  transition: all var(--transition-fast) var(--ease-in-out);
-  flex: 0 1 220px;
-  min-width: 200px;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-1);
-}
-
-.tool-stat-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 0%, currentColor, transparent 70%);
-  opacity: 0;
-  transition: opacity var(--transition-fast) var(--ease-in-out);
-  pointer-events: none;
-}
-
-.tool-stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
-}
-
-.tool-stat-card:hover::before {
-  opacity: 0.04;
-}
-
-.tool-icon {
-  font-size: var(--icon-md);
-  margin-bottom: var(--space-2);
-}
-
-.tool-name {
-  display: block;
-  font-size: var(--text-sm) !important;
-  margin-bottom: var(--space-1);
-  min-height: 2.4em;
-  line-height: 1.2;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.tool-count {
-  font-size: var(--text-xs) !important;
-}
-
-/* Recharts Customization */
-.recharts-default-tooltip {
-  border-radius: var(--rounded-lg) !important;
-  box-shadow: var(--shadow-lg) !important;
-}
-
-.recharts-legend-item-text {
-  color: var(--color-primary-700) !important;
-  font-size: var(--text-sm) !important;
-}
-
-/* Extra tool row spacing */
-.tool-row-extra {
-  margin-top: var(--space-5);
-}
-
-/* Tool stat card wide variant (SkillGuard - fewer items) */
-.tool-stat-card-wide {
-  min-width: 180px;
-}
-
-.tool-stat-card-wide .tool-name,
-.tool-stat-card-wide .tool-count {
-  white-space: nowrap;
-}
-
-/* Responsive */
-@media (max-width: 991px) {
-  .statistics-header {
-    padding: var(--space-8) var(--space-4);
-  }
-
-  .statistics-title {
-    font-size: var(--text-2xl) !important;
-  }
-
-  .statistics-content {
-    padding: var(--space-6) var(--space-4);
-  }
-
-  .section-title-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
-@media (max-width: 767px) {
-  .statistics-title {
-    font-size: var(--text-xl) !important;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .section-title-content {
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .section-icon {
-    font-size: var(--icon-md);
-  }
-
-  .section-title {
-    font-size: var(--text-xl) !important;
-  }
-}
-
-@media (max-width: 575px) {
-  .statistics-header {
-    padding: var(--space-6) var(--space-4);
-  }
-
-  .statistics-content {
-    padding: var(--space-4) var(--space-3);
-  }
-
-  .tool-stat-card {
-    padding: var(--space-4);
-  }
-
-  .tool-icon {
-    font-size: var(--icon-sm);
-  }
 }

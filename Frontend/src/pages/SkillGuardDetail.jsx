@@ -41,6 +41,8 @@ import {
 import { getSkillGuardSkillDetail } from '../services/skillguardApi'
 import './SkillGuardDetail.css'
 
+const PLATFORM_COLOR = { SkillsMP: 'cyan', ClawHub: 'purple', SkillHub: 'geekblue', 'skills.sh': 'gold' }
+
 const { Title, Text, Paragraph } = Typography
 const { Panel } = Collapse
 
@@ -531,7 +533,82 @@ const SkillGuardDetail = () => {
     }
   }
 
-  // Render llm_guard report
+  // Render cisco_skill_scanner report (Cisco AI Defense skill-scanner, static mode)
+  const renderCiscoScanReport = (reportStr) => {
+    if (!reportStr || reportStr.trim() === '') {
+      return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    }
+    let report
+    try {
+      report = typeof reportStr === 'string' ? JSON.parse(reportStr) : reportStr
+    } catch (e) {
+      return <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{reportStr}</pre>
+    }
+    const sevColor = { CRITICAL: 'red', HIGH: 'volcano', MEDIUM: 'orange', LOW: 'blue', INFO: 'default' }
+    const findings = report.findings || []
+    return (
+      <div style={{ padding: '12px' }}>
+        <Card size="small" style={{ marginBottom: 16 }}>
+          <Row gutter={[16, 16]}>
+            <Col span={8}>
+              <Statistic title="Max Severity" value={report.max_severity || 'N/A'}
+                valueStyle={{ fontSize: '18px', fontWeight: 'bold',
+                  color: report.is_safe === false ? '#ff4d4f' : '#52c41a' }} />
+            </Col>
+            <Col span={8}>
+              <Statistic title="Findings" value={report.findings_count ?? findings.length}
+                valueStyle={{ fontSize: '18px' }} />
+            </Col>
+            <Col span={8}>
+              <Statistic title="Scan Time"
+                value={report.scan_duration_seconds != null ? `${report.scan_duration_seconds.toFixed(2)}s` : 'N/A'}
+                valueStyle={{ fontSize: '18px' }} />
+            </Col>
+          </Row>
+        </Card>
+        {report.is_safe === true && (
+          <Alert message="No HIGH or CRITICAL findings" type="success" showIcon style={{ marginBottom: 16 }} />
+        )}
+        {report.is_safe === false && (
+          <Alert message="HIGH or CRITICAL findings detected" type="error" showIcon style={{ marginBottom: 16 }} />
+        )}
+        {findings.map((f, idx) => (
+          <Card key={f.id || idx} size="small" style={{ marginBottom: 12 }}
+            title={
+              <Space wrap>
+                <Tag color={sevColor[f.severity] || 'default'}>{f.severity}</Tag>
+                <Text strong>{f.title || f.rule_id}</Text>
+                <Text type="secondary" style={{ fontSize: '12px' }}>{f.rule_id}</Text>
+              </Space>
+            }>
+            {f.description && <Paragraph style={{ marginBottom: 8 }}>{f.description}</Paragraph>}
+            {f.file_path && (
+              <div style={{ marginBottom: 8 }}>
+                <Text type="secondary" style={{ fontSize: '12px' }}>
+                  File: <Text code style={{ fontSize: '11px' }}>
+                    {f.file_path}{f.line_number ? `:${f.line_number}` : ''}
+                  </Text>
+                  {f.category && <> &nbsp; Category: <Text code style={{ fontSize: '11px' }}>{f.category}</Text></>}
+                  {f.analyzer && <> &nbsp; Analyzer: <Text code style={{ fontSize: '11px' }}>{f.analyzer}</Text></>}
+                </Text>
+              </div>
+            )}
+            {f.snippet && (
+              <pre style={{ background: '#f5f5f5', color: '#333', padding: '8px', borderRadius: '4px',
+                fontSize: '12px', overflow: 'auto', maxHeight: '200px', whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word' }}>{f.snippet}</pre>
+            )}
+            {f.remediation && <Text type="secondary" style={{ fontSize: '12px' }}>Remediation: {f.remediation}</Text>}
+          </Card>
+        ))}
+        {report.findings_truncated > 0 && (
+          <Text type="secondary">{report.findings_truncated} more lower-severity findings not stored.</Text>
+        )}
+      </div>
+    )
+  }
+
+  // Render llm_guard report (historical rows only — the tool was removed)
   const renderLLMGuardReport = (reportStr) => {
     if (!reportStr || reportStr.trim() === '') {
       return <Empty description="No report data" image={Empty.PRESENTED_IMAGE_SIMPLE} />
@@ -758,7 +835,7 @@ const SkillGuardDetail = () => {
                       {effectiveFlag?.toUpperCase() || 'UNKNOWN'}
                     </Tag>
                     {skillData.platform && (
-                      <Tag color={skillData.platform === 'ClawHub' ? 'purple' : 'cyan'} icon={<CloudOutlined />} style={{ fontSize: '14px' }}>
+                      <Tag color={PLATFORM_COLOR[skillData.platform] || 'cyan'} icon={<CloudOutlined />} style={{ fontSize: '14px' }}>
                         {skillData.platform}
                       </Tag>
                     )}
@@ -785,7 +862,7 @@ const SkillGuardDetail = () => {
                   <Text code>{skillData.sg_id}</Text>
                 </Descriptions.Item>
                 <Descriptions.Item label="Platform">
-                  <Tag color={skillData.platform === 'ClawHub' ? 'purple' : 'cyan'} icon={<CloudOutlined />}>
+                  <Tag color={PLATFORM_COLOR[skillData.platform] || 'cyan'} icon={<CloudOutlined />}>
                     {skillData.platform || 'Unknown'}
                   </Tag>
                 </Descriptions.Item>
@@ -795,9 +872,9 @@ const SkillGuardDetail = () => {
                   </Descriptions.Item>
                 )}
                 {skillData.github_url && (
-                  <Descriptions.Item label="GitHub">
+                  <Descriptions.Item label={skillData.github_url.includes('github.com') ? 'GitHub' : 'Source'}>
                     <a href={skillData.github_url} target="_blank" rel="noopener noreferrer">
-                      <GithubOutlined /> {skillData.github_url}
+                      {skillData.github_url.includes('github.com') ? <GithubOutlined /> : <LinkOutlined />} {skillData.github_url}
                     </a>
                   </Descriptions.Item>
                 )}
@@ -924,6 +1001,8 @@ const SkillGuardDetail = () => {
                             ? renderSecurityScanReport(tool.report)
                             : tool.tool_name === 'llm_guard'
                               ? renderLLMGuardReport(tool.report)
+                            : tool.tool_name === 'cisco_skill_scanner'
+                              ? renderCiscoScanReport(tool.report)
                               : (
                                 <pre style={{
                                   background: '#f5f5f5',

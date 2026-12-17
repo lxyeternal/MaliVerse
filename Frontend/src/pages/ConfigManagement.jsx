@@ -42,6 +42,8 @@ const TOOL_GROUP_LABEL = {
   skillguard_clawhub: 'SkillGuard — ClawHub (incremental)',
   skillguard_skillsmp_inc: 'SkillGuard — SkillsMP (incremental)',
   skillguard_skillsmp_full: 'SkillGuard — SkillsMP (full scan)',
+  skillguard_skillhub: 'SkillGuard — SkillHub (catalogue sweep)',
+  skillguard_skillssh: 'SkillGuard — skills.sh (catalogue sweep)',
   pkgguard_pypi: 'PkgGuard — PyPI',
   pkgguard_npm: 'PkgGuard — npm',
 }
@@ -110,7 +112,6 @@ const ConfigManagement = () => {
   const [llm, setLlm] = useState({})
   const [secrets, setSecrets] = useState({})
   const [configMeta, setConfigMeta] = useState({})
-  const [endpoints, setEndpoints] = useState({})
   const [aikidoRaw, setAikidoRaw] = useState('')
   const [savingSecret, setSavingSecret] = useState(false)
   // Provider credentials (write-only form; values masked on read)
@@ -140,7 +141,6 @@ const ConfigManagement = () => {
       setLlm(clone(sections.llm))
       setSecrets(clone(sections.secrets))
       setConfigMeta(meta || {})
-      setEndpoints(clone(sections.endpoints))
     } catch (e) {
       message.error(e.message || 'Failed to load config')
     } finally {
@@ -403,18 +403,6 @@ const ConfigManagement = () => {
         )
       })}
 
-      <Divider />
-      <Title level={5}><CloudServerOutlined /> GPU scanner (llm_guard)</Title>
-      <Paragraph type="secondary" style={{ marginBottom: 8 }}>
-        Endpoint the SkillGuard <Text code>llm_guard</Text> tool calls (<Text code>POST &lt;url&gt;/scan/skill</Text>).
-        On Tailscale, so the IP/port can change — edit it here, no rebuild.
-      </Paragraph>
-      <Space.Compact style={{ width: '100%', maxWidth: 520, marginBottom: 8 }}>
-        <Input value={endpoints?.gpu_scanner_url || ''} placeholder="http://100.103.66.1:8000"
-          onChange={(e) => setEndpoints((s) => ({ ...s, gpu_scanner_url: e.target.value }))} />
-        <Button type="primary" icon={<SaveOutlined />} loading={savingKey === 'endpoints'}
-          onClick={() => save('endpoints', endpoints)}>Save</Button>
-      </Space.Compact>
     </Card>
   )
 

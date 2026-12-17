@@ -1136,3 +1136,44 @@ input, textarea, select {
 .risk-card .ant-progress-text {
   color: var(--color-primary-900) !important;
 }
+
+/* Trend chart fills the card next to the latest-packages table (was a fixed
+   300 px plot with empty space below). */
+.chart-body { display: flex; flex-direction: column; }
+.trends-chart { flex: 1; min-height: 0; }
+.trends-chart__controls { display: flex; align-items: center; gap: var(--space-2); }
+.trends-chart__plot { flex: 1; min-height: 280px; }
+.trends-chart__range.ant-segmented {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------------------------
+   One banner height on every page (desktop), so switching pages does not make
+   the content below jump. Measured before this: 180–250 px depending on whether
+   a page had a badge or a two-line subtitle; 228 px was the common height.
+   The title keeps the same distance from the top everywhere; pages with less
+   content simply have more space at the bottom. Detail pages (back link +
+   title) keep their own, lower header on purpose.
+   --------------------------------------------------------------------------- */
+:root {
+  --page-banner-height: 228px;
+}
+
+@media (min-width: 769px) {
+  .unified-hero {
+    box-sizing: border-box;
+    height: var(--page-banner-height);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    /* top padding unchanged; the fixed height provides the bottom space */
+    padding-bottom: 0;
+  }
+
+  .unified-hero > * {
+    flex-shrink: 0;
+  }
+}
