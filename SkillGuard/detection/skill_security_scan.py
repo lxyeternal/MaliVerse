@@ -1,7 +1,9 @@
 """Wrapper for skill-security-scan CLI tool"""
 
+import shutil
 import subprocess
 import json
+import tempfile
 import time
 from pathlib import Path
 from typing import Dict, Optional
@@ -24,8 +26,6 @@ class SkillSecurityScanner:
     """
 
     def __init__(self, reports_dir: Path = None):
-        self.reports_dir = reports_dir or SkillGuardConfig.REPORTS_DIR / "skill_security_scan"
-        self.reports_dir.mkdir(parents=True, exist_ok=True)
         self.timeout = SkillGuardConfig.DETECTION_TIMEOUT
 
     def run(self, skill_path: str, skill_id: str) -> Dict:
@@ -40,14 +40,16 @@ class SkillSecurityScanner:
             Dict with keys: flag (int), report (str), execution_time (float)
         """
         start_time = time.time()
+        # The CLI only writes its report to a file: use a scratch dir, removed after reading
+        # (the report itself is returned and stored in skillguard_details by the caller).
+        scratch = Path(tempfile.mkdtemp(prefix="sss-"))
 
         try:
             if not Path(skill_path).exists():
                 logger.error(f"[skill-security-scan] Path does not exist: {skill_path}")
                 return self._make_result(3, f"Path does not exist: {skill_path}", time.time() - start_time)
 
-            # Output report to a temp file
-            output_path = self.reports_dir / f"sss_{skill_id}_report.json"
+            output_path = scratch / "report.json"
 
             logger.info(f"[skill-security-scan] Scanning skill: {skill_id}")
             result = subprocess.run(
@@ -91,6 +93,9 @@ class SkillSecurityScanner:
             execution_time = time.time() - start_time
             logger.error(f"[skill-security-scan] Error for {skill_id}: {e}")
             return self._make_result(3, str(e), execution_time)
+
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
 
     @staticmethod
     def _make_result(flag: int, report: str, execution_time: float) -> Dict:

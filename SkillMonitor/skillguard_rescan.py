@@ -248,12 +248,11 @@ def rescan_one(doc, stats, skillguard_url=None):
     skill_path = doc["local_path"]
 
     try:
-        # ClawHub re-scan: run the full tool set (skill_security already ran in the
-        # incremental profile; llm_guard + skillguard_scan are being back-filled).
+        # ClawHub re-scan: back-fill skillguard_scan alongside skill_security_scan.
         # No tool_profile => the server runs exactly these (admin toggles all on).
         success, results = client.detect_skill(
             skill_path, skill_id,
-            detect_tools=["skill_security_scan", "llm_guard", "skillguard_scan"],
+            detect_tools=["skill_security_scan", "skillguard_scan"],
         )
 
         if not results:
@@ -390,11 +389,8 @@ def main():
     query = {
         "platform": "ClawHub",
         "download_status": "completed",
-        # Skip skills already back-filled with BOTH tools (resume-friendly on restart)
-        "$or": [
-            {"detection_results.llm_guard": {"$exists": False}},
-            {"detection_results.skillguard_scan": {"$exists": False}},
-        ],
+        # Skip skills already back-filled (resume-friendly on restart)
+        "detection_results.skillguard_scan": {"$exists": False},
     }
     since = os.getenv("RESCAN_SINCE")
     if since:

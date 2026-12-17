@@ -1,24 +1,20 @@
-"""SkillMonitor core collector - scans API, downloads, detects via SkillGuard API, stores results"""
+"""SkillMonitor SkillsMP collector - scans the API, downloads, stores records (detection runs separately in detect_worker.py)"""
 
 import json
 import time
-import queue
-import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from typing import List, Dict, Optional, Tuple
 from pathlib import Path
 from loguru import logger
 
+import requests
 from curl_cffi import requests as curl_requests
 
 from configs.config import SkillMonitorConfig
 from database import get_db_manager, SkillGuardTaskLogger
+from runtime_config import get_section
 from crawler.utils.download import download_skill
-from detection_tools import DetectionTools
-
-# Sentinel value to signal detection consumer to stop
-_SENTINEL = object()
 
 # Retry configuration for API requests
 _RETRY_COUNT = 3
@@ -35,12 +31,16 @@ class SkillCollector:
 
         self.task_logger = task_logger
         self.current_task_id = None
-        self.detection_tools = DetectionTools()
 
         # Cached Cloudflare clearance (cf_clearance cookie + the UA it was issued
         # for). Obtained from FlareSolverr; reused across pages until it expires.
         self._cf_clearance = None
         self._cf_ua = None
+
+        # Why the last fetch_recent() could not read the feed (None = it could).
+        # An empty result with last_error set is a FAILURE, not "nothing new".
+        self.last_error = None
+        self.state_file = self.packages_dir / ".skillsmp_state.json"
 
     # ─────────────────── API Scanning (curl_cffi) ───────────────────
 
@@ -123,7 +123,131 @@ class SkillCollector:
 
         return None
 
+    # ─────────────────── Official search API ───────────────────
+
+    @staticmethod
+    def _api_key() -> str:
+        secrets = get_section("secrets", {}) or {}
+        key = ((secrets.get("skillsmp") or {}).get("api_key") or "").strip()
+        return key or SkillMonitorConfig.SKILLSMP_API_KEY
+
+    def _read_state(self) -> dict:
+        try:
+            return json.loads(self.state_file.read_text())
+        except (FileNotFoundError, json.JSONDecodeError):
+            return {}
+
     def fetch_recent(self) -> List[Dict]:
+        """New skills from SkillsMP. Sets ``last_error`` when the feed could not be read."""
+        self.last_error = None
+        if SkillMonitorConfig.SKILLSMP_FEED == "legacy":
+            return self._fetch_recent_legacy()
+        return self._fetch_recent_official()
+
+    def _fetch_recent_official(self) -> List[Dict]:
+        """Read the newest results of a few generic search terms.
+
+        The API has no "everything, newest first" listing — a query term is
+        mandatory — so each cycle spends its request budget on the next terms of a
+        rotating list, sorted by recent, and goes one page deeper while a page is
+        still entirely new to us. Coverage is bounded by the request quota, not by
+        this code: the log line says how much of the budget was used.
+        """
+        db = get_db_manager()
+        key = self._api_key()
+        budget = (SkillMonitorConfig.SKILLSMP_REQUESTS_PER_CYCLE_KEYED if key
+                  else SkillMonitorConfig.SKILLSMP_REQUESTS_PER_CYCLE)
+        terms = SkillMonitorConfig.SKILLSMP_SEARCH_TERMS
+        state = self._read_state()
+        term_idx = int(state.get("term_idx", 0))
+        # a term whose pages were still all new when the last cycle ran out of budget
+        resume_page = int(state.get("page", 1))
+        unfinished = None
+        session = requests.Session()
+        session.headers.update({"User-Agent": "MaliVerse-SkillMonitor/1.0", "Accept": "application/json"})
+        if key:
+            session.headers["Authorization"] = f"Bearer {key}"
+
+        new_skills, seen = [], set()
+        requests_made = requests_ok = returned = 0
+        remaining = None
+        logger.info(f"SkillsMP search API: budget {budget} requests ({'API key' if key else 'anonymous'})")
+
+        while requests_made < budget and not self.last_error:
+            term = terms[term_idx % len(terms)]
+            term_idx += 1
+            page, resume_page = resume_page, 1
+            while requests_made < budget:
+                requests_made += 1
+                try:
+                    resp = session.get(
+                        SkillMonitorConfig.SKILLSMP_SEARCH_URL,
+                        params={"q": term, "sortBy": "recent", "limit": 50, "page": page},
+                        timeout=SkillMonitorConfig.API_REQUEST_TIMEOUT,
+                    )
+                except Exception as e:
+                    self.last_error = f"request failed: {e}"
+                    break
+                remaining = resp.headers.get("x-ratelimit-daily-remaining", remaining)
+                if resp.status_code == 429:
+                    self.last_error = "request quota exhausted (HTTP 429)"
+                    break
+                if resp.status_code != 200:
+                    self.last_error = f"HTTP {resp.status_code}: {resp.text[:120]!r}"
+                    break
+                try:
+                    data = resp.json().get("data") or {}
+                except ValueError:
+                    self.last_error = "response is not JSON (blocked?)"
+                    break
+                requests_ok += 1
+                skills = data.get("skills") or []
+                returned += len(skills)
+
+                page_new = 0
+                for skill in skills:
+                    skill_id, updated_at = skill.get("id"), skill.get("updatedAt")
+                    if not skill_id or updated_at is None:
+                        continue
+                    # ClawHub's own repo is collected by the ClawHub collector
+                    if (skill.get("githubUrl") or "").startswith("https://github.com/openclaw/skills/"):
+                        continue
+                    k = (skill_id, str(updated_at))
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    if db.find_existing(skill_id, updated_at):
+                        continue
+                    try:
+                        skill["stars"] = int(skill.get("stars") or 0)   # the API sends a string
+                    except (TypeError, ValueError):
+                        skill["stars"] = 0
+                    new_skills.append(skill)
+                    page_new += 1
+                logger.info(f"SkillsMP q={term!r} page {page}: {len(skills)} results, {page_new} new")
+
+                has_next = (data.get("pagination") or {}).get("hasNext", False)
+                if page_new < len(skills) or not has_next or page >= 20:
+                    break                      # reached known skills / the 1,000-result cap
+                page += 1
+                if requests_made >= budget:
+                    unfinished = {"term_idx": (term_idx - 1) % len(terms), "page": page}
+                    break
+                time.sleep(SkillMonitorConfig.API_PAGE_INTERVAL)
+            if remaining is not None and str(remaining).isdigit() and int(remaining) <= 0:
+                break
+
+        self.state_file.write_text(json.dumps(unfinished or {"term_idx": term_idx % len(terms)}))
+        if requests_ok:
+            # Some pages were read: report what was found, the error only as a warning.
+            if self.last_error:
+                logger.warning(f"SkillsMP search stopped early: {self.last_error}")
+                self.last_error = None
+        logger.info(f"SkillsMP search complete: {len(new_skills)} new of {returned} returned, "
+                    f"{requests_ok}/{requests_made} requests ok, daily quota left: {remaining}")
+        return new_skills
+
+    def _fetch_recent_legacy(self) -> List[Dict]:
         """
         Fetch recent skills from skillsmp.com API, sorted by recent.
         Paginates with limit=50 per page. Collects every skill not already in the
@@ -156,6 +280,8 @@ class SkillCollector:
                 data = self._fetch_page_json(session, url)
                 if data is None:
                     logger.error(f"Failed to fetch page {page} after retries, stopping.")
+                    if page == 1:
+                        self.last_error = "feed unreachable (blocked or down) — page 1 could not be read"
                     break
 
                 skills = data.get("skills", [])
@@ -224,11 +350,11 @@ class SkillCollector:
 
     def parse_data(self, skills: List[Dict], task_id: str = None):
         """
-        Pipeline processing:
-          Download threads (ThreadPool) → Queue → Detection consumer (single thread)
+        Collection only: insert each skill + download it (thread pool).
 
-        Downloads and detection run concurrently. As soon as a skill finishes
-        downloading, it enters the detection queue immediately.
+        Detection is NOT run here. Downloaded rows stay detection_status=pending
+        and the independent detection pipeline (detect_worker.py) picks them up,
+        so a slow detector can never hold up collection.
 
         Args:
             skills: List of new skill dicts from fetch_recent()
@@ -245,133 +371,43 @@ class SkillCollector:
         if self.task_logger and self.current_task_id:
             self.task_logger.update_total_skills(self.current_task_id, len(skills))
 
-        logger.info(
-            f"Starting pipeline: {len(skills)} skills, "
-            f"{download_workers} download workers"
-        )
+        logger.info(f"Collecting {len(skills)} skills, {download_workers} download workers")
 
-        # Queue bridges download threads → detection workers
-        detect_queue = queue.Queue()
-        detection_workers = SkillMonitorConfig.DETECTION_WORKERS
-
-        # ── Detection consumer pool ──
-        consumers = []
-        for i in range(detection_workers):
-            t = threading.Thread(
-                target=self._detection_consumer,
-                args=(db, detect_queue),
-                daemon=True,
-                name=f"detect-worker-{i}",
-            )
-            t.start()
-            consumers.append(t)
-
-        logger.info(f"Started {detection_workers} detection workers")
-
-        # ── Download producers (thread pool) ──
         with ThreadPoolExecutor(max_workers=download_workers) as pool:
-            future_to_skill = {}
-            for skill in skills:
-                future = pool.submit(self._insert_and_download, db, skill)
-                future_to_skill[future] = skill
+            future_to_skill = {pool.submit(self._insert_and_download, db, skill): skill
+                               for skill in skills}
 
             for future in as_completed(future_to_skill):
                 skill = future_to_skill[future]
+                skill_id = skill.get("id", "")
+                name = skill.get("name", "")
+                updated_at = skill.get("updatedAt", 0)
                 try:
-                    sg_id, save_dir = future.result()
-                    detect_queue.put((skill, sg_id, save_dir))
+                    future.result()
+                    status, error = "success", None
                 except Exception as e:
-                    # Download failed, log directly (no detection needed)
-                    skill_id = skill.get("id", "")
-                    name = skill.get("name", "")
-                    updated_at = skill.get("updatedAt", 0)
                     logger.error(f"Download failed for {name} ({skill_id}): {e}")
+                    status, error = "failed", str(e)
 
-                    if self.task_logger and self.current_task_id:
-                        self.task_logger.add_skill_result(
-                            self.current_task_id,
-                            skill_id=skill_id,
-                            name=name,
-                            version=updated_at,
-                            status="failed",
-                            github_url=skill.get("githubUrl"),
-                            error=str(e),
-                        )
+                if self.task_logger and self.current_task_id:
+                    self.task_logger.add_skill_result(
+                        self.current_task_id,
+                        skill_id=skill_id,
+                        name=name,
+                        version=updated_at,
+                        status=status,
+                        github_url=skill.get("githubUrl"),
+                        error=error,
+                    )
+                    if error:
                         self.task_logger.add_error(
                             self.current_task_id,
                             error_type="download",
-                            message=str(e),
+                            message=error,
                             skill_id=skill_id,
                         )
 
-        # All downloads done → signal all consumers to finish
-        for _ in range(detection_workers):
-            detect_queue.put(_SENTINEL)
-        for t in consumers:
-            t.join()
-
-        logger.info("Pipeline complete")
-
-    def _detection_consumer(self, db, detect_queue: queue.Queue):
-        """
-        Detection worker: pulls downloaded skills from queue and runs detection.
-        Multiple instances run in parallel (configured by DETECTION_WORKERS).
-        """
-        while True:
-            item = detect_queue.get()
-            if item is _SENTINEL:
-                break
-
-            skill, sg_id, save_dir = item
-            skill_id = skill.get("id", "")
-            name = skill.get("name", "")
-            updated_at = skill.get("updatedAt", 0)
-            detect_start = datetime.now()
-
-            try:
-                self._run_detection(db, skill, sg_id, save_dir)
-
-                detect_end = datetime.now()
-                duration = (detect_end - detect_start).total_seconds()
-
-                record = db.get_threat_by_skill(skill_id, updated_at)
-                detection_results = record.get("detection_results", {}) if record else {}
-
-                if self.task_logger and self.current_task_id:
-                    self.task_logger.add_skill_result(
-                        self.current_task_id,
-                        skill_id=skill_id,
-                        name=name,
-                        version=updated_at,
-                        status="success",
-                        github_url=skill.get("githubUrl"),
-                        detection_results=detection_results,
-                        start_time=detect_start,
-                        end_time=detect_end,
-                        duration=duration,
-                    )
-
-            except Exception as e:
-                logger.error(f"Detection failed for {name} ({skill_id}): {e}")
-                import traceback
-                logger.error(traceback.format_exc())
-
-                if self.task_logger and self.current_task_id:
-                    self.task_logger.add_skill_result(
-                        self.current_task_id,
-                        skill_id=skill_id,
-                        name=name,
-                        version=updated_at,
-                        status="failed",
-                        github_url=skill.get("githubUrl"),
-                        error=str(e),
-                    )
-                    self.task_logger.add_error(
-                        self.current_task_id,
-                        error_type="detection",
-                        message=str(e),
-                        skill_id=skill_id,
-                    )
+        logger.info("Collection complete; detection runs in the detection pipeline")
 
     # ─────────────────── Atomic operations ───────────────────
 
@@ -388,6 +424,7 @@ class SkillCollector:
         github_url = skill.get("githubUrl", "")
 
         sg_id, doc_id = db.insert_threat(skill)
+        db.update_threat(sg_id, {"detect_profile": "skillguard_skillsmp_inc"})
         logger.info(f"Inserted threat record: {sg_id}")
 
         save_dir = str(self.packages_dir / skill_id / str(updated_at))
@@ -417,50 +454,3 @@ class SkillCollector:
                 "download_error": str(e),
             })
             raise
-
-    def _run_detection(self, db, skill: Dict, sg_id: str, save_dir: str):
-        """
-        Run detection via SkillGuard API and write results to DB.
-        Runs in detection consumer thread.
-        """
-        skill_id = skill["id"]
-        updated_at = skill["updatedAt"]
-
-        logger.info(f"Running detection on {skill_id}")
-        db.update_threat(sg_id, {"detection_status": "running"})
-
-        # Tools configured independently per pipeline via the admin console
-        # (settings.detection_tools.skillguard_skillsmp_inc) — server resolves them.
-        detect_result = self.detection_tools.detect(
-            save_dir, skill_id, tool_profile="skillguard_skillsmp_inc")
-
-        db.update_threat(sg_id, {
-            "detection_status": "completed",
-            "detection_flag": detect_result["detection_flag"],
-            "detection_results": detect_result["detection_results"],
-            "malicious_tool_count": detect_result["malicious_tool_count"],
-            "benign_tool_count": detect_result["benign_tool_count"],
-            "timeout_tool_count": detect_result["timeout_tool_count"],
-            "error_tool_count": detect_result["error_tool_count"],
-            "total_tool_count": detect_result["total_tool_count"],
-            "risk_score": detect_result["risk_score"],
-            "execution_times": detect_result["execution_times"],
-            "detected_at": datetime.utcnow().isoformat(),
-        })
-
-        for tool_name, tool_detail in detect_result["details"].items():
-            db.insert_detail(
-                sg_id=sg_id,
-                skill_id=skill_id,
-                updated_at_version=updated_at,
-                tool_name=tool_name,
-                result=tool_detail["flag"],
-                report=tool_detail["report"],
-                execution_time=tool_detail["execution_time"],
-            )
-
-        logger.info(
-            f"Detection complete for {skill_id}: "
-            f"flag={detect_result['detection_flag']}, "
-            f"risk_score={detect_result['risk_score']}"
-        )

@@ -214,8 +214,7 @@ class SkillGuardDetector:
     """
 
     def __init__(self, **kwargs):
-        self.reports_dir = SkillGuardConfig.REPORTS_DIR / "skillguard_scan"
-        self.reports_dir.mkdir(parents=True, exist_ok=True)
+        pass
 
     def run(self, skill_path: str, skill_id: str) -> Dict:
         """
@@ -239,15 +238,7 @@ class SkillGuardDetector:
 
             execution_time = time.time() - start_time
 
-            # Save report
-            report_path = self.reports_dir / f"sg_{skill_id}_report.json"
-            report_data = {
-                "skill_id": skill_id,
-                "agent_result": agent_result,
-                "execution_time": execution_time,
-            }
-            report_path.write_text(
-                json.dumps(report_data, ensure_ascii=False, indent=2, default=str))
+            # No report file: the report is returned and stored in skillguard_details by the caller.
 
             flag = self._map_to_flag(agent_result)
             report_str = json.dumps(agent_result, ensure_ascii=False, default=str)

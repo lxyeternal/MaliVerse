@@ -27,8 +27,6 @@ class ClawdexScanner:
     def __init__(self, reports_dir: Path = None):
         self.api_url = SkillGuardConfig.CLAWDEX_API_URL
         self.timeout = SkillGuardConfig.CLAWDEX_TIMEOUT
-        self.reports_dir = reports_dir or SkillGuardConfig.REPORTS_DIR / "clawdex"
-        self.reports_dir.mkdir(parents=True, exist_ok=True)
 
     def run(self, skill_path: str, skill_id: str) -> Dict:
         """
@@ -60,16 +58,7 @@ class ClawdexScanner:
 
             execution_time = time.time() - start_time
 
-            # Save report
-            report_path = self.reports_dir / f"cx_{skill_id}_report.json"
-            report_data = {
-                "skill_id": skill_id,
-                "skill_name": skill_name,
-                "query_url": url,
-                "scan_result": scan_result,
-                "execution_time": execution_time,
-            }
-            report_path.write_text(json.dumps(report_data, ensure_ascii=False, indent=2))
+            # No report file: the report is returned and stored in skillguard_details by the caller.
 
             # Map verdict to flag
             verdict = scan_result.get("verdict", "unknown").lower()

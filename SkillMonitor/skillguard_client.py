@@ -104,7 +104,7 @@ class SkillGuardClient:
                     logger.error(f"SkillGuard API detection failed with no results: {error_msg}")
                     return False, {}
 
-            logger.info(f"SkillGuard API detection completed in {api_time:.2f}s")
+            logger.debug(f"SkillGuard API detection completed in {api_time:.2f}s")
             return True, results
 
         except requests.Timeout:

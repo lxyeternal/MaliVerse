@@ -53,11 +53,22 @@ def _github_request(url: str, params: dict = None, stream: bool = False) -> requ
         if token:
             headers["Authorization"] = f"token {token}"
 
-        resp = requests.get(
-            url, params=params, headers=headers,
-            timeout=SkillMonitorConfig.GITHUB_DOWNLOAD_TIMEOUT,
-            stream=stream,
-        )
+        try:
+            resp = requests.get(
+                url, params=params, headers=headers,
+                timeout=SkillMonitorConfig.GITHUB_DOWNLOAD_TIMEOUT,
+                stream=stream,
+            )
+        except requests.exceptions.ConnectionError as e:
+            # DNS blip / reset. Without a retry the row stays `failed` and the
+            # collectors, which skip known versions, never fetch the skill again.
+            if attempt == MAX_RETRIES - 1:
+                raise
+            wait = min(5 * (attempt + 1), 30)
+            logger.warning(f"GitHub connection error, retrying in {wait}s "
+                           f"(attempt {attempt + 1}/{MAX_RETRIES}): {str(e)[:120]}")
+            time.sleep(wait)
+            continue
 
         if resp.status_code in (429, 403):
             # Try rotating to next token first
@@ -240,8 +251,7 @@ def _download_repo_tarball(owner: str, repo: str, branch: str, save_dir: str) ->
                 src = tar.extractfile(member)
                 if src is None:
                     continue
-                with open(dest, "wb") as out:
-                    out.write(src.read())
+                _write_atomic(dest, src.read())
                 file_count += 1
                 total_size += member.size
     if truncated:
@@ -298,14 +308,25 @@ def _download_directory(owner: str, repo: str, branch: str,
     return file_count, total_size
 
 
+def _write_atomic(path: str, data: bytes) -> None:
+    """Write via a temp name + rename, never in place.
+
+    Archived files are hard links into the shared file store (archive.py); opening
+    one with "wb" on a re-download would truncate every other copy of that file.
+    """
+    tmp = f"{path}.part~{os.getpid()}"
+    with open(tmp, "wb") as out:
+        out.write(data)
+    os.replace(tmp, path)
+
+
 def _download_file(url: str, file_path: str) -> int:
     """Download a single file and return its size"""
     try:
         resp = _github_request(url)
 
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
-        with open(file_path, 'wb') as f:
-            f.write(resp.content)
+        _write_atomic(file_path, resp.content)
 
         size = len(resp.content)
         logger.debug(f"Downloaded: {file_path} ({size} bytes)")

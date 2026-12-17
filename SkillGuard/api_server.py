@@ -12,24 +12,22 @@ import uvicorn
 import os
 import sys
 import time
-import signal
-import multiprocessing
 from pathlib import Path
 from datetime import datetime
 from loguru import logger
-from concurrent.futures import ProcessPoolExecutor
 import asyncio
 
 # Add parent directory to Python path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from configs.config import SkillGuardConfig
+from worker_pool import KillablePool, PoolBusy, ScanTimeout
 
 # NOTE: Do NOT set signal.signal(signal.SIGCHLD, signal.SIG_IGN) here.
-# It conflicts with ProcessPoolExecutor which relies on waitpid() to
-# manage worker processes. Setting SIG_IGN causes the kernel to auto-reap
-# children before the executor can collect their status, leading to pipe
-# fd leaks (~16 fds per request, reaching ulimit after ~65k requests).
+# The worker pool relies on waitpid() to manage its processes. Setting SIG_IGN
+# causes the kernel to auto-reap children before the pool can collect their
+# status, leading to pipe fd leaks (~16 fds per request, reaching ulimit after
+# ~65k requests).
 
 # Setup logging
 SkillGuardConfig.ensure_dirs()
@@ -48,42 +46,42 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Global process pool — reused across requests to avoid fd leaks from
-# repeated ProcessPoolExecutor creation/teardown.
-_executor: Optional[ProcessPoolExecutor] = None
+# Global worker pool, reused across requests. Its workers can be killed: a scan
+# that never returns (cisco_skill_scanner spins forever on some skills) costs one
+# DETECTION_TIMEOUT instead of a worker — see worker_pool.py.
+_pool: Optional[KillablePool] = None
 
 
-def _get_executor() -> ProcessPoolExecutor:
-    """Get or create the global ProcessPoolExecutor singleton."""
-    global _executor
-    if _executor is None or _executor._broken:
-        max_workers = SkillGuardConfig.MAX_WORKERS
-        # Use 'spawn' to avoid inheriting leaked fds into child processes
-        ctx = multiprocessing.get_context("spawn")
-        # Recycle each worker after N tasks so per-worker memory (semgrep,
-        # tree-sitter, FAISS, LLM client state) can't accumulate unbounded — the
-        # long-lived singleton pool had grown to ~2GB/worker (~9GB total) over
-        # weeks without this. Restart cost is a ~1s spawn, amortized over N tasks.
-        _executor = ProcessPoolExecutor(
-            max_workers=max_workers,
-            mp_context=ctx,
+def _get_pool() -> KillablePool:
+    """Get or create the global worker pool."""
+    global _pool
+    if _pool is None:
+        # Each worker is recycled after N tasks so per-worker memory (semgrep,
+        # tree-sitter, FAISS, LLM client state) can't accumulate unbounded — a
+        # long-lived pool had grown to ~2GB/worker (~9GB total) over weeks
+        # without this. Restart cost is a ~1s spawn, amortized over N tasks.
+        _pool = KillablePool(
+            run_tool_in_process,
+            size=SkillGuardConfig.MAX_WORKERS,
             max_tasks_per_child=SkillGuardConfig.MAX_TASKS_PER_CHILD,
+            max_rss_mb=SkillGuardConfig.WORKER_MAX_RSS_MB,
         )
         logger.info(
-            f"Created process pool with {max_workers} workers (spawn, "
-            f"max_tasks_per_child={SkillGuardConfig.MAX_TASKS_PER_CHILD})"
+            f"Created worker pool with {SkillGuardConfig.MAX_WORKERS} workers (spawn, "
+            f"max_tasks_per_child={SkillGuardConfig.MAX_TASKS_PER_CHILD}, "
+            f"max_rss_mb={SkillGuardConfig.WORKER_MAX_RSS_MB})"
         )
-    return _executor
+    return _pool
 
 
 @app.on_event("shutdown")
 def _shutdown_executor():
-    """Clean up the global executor on server shutdown."""
-    global _executor
-    if _executor is not None:
-        _executor.shutdown(wait=False, cancel_futures=True)
-        _executor = None
-        logger.info("Process pool shut down")
+    """Stop the worker pool on server shutdown."""
+    global _pool
+    if _pool is not None:
+        _pool.shutdown()
+        _pool = None
+        logger.info("Worker pool shut down")
 
 
 class DetectionRequest(BaseModel):
@@ -126,7 +124,7 @@ def run_tool_in_process(tool_name: str, skill_path: str, skill_id: str, llm_cont
 
     Returns: (tool_name, flag, report, execution_time)
     """
-    # The ProcessPoolExecutor reuses workers, so always (re)set LLM_CONTEXT per call —
+    # Pool workers are reused, so always (re)set LLM_CONTEXT per call —
     # set to the request's context, or clear it so monitoring uses the service default.
     os.environ["LLM_CONTEXT"] = llm_context or ""
     # Tag any LLM call this tool makes with its tool name → per-tool cost breakdown.
@@ -137,9 +135,9 @@ def run_tool_in_process(tool_name: str, skill_path: str, skill_id: str, llm_cont
             scanner = SkillSecurityScanner()
             result = scanner.run(skill_path, skill_id)
 
-        elif tool_name == "llm_guard":
-            from detection.llm_guard import LLMGuard
-            scanner = LLMGuard()
+        elif tool_name == "cisco_skill_scanner":
+            from detection.cisco_skill_scanner import CiscoSkillScanner
+            scanner = CiscoSkillScanner()
             result = scanner.run(skill_path, skill_id)
 
         elif tool_name == "skillguard_scan":
@@ -181,10 +179,12 @@ async def health_check():
         "timestamp": datetime.now().isoformat(),
         "tools": {
             "skill_security_scan": "enabled" if SkillGuardConfig.ENABLE_SECURITY_SCAN else "disabled",
-            "llm_guard": "enabled" if SkillGuardConfig.ENABLE_LLM_GUARD else "disabled",
+            "cisco_skill_scanner": "enabled" if SkillGuardConfig.ENABLE_CISCO_SKILL_SCANNER else "disabled",
             "skillguard_scan": "enabled" if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN else "disabled",
             "clawdex": "enabled" if SkillGuardConfig.ENABLE_CLAWDEX else "disabled",
-        }
+        },
+        # killed = scans stopped at the timeout since this process started
+        "pool": _pool.stats() if _pool is not None else None,
     }
 
 
@@ -200,16 +200,16 @@ async def detect_skill(request: DetectionRequest):
         DetectionResponse with all tool results
     """
     logger.info(f"Received detection request for {request.skill_id}")
-    logger.info(f"Skill path: {request.skill_path}")
+    logger.debug(f"Skill path: {request.skill_path}")
 
     # Determine which tools to run
     # All supported tools that can be requested
     SUPPORTED_TOOLS = {
-        "skill_security_scan", "llm_guard", "skillguard_scan",
+        "skill_security_scan", "cisco_skill_scanner", "skillguard_scan",
         "clawdex",
     }
 
-    _CANON = ["skill_security_scan", "llm_guard", "skillguard_scan", "clawdex"]
+    _CANON = ["skill_security_scan", "cisco_skill_scanner", "skillguard_scan", "clawdex"]
     tools_to_run = None
 
     # Per-source profile: when the caller declares a tool_profile (clawhub-inc /
@@ -221,7 +221,7 @@ async def detect_skill(request: DetectionRequest):
             prof = (get_section("detection_tools", {}) or {}).get(request.tool_profile)
             if prof is not None:
                 tools_to_run = [t for t in _CANON if t in SUPPORTED_TOOLS and prof.get(t, False)]
-                logger.info(f"tool_profile '{request.tool_profile}' enabled: {tools_to_run}")
+                logger.debug(f"tool_profile '{request.tool_profile}' enabled: {tools_to_run}")
         except Exception as e:
             logger.warning(f"tool_profile '{request.tool_profile}' resolution failed: {e}")
 
@@ -234,8 +234,8 @@ async def detect_skill(request: DetectionRequest):
             tools_to_run = []
             if SkillGuardConfig.ENABLE_SECURITY_SCAN:
                 tools_to_run.append("skill_security_scan")
-            if SkillGuardConfig.ENABLE_LLM_GUARD:
-                tools_to_run.append("llm_guard")
+            if SkillGuardConfig.ENABLE_CISCO_SKILL_SCANNER:
+                tools_to_run.append("cisco_skill_scanner")
             if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
                 tools_to_run.append("skillguard_scan")
             if SkillGuardConfig.ENABLE_CLAWDEX:
@@ -250,7 +250,7 @@ async def detect_skill(request: DetectionRequest):
             if toggles:
                 kept = [t for t in tools_to_run if toggles.get(t, True)]
                 if kept != tools_to_run:
-                    logger.info(f"Admin toggle disabled tools: {set(tools_to_run) - set(kept)}")
+                    logger.debug(f"Admin toggle disabled tools: {set(tools_to_run) - set(kept)}")
                     tools_to_run = kept
         except Exception as e:
             logger.warning(f"detection_tools toggle skipped: {e}")
@@ -261,7 +261,7 @@ async def detect_skill(request: DetectionRequest):
             detail="No valid/enabled tools to run"
         )
 
-    logger.info(f"Tools to run: {tools_to_run}")
+    logger.debug(f"Tools to run: {tools_to_run}")
 
     try:
         # Validate path
@@ -272,48 +272,42 @@ async def detect_skill(request: DetectionRequest):
                 detail=f"Skill path not found: {request.skill_path}"
             )
 
-        # Run detection tools in parallel using global ProcessPoolExecutor
+        # Run the tools in parallel on the shared worker pool. The timeout counts
+        # from the moment a worker takes the tool, not from when it was queued.
         timeout_per_tool = SkillGuardConfig.DETECTION_TIMEOUT
-        executor = _get_executor()
-        logger.info(f"Starting parallel execution of {len(tools_to_run)} tools")
+        queue_timeout = SkillGuardConfig.DETECTION_QUEUE_TIMEOUT
+        pool = _get_pool()
+        logger.debug(f"Starting parallel execution of {len(tools_to_run)} tools")
 
         results = {}
-        loop = asyncio.get_running_loop()
 
-        # Submit all tool tasks to the shared pool
-        future_to_tool = {}
-        for tool_name in tools_to_run:
-            future = executor.submit(
-                run_tool_in_process,
-                tool_name,
-                str(skill_path),
-                request.skill_id,
-                request.llm_context
-            )
-            future_to_tool[future] = tool_name
-            logger.info(f"Submitted {tool_name} to process pool")
-
-        # Wait for results asynchronously with per-tool timeout
-        async def wait_for_result(future, tool_name, timeout):
+        async def run_tool(tool_name):
             try:
-                result = await asyncio.wait_for(
-                    loop.run_in_executor(None, future.result),
-                    timeout=timeout
+                result = await pool.run(
+                    (tool_name, str(skill_path), request.skill_id, request.llm_context),
+                    timeout=timeout_per_tool,
+                    queue_timeout=queue_timeout,
                 )
                 return tool_name, result, None
-            except asyncio.TimeoutError:
-                logger.warning(f"{tool_name} exceeded timeout of {timeout}s")
-                future.cancel()
+            except ScanTimeout:
+                logger.warning(f"{tool_name} exceeded timeout of {timeout_per_tool}s "
+                               f"on {request.skill_id}; worker killed")
                 return tool_name, None, "timeout"
+            except PoolBusy:
+                return tool_name, None, "busy"
             except Exception as e:
-                logger.error(f"Error executing {tool_name}: {e}")
+                logger.error(f"Error executing {tool_name} on {request.skill_id}: {e}")
                 return tool_name, None, str(e)
 
-        tasks = [
-            wait_for_result(future, tool_name, timeout_per_tool)
-            for future, tool_name in future_to_tool.items()
-        ]
-        completed_results = await asyncio.gather(*tasks)
+        completed_results = await asyncio.gather(*[run_tool(t) for t in tools_to_run])
+
+        # A tool that never got a worker has said nothing about the skill. Answer
+        # "try again" rather than a verdict: callers keep the skill queued on a
+        # non-200 and would store a timeout as the result.
+        if any(error == "busy" for _, _, error in completed_results):
+            logger.warning(f"No free worker within {queue_timeout}s for {request.skill_id}; "
+                           f"answering 503 (pool: {pool.stats()})")
+            raise HTTPException(status_code=503, detail="All scan workers are busy, retry later")
 
         # Process completed results
         for tool_name, result, error in completed_results:
@@ -392,7 +386,7 @@ def main():
     logger.info(f"Port: {port}")
     logger.info(f"Environment: {'Docker' if SkillGuardConfig.IS_DOCKER else 'Local'}")
     logger.info(f"Security scan: {'enabled' if SkillGuardConfig.ENABLE_SECURITY_SCAN else 'disabled'}")
-    logger.info(f"LLM Guard: {'enabled' if SkillGuardConfig.ENABLE_LLM_GUARD else 'disabled'}")
+    logger.info(f"Cisco skill-scanner: {'enabled' if SkillGuardConfig.ENABLE_CISCO_SKILL_SCANNER else 'disabled'}")
     logger.info(f"SkillGuard scan: {'enabled' if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN else 'disabled'}")
     logger.info(f"Clawdex: {'enabled' if SkillGuardConfig.ENABLE_CLAWDEX else 'disabled'}")
     logger.info("=" * 80)

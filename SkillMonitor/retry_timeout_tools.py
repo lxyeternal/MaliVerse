@@ -32,7 +32,7 @@ logger.add(
 )
 
 SHUTDOWN = False
-TOOL_NAME = os.getenv("RETRY_TOOL", "llm_guard")
+TOOL_NAME = os.getenv("RETRY_TOOL", "cisco_skill_scanner")
 WORKERS = int(os.getenv("RETRY_WORKERS", "2"))
 # Which stored result codes are worth re-running: 2=timeout, 3=error (both mean
 # "no real verdict"). Override with RETRY_RESULTS="2" to keep the old behaviour.

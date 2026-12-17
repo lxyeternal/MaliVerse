@@ -13,13 +13,18 @@ RUN curl -fsSL https://claude.ai/install.sh | bash
 # Set working directory
 WORKDIR /app
 
+# Install Python dependencies BEFORE copying the code: this layer is rebuilt only
+# when one of these three inputs changes, not on every code edit (it installs
+# ~1.3 GB of packages).
+COPY requirements.txt constraints.txt /app/skillguard/
+COPY tools/skill-security-scan /app/skillguard/tools/skill-security-scan
+RUN pip install --upgrade pip \
+    && pip install --no-cache-dir -r /app/skillguard/requirements.txt -c /app/skillguard/constraints.txt \
+    && pip install --no-cache-dir --no-build-isolation -c /app/skillguard/constraints.txt \
+       /app/skillguard/tools/skill-security-scan
+
 # Copy SkillGuard application code
 COPY . /app/skillguard/
-
-# Install Python dependencies
-RUN pip install --upgrade pip \
-    && pip install --no-cache-dir -r /app/skillguard/requirements.txt \
-    && pip install --no-cache-dir --no-build-isolation /app/skillguard/tools/skill-security-scan
 
 # Create necessary directories
 RUN mkdir -p /app/skillguard/packages \
@@ -35,7 +40,7 @@ ENV PATH="/root/.local/bin:$PATH"
 
 # Detection configuration
 ENV ENABLE_SECURITY_SCAN=true
-ENV ENABLE_LLM_GUARD=false
+ENV ENABLE_CISCO_SKILL_SCANNER=true
 ENV ENABLE_SKILLGUARD_SCAN=false
 
 # API configuration

@@ -14,16 +14,14 @@ Skills already in the DB — including the ~66k collected from the old git repo 
 are skipped by matching ``(platform=ClawHub, name=slug, updated_at_version=version)``
 so a re-scan only downloads + detects genuinely new or updated versions.
 
-The download/insert/detect pipeline downstream of ``parse_data`` is unchanged from
-the git-based collector; only the data source (enumeration + file fetch) is new.
+``parse_data`` only inserts + downloads; detection runs in the independent
+detection pipeline (detect_worker.py), which claims pending rows from MongoDB.
 """
 
 import io
 import json
 import os
-import queue
 import shutil
-import threading
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -37,9 +35,7 @@ from loguru import logger
 
 from configs.config import SkillMonitorConfig
 from database import get_db_manager, SkillGuardTaskLogger
-from detection_tools import DetectionTools
 
-_SENTINEL = object()
 
 API_BASE = SkillMonitorConfig.CLAWHUB_API_BASE.rstrip("/")
 PAGE_LIMIT = SkillMonitorConfig.CLAWHUB_PAGE_LIMIT
@@ -57,7 +53,6 @@ class ClawHubCollector:
 
         self.task_logger = task_logger
         self.current_task_id = None
-        self.detection_tools = DetectionTools()
         self.session = self._build_session()
 
     # ─────────────────── HTTP ───────────────────
@@ -282,9 +277,11 @@ class ClawHubCollector:
     # ─────────────────── Pipeline: resolve → download → detect ───────────────────
 
     def parse_data(self, items: List[dict], task_id: str = None):
-        """Pipeline: per item, resolve owner + download ZIP (parallel), then detect.
+        """Collection only: per item, resolve owner + insert + download ZIP (parallel).
 
-        ``items`` are raw catalog items from fetch_recent()/full_scan().
+        ``items`` are raw catalog items from fetch_recent()/full_scan(). Detection
+        is NOT run here — downloaded rows stay detection_status=pending and the
+        independent detection pipeline (detect_worker.py) picks them up.
         """
         if not items:
             logger.info("ClawHub: no skills to process")
@@ -297,15 +294,7 @@ class ClawHubCollector:
         if self.task_logger and self.current_task_id:
             self.task_logger.update_total_skills(self.current_task_id, len(items))
 
-        logger.info(f"ClawHub pipeline: {len(items)} skills, {download_workers} workers")
-
-        detect_queue = queue.Queue()
-        consumer = threading.Thread(
-            target=self._detection_consumer,
-            args=(db, detect_queue),
-            daemon=True,
-        )
-        consumer.start()
+        logger.info(f"ClawHub collecting {len(items)} skills, {download_workers} workers")
 
         with ThreadPoolExecutor(max_workers=download_workers) as pool:
             future_to_item = {pool.submit(self._prepare_and_copy, db, item): item for item in items}
@@ -314,73 +303,25 @@ class ClawHubCollector:
                 item = future_to_item[future]
                 try:
                     skill, sg_id, save_dir = future.result()
-                    detect_queue.put((skill, sg_id, save_dir))
+                    status, error = "success", None
+                    skill_id, name = skill.get("id", ""), skill.get("name", "")
                 except Exception as e:
                     slug = item.get("slug", "")
                     logger.error(f"ClawHub prepare failed {slug}: {e}")
-                    if self.task_logger and self.current_task_id:
-                        self.task_logger.add_skill_result(
-                            self.current_task_id,
-                            skill_id=f"clawhub-{slug}",
-                            name=slug,
-                            version=self._item_version(item),
-                            status="failed",
-                            error=str(e),
-                        )
-
-        detect_queue.put(_SENTINEL)
-        consumer.join()
-        logger.info("ClawHub pipeline complete")
-
-    def _detection_consumer(self, db, detect_queue: queue.Queue):
-        """Pull prepared skills from queue, run detection."""
-        while True:
-            item = detect_queue.get()
-            if item is _SENTINEL:
-                break
-
-            skill, sg_id, save_dir = item
-            skill_id = skill.get("id", "")
-            name = skill.get("name", "")
-            version = skill.get("version", str(skill.get("updatedAt", 0)))
-            detect_start = datetime.now()
-
-            try:
-                self._run_detection(db, skill, sg_id, save_dir)
-
-                detect_end = datetime.now()
-                duration = (detect_end - detect_start).total_seconds()
-
-                record = db.get_threat(sg_id)
-                detection_results = record.get("detection_results", {}) if record else {}
+                    status, error = "failed", str(e)
+                    skill_id, name = f"clawhub-{slug}", slug
 
                 if self.task_logger and self.current_task_id:
                     self.task_logger.add_skill_result(
                         self.current_task_id,
                         skill_id=skill_id,
                         name=name,
-                        version=version,
-                        status="success",
-                        detection_results=detection_results,
-                        start_time=detect_start,
-                        end_time=detect_end,
-                        duration=duration,
+                        version=self._item_version(item),
+                        status=status,
+                        error=error,
                     )
 
-            except Exception as e:
-                logger.error(f"ClawHub detection failed {name} ({skill_id}): {e}")
-                import traceback
-                logger.error(traceback.format_exc())
-
-                if self.task_logger and self.current_task_id:
-                    self.task_logger.add_skill_result(
-                        self.current_task_id,
-                        skill_id=skill_id,
-                        name=name,
-                        version=version,
-                        status="failed",
-                        error=str(e),
-                    )
+        logger.info("ClawHub collection complete; detection runs in the detection pipeline")
 
     # ─────────────────── Atomic operations ───────────────────
 
@@ -439,6 +380,7 @@ class ClawHubCollector:
             "version_history": skill.get("version_history", []),
             "downloads": skill.get("_downloads", 0),
             "installs": skill.get("_installs", 0),
+            "detect_profile": "skillguard_clawhub",
         })
 
         save_dir = str(self.packages_dir / skill_id / version_dir)
@@ -478,47 +420,3 @@ class ClawHubCollector:
                 "download_error": str(e),
             })
             raise
-
-    def _run_detection(self, db, skill: Dict, sg_id: str, save_dir: str):
-        """Run detection via SkillGuard API (unchanged from the git-based collector)."""
-        skill_id = skill["id"]
-        version = skill.get("version", str(skill.get("updatedAt", 0)))
-
-        logger.info(f"ClawHub detecting {skill_id}")
-        db.update_threat(sg_id, {"detection_status": "running"})
-
-        # Tools are configured independently per pipeline via the admin console
-        # (settings.detection_tools.skillguard_clawhub) — the server resolves which
-        # tools run from this profile.
-        detect_result = self.detection_tools.detect(
-            save_dir, skill_id, tool_profile="skillguard_clawhub")
-
-        db.update_threat(sg_id, {
-            "detection_status": "completed",
-            "detection_flag": detect_result["detection_flag"],
-            "detection_results": detect_result["detection_results"],
-            "malicious_tool_count": detect_result["malicious_tool_count"],
-            "benign_tool_count": detect_result["benign_tool_count"],
-            "timeout_tool_count": detect_result["timeout_tool_count"],
-            "error_tool_count": detect_result["error_tool_count"],
-            "total_tool_count": detect_result["total_tool_count"],
-            "risk_score": detect_result["risk_score"],
-            "execution_times": detect_result["execution_times"],
-            "detected_at": datetime.utcnow().isoformat(),
-        })
-
-        for tool_name, tool_detail in detect_result["details"].items():
-            db.insert_detail(
-                sg_id=sg_id,
-                skill_id=skill_id,
-                updated_at_version=version,
-                tool_name=tool_name,
-                result=tool_detail["flag"],
-                report=tool_detail["report"],
-                execution_time=tool_detail["execution_time"],
-            )
-
-        logger.info(
-            f"ClawHub detected {skill_id}: "
-            f"flag={detect_result['detection_flag']}, risk={detect_result['risk_score']}"
-        )

@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 """
-Batch process skills from local JSON metadata files.
+Batch-collect skills from the fullscan's local JSON metadata files.
 
-Pipeline architecture:
-  Download threads (ThreadPool) → Queue → Detection consumers (ThreadPool)
-
-Downloads and detection run concurrently via queue.Queue.
-As soon as a skill finishes downloading, it enters the detection queue.
-Multiple detection consumers process skills in parallel.
+Collection only: insert + download in a thread pool. Downloaded rows are left
+detection_status=pending (detect_profile=skillguard_skillsmp_full) and the
+independent detection pipeline (detect_worker.py, inside start_monitoring.py)
+picks them up — the fullscan never waits on detection.
 """
 
 import json
 import os
 import sys
 import signal
-import queue
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -27,7 +24,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from configs.config import SkillMonitorConfig
 from database.mongo_client import get_db_manager
 from crawler.utils.download import download_skill
-from detection_tools import DetectionTools
 
 SkillMonitorConfig.ensure_dirs()
 
@@ -50,9 +46,6 @@ def _signal_handler(sig, frame):
 
 signal.signal(signal.SIGINT, _signal_handler)
 signal.signal(signal.SIGTERM, _signal_handler)
-
-# Sentinel
-_SENTINEL = object()
 
 # Files to skip (already processed or superseded by Ultimate_SkillsMP_580k)
 SKIP_FILES = {
@@ -193,6 +186,7 @@ def insert_and_download(db, skill: dict) -> tuple:
     github_url = skill.get("githubUrl", "")
 
     sg_id, doc_id = db.insert_threat(skill)
+    db.update_threat(sg_id, {"detect_profile": "skillguard_skillsmp_full"})
 
     save_dir = str(SkillMonitorConfig.PACKAGES_DIR / skill_id / str(updated_at))
     host_path = f"Packages/SkillMonitor/{skill_id}/{updated_at}"
@@ -224,122 +218,46 @@ def insert_and_download(db, skill: dict) -> tuple:
 
 
 class PipelineStats:
-    """Thread-safe counters for pipeline progress tracking."""
+    """Thread-safe download counters."""
 
     def __init__(self, total: int):
         self.total = total
         self.download_ok = 0
         self.download_fail = 0
-        self.detect_ok = 0
-        self.detect_fail = 0
-        self.malicious = 0
         self._lock = threading.Lock()
         self.start_time = datetime.now()
 
-    def inc_download_ok(self):
+    def inc(self, ok: bool):
         with self._lock:
-            self.download_ok += 1
-
-    def inc_download_fail(self):
-        with self._lock:
-            self.download_fail += 1
-
-    def inc_detect_ok(self, is_malicious: bool = False):
-        with self._lock:
-            self.detect_ok += 1
-            if is_malicious:
-                self.malicious += 1
-
-    def inc_detect_fail(self):
-        with self._lock:
-            self.detect_fail += 1
-
-    @property
-    def processed(self):
-        with self._lock:
-            return self.detect_ok + self.detect_fail + self.download_fail
+            if ok:
+                self.download_ok += 1
+            else:
+                self.download_fail += 1
+            done = self.download_ok + self.download_fail
+        if done % 200 == 0:
+            self.log_progress()
 
     def log_progress(self):
         with self._lock:
-            done = self.detect_ok + self.detect_fail + self.download_fail
+            done = self.download_ok + self.download_fail
             elapsed = (datetime.now() - self.start_time).total_seconds()
             rate = done / elapsed if elapsed > 0 else 0
             eta = (self.total - done) / rate if rate > 0 else 0
             logger.info(
-                f"Progress: {done}/{self.total} ({done * 100 / self.total:.1f}%) | "
+                f"Progress: {done}/{self.total} ({done * 100 / max(self.total, 1):.1f}%) | "
                 f"DL ok:{self.download_ok} fail:{self.download_fail} | "
-                f"Detect ok:{self.detect_ok} fail:{self.detect_fail} | "
-                f"Malicious:{self.malicious} | "
                 f"Rate:{rate:.2f}/s | ETA:{eta / 60:.0f}min"
             )
 
     def summary(self):
         elapsed = (datetime.now() - self.start_time).total_seconds()
         logger.info("=" * 70)
-        logger.info("Batch Processing Complete")
+        logger.info("Batch Collection Complete")
         logger.info(f"Duration: {elapsed:.0f}s ({elapsed / 60:.1f}min)")
         logger.info(f"Total: {self.total}")
         logger.info(f"  Download: ok={self.download_ok}, fail={self.download_fail}")
-        logger.info(f"  Detect:   ok={self.detect_ok}, fail={self.detect_fail}")
-        logger.info(f"  Malicious detected: {self.malicious}")
+        logger.info("  Detection: handed to the detection pipeline")
         logger.info("=" * 70)
-
-
-def detect_one_skill(detection_tools, db, skill, sg_id, save_dir, stats,
-                     detect_tools=None, tool_profile=None):
-    """
-    Run detection for a single skill. Called by detection consumer threads.
-    """
-    skill_id = skill.get("id", "")
-    name = skill.get("name", skill_id)
-    updated_at = skill.get("updatedAt", 0)
-
-    try:
-        db.update_threat(sg_id, {"detection_status": "running"})
-        detect_result = detection_tools.detect(
-            save_dir, skill_id, detect_tools=detect_tools, tool_profile=tool_profile)
-
-        db.update_threat(sg_id, {
-            "detection_status": "completed",
-            "detection_flag": detect_result["detection_flag"],
-            "detection_results": detect_result["detection_results"],
-            "malicious_tool_count": detect_result["malicious_tool_count"],
-            "benign_tool_count": detect_result["benign_tool_count"],
-            "timeout_tool_count": detect_result["timeout_tool_count"],
-            "error_tool_count": detect_result["error_tool_count"],
-            "total_tool_count": detect_result["total_tool_count"],
-            "risk_score": detect_result["risk_score"],
-            "execution_times": detect_result["execution_times"],
-            "detected_at": datetime.utcnow().isoformat(),
-        })
-
-        for tool_name, tool_detail in detect_result["details"].items():
-            db.insert_detail(
-                sg_id=sg_id,
-                skill_id=skill_id,
-                updated_at_version=updated_at,
-                tool_name=tool_name,
-                result=tool_detail["flag"],
-                report=tool_detail["report"],
-                execution_time=tool_detail["execution_time"],
-            )
-
-        is_mal = detect_result["detection_flag"] == "malicious"
-        stats.inc_detect_ok(is_malicious=is_mal)
-        logger.info(
-            f"Detected {name}: flag={detect_result['detection_flag']}, "
-            f"risk={detect_result['risk_score']}"
-        )
-
-    except Exception as e:
-        stats.inc_detect_fail()
-        logger.error(f"Detection failed {name} ({skill_id}): {e}")
-        import traceback
-        logger.error(traceback.format_exc())
-
-    # Progress log every 50
-    if stats.processed % 50 == 0:
-        stats.log_progress()
 
 
 def download_existing(db, doc: dict) -> tuple:
@@ -364,6 +282,8 @@ def download_existing(db, doc: dict) -> tuple:
 
         db.update_threat(sg_id, {
             "download_status": "completed",
+            "detection_status": "pending",
+            "detect_profile": "skillguard_skillsmp_full",
             "local_path": save_dir,
             "host_path": host_path,
             "file_count": file_count,
@@ -384,207 +304,70 @@ def download_existing(db, doc: dict) -> tuple:
         raise
 
 
-def resume_unfinished_work(db, detect_queue):
-    """
-    Resume all unfinished work from previous run.
-
-    Handles 3 cases:
-      1. detection_status=running  → reset to pending, queue for detection
-      2. download=completed + detection=pending → queue for detection
-      3. download=pending/downloading → need re-download (returned for download phase)
-
-    Returns:
-        (pending_detect_count, pending_download_docs)
-    """
-    logger.info("Checking for unfinished work from previous run...")
-
-    # ── Step 1: Reset interrupted detection (running → pending) ──
-    # First, collect sg_ids of interrupted detections to clean up partial details
-    interrupted_sg_ids = [
-        doc["sg_id"] for doc in db.threats.find(
-            {"detection_status": "running"}, {"sg_id": 1, "_id": 0}
-        )
-    ]
-    if interrupted_sg_ids:
-        # Delete partial detail records so re-detection won't create duplicates
-        deleted = db.details.delete_many({"sg_id": {"$in": interrupted_sg_ids}})
-        logger.info(f"Cleaned up {deleted.deleted_count} partial detail records from {len(interrupted_sg_ids)} interrupted detections")
-
-    reset_running = db.threats.update_many(
-        {"detection_status": "running"},
-        {"$set": {"detection_status": "pending"}}
-    )
-    if reset_running.modified_count:
-        logger.info(f"Reset {reset_running.modified_count} interrupted detections to pending")
-
-    # ── Step 2: Reset interrupted downloads (downloading → pending) ──
-    reset_downloading = db.threats.update_many(
-        {"download_status": "downloading"},
+def resume_unfinished_downloads(db) -> list:
+    """Downloads interrupted by a previous run (downloading → pending) and any
+    still-pending download. Detection state is the detection pipeline's job."""
+    # SkillHub rows are downloaded (and retried) by its own sweep, not from GitHub.
+    reset = db.threats.update_many(
+        {"download_status": "downloading", "platform": {"$ne": "SkillHub"}},
         {"$set": {"download_status": "pending"}}
     )
-    if reset_downloading.modified_count:
-        logger.info(f"Reset {reset_downloading.modified_count} interrupted downloads to pending")
+    if reset.modified_count:
+        logger.info(f"Reset {reset.modified_count} interrupted downloads to pending")
 
-    # ── Step 3: Queue downloaded-but-not-detected for detection ──
-    pending_detect_cursor = db.threats.find(
-        {"download_status": "completed", "detection_status": "pending"},
-        {"sg_id": 1, "id": 1, "name": 1, "updated_at_version": 1, "local_path": 1, "_id": 0}
-    )
-
-    pending_detect_count = 0
-    for doc in pending_detect_cursor:
-        skill_stub = {
-            "id": doc["id"],
-            "name": doc.get("name", doc["id"]),
-            "updatedAt": doc["updated_at_version"],
-        }
-        detect_queue.put((skill_stub, doc["sg_id"], doc["local_path"]))
-        pending_detect_count += 1
-
-    logger.info(f"Resume: queued {pending_detect_count} pending detections")
-
-    # ── Step 4: Re-queue completed but with error/timeout tools ──
-    error_detect_cursor = db.threats.find(
-        {
-            "detection_status": "completed",
-            "$or": [
-                {"error_tool_count": {"$gt": 0}},
-                {"timeout_tool_count": {"$gt": 0}},
-            ],
-        },
-        {"sg_id": 1, "id": 1, "name": 1, "updated_at_version": 1, "local_path": 1, "_id": 0}
-    )
-
-    error_detect_count = 0
-    for doc in error_detect_cursor:
-        # Clean old details so re-detection won't create duplicates
-        db.details.delete_many({"sg_id": doc["sg_id"]})
-        db.threats.update_one(
-            {"sg_id": doc["sg_id"]},
-            {"$set": {"detection_status": "pending"}}
-        )
-        skill_stub = {
-            "id": doc["id"],
-            "name": doc.get("name", doc["id"]),
-            "updatedAt": doc["updated_at_version"],
-        }
-        detect_queue.put((skill_stub, doc["sg_id"], doc["local_path"]))
-        error_detect_count += 1
-
-    if error_detect_count:
-        logger.info(f"Resume: queued {error_detect_count} completed-with-error/timeout for re-detection")
-
-    # ── Step 5: Collect skills needing re-download (download_status=pending) ──
-    pending_dl_cursor = db.threats.find(
-        {"download_status": "pending"},
+    docs = list(db.threats.find(
+        {"download_status": "pending", "platform": {"$ne": "SkillHub"}},
         {"sg_id": 1, "id": 1, "name": 1, "updated_at_version": 1,
          "github_url": 1, "_id": 0}
-    )
-    pending_download_docs = list(pending_dl_cursor)
-    if pending_download_docs:
-        logger.info(f"Resume: found {len(pending_download_docs)} pending downloads to retry")
-
-    return pending_detect_count + error_detect_count, pending_download_docs
+    ))
+    if docs:
+        logger.info(f"Resume: found {len(docs)} pending downloads to retry")
+    return docs
 
 
 def main():
     download_workers = SkillMonitorConfig.DOWNLOAD_WORKERS
-    detection_workers = SkillMonitorConfig.DETECTION_WORKERS
 
     logger.info("=" * 70)
-    logger.info("SkillMonitor Batch Processor - Pipeline Mode")
+    logger.info("SkillMonitor Batch Collector")
     logger.info(f"Data directory: {DATA_DIR}")
     logger.info(f"Packages directory: {SkillMonitorConfig.PACKAGES_DIR}")
     logger.info(f"Download workers: {download_workers}")
-    logger.info(f"Detection workers: {detection_workers}")
     logger.info("=" * 70)
 
     db = get_db_manager()
-    detection_tools = DetectionTools()
 
-    # Queue bridges download → detection
-    detect_queue = queue.Queue()
-
-    # ── Phase 1: Resume unfinished work from previous run ──
-    resumed_detect_count, pending_download_docs = resume_unfinished_work(db, detect_queue)
-
-    # ── Phase 2: Load new skills from JSON ──
+    pending_download_docs = resume_unfinished_downloads(db)
     all_skills = load_all_skills()
     new_skills = filter_new_skills(all_skills)
 
-    total = resumed_detect_count + len(pending_download_docs) + len(new_skills)
+    total = len(pending_download_docs) + len(new_skills)
     if total == 0:
-        logger.info("No pending work and no new skills. All done.")
+        logger.info("No pending downloads and no new skills. All done.")
         return
 
-    logger.info(
-        f"Total to process: {total} "
-        f"({resumed_detect_count} detect-only + "
-        f"{len(pending_download_docs)} re-download + "
-        f"{len(new_skills)} new)"
-    )
+    logger.info(f"Total to download: {total} "
+                f"({len(pending_download_docs)} re-download + {len(new_skills)} new)")
     stats = PipelineStats(total)
 
-    # ── Detection consumer threads ──
-    # SkillsMP full-scan tools are configured independently in the admin console
-    # (settings.detection_tools.skillguard_skillsmp_full); the server resolves them.
-    logger.info("Detection tools: profile skillguard_skillsmp_full (admin-configured)")
-
-    def detection_consumer():
-        while True:
-            item = detect_queue.get()
-            if item is _SENTINEL:
-                # Re-post sentinel so other consumers also stop
-                detect_queue.put(_SENTINEL)
-                break
-            skill, sg_id, save_dir = item
-            detect_one_skill(detection_tools, db, skill, sg_id, save_dir, stats,
-                             tool_profile="skillguard_skillsmp_full")
-
-    consumers = []
-    for i in range(detection_workers):
-        t = threading.Thread(target=detection_consumer, daemon=True, name=f"detector-{i}")
-        t.start()
-        consumers.append(t)
-
-    # ── Download phase: re-downloads + new skills ──
     with ThreadPoolExecutor(max_workers=download_workers) as pool:
-        future_to_info = {}
-
-        # Submit re-downloads (already in DB, just need download)
+        futures = []
         for doc in pending_download_docs:
             if SHUTDOWN:
                 break
-            future = pool.submit(download_existing, db, doc)
-            skill_stub = {
-                "id": doc["id"],
-                "name": doc.get("name", doc["id"]),
-                "updatedAt": doc["updated_at_version"],
-            }
-            future_to_info[future] = skill_stub
-
-        # Submit new skills (need insert + download)
+            futures.append(pool.submit(download_existing, db, doc))
         for skill in new_skills:
             if SHUTDOWN:
                 logger.warning("Shutdown requested, stopping new downloads")
                 break
-            future = pool.submit(insert_and_download, db, skill)
-            future_to_info[future] = skill
+            futures.append(pool.submit(insert_and_download, db, skill))
 
-        for future in as_completed(future_to_info):
-            skill = future_to_info[future]
+        for future in as_completed(futures):
             try:
-                sg_id, save_dir = future.result()
-                stats.inc_download_ok()
-                detect_queue.put((skill, sg_id, save_dir))
-            except Exception as e:
-                stats.inc_download_fail()
-                # Download error already logged
-
-    # All downloads done → signal consumers, wait for them to drain queue
-    detect_queue.put(_SENTINEL)
-    for t in consumers:
-        t.join()
+                future.result()
+                stats.inc(True)
+            except Exception:
+                stats.inc(False)  # already logged
 
     stats.summary()
 

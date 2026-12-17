@@ -66,22 +66,19 @@ def resume_unfinished(db, collector) -> int:
         save_dir = doc.get("local_path") or str(
             collector.packages_dir / skill_id / f"v{version}"
         )
-        skill = {"id": skill_id, "name": slug, "version": version, "updatedAt": 0}
         try:
-            # Clean any partial detail rows before re-detecting
-            db.details.delete_many({"sg_id": sg_id})
-
             db.update_threat(sg_id, {"download_status": "downloading"})
             save_path = Path(save_dir)
             if save_path.exists():
                 shutil.rmtree(save_path)
             collector._download_and_extract(slug, save_path)
+            # Detection is picked up by the detection pipeline (detect_worker.py).
             db.update_threat(sg_id, {
                 "download_status": "completed",
                 "local_path": save_dir,
+                "detection_status": "pending",
+                "detect_profile": "skillguard_clawhub",
             })
-
-            collector._run_detection(db, skill, sg_id, save_dir)
             resumed += 1
             logger.info(f"Resume ok: {skill_id}")
         except Exception as e:

@@ -5,7 +5,7 @@ from loguru import logger
 
 from configs.config import SkillGuardConfig
 from .skill_security_scan import SkillSecurityScanner
-from .llm_guard import LLMGuard
+from .cisco_skill_scanner import CiscoSkillScanner
 from .skillguard_scan import SkillGuardDetector
 from .clawdex import ClawdexScanner
 
@@ -22,7 +22,7 @@ class DetectionTools:
 
     def __init__(self):
         self.security_scanner = None
-        self.llm_guard = None
+        self.cisco_scanner = None
         self.skillguard_detector = None
         self.clawdex_scanner = None
 
@@ -30,9 +30,9 @@ class DetectionTools:
             self.security_scanner = SkillSecurityScanner()
             logger.info("skill-security-scan: enabled")
 
-        if SkillGuardConfig.ENABLE_LLM_GUARD:
-            self.llm_guard = LLMGuard()
-            logger.info("llm-guard: enabled")
+        if SkillGuardConfig.ENABLE_CISCO_SKILL_SCANNER:
+            self.cisco_scanner = CiscoSkillScanner()
+            logger.info("cisco-skill-scanner: enabled")
 
         if SkillGuardConfig.ENABLE_SKILLGUARD_SCAN:
             self.skillguard_detector = SkillGuardDetector()
@@ -65,10 +65,10 @@ class DetectionTools:
             result = self.security_scanner.run(skill_path, skill_id)
             tool_results["skill_security_scan"] = result
 
-        if self.llm_guard:
-            logger.info(f"Running llm-guard on {skill_id}")
-            result = self.llm_guard.run(skill_path, skill_id)
-            tool_results["llm_guard"] = result
+        if self.cisco_scanner:
+            logger.info(f"Running cisco-skill-scanner on {skill_id}")
+            result = self.cisco_scanner.run(skill_path, skill_id)
+            tool_results["cisco_skill_scanner"] = result
 
         if self.skillguard_detector:
             logger.info(f"Running skillguard-scan on {skill_id}")

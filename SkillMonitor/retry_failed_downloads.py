@@ -30,8 +30,13 @@ logger.add(SkillMonitorConfig.LOGS_DIR / "retry_downloads.log", rotation="100 MB
 # "[Errno 17] File exists" was our own extractor writing a symlink as a file (fixed
 # 2026-09-17 in clawhub_collector); "File is not a zip file" is usually a truncated
 # body. Both are recoverable on a re-download, unlike 404/409/400 (repo gone/empty).
+# "interrupted" is a download that was cut off before it recorded a result.
 RECOVERABLE = re.compile(
-    r"^(Cannot parse GitHub URL|401 |HTTPSConnectionPool|5\d\d |\[Errno 17\] File exists|File is not a zip file)")
+    r"^(Cannot parse GitHub URL|401 |HTTPSConnectionPool|5\d\d |\[Errno 17\] File exists|File is not a zip file"
+    r"|interrupted)")
+
+
+GITHUB_HOSTED = {"$regex": r"^https://(www\.)?github\.com/"}
 
 
 def redownload(db, doc):
@@ -60,15 +65,19 @@ def main():
     a = ap.parse_args()
     db = get_db_manager()
     proj = {"_id": 0, "sg_id": 1, "id": 1, "updated_at_version": 1, "github_url": 1, "download_error": 1}
+    # Only rows fetched from GitHub: ClawHub and SkillHub downloads come from the
+    # registries' own APIs, and download_skill() would overwrite their real error
+    # with "Cannot parse GitHub URL".
     q = {"download_status": "failed", "download_error": {"$regex": RECOVERABLE.pattern},
-         "download_retry_at": {"$exists": False}}
+         "download_retry_at": {"$exists": False}, "github_url": GITHUB_HOSTED}
     cur = db.threats.find(q, proj).sort("created_at", -1)
     if a.limit:
         cur = cur.limit(a.limit)
     docs = list(cur)
     # rows left in "downloading" by an interrupted run (ours or the monitor's), untouched for >10 min
     stale = (datetime.utcnow() - timedelta(minutes=10)).isoformat()
-    for d in db.threats.find({"download_status": "downloading", "updated_at": {"$lt": stale}}, proj):
+    for d in db.threats.find({"download_status": "downloading", "updated_at": {"$lt": stale},
+                              "github_url": GITHUB_HOSTED}, proj):
         d["download_error"] = "interrupted"
         docs.append(d)
     kinds = {}

@@ -10,12 +10,15 @@ RUN apt-get update && apt-get install -y \
 # Set working directory
 WORKDIR /app
 
+# Install Python dependencies BEFORE copying the code, so this layer is rebuilt only
+# when requirements.txt changes, not on every code edit
+# (no browser needed - curl_cffi handles TLS impersonation)
+COPY requirements.txt /app/skillmonitor/
+RUN pip install --upgrade pip \
+    && pip install --no-cache-dir -r /app/skillmonitor/requirements.txt
+
 # Copy SkillMonitor application code
 COPY . /app/skillmonitor/
-
-# Install Python dependencies (no browser needed - curl_cffi handles TLS impersonation)
-RUN pip install --upgrade pip \
-    && pip install --no-cache-dir pymongo requests loguru curl_cffi
 
 # Create necessary directories
 RUN mkdir -p /app/skillmonitor/packages \

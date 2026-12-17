@@ -232,6 +232,19 @@ def main():
     if not occupations:
         logger.error("[fatal] parsed 0 occupations from /occupations — aborting full scan")
         return
+
+    # The clearance cookie does not help when the API itself is blocked: every
+    # occupation would then burn 8 retries and the run would end "complete, 0 new".
+    # Ask for one page first and fail loudly instead.
+    probe = fetch_with_retry({"occupation": occupations[0], "sortBy": "recent", "page": 1, "limit": LIMIT},
+                             max_retries=2)
+    if probe is None:
+        logger.error(f"[fatal] SkillsMP API {API_ENDPOINT} is not answering (blocked?) — full scan FAILED, nothing collected")
+        try:
+            output_dir.rmdir()            # empty: let the scheduler try again on its next check
+        except OSError:
+            pass
+        sys.exit(1)
     logger.info(f"Parsed {len(occupations)} SOC occupations; sweeping with {MAX_WORKERS} workers...")
 
     db = get_db_manager()

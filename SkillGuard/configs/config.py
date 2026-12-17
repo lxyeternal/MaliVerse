@@ -21,16 +21,17 @@ class SkillGuardConfig:
         LOGS_DIR = PROJECT_ROOT / "Logs" / "SkillGuard"
 
     # Detection configuration
+    # How long one tool may RUN on a worker before the worker is killed (flag 2).
     DETECTION_TIMEOUT = int(os.getenv("DETECTION_TIMEOUT", "600"))
+    # How long a tool may wait for a free worker before /detect answers 503 (no verdict).
+    DETECTION_QUEUE_TIMEOUT = int(os.getenv("DETECTION_QUEUE_TIMEOUT", "600"))
     ENABLE_SECURITY_SCAN = os.getenv("ENABLE_SECURITY_SCAN", "true").lower() == "true"
 
     # SkillGuard Scan (LLM prompt injection + Semgrep/YARA code scan)
     ENABLE_SKILLGUARD_SCAN = os.getenv("ENABLE_SKILLGUARD_SCAN", "true").lower() == "true"
 
-    # LLM Guard (GPU server) configuration
-    ENABLE_LLM_GUARD = os.getenv("ENABLE_LLM_GUARD", "true").lower() == "true"
-    GPU_SCANNER_URL = os.getenv("GPU_SCANNER_URL", "http://100.103.66.1:8000")
-    GPU_SCANNER_TIMEOUT = int(os.getenv("GPU_SCANNER_TIMEOUT", "60"))
+    # Cisco AI Defense skill-scanner, static analyzers only (no LLM)
+    ENABLE_CISCO_SKILL_SCANNER = os.getenv("ENABLE_CISCO_SKILL_SCANNER", "true").lower() == "true"
 
     # Clawdex API configuration
     ENABLE_CLAWDEX = os.getenv("ENABLE_CLAWDEX", "false").lower() == "true"
@@ -43,6 +44,9 @@ class SkillGuardConfig:
     MAX_WORKERS = int(os.getenv("MAX_WORKERS", "10"))
     # Recycle each pool worker after this many tasks to cap per-worker memory growth.
     MAX_TASKS_PER_CHILD = int(os.getenv("MAX_TASKS_PER_CHILD", "50"))
+    # A worker that grows past this while scanning is killed (flag 3). A warm worker
+    # sits at ~0.9 GB; a runaway scan reached 14 GB in 5 minutes. 0 = no limit.
+    WORKER_MAX_RSS_MB = int(os.getenv("WORKER_MAX_RSS_MB", "4096"))
     API_PORT = int(os.getenv("API_PORT", "8004"))
 
     # Report storage

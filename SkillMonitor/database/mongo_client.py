@@ -1,5 +1,5 @@
 from pymongo import MongoClient, ASCENDING, DESCENDING
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Any, Tuple
 import hashlib
 
@@ -19,6 +19,10 @@ class SkillGuardDBManager:
         self.threats = self.db['skillguard_threats']
         self.details = self.db['skillguard_details']
         self.tasks = self.db['skillguard_tasks']
+        # Where a skill is listed besides the row we hold (mirrors on other registries)
+        self.listings = self.db['skill_listings']
+        # Per-source collection state (e.g. the ETag of a repo tarball)
+        self.source_state = self.db['skill_source_state']
 
         self._create_indexes()
 
@@ -37,6 +41,11 @@ class SkillGuardDBManager:
         self.threats.create_index([("detection_status", ASCENDING)])
         self.threats.create_index([("platform", ASCENDING)])
         self.threats.create_index([("category", ASCENDING)])
+        # Detection pipeline claim: pending + downloaded, newest first (detect_worker.py)
+        self.threats.create_index(
+            [("detection_status", ASCENDING), ("download_status", ASCENDING), ("_id", DESCENDING)],
+            name="detect_claim",
+        )
 
         # Details collection indexes
         self.details.create_index([("sg_id", ASCENDING)])
@@ -50,6 +59,8 @@ class SkillGuardDBManager:
         self.tasks.create_index([("status", ASCENDING)])
         self.tasks.create_index([("timestamp", DESCENDING)])
         self.tasks.create_index([("metadata.task_id", ASCENDING)])
+
+        self.listings.create_index([("canonical_id", ASCENDING)])
 
     # ==================== ID Generation ====================
 
@@ -163,6 +174,25 @@ class SkillGuardDBManager:
 
         result = self.threats.insert_one(doc)
         return sg_id, str(result.inserted_id)
+
+    def fail_stale_downloads(self, max_age_min: int) -> int:
+        """Mark downloads that recorded no result for ``max_age_min`` as failed.
+
+        A row is set to ``downloading`` right before its download starts and gets its
+        result when the download ends. One still ``downloading`` long after any
+        download would have ended was cut off (restart, crash, database outage)
+        and would otherwise read "downloading" for ever.
+        """
+        now = datetime.utcnow()
+        cutoff = (now - timedelta(minutes=max_age_min)).isoformat()
+        res = self.threats.update_many(
+            {"download_status": "downloading", "updated_at": {"$lt": cutoff}},
+            {"$set": {"download_status": "failed",
+                      "download_error": "interrupted (no result recorded)",
+                      "updated_at": now.isoformat()}},
+            hint=[("download_status", ASCENDING)],
+        )
+        return res.modified_count
 
     def update_threat(self, sg_id: str, update_fields: Dict) -> bool:
         """
