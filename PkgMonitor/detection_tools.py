@@ -39,6 +39,29 @@ class DetectionTools:
         
         logger.info(f"DetectionTools initialized with PyGuard API: {pyguard_api_url}")
     
+    _FLAG_NAMES = {0: "benign", 1: "malicious", 2: "timeout", 3: "error"}
+
+    @classmethod
+    def final_verdict(cls, detection_results: dict):
+        """The package verdict is pyguard's verdict (NTU review 6.3).
+
+        pyguard malicious -> malicious, benign -> benign, timeout/error -> the
+        same; the other tools stay on record but no longer decide. Only when
+        pyguard did not run (switched off) does the old any-tool rule apply.
+        Returns (detection_flag, flag_rule).
+        """
+        pg = detection_results.get("pyguard")
+        if pg in cls._FLAG_NAMES:
+            return cls._FLAG_NAMES[pg], "pyguard"
+        vals = list(detection_results.values())
+        if 1 in vals:
+            return "malicious", "any_tool"
+        if 3 in vals:
+            return "error", "any_tool"
+        if 2 in vals:
+            return "timeout", "any_tool"
+        return "benign", "any_tool"
+
     def detect_main(
         self,
         type: str,
@@ -157,17 +180,10 @@ class DetectionTools:
         timeout_count = sum(1 for r in detection_results.values() if r == 2)
         error_count = sum(1 for r in detection_results.values() if r == 3)
         
-        # Determine detection_flag
-        if malicious_count > 0:
-            detection_flag = "malicious"
-        elif error_count > 0:
-            detection_flag = "error"
-        elif timeout_count > 0:
-            detection_flag = "timeout"
-        else:
-            detection_flag = "benign"
-        
-        # Calculate risk score (only for malicious packages)
+        detection_flag, flag_rule = self.final_verdict(detection_results)
+
+        # risk_score = share of tools that flagged the package (0-100), NOT a
+        # severity; documented in Docs/NTU_REVIEW_FIXES.md
         risk_score = int((malicious_count / len(detection_results)) * 100) if malicious_count > 0 else 0
         
         # Get package metadata
@@ -193,6 +209,7 @@ class DetectionTools:
             error_tool_count=error_count,
             total_tool_count=len(detection_results),
             risk_score=risk_score,
+            flag_rule=flag_rule,
             detection_source=f"monitor_{type}",
             execution_times=execution_times
         )

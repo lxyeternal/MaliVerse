@@ -291,8 +291,28 @@ class ReleaseCollector:
         return None
 
     def _infer_version_from_filename(self, pkgname: str, filename: Optional[str]) -> Optional[str]:
+        """Version from a distribution file name (PEP 427 wheel / PEP 625 sdist).
+
+        Only a fallback for when the JSON API gave no version. Parsed with
+        ``packaging`` so the wheel tags (``-py3-none-any``) never end up in the
+        version; anything it cannot parse returns None instead of a guess.
+        """
         if not filename:
             return None
+        from packaging.utils import (parse_wheel_filename, parse_sdist_filename,
+                                     canonicalize_name)
+        try:
+            if filename.endswith(self.extension_whl):
+                name, version, _build, _tags = parse_wheel_filename(filename)
+            elif filename.endswith(self.extension_tar) or filename.endswith(self.extension_zip):
+                name, version = parse_sdist_filename(filename)
+            else:
+                return None
+        except Exception:
+            return None
+        if canonicalize_name(name) != canonicalize_name(pkgname):
+            return None
+        return str(version)
         prefix = f"{pkgname}-"
         if filename.startswith(prefix):
             trimmed = filename[len(prefix):]

@@ -159,7 +159,13 @@ class PyGuardClient:
         total_count = len(results)
 
         # Determine overall detection flag
-        if malicious_count > 0:
+        # pyguard decides the verdict (same rule as PkgMonitor); the old
+        # any-tool rule only applies when pyguard did not run
+        names = {0: "benign", 1: "malicious", 2: "timeout", 3: "error"}
+        pg = detection_results.get("pyguard")
+        if pg in names:
+            detection_flag = names[pg]
+        elif malicious_count > 0:
             detection_flag = "malicious"
         elif error_count == total_count:
             detection_flag = "error"

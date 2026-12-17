@@ -15,9 +15,11 @@ import hashlib
 try:
     from .version_spec import parse_specs
     from .ecosystem import canonical_ecosystem, is_package_name
+    from .ioc import classify_all as classify_iocs
 except ImportError:
     from analysis.version_spec import parse_specs
     from analysis.ecosystem import canonical_ecosystem, is_package_name
+    from analysis.ioc import classify_all as classify_iocs
 
 
 class IntelligenceMerger:
@@ -288,6 +290,7 @@ class IntelligenceMerger:
         references = self._merge_references(package_data)
         
         # 合并各个字段，完全按照scheme结构
+        iocs = self._merge_ioc(package_data) or []
         merged_result = {
             "id": package_id,
             "package_name": package_name,
@@ -312,7 +315,8 @@ class IntelligenceMerger:
                 "fix_method": self._merge_fix_method_with_default(package_data)
             },
             
-            "indicators_of_compromise": self._merge_ioc(package_data) or [],
+            "indicators_of_compromise": iocs,
+            "ioc_classified": classify_iocs(iocs),
             
             "metadata": {
                 "created_at": "",  # 将在save_merged_results中设置

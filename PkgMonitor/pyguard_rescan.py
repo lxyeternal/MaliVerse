@@ -165,19 +165,14 @@ def rescan_one(doc, stats):
         error_count = sum(1 for v in detection_results.values() if v == 3)
         total_count = len(detection_results)
 
-        if malicious_count > 0:
-            detection_flag = "malicious"
-        elif error_count > 0:
-            detection_flag = "error"
-        elif timeout_count > 0:
-            detection_flag = "timeout"
-        else:
-            detection_flag = "benign"
+        from detection_tools import DetectionTools
+        detection_flag, flag_rule = DetectionTools.final_verdict(detection_results)
 
         risk_score = int((malicious_count / total_count) * 100) if total_count > 0 else 0
 
         db.threats.update_one({"id": pkg_id}, {"$set": {
             "detection_flag": detection_flag,
+            "flag_rule": flag_rule,
             "detection_results": detection_results,
             "execution_times": execution_times,
             "malicious_tool_count": malicious_count,

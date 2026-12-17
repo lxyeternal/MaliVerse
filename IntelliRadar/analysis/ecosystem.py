@@ -42,7 +42,9 @@ _PLACEHOLDER = {"", "n/a", "na", "none", "null", "unknown", "unnamed", "-"}
 _NAME_RULES = {
     "npm": re.compile(r"^(@[a-z0-9~][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*$", re.I),
     "pypi": re.compile(r"^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$", re.I),
-    "maven": re.compile(r"^[a-z0-9_.-]+(:[a-z0-9_.-]+){0,2}$", re.I),
+    # groupId:artifactId[:version] -- a bare word ("Spring4Shell", "log4j") is a
+    # product or vulnerability name, not a Maven coordinate (NTU review 6.5)
+    "maven": re.compile(r"^[a-z0-9_.-]+:[a-z0-9_.-]+(:[a-z0-9_.-]+)?$", re.I),
     "nuget": re.compile(r"^[a-z0-9_.-]+$", re.I),
     "rubygem": re.compile(r"^[a-z0-9_.-]+$", re.I),
     "go": re.compile(r"^[a-z0-9._~/-]+$", re.I),
