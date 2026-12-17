@@ -20,6 +20,7 @@
   <img alt="Python" src="https://img.shields.io/badge/python-3.11-3776AB?style=flat-square&logo=python&logoColor=white">
   <img alt="React" src="https://img.shields.io/badge/react-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <a href="#research"><img alt="Papers" src="https://img.shields.io/badge/papers-USENIX%20Sec%20%C2%B7%20ICSE%20%C2%B7%20WWW%20%C2%B7%20FSE-C8322B?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-6B7280?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -302,4 +303,6 @@ MaliVerse builds on [GuardDog](https://github.com/DataDog/guarddog), [Bandit4Mal
 
 ## License
 
-To be decided.
+MaliVerse is released under the [PolyForm Noncommercial License 1.0.0](LICENSE): free for personal use, academic research, education and noncommercial organizations. **Commercial use is not permitted.** To ask about a commercial license, [open an issue](https://github.com/lxyeternal/MaliVerse/issues).
+
+Bundled third-party tools keep their own licenses; see the LICENSE file in each tool's directory.
