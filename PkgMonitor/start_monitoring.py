@@ -11,6 +11,8 @@ socket.setdefaulttimeout(int(os.getenv("SOCKET_DEFAULT_TIMEOUT", "180")))
 import threading
 from pathlib import Path
 from datetime import datetime
+
+PROCESS_START = datetime.now()  # tasks started before this belong to a previous process
 from loguru import logger
 
 from crawler.pypi_release import ReleaseCollector
@@ -73,6 +75,17 @@ class MonitoringService:
             "https://registry.npmjs.org/-/rss",
             task_logger=self.npm_update_logger
         )
+
+        # Liveness: each loop stamps a heartbeat; the supervisor restarts dead threads
+        # and exits the process (Docker restarts the container) if a processing loop
+        # has not stamped for STALL_EXIT_MIN — a thread stuck inside a cycle cannot be
+        # killed from Python. On 2026-11-07 a Mongo blip killed all 3 processing loops
+        # and nothing was detected for a month while the container stayed "healthy".
+        self._beats = {}
+        self.stall_exit_sec = int(os.getenv("STALL_EXIT_MIN", "120")) * 60
+
+    def _beat(self, name: str):
+        self._beats[name] = time.time()
 
     def _run_discovery_loop(self, name: str, monitor):
         """Poll the feed frequently and push every entry into the persistent queue."""
@@ -140,6 +153,7 @@ class MonitoringService:
         }.get(name, "pkgmonitor_" + name.replace("-", "_"))
 
         while self.running:
+            self._beat(name)
             # Runtime scheduler control (admin config; no rebuild). Defaults = current behavior.
             enabled, interval = get_service_schedule(sched_key, self.check_interval)
             if not enabled:
@@ -151,6 +165,7 @@ class MonitoringService:
                 continue
 
             batch = []
+            failed = False
             try:
                 batch_id = f"{name}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
                 batch = self.queue.claim_batch(name, self.batch_size.get(name, 50), batch_id)
@@ -168,11 +183,25 @@ class MonitoringService:
                 import traceback
                 logger.error(traceback.format_exc())
                 if batch:
-                    self.queue.requeue(batch)
-                    logger.warning(f"[{name}] batch of {len(batch)} returned to the queue")
+                    try:
+                        self.queue.requeue(batch)
+                        logger.warning(f"[{name}] batch of {len(batch)} returned to the queue")
+                    except Exception as e2:
+                        # DB unreachable: the claimed rows stay 'processing' and are
+                        # requeued by the hourly stale sweep / next startup.
+                        logger.error(f"[{name}] could not requeue batch ({e2}); left for the stale sweep")
+                failed = True
 
             # Backlog present -> keep going (short breather); empty queue -> configured interval
-            if self.queue.counts(name)["pending"] > 0:
+            try:
+                pending = self.queue.counts(name)["pending"]
+            except Exception as e:
+                logger.error(f"[{name}] queue count failed: {e}")
+                pending = 0
+                failed = True
+            if failed:
+                interval = max(interval, 60)   # back off while something is broken
+            elif pending > 0:
                 interval = min(interval, 5)
             else:
                 logger.info(f"[{name}] Queue empty; waiting {interval}s until next check...")
@@ -181,6 +210,7 @@ class MonitoringService:
             # changes take effect within ~30s instead of a full cycle.
             sleep_remaining = interval
             while sleep_remaining > 0 and self.running:
+                self._beat(name)
                 time.sleep(min(10, sleep_remaining))
                 sleep_remaining -= 10
                 if sleep_remaining % 30 == 0:
@@ -250,47 +280,60 @@ class MonitoringService:
         except Exception as e:
             logger.warning(f"Queue startup reset failed: {e}")
 
-        threads = [
-            threading.Thread(target=self._run_discovery_loop, args=("pypi-release", self.pypi_release_monitor), name="PyPI-Release-Discovery"),
-            threading.Thread(target=self._run_discovery_loop, args=("pypi-update", self.pypi_update_monitor), name="PyPI-Update-Discovery"),
-            threading.Thread(target=self._run_discovery_loop, args=("npm-update", self.npm_update_monitor), name="NPM-Update-Discovery"),
-            threading.Thread(
-                target=self._run_monitor_loop,
-                args=("pypi-release", self.pypi_release_monitor, MonitorConfig.PYPI_RELEASE_DIR),
-                name="PyPI-Release-Monitor"
-            ),
-            threading.Thread(
-                target=self._run_monitor_loop,
-                args=("pypi-update", self.pypi_update_monitor, MonitorConfig.PYPI_UPDATE_DIR),
-                name="PyPI-Update-Monitor"
-            ),
-            threading.Thread(
-                target=self._run_monitor_loop,
-                args=("npm-update", self.npm_update_monitor, MonitorConfig.NPM_UPDATE_DIR),
-                name="NPM-Update-Monitor"
-            ),
-            threading.Thread(
-                target=self._run_osv_cleanup_loop,
-                name="OSV-Retention-Cleanup"
-            ),
+        # Monitoring cycles left 'started' by a previous process (container/server restart)
+        # can never finish: mark them failed so the pipeline page does not count them as running.
+        try:
+            from database import get_db_manager
+            n = get_db_manager().tasks.update_many(
+                {"status": "started", "metadata.start_time": {"$lt": PROCESS_START}},
+                {"$set": {"status": "failed", "message": "Interrupted: process restarted before the cycle finished",
+                          "metadata.end_time": datetime.now()}}).modified_count
+            if n:
+                logger.info(f"Tasks: {n} cycles left 'started' by a previous run marked failed")
+        except Exception as e:
+            logger.warning(f"Task startup reset failed: {e}")
+
+        specs = [
+            ("PyPI-Release-Discovery", self._run_discovery_loop, ("pypi-release", self.pypi_release_monitor)),
+            ("PyPI-Update-Discovery", self._run_discovery_loop, ("pypi-update", self.pypi_update_monitor)),
+            ("NPM-Update-Discovery", self._run_discovery_loop, ("npm-update", self.npm_update_monitor)),
+            ("PyPI-Release-Monitor", self._run_monitor_loop,
+             ("pypi-release", self.pypi_release_monitor, MonitorConfig.PYPI_RELEASE_DIR)),
+            ("PyPI-Update-Monitor", self._run_monitor_loop,
+             ("pypi-update", self.pypi_update_monitor, MonitorConfig.PYPI_UPDATE_DIR)),
+            ("NPM-Update-Monitor", self._run_monitor_loop,
+             ("npm-update", self.npm_update_monitor, MonitorConfig.NPM_UPDATE_DIR)),
+            ("OSV-Retention-Cleanup", self._run_osv_cleanup_loop, ()),
         ]
 
-        # Start all threads
-        for t in threads:
-            t.daemon = True
+        def spawn(name, target, args):
+            t = threading.Thread(target=target, args=args, name=name, daemon=True)
             t.start()
-            logger.info(f"Started thread: {t.name}")
+            return t
+
+        threads = {}
+        for name, target, args in specs:
+            threads[name] = spawn(name, target, args)
+            logger.info(f"Started thread: {name}")
             # Stagger thread starts by 5 seconds to avoid simultaneous API calls
             time.sleep(5)
+        restarts = {name: 0 for name, _, _ in specs}
 
-        # Main thread waits for shutdown signal
+        # Supervisor: restart dead threads; exit (container restarts) on a stuck processing loop
         try:
             while self.running:
-                # Check if all threads are alive
-                alive_threads = [t for t in threads if t.is_alive()]
-                if len(alive_threads) < len(threads):
-                    dead_threads = [t.name for t in threads if not t.is_alive()]
-                    logger.warning(f"Some monitor threads have died: {dead_threads}")
+                for name, target, args in specs:
+                    if not threads[name].is_alive():
+                        restarts[name] += 1
+                        logger.error(f"Thread {name} died; restarting it (restart #{restarts[name]})")
+                        threads[name] = spawn(name, target, args)
+
+                now = time.time()
+                stalled = [n for n, ts in self._beats.items() if now - ts > self.stall_exit_sec]
+                if stalled:
+                    logger.critical(f"Processing loop(s) {stalled} made no progress for "
+                                    f"{self.stall_exit_sec // 60} min; exiting so the container restarts")
+                    os._exit(1)
 
                 time.sleep(30)  # Check thread health every 30 seconds
 
@@ -299,7 +342,7 @@ class MonitoringService:
             self.running = False
 
             # Wait for threads to finish
-            for t in threads:
+            for t in threads.values():
                 t.join(timeout=30)
                 if t.is_alive():
                     logger.warning(f"Thread {t.name} did not stop gracefully")

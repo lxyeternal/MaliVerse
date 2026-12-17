@@ -51,7 +51,7 @@ class UserDetectConfig:
     # Detection tools per package manager
     PYPI_DETECT_TOOLS = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
     NPM_DETECT_TOOLS = ["pyguard", "ossgadget", "guarddog"]
-    SKILL_DETECT_TOOLS = ["skillguard_scan", "skill_security_scan", "llm_guard", "clawdex"]
+    SKILL_DETECT_TOOLS = ["skillguard_scan", "skill_security_scan", "clawdex"]
 
     # API configuration
     API_HOST = os.getenv("API_HOST", "0.0.0.0")

@@ -75,7 +75,7 @@ class DetectionTools:
         elif "/pypi/" in fullpath or "/pypi/" in unzip_path:
             package_manager = "pypi"
         
-        logger.info(f"Detected package_manager: {package_manager}")
+        logger.debug(f"Detected package_manager: {package_manager}")
         
         # Determine which tools to use based on package_manager
         if package_manager == "npm":
@@ -90,7 +90,7 @@ class DetectionTools:
             if toggles:
                 disabled = [t for t in all_tools if not toggles.get(t, True)]
                 if disabled:
-                    logger.info(f"Admin toggle disabled tools for {package_manager}: {disabled}")
+                    logger.debug(f"Admin toggle disabled tools for {package_manager}: {disabled}")
                     all_tools = [t for t in all_tools if t not in disabled]
         except Exception as e:
             logger.warning(f"detection_tools toggle lookup skipped: {e}")
@@ -103,7 +103,7 @@ class DetectionTools:
         # All tools run independently and in parallel inside PkgGuard — every package gets
         # the full set. PyGuard v2 (pkg-detector static tiers + legacy LLM+RAG analyst) is no
         # longer gated behind guarddog: its own static tiers decide which packages reach the LLM.
-        logger.info(f"Using detection tools: {all_tools}")
+        logger.debug(f"Using detection tools: {all_tools}")
         success, results = self.client.detect_package(
             package_path=unzip_path,
             compressed_path=fullpath,
@@ -206,8 +206,8 @@ class DetectionTools:
                 package_manager=package_manager
             )
         
-        logger.info(f"Source: {type}, Analysis File: {fullpath}")
-        logger.info(f"Package ID: {package_id}")
+        logger.debug(f"Source: {type}, Analysis File: {fullpath}")
+        logger.debug(f"Package ID: {package_id}")
         logger.info(f"Detection Results: {detection_results}")
         logger.info(f"Detection Flag: {detection_flag}, Risk Score: {risk_score}")
     

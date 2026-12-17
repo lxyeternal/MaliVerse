@@ -52,7 +52,10 @@ _LLM_CACHE = {}
 #                           analyst only when a same-file shape co-occurs; else ALLOW.
 #                           Replay: analyst calls -44%, 3 of 146 malicious lost.
 #   threshold               tier-2 cut (0.9 -> 0.5 recovers 5/65 misses for +0.62% reviews)
+#   analyst                 False = static tiers only (rules + LightGBM): no Tier-3 LLM
+#                           call, BLOCK/REVIEW are final (2026-12-07)
 _ROUTING_DEFAULTS = {
+    'analyst': True,
     'high_confidence_rules': ['S4_install_time_network_ioc', 'S1_hook_cmd_malicious', 'S8_discord_token'],
     'analyst_may_clear_rules': True,
     'review_only_needs_shape': True,

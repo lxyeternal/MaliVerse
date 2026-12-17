@@ -100,7 +100,7 @@ class PyGuardClient:
                 else:
                     detect_tools = ["pyguard", "bandit4mal", "pypiwarehouse", "ossgadget", "guarddog"]
             
-            logger.info(f"Using detection tools: {detect_tools}")
+            logger.debug(f"Using detection tools: {detect_tools}")
             
             request_data = {
                 "package_path": pyguard_package_path,
@@ -151,7 +151,7 @@ class PyGuardClient:
                     logger.error(f"PyGuard API detection failed with no results: {error_msg}")
                     return False, {}
             
-            logger.info(f"PyGuard API detection completed in {api_time:.2f}s")
+            logger.debug(f"PyGuard API detection completed in {api_time:.2f}s")
             return True, results
             
         except requests.Timeout:

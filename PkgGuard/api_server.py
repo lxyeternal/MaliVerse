@@ -170,10 +170,10 @@ async def detect_package(request: DetectionRequest):
         DetectionResponse with all tool results
     """
     logger.info(f"Received detection request for {request.package_name} {request.version}")
-    logger.info(f"Package manager: {request.package_manager}")
-    logger.info(f"Package path: {request.package_path}")
-    logger.info(f"Compressed path: {request.compressed_path}")
-    logger.info(f"Tools to run: {request.detect_tools}")
+    logger.debug(f"Package manager: {request.package_manager}")
+    logger.debug(f"Package path: {request.package_path}")
+    logger.debug(f"Compressed path: {request.compressed_path}")
+    logger.debug(f"Tools to run: {request.detect_tools}")
     
     # Validate package_manager
     package_manager = request.package_manager.lower()
@@ -202,7 +202,7 @@ async def detect_package(request: DetectionRequest):
         if toggles:
             kept = [t for t in tools_to_run if toggles.get(t, True)]
             if kept != tools_to_run:
-                logger.info(f"Admin toggle disabled tools: {set(tools_to_run) - set(kept)}")
+                logger.debug(f"Admin toggle disabled tools: {set(tools_to_run) - set(kept)}")
                 tools_to_run = kept
     except Exception as e:
         logger.warning(f"detection_tools toggle skipped: {e}")
@@ -213,11 +213,11 @@ async def detect_package(request: DetectionRequest):
             detail=f"No valid tools to run for package_manager '{package_manager}'"
         )
 
-    logger.info(f"Final tools to run: {tools_to_run}")
+    logger.debug(f"Final tools to run: {tools_to_run}")
     
     # Use config default if max_workers not specified
     max_workers = request.max_workers if request.max_workers is not None else PyGuardConfig.MAX_WORKERS
-    logger.info(f"Max parallel workers: {max_workers}")
+    logger.debug(f"Max parallel workers: {max_workers}")
     
     try:
         # Validate paths
@@ -238,7 +238,7 @@ async def detect_package(request: DetectionRequest):
         
         # Run detection tools in parallel using multiprocessing.Process
         # Using Process directly (instead of ProcessPoolExecutor) so we can kill timed-out processes
-        logger.info(f"Starting parallel execution of {len(tools_to_run)} tools with {max_workers} workers")
+        logger.debug(f"Starting parallel execution of {len(tools_to_run)} tools with {max_workers} workers")
         results = {}
         timeout_per_tool = PyGuardConfig.TOOL_TIMEOUT
 
@@ -255,7 +255,7 @@ async def detect_package(request: DetectionRequest):
             )
             p.start()
             processes[tool_name] = (p, q)
-            logger.info(f"Started process for {tool_name} (pid={p.pid})")
+            logger.debug(f"Started process for {tool_name} (pid={p.pid})")
 
         # Helper: wait for a single process with timeout (non-blocking to event loop)
         async def wait_for_process(tool_name, process, queue, timeout):
@@ -330,7 +330,7 @@ async def detect_package(request: DetectionRequest):
                     execution_time=0.0
                 )
         
-        logger.info(f"All processes completed and cleaned up")
+        logger.debug(f"All processes completed and cleaned up")
         logger.info(f"Detection completed for {request.package_name} {request.version}")
         result_summary = {tool: res.flag for tool, res in results.items()}
         logger.info(f"Results summary: {result_summary}")

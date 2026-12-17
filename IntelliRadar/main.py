@@ -293,6 +293,21 @@ def _vuln_collector_loop():
             slept += 60
 
 
+def _fail_orphaned_tasks():
+    msg = "Interrupted: process restarted before the task finished"
+    try:
+        db = MongoDBStorageManager().db
+        cutoff = datetime.now()
+        for col in ("intelliradar_tasks", "vuln_tasks"):
+            n = db[col].update_many(
+                {"status": "running", "start_time": {"$lt": cutoff}},
+                {"$set": {"status": "failed", "end_time": cutoff, "error": msg, "message": msg}}).modified_count
+            if n:
+                print(f"[startup] {col}: {n} tasks left 'running' by a previous run marked failed")
+    except Exception as e:
+        print(f"[startup] orphaned task reset failed: {e}")
+
+
 def start_scheduler():
     import threading
     from runtime_config import get_service_schedule
@@ -301,6 +316,11 @@ def start_scheduler():
     print(f"Default frequency: {default_interval // 60} minutes (overridable via admin config)")
     print("First execution: immediate")
     print("="*50)
+
+    # Tasks left 'running' by a previous process (container/server restart) can never finish:
+    # mark them failed so the pipeline page does not count them as running. Runs before this
+    # process starts any task of its own.
+    _fail_orphaned_tasks()
 
     # Independent daily vulnerability collector (own thread, own collection).
     threading.Thread(target=_vuln_collector_loop, name="vuln-osv", daemon=True).start()

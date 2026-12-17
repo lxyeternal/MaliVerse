@@ -753,7 +753,9 @@ def run_pyguard(unzip_path: str, compressed_path: str, package_manager: str):
     llm.explain = _pyguard_explain
     _LAST_ANALYSIS.pop(archive, None)
 
-    res = api.analyze(archive, ecosystem=eco)   # llm=True, llm_filter=True (pkg-detector defaults)
+    # settings.detection_tools.pyguard_routing.analyst = False → static tiers only.
+    use_analyst = bool(api._routing().get('analyst', True))
+    res = api.analyze(archive, ecosystem=eco, llm=use_analyst)
     elapsed = time.time() - start
 
     verdict = res.get('verdict')
@@ -781,5 +783,6 @@ def run_pyguard(unzip_path: str, compressed_path: str, package_manager: str):
         report['max_risk_level'] = 'high' if verdict == 'BLOCK' else 'medium'
     report['total_analysis_time'] = elapsed
     report['static_detector'] = {k: res.get(k) for k in _STATIC_KEYS if k in res}
-    report['detector'] = 'pkg-detector static tiers + legacy PyGuard LLM+RAG (Tier-3)'
+    report['detector'] = ('pkg-detector static tiers + legacy PyGuard LLM+RAG (Tier-3)' if use_analyst
+                          else 'pkg-detector static tiers only (rules + LightGBM, no LLM)')
     return flag, json.dumps(report, ensure_ascii=False, default=str), elapsed
