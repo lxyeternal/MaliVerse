@@ -234,4 +234,18 @@ function main(dir) {
   Object.assign(feats, strFeatures(strings, all, recovered));
   return feats;
 }
-const out = main(process.argv[2]); process.stdout.write(JSON.stringify(out));
+// The AST walk recurses once per nesting level. Generated code and TypeScript
+// read by the tolerant parser can nest thousands of levels deep (4,110 in
+// tornapi-typescript's dist/index.ts), which overflows Node's default ~1 MB
+// stack and used to make the whole package an ERROR. The analysis therefore
+// runs in a worker thread with its own large stack: every file is walked in
+// full, nothing is skipped. Only pages actually used are committed.
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+const STACK_MB = Number(process.env.JSPARSE_STACK_MB || 512);
+if (isMainThread) {
+  const w = new Worker(__filename, { workerData: process.argv[2], resourceLimits: { stackSizeMb: STACK_MB } });
+  w.on('message', out => process.stdout.write(out));
+  w.on('error', e => { process.stderr.write(String(e && e.stack || e)); process.exitCode = 1; });
+} else {
+  parentPort.postMessage(JSON.stringify(main(workerData)));
+}

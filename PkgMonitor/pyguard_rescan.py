@@ -34,6 +34,11 @@ logger.add(
 
 SHUTDOWN = False
 WORKERS = int(os.getenv("RESCAN_WORKERS", "4"))
+# RESCAN_TOOLS=pyguard re-runs pyguard only (the verdict tool); unset = full default set
+RESCAN_TOOLS = [t for t in os.getenv("RESCAN_TOOLS", "").split(",") if t] or None
+# RESCAN_SELECT=pyguard_error: rows whose verdict is pyguard's error (flag 3);
+# default: any row whose package verdict is error/timeout
+RESCAN_SELECT = os.getenv("RESCAN_SELECT", "")
 
 
 def _signal_handler(sig, frame):
@@ -82,6 +87,23 @@ class RescanStats:
             )
 
 
+def _redownload(link, local_path):
+    """Download the package archive again to its original path (temp + rename)."""
+    if not (link and link.startswith(("http://", "https://")) and local_path):
+        raise RuntimeError(f"archive missing and no download link: {local_path}")
+    import requests
+    from crawler.utils.download import DOWNLOAD_TIMEOUT
+    os.makedirs(os.path.dirname(local_path), exist_ok=True)
+    tmp = local_path + ".part"
+    with requests.get(link, timeout=DOWNLOAD_TIMEOUT, stream=True) as r:
+        r.raise_for_status()
+        with open(tmp, "wb") as f:
+            for chunk in r.iter_content(chunk_size=1 << 16):
+                if chunk:
+                    f.write(chunk)
+    os.replace(tmp, local_path)
+
+
 def rescan_one(doc, stats):
     """Re-run pyguard on one package, update DB."""
     client = PyGuardClient()
@@ -101,7 +123,9 @@ def rescan_one(doc, stats):
     try:
         if not (os.path.isdir(unzip_path) and os.listdir(unzip_path)):
             if not (local_path and os.path.isfile(local_path)):
-                raise RuntimeError(f"archive missing, cannot re-extract: {local_path}")
+                # retention deleted the archive: fetch it again from the registry
+                _redownload(doc.get("download_link"), local_path)
+                logger.info(f"Re-downloaded {pkg_name}=={version}")
             suffix = f"/{pkg_name}/{version}"
             unzip_root = unzip_path[:-len(suffix)] if unzip_path.endswith(suffix) else os.path.dirname(os.path.dirname(unzip_path))
             out = depresspkg(local_path, pkg_name, version, unzip_root)
@@ -124,7 +148,7 @@ def rescan_one(doc, stats):
             package_name=pkg_name,
             version=version,
             package_manager=pkg_manager,
-            detect_tools=None,
+            detect_tools=RESCAN_TOOLS,
         )
 
         if not results:
@@ -208,7 +232,10 @@ def main():
 
     db = PyGuardDBManager()
 
-    query = {"detection_flag": {"$in": ["error", "timeout"]}}
+    if RESCAN_SELECT == "pyguard_error":
+        query = {"detection_flag": "error", "detection_results.pyguard": 3}
+    else:
+        query = {"detection_flag": {"$in": ["error", "timeout"]}}
     since = os.getenv("RESCAN_SINCE")            # ISO date string, e.g. 2026-06-15 (created_at is stored as a string)
     if since:
         query["created_at"] = {"$gte": since}
@@ -216,7 +243,7 @@ def main():
         query,
         {
             "id": 1, "package_name": 1, "version": 1,
-            "local_path": 1, "unzip_path": 1,
+            "local_path": 1, "unzip_path": 1, "download_link": 1,
             "package_manager": 1, "_id": 0,
         },
     ).sort("created_at", -1)
@@ -225,7 +252,7 @@ def main():
         cursor = cursor.limit(limit)
     pending = list(cursor)
 
-    logger.info(f"Filter: detection_flag in [error,timeout], since={since or '(all)'}, limit={limit or '(none)'}")
+    logger.info(f"Filter: {query}, tools={RESCAN_TOOLS or 'default'}, since={since or '(all)'}, limit={limit or '(none)'}")
     total = len(pending)
     logger.info("=" * 60)
     logger.info("PyGuard Re-scan (pyguard tool errors)")
