@@ -2,11 +2,13 @@
 PkgGuard API Routes - Query detection results from database
 """
 
+import asyncio
 import re
 from fastapi import APIRouter, Query, HTTPException
 from typing import List, Optional, Dict, Any
 from datetime import datetime
 from ..database import db_manager
+from ..stats_cache import cached_stats
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/pkgguard", tags=["PkgGuard Detection"])
@@ -98,12 +100,6 @@ class StatisticsResponse(BaseModel):
 
 # ==================== API Endpoints ====================
 
-def _facet_count(facet_result: dict, key: str) -> int:
-    """Extract count from a $facet sub-pipeline result."""
-    arr = facet_result.get(key, [])
-    return arr[0]["n"] if arr else 0
-
-
 @router.get("/statistics", response_model=StatisticsResponse)
 async def get_statistics():
     """
@@ -120,44 +116,33 @@ async def get_statistics():
             await db_manager.connect_async()
             db = db_manager.async_db
 
-        # Single aggregation for pyguard_threats counts (replaces 5 count_documents)
-        threats_facet = await db.pyguard_threats.aggregate([
-            {"$facet": {
-                "total": [{"$count": "n"}],
-                "malicious": [{"$match": {"detection_results.pyguard": 1}}, {"$count": "n"}],
-                "benign": [{"$match": {"detection_results.pyguard": 0}}, {"$count": "n"}],
-                "timeout": [{"$match": {"detection_results.pyguard": 2}}, {"$count": "n"}],
-                "error": [{"$match": {"detection_results.pyguard": 3}}, {"$count": "n"}],
-            }}
-        ]).to_list(length=1)
-        tf = threats_facet[0] if threats_facet else {}
+        async def compute():
+            # Per-bucket counts on indexed fields (COUNT_SCAN, seconds) instead of one
+            # $facet, which cannot use an index and scanned all of pyguard_details.
+            t, d = db.pyguard_threats, db.pyguard_details
+            n = lambda coll, q: coll.count_documents(q)
+            (t_total, t_mal, t_ben, t_to, t_err,
+             d_total, d_mal, d_clean, d_to, d_err) = await asyncio.gather(
+                t.estimated_document_count(),
+                n(t, {"detection_results.pyguard": 1}), n(t, {"detection_results.pyguard": 0}),
+                n(t, {"detection_results.pyguard": 2}), n(t, {"detection_results.pyguard": 3}),
+                d.estimated_document_count(),
+                n(d, {"result": 1}), n(d, {"result": 0}), n(d, {"result": 2}), n(d, {"result": 3}),
+            )
+            return {
+                "total_packages": t_total,
+                "malicious_packages": t_mal,
+                "benign_packages": t_ben,
+                "timeout_packages": t_to,
+                "error_packages": t_err,
+                "total_detections": d_total,
+                "malicious_detections": d_mal,
+                "clean_detections": d_clean,
+                "timeout_detections": d_to,
+                "error_detections": d_err,
+            }
 
-        # Single aggregation for pyguard_details counts (replaces 4 count_documents)
-        details_facet = await db.pyguard_details.aggregate([
-            {"$facet": {
-                "total": [{"$count": "n"}],
-                "malicious": [{"$match": {"result": 1}}, {"$count": "n"}],
-                "clean": [{"$match": {"result": 0}}, {"$count": "n"}],
-                "timeout": [{"$match": {"result": 2}}, {"$count": "n"}],
-                "error": [{"$match": {"result": 3}}, {"$count": "n"}],
-            }}
-        ]).to_list(length=1)
-        df = details_facet[0] if details_facet else {}
-
-        stats = {
-            "total_packages": _facet_count(tf, "total"),
-            "malicious_packages": _facet_count(tf, "malicious"),
-            "benign_packages": _facet_count(tf, "benign"),
-            "timeout_packages": _facet_count(tf, "timeout"),
-            "error_packages": _facet_count(tf, "error"),
-            "total_detections": _facet_count(df, "total"),
-            "malicious_detections": _facet_count(df, "malicious"),
-            "clean_detections": _facet_count(df, "clean"),
-            "timeout_detections": _facet_count(df, "timeout"),
-            "error_detections": _facet_count(df, "error"),
-        }
-
-        return stats
+        return await cached_stats(db, "pkgguard_statistics", compute)
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to get statistics: {str(e)}")

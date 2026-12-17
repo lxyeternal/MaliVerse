@@ -104,6 +104,9 @@ class DatabaseManager:
             await safe(pyguard_tasks, "task_id", unique=True, sparse=True)
             await safe(pyguard_tasks, [("start_time", DESCENDING)])
             await safe(pyguard_tasks, "status")
+            # PkgMonitor updates its cycle row by metadata.task_id after every package
+            await safe(pyguard_tasks, "metadata.task_id")
+            await safe(pyguard_tasks, [("metadata.start_time", DESCENDING)])  # Pipeline lists sort by it
 
             # pyguard_threats
             pyguard_threats = db.pyguard_threats
@@ -112,6 +115,7 @@ class DatabaseManager:
             await safe(pyguard_threats, [("detection_time", DESCENDING)])
             await safe(pyguard_threats, [("package_name", 1), ("version", 1), ("package_manager", 1)])
             await safe(pyguard_threats, "detection_flag")
+            await safe(pyguard_threats, "detection_results.pyguard")  # /statistics counts
 
             # pyguard_details
             pyguard_details = db.pyguard_details
@@ -125,6 +129,7 @@ class DatabaseManager:
             await safe(sg_tasks, "task_id", unique=True, sparse=True)
             await safe(sg_tasks, [("start_time", DESCENDING)])
             await safe(sg_tasks, "status")
+            await safe(sg_tasks, [("metadata.start_time", DESCENDING)])
 
             # skillguard_threats
             sg_threats = db.skillguard_threats
@@ -135,6 +140,7 @@ class DatabaseManager:
             await safe(sg_details, "sg_id")
             await safe(sg_details, "name")
             await safe(sg_details, "tool_name")
+            await safe(sg_details, [("tool_name", 1), ("result", 1)])  # /statistics per-tool counts
 
             # users
             users_col = user_db.users
@@ -424,7 +430,7 @@ class DatabaseManager:
 
         collection = await self.get_threats_collection()
 
-        total_threats = await collection.count_documents({})
+        total_threats = await collection.estimated_document_count()
         
         package_managers_pipeline = [
             {"$group": {"_id": "$package_manager", "count": {"$sum": 1}}},
@@ -490,9 +496,12 @@ class DatabaseManager:
         
         from datetime import datetime, timezone
         today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-        today_threats_count = await collection.count_documents({
-            "metadata.created_at": {"$gte": today_start}
-        })
+        # created_at is stored as an ISO string by the merger (older rows may hold a
+        # datetime); a datetime-only comparison never matched a string, so this was 0.
+        today_threats_count = await collection.count_documents({"$or": [
+            {"metadata.created_at": {"$gte": today_start.strftime("%Y-%m-%dT%H:%M:%S")}},
+            {"metadata.created_at": {"$gte": today_start}},
+        ]})
         
         packages_with_source_count = await collection.count_documents({
             "source_code.versions": {"$exists": True, "$ne": {}}
@@ -1044,9 +1053,10 @@ class DatabaseManager:
         db = self.async_db
         total_detections = await db.userdetect_uploads.count_documents({})
         malicious_detections = await db.userdetect_uploads.count_documents({"detection_flag": "malicious"})
-        total_threats = await db.intelliradar_threat.count_documents({})
-        pyguard_packages = await db.pyguard_threats.count_documents({})
-        skillguard_skills = await db.skillguard_threats.count_documents({})
+        # Whole-collection totals: metadata read, not a scan of millions of rows.
+        total_threats = await db.intelliradar_threat.estimated_document_count()
+        pyguard_packages = await db.pyguard_threats.estimated_document_count()
+        skillguard_skills = await db.skillguard_threats.estimated_document_count()
 
         return {
             "users": {

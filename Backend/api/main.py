@@ -168,6 +168,22 @@ async def startup_event():
 
         asyncio.create_task(_log_retention_loop())
 
+        # Pipeline tasks left 'running' with no result long past their normal length
+        # (restart / DB outage) -> failed, so the pipeline page shows only real running tasks.
+        from .stale_tasks import fail_stale_tasks
+
+        async def _stale_task_loop():
+            while True:
+                try:
+                    done = await fail_stale_tasks(db_manager.async_db)
+                    if done:
+                        logger.info(f"[stale-tasks] marked failed: {done}")
+                except Exception as e:
+                    logger.warning(f"[stale-tasks] cycle failed: {e}")
+                await asyncio.sleep(600)  # every 10 min
+
+        asyncio.create_task(_stale_task_loop())
+
         logger.info("MaliVerse Backend API started successfully")
     except Exception as e:
         logger.error(f"Application startup failed: {e}")

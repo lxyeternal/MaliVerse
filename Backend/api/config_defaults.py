@@ -45,7 +45,7 @@ DEFAULT_SETTINGS = {
     # SkillMonitor incremental per-source toggle (SkillsMP is high-volume/costly —
     # can be disabled while ClawHub keeps running).
     "sources": {
-        "skillmonitor": {"clawhub": True, "skillsmp": True},
+        "skillmonitor": {"clawhub": True, "skillsmp": True, "skillhub": True, "skillssh": True},
     },
 
     # Per-tool enable/disable (need NO API config). Applied as a final filter in the
@@ -56,25 +56,38 @@ DEFAULT_SETTINGS = {
         # its tool_profile to the SkillGuard /detect endpoint).
         "skillguard": {
             "skill_security_scan": True,
-            "llm_guard": True,
+            "cisco_skill_scanner": False,
             "skillguard_scan": True,
             "clawdex": True,
         },
+        # Monitoring pipelines: Cisco skill-scanner in static mode (no LLM) only.
         "skillguard_clawhub": {        # ClawHub incremental
-            "skill_security_scan": True,
-            "llm_guard": False,
+            "skill_security_scan": False,
+            "cisco_skill_scanner": True,
             "skillguard_scan": False,
-            "clawdex": True,
+            "clawdex": False,
         },
         "skillguard_skillsmp_inc": {   # SkillsMP incremental
-            "skill_security_scan": True,
-            "llm_guard": False,
+            "skill_security_scan": False,
+            "cisco_skill_scanner": True,
             "skillguard_scan": False,
             "clawdex": False,
         },
         "skillguard_skillsmp_full": {  # SkillsMP full scan
-            "skill_security_scan": True,
-            "llm_guard": False,
+            "skill_security_scan": False,
+            "cisco_skill_scanner": True,
+            "skillguard_scan": False,
+            "clawdex": False,
+        },
+        "skillguard_skillhub": {       # Tencent SkillHub catalogue sweep
+            "skill_security_scan": False,
+            "cisco_skill_scanner": True,
+            "skillguard_scan": False,
+            "clawdex": False,
+        },
+        "skillguard_skillssh": {       # skills.sh catalogue sweep
+            "skill_security_scan": False,
+            "cisco_skill_scanner": True,
             "skillguard_scan": False,
             "clawdex": False,
         },
@@ -99,6 +112,8 @@ DEFAULT_SETTINGS = {
         #                           3/146 malicious lost)
         #   threshold               tier-2 cut; null = model default 0.9
         "pyguard_routing": {
+            # False = static tiers only (rules + LightGBM), no Tier-3 LLM analyst
+            "analyst": True,
             "high_confidence_rules": ["S4_install_time_network_ioc", "S1_hook_cmd_malicious", "S8_discord_token"],
             "analyst_may_clear_rules": True,
             "review_only_needs_shape": True,
@@ -150,11 +165,7 @@ DEFAULT_SETTINGS = {
     },
 
     # Service endpoints editable at runtime from the console (no rebuild).
-    # gpu_scanner_url: the GPU LLM scanner that SkillGuard's `llm_guard` tool calls
-    # (POST <url>/scan/skill). IP/port can change (it's on Tailscale), so it lives here.
-    "endpoints": {
-        "gpu_scanner_url": "http://100.103.66.1:8000",
-    },
+    "endpoints": {},
 
     # Log retention: the backend deletes log files older than retention_days once
     # a day (when auto_cleanup is on). Admins can also clear per-service logs on

@@ -1,5 +1,14 @@
+# Docker's own copy of every container's stdout/stderr (json-file) had no size limit:
+# MongoDB's grew to 47 GB. Services keep their real logs under Logs/; cap this copy.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
 services:
   mongodb:
+    logging: *default-logging
     image: mongo:7.0
     container_name: ${MONGODB_CONTAINER_NAME:-MaliVerse-Database}
     ports:
@@ -22,6 +31,7 @@ services:
       start_period: 30s
 
   db-init:
+    logging: *default-logging
     image: mongo:7.0
     container_name: ${PROJECT_NAME:-MaliVerse}-Database-Init
     volumes:
@@ -38,6 +48,7 @@ services:
       - MONGO_HOST=mongodb
 
   backend:
+    logging: *default-logging
     build:
       context: ./Backend
       dockerfile: Dockerfile
@@ -74,6 +85,7 @@ services:
       start_period: 40s
 
   intelliradar:
+    logging: *default-logging
     build:
       context: ./IntelliRadar
       dockerfile: Dockerfile
@@ -103,6 +115,7 @@ services:
     command: ["python3", "main.py", "schedule"]
 
   llmservice:
+    logging: *default-logging
     build:
       context: ./LLMService
       dockerfile: Dockerfile
@@ -126,6 +139,7 @@ services:
       start_period: 30s
 
   pkgguard:
+    logging: *default-logging
     build:
       context: ./PkgGuard
       dockerfile: Dockerfile
@@ -166,6 +180,7 @@ services:
       start_period: 60s
 
   pkgmonitor:
+    logging: *default-logging
     build:
       context: ./PkgMonitor
       dockerfile: Dockerfile
@@ -192,6 +207,7 @@ services:
     restart: unless-stopped
 
   userdetect:
+    logging: *default-logging
     build:
       context: ./UserDetect
       dockerfile: Dockerfile
@@ -225,6 +241,7 @@ services:
       start_period: 30s
 
   skillguard:
+    logging: *default-logging
     build:
       context: ./SkillGuard
       dockerfile: Dockerfile
@@ -244,11 +261,10 @@ services:
       - DATABASE_NAME=${DATABASE_NAME:-intelliradar}
       - LLM_SERVICE_NAME=skillguard
       - ENABLE_SECURITY_SCAN=${ENABLE_SECURITY_SCAN:-true}
-      - ENABLE_LLM_GUARD=${ENABLE_LLM_GUARD:-true}
+      - ENABLE_CISCO_SKILL_SCANNER=${ENABLE_CISCO_SKILL_SCANNER:-true}
       - ENABLE_SKILLGUARD_SCAN=${ENABLE_SKILLGUARD_SCAN:-true}
       - ENABLE_CLAWDEX=${ENABLE_CLAWDEX:-true}
       - CLAWDEX_API_URL=${CLAWDEX_API_URL:-https://clawdex.koi.security}
-      - GPU_SCANNER_URL=${GPU_SCANNER_URL:-http://100.103.66.1:8000}
     networks:
       - app-network
     restart: unless-stopped
@@ -260,6 +276,7 @@ services:
       start_period: 30s
 
   skillmonitor:
+    logging: *default-logging
     build:
       context: ./SkillMonitor
       dockerfile: Dockerfile
@@ -290,6 +307,7 @@ services:
   # Headless-browser proxy that solves Cloudflare "Just a moment" JS challenges.
   # Used by SkillMonitor to reach skillsmp.com (curl/cloudscraper get 403).
   flaresolverr:
+    logging: *default-logging
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: ${FLARESOLVERR_CONTAINER_NAME:-MaliVerse-FlareSolverr}
     environment:
@@ -300,6 +318,7 @@ services:
     restart: unless-stopped
 
   frontend:
+    logging: *default-logging
     build:
       context: ./Frontend
       dockerfile: Dockerfile

@@ -8,6 +8,11 @@ from typing import List, Dict, Optional
 from datetime import datetime, timedelta
 from ..database import db_manager
 
+# Task lists and summaries only show counts. Per-item results can reach ~600 KB per task
+# (one SkillMonitor run: 588 KB), which made the Pipeline page download megabytes and
+# time out through the tunnel; the detail endpoint still returns them.
+_LIST_PROJECTION = {"metadata.skill_results": 0, "metadata.package_results": 0}
+
 router = APIRouter(prefix="/api/skillmonitor/tasks", tags=["SkillMonitor Tasks"])
 
 
@@ -30,21 +35,21 @@ async def get_skillguard_dashboard_summary():
         cursor = skillguard_tasks_collection.find({
             "task_type": "skill_monitor",
             "timestamp": {"$gte": today_start_str}
-        })
+        }, _LIST_PROJECTION)
         today_tasks = await cursor.to_list(length=500)
 
         # Get yesterday's tasks
         cursor = skillguard_tasks_collection.find({
             "task_type": "skill_monitor",
             "timestamp": {"$gte": yesterday_start_str, "$lt": today_start_str}
-        })
+        }, _LIST_PROJECTION)
         yesterday_tasks = await cursor.to_list(length=500)
 
         # Get week's tasks
         cursor = skillguard_tasks_collection.find({
             "task_type": "skill_monitor",
             "timestamp": {"$gte": week_start_str}
-        })
+        }, _LIST_PROJECTION)
         week_tasks = await cursor.to_list(length=500)
 
         def calculate_summary(tasks):
@@ -91,7 +96,7 @@ async def get_latest_skillguard_tasks(limit: int = Query(10, ge=1, le=100)):
         skillguard_tasks_collection = await db_manager.get_skillguard_tasks_collection()
 
         cursor = skillguard_tasks_collection.find(
-            {"task_type": "skill_monitor"}
+            {"task_type": "skill_monitor"}, _LIST_PROJECTION
         ).sort("metadata.start_time", -1).limit(limit)
 
         tasks = await cursor.to_list(length=500)
@@ -118,7 +123,7 @@ async def get_running_skillguard_tasks():
         cursor = skillguard_tasks_collection.find({
             "task_type": "skill_monitor",
             "status": {"$in": ["running", "started"]}
-        }).sort("metadata.start_time", -1)
+        }, _LIST_PROJECTION).sort("metadata.start_time", -1)
 
         tasks = await cursor.to_list(length=500)
 

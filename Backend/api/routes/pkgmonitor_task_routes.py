@@ -8,6 +8,11 @@ from typing import List, Dict, Optional
 from datetime import datetime, timedelta
 from ..database import db_manager
 
+# Task lists and summaries only show counts. Per-item results can reach ~600 KB per task
+# (one SkillMonitor run: 588 KB), which made the Pipeline page download megabytes and
+# time out through the tunnel; the detail endpoint still returns them.
+_LIST_PROJECTION = {"metadata.skill_results": 0, "metadata.package_results": 0}
+
 router = APIRouter(prefix="/api/pkgmonitor/tasks", tags=["PkgMonitor Tasks"])
 
 
@@ -33,19 +38,19 @@ async def get_monitor_dashboard_summary():
         # Get today's tasks (timestamp is stored as string)
         cursor = pyguard_tasks_collection.find({
             "timestamp": {"$gte": today_start_str}
-        })
+        }, _LIST_PROJECTION)
         today_tasks = await cursor.to_list(length=500)
         
         # Get yesterday's tasks
         cursor = pyguard_tasks_collection.find({
             "timestamp": {"$gte": yesterday_start_str, "$lt": today_start_str}
-        })
+        }, _LIST_PROJECTION)
         yesterday_tasks = await cursor.to_list(length=500)
         
         # Get week's tasks
         cursor = pyguard_tasks_collection.find({
             "timestamp": {"$gte": week_start_str}
-        })
+        }, _LIST_PROJECTION)
         week_tasks = await cursor.to_list(length=500)
         
         def calculate_summary(tasks):
@@ -101,7 +106,7 @@ async def get_latest_monitor_tasks(limit: int = Query(10, ge=1, le=100)):
         pyguard_tasks_collection = await db_manager.get_pyguard_tasks_collection()
         
         cursor = pyguard_tasks_collection.find(
-            {}
+            {}, _LIST_PROJECTION
         ).sort("metadata.start_time", -1).limit(limit)
         
         tasks = await cursor.to_list(length=500)
@@ -128,7 +133,7 @@ async def get_running_monitor_tasks():
         
         cursor = pyguard_tasks_collection.find({
             "status": "started"
-        }).sort("metadata.start_time", -1)
+        }, _LIST_PROJECTION).sort("metadata.start_time", -1)
         
         tasks = await cursor.to_list(length=500)
         
@@ -219,7 +224,7 @@ async def get_tool_statistics(days: int = Query(7, ge=1, le=90)):
         # No need to convert to string - MongoDB handles datetime object comparison
         cursor = pyguard_tasks_collection.find({
             "metadata.start_time": {"$gte": start_date}
-        })
+        }, _LIST_PROJECTION)
         
         tasks = await cursor.to_list(length=1000)
 

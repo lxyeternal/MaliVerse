@@ -2,10 +2,12 @@
 SkillGuard API Routes - Query skill detection results from database
 """
 
+import asyncio
 from fastapi import APIRouter, Query, HTTPException
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timedelta
 from ..database import db_manager
+from ..stats_cache import cached_stats
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/skillguard", tags=["SkillGuard Detection"])
@@ -73,66 +75,45 @@ async def get_statistics():
             await db_manager.connect_async()
             db = db_manager.async_db
 
-        # Single aggregation for skillguard_threats counts (replaces 3 count_documents)
-        threats_facet = await db.skillguard_threats.aggregate([
-            {"$facet": {
-                "total": [{"$count": "n"}],
-                "malicious": [{"$match": {"detection_flag": "malicious"}}, {"$count": "n"}],
-                "benign": [{"$match": {"detection_flag": "benign"}}, {"$count": "n"}],
-            }}
-        ]).to_list(length=1)
-        tf = threats_facet[0] if threats_facet else {}
+        async def compute():
+            # Counts on indexed fields (COUNT_SCAN) instead of one $facet, which cannot
+            # use an index and scanned all of skillguard_threats / skillguard_details.
+            t, d = db.skillguard_threats, db.skillguard_details
+            n = lambda coll, q: coll.count_documents(q)
+            (t_total, t_mal, t_ben,
+             d_total, d_mal, d_clean, d_to, d_err) = await asyncio.gather(
+                t.estimated_document_count(),
+                n(t, {"detection_flag": "malicious"}), n(t, {"detection_flag": "benign"}),
+                d.estimated_document_count(),
+                n(d, {"result": 1}), n(d, {"result": 0}), n(d, {"result": 2}), n(d, {"result": 3}),
+            )
 
-        # Single aggregation for skillguard_details: counts + per-tool stats
-        # (replaces 4 count_documents + 1 separate aggregation)
-        details_facet = await db.skillguard_details.aggregate([
-            {"$facet": {
-                "total": [{"$count": "n"}],
-                "malicious": [{"$match": {"result": 1}}, {"$count": "n"}],
-                "clean": [{"$match": {"result": 0}}, {"$count": "n"}],
-                "timeout": [{"$match": {"result": 2}}, {"$count": "n"}],
-                "error": [{"$match": {"result": 3}}, {"$count": "n"}],
-                "tool_agg": [
-                    {"$group": {
-                        "_id": {"tool": "$tool_name", "result": "$result"},
-                        "count": {"$sum": 1}
-                    }}
-                ]
-            }}
-        ]).to_list(length=1)
-        df = details_facet[0] if details_facet else {}
+            # Per-tool counts via the (tool_name, result) index; anything that is not
+            # 0/1/2 counts as error, as before.
+            tool_stats = {}
+            for tool_name in await d.distinct("tool_name"):
+                total, mal, ben, to = await asyncio.gather(
+                    n(d, {"tool_name": tool_name}),
+                    n(d, {"tool_name": tool_name, "result": 1}),
+                    n(d, {"tool_name": tool_name, "result": 0}),
+                    n(d, {"tool_name": tool_name, "result": 2}),
+                )
+                tool_stats[tool_name] = {"total": total, "malicious": mal, "benign": ben,
+                                         "timeout": to, "error": total - mal - ben - to}
 
-        # Build per-tool statistics from the combined aggregation
-        tool_stats = {}
-        for row in df.get("tool_agg", []):
-            tool_name = row["_id"]["tool"]
-            result_code = row["_id"]["result"]
-            count = row["count"]
-            if tool_name not in tool_stats:
-                tool_stats[tool_name] = {"total": 0, "malicious": 0, "benign": 0, "timeout": 0, "error": 0}
-            tool_stats[tool_name]["total"] += count
-            if result_code == 1:
-                tool_stats[tool_name]["malicious"] += count
-            elif result_code == 0:
-                tool_stats[tool_name]["benign"] += count
-            elif result_code == 2:
-                tool_stats[tool_name]["timeout"] += count
-            else:
-                tool_stats[tool_name]["error"] += count
+            return {
+                "total_skills": t_total,
+                "malicious_skills": t_mal,
+                "benign_skills": t_ben,
+                "total_detections": d_total,
+                "malicious_detections": d_mal,
+                "clean_detections": d_clean,
+                "timeout_detections": d_to,
+                "error_detections": d_err,
+                "tool_stats": tool_stats,
+            }
 
-        stats = {
-            "total_skills": _facet_count(tf, "total"),
-            "malicious_skills": _facet_count(tf, "malicious"),
-            "benign_skills": _facet_count(tf, "benign"),
-            "total_detections": _facet_count(df, "total"),
-            "malicious_detections": _facet_count(df, "malicious"),
-            "clean_detections": _facet_count(df, "clean"),
-            "timeout_detections": _facet_count(df, "timeout"),
-            "error_detections": _facet_count(df, "error"),
-            "tool_stats": tool_stats,
-        }
-
-        return stats
+        return await cached_stats(db, "skillguard_statistics", compute)
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to get statistics: {str(e)}")
@@ -360,9 +341,21 @@ async def get_recent_detections(
 
 @router.get("/clawhub/statistics")
 async def get_clawhub_statistics():
+    """ClawHub page statistics, cached (the computation takes ~1.5 min)."""
+    db = db_manager.async_db
+    if db is None:
+        await db_manager.connect_async()
+        db = db_manager.async_db
+    try:
+        return await cached_stats(db, "clawhub_statistics", _compute_clawhub_statistics, ttl=1800)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to get ClawHub statistics: {str(e)}")
+
+
+async def _compute_clawhub_statistics():
     """
     Get ClawHub statistics focused on skillguard_scan (our own tool).
-    Other tools (skill_security_scan, llm_guard, clawdex) have high false
+    Other tools (skill_security_scan, clawdex) have high false
     positive rates, so the primary view shows skillguard_scan results only.
     """
     try:
