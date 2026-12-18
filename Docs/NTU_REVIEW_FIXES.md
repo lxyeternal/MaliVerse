@@ -155,7 +155,9 @@ NTU 读的是远程 MongoDB（4.5.0.250），所以修复后的数据也要推�
   | `intelliradar_analysis` | 866,646 | 2026-09-28 本地去重删掉的 OSV 重复记录 | `Database/migration_backups/remote_intelliradar_analysis_remote_only_20261218.jsonl.gz` |
 
 - **核对结果**：删除后，远程 `intelliradar_threat` 和本地一致（各 256,298 条）。抽查了 pyguard 结论、修过的版本号和 IOC 分类，远程与本地逐条相同。
-- **还没处理**：远程 `skillguard_details` 比本地多约 115 万条，大部分是被新结果取代的旧检测记录，另有约 20 万条历史 `llm_guard` 结果只存在于远程。这个之后单独处理。
+- **`skillguard_details`**：2026-11-22 之前，每周全量扫描会删掉超时 skill 的明细再重测，远程却一直保留旧明细，因此远程比本地多 1,149,118 条。
+  - 其中 833,232 条在本地有同一 skill、同一版本、同一工具的新结果，属于重复记录，已从远程删除（未备份，本地新结果仍在）。
+  - 另外 315,886 条在本地没有对应记录（几乎都是已下线的 `llm_guard` 历史结果），按决定保留在远程。
 
 ---
 
