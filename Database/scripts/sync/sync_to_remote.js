@@ -32,7 +32,9 @@ const PLAN = [
   { c: "intelliradar_links",    mode: "full" },
   { c: "intelliradar_threat",   mode: "full" },
   { c: "login_history",         mode: "id" },
-  { c: "pyguard_details",       mode: "id" },
+  // append-only, but rescans overwrite rows in place and stamp updated_at:
+  // "edits" re-sends rows whose updated_at is at/after the remote's newest one
+  { c: "pyguard_details",       mode: "id", edits: "updated_at" },
   { c: "skillguard_details",    mode: "id" },
   { c: "pyguard_threats",       mode: "ts", f: "updated_at" },
   { c: "skillguard_threats",    mode: "ts", f: "updated_at" },
@@ -105,6 +107,17 @@ for (const p of PLAN) {
     }
     grand += n;
     print("  " + pad(p.c, 24) + (DRY ? "would push " : "+") + pad(n, 8) + " [" + p.mode + ": " + wm.label + "]");
+    if (p.edits) {
+      // second pass: in-place edits (needs a partial index on <edits> both sides)
+      const f = p.edits, proj = {}, sort = {}, has = {};
+      proj[f] = 1; sort[f] = -1; has[f] = { $exists: true };
+      const top = rcol.find(has, proj).sort(sort).limit(1).toArray();
+      const q = {}; q[f] = top.length ? { $gte: top[0][f] } : { $exists: true };
+      const m = DRY ? lcol.countDocuments(q) : pushCursor(lcol, rcol, q);
+      grand += m;
+      print("  " + pad(p.c, 24) + (DRY ? "would push " : "+") + pad(m, 8) + " [edits: " + f +
+            (top.length ? " >= " + top[0][f] : " (all edited)") + "]");
+    }
   } catch (e) {
     failed++;
     print("  " + pad(p.c, 24) + "ERROR: " + e);

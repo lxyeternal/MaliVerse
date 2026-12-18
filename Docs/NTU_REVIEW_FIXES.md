@@ -136,6 +136,29 @@ NTU 在《2026-11-13｜NTU MongoDB 新格式抽样评估》第 6 节中，对我
 
 ---
 
+## 远程库同步（2026-12-18）
+
+NTU 读的是远程 MongoDB（4.5.0.250），所以修复后的数据也要推到远程。
+
+- **改过的记录原样拷过去**：每天 03:00 的同步按 `_id` 把本地记录整条覆盖到远程，远程不会多出本地没有的字段。2026-12-18 这一轮推了 2,949,599 条，0 失败，其中 `pyguard_threats` 2,342,403 条、`intelliradar_threat` 整表 256,298 条。
+- **让同步能找到改过的记录**：
+  - 修复时改过的 `pyguard_threats` 更新了 `updated_at`。
+  - 改过版本号或重扫过的 `pyguard_details` 补了 `updated_at`（ISO 格式），共 49,145 条。
+  - `sync_to_remote.js` 对 `pyguard_details` 增加了第二遍推送：除了新增记录，也推送 `updated_at` 不早于远程最新值的记录。
+  - 两边的 `pyguard_details` 各建了部分索引 `updated_at_edits`，只覆盖带 `updated_at` 的记录。
+- **远程多出来的旧数据已删除**（同步本身只新增和覆盖，从不删除）。删之前都导出了备份：
+
+  | 集合 | 删除条数 | 来源 | 备份 |
+  |---|---|---|---|
+  | `intelliradar_threat` | 90 | 6.5 移走的 maven 记录 | 本地 `intelliradar_threat_excluded` |
+  | `intelliradar_threat` | 10,949 | 2026-09-28 本地按 13 个生态清理掉的旧情报 | `Database/migration_backups/remote_intelliradar_threat_remote_only_20261218.json.gz` |
+  | `intelliradar_analysis` | 866,646 | 2026-09-28 本地去重删掉的 OSV 重复记录 | `Database/migration_backups/remote_intelliradar_analysis_remote_only_20261218.jsonl.gz` |
+
+- **核对结果**：删除后，远程 `intelliradar_threat` 和本地一致（各 256,298 条）。抽查了 pyguard 结论、修过的版本号和 IOC 分类，远程与本地逐条相同。
+- **还没处理**：远程 `skillguard_details` 比本地多约 115 万条，大部分是被新结果取代的旧检测记录，另有约 20 万条历史 `llm_guard` 结果只存在于远程。这个之后单独处理。
+
+---
+
 ## 部署与回退
 
 - **重新构建的服务**：`pkgmonitor`、`userdetect`、`intelliradar`。修改前的镜像都保留为 `maliverse_<服务名>:pre-ntufix`。

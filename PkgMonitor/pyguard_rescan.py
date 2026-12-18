@@ -162,7 +162,9 @@ def rescan_one(doc, stats):
         detection_results = current.get("detection_results", {}) if current else {}
         execution_times = current.get("execution_times", {}) if current else {}
 
-        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        # ISO like every other writer: the remote sync compares updated_at as a
+        # string, and "2026-12-17 11:00" sorts before "2026-12-17T03:00"
+        now_str = datetime.now().isoformat()
         for tool_name, tool_data in results.items():
             detection_results[tool_name] = tool_data["flag"]
             execution_times[tool_name] = tool_data.get("execution_time", 0)
@@ -179,6 +181,7 @@ def rescan_one(doc, stats):
                     "id": pkg_id,
                     "detection_time": now_str,
                     "created_at": now_str,
+                    "updated_at": now_str,   # lets the remote sync pick up in-place edits
                 }},
                 upsert=True,
             )
