@@ -8,6 +8,7 @@ import re
 from fastapi import APIRouter, HTTPException, Query
 
 from ..database import db_manager
+from ..stats_cache import cached_stats
 
 router = APIRouter(prefix="/api/vuln", tags=["Vulnerabilities"])
 
@@ -77,22 +78,24 @@ async def statistics():
     """Totals + breakdown by source and ecosystem for the page header."""
     try:
         coll = _coll()
-        total = await coll.estimated_document_count()
-        osv = await coll.count_documents({"source": "osv"})
-        snyk = await coll.count_documents({"source": "snyk"})
-        by_eco = await coll.aggregate([
-            {"$unwind": "$ecosystems"},
-            {"$group": {"_id": "$ecosystems", "count": {"$sum": 1}}},
-            {"$sort": {"count": -1}},
-        ]).to_list(30)
-        return {
-            "success": True,
-            "data": {
+
+        async def compute():
+            total = await coll.estimated_document_count()
+            osv = await coll.count_documents({"source": "osv"})
+            snyk = await coll.count_documents({"source": "snyk"})
+            by_eco = await coll.aggregate([
+                {"$unwind": "$ecosystems"},
+                {"$group": {"_id": "$ecosystems", "count": {"$sum": 1}}},
+                {"$sort": {"count": -1}},
+            ]).to_list(30)
+            return {
                 "total": total,
                 "by_source": {"osv": osv, "snyk": snyk},
                 "by_ecosystem": [{"ecosystem": e["_id"], "count": e["count"]} for e in by_eco],
-            },
-        }
+            }
+
+        # the $unwind walks the whole collection; serve a cached copy (10 min)
+        return {"success": True, "data": await cached_stats(db_manager.async_db, "vuln_statistics", compute)}
     except HTTPException:
         raise
     except Exception as e:

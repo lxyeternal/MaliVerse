@@ -27,12 +27,17 @@ import {
 } from '@ant-design/icons'
 import {
   getPkgGuardPackages,
+  getPkgGuardPackagesCount,
   getPkgGuardStatistics,
   searchPkgGuardPackages
 } from '../services/pkgguardApi'
 import './PyGuardDatabase.css'
 
 const { Title, Text } = Typography
+
+// Deep skip() on millions of rows takes seconds to minutes, so paging stops here;
+// filters and search reach everything else.
+const MAX_BROWSE_ROWS = 10000
 const { Option } = Select
 
 const PyGuardDatabase = () => {
@@ -40,6 +45,8 @@ const PyGuardDatabase = () => {
   const [packages, setPackages] = useState([])
   const [statistics, setStatistics] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [total, setTotal] = useState(0)          // rows matching the filters (server)
+  const [isSearchResult, setIsSearchResult] = useState(false)
   
   // Initialize from URL parameters
   const getInitialSearchQuery = () => searchParams.get('search') || ''
@@ -87,31 +94,29 @@ const PyGuardDatabase = () => {
     }
   }
 
-  // Fetch packages
-  const fetchPackages = async () => {
+  // Fetch one page from the server
+  const fetchPackages = async (page = currentPage, size = pageSize, currentFilters = filters) => {
     setLoading(true)
     try {
-      const params = {
-        limit: 500,
-        ...filters,
-      }
-      
-      // 将 selected_tool 转换为后端的 tool_filter 参数
-      if (filters.selected_tool) {
-        params.tool_filter = filters.selected_tool
+      const params = { ...currentFilters }
+      if (currentFilters.selected_tool) {
+        params.tool_filter = currentFilters.selected_tool
       }
       delete params.selected_tool
-      
-      // Remove empty filters
       Object.keys(params).forEach(key => {
         if (params[key] === '' || params[key] === null || params[key] === undefined) {
           delete params[key]
         }
       })
 
-      // 后端会直接返回过滤后的数据，前端不需要再过滤
-      const data = await getPkgGuardPackages(params)
+      const [data, count] = await Promise.all([
+        getPkgGuardPackages({ ...params, skip: (page - 1) * size, limit: size }),
+        getPkgGuardPackagesCount(params).catch(() => null),
+      ])
+      setIsSearchResult(false)
       setPackages(data)
+      // null = the server is still counting (first time for these filters)
+      setTotal(count && typeof count.total === 'number' ? count.total : null)
     } catch (error) {
       console.error('Failed to fetch packages:', error)
       message.error('Failed to load package data')
@@ -127,7 +132,7 @@ const PyGuardDatabase = () => {
     updateURLParams(searchQuery, filters, 1, pageSize)
     
     if (!searchQuery.trim()) {
-      fetchPackages()
+      fetchPackages(1, pageSize)
       return
     }
 
@@ -145,7 +150,8 @@ const PyGuardDatabase = () => {
       // 后端会直接返回过滤后的数据，前端不需要再过滤
       const result = await searchPkgGuardPackages(searchQuery, searchParams)
       const packages = result.packages || []
-      
+
+      setIsSearchResult(true)
       setPackages(packages)
       if (filters.selected_tool) {
         message.success(`Found ${packages.length} package(s) detected as malicious by ${filters.selected_tool}`)
@@ -172,7 +178,7 @@ const PyGuardDatabase = () => {
     setCurrentPage(1)
     setPageSize(20)
     setSearchParams({}) // Clear URL parameters
-    fetchPackages()
+    // the [filters] effect below fetches page 1
   }
 
   useEffect(() => {
@@ -192,10 +198,11 @@ const PyGuardDatabase = () => {
       return
     }
     if (!searchQuery) {
-      updateURLParams('', filters, currentPage, pageSize)
-      fetchPackages()
+      setCurrentPage(1)
+      updateURLParams('', filters, 1, pageSize)
+      fetchPackages(1, pageSize, filters)
     }
-  }, [filters])
+  }, [filters])  // eslint-disable-line react-hooks/exhaustive-deps
 
   // Get detection flag color
   const getFlagColor = (flag) => {
@@ -471,15 +478,26 @@ const PyGuardDatabase = () => {
             pagination={{
               current: currentPage,
               pageSize: pageSize,
+              // server paging: tell the table how many rows exist (capped); search
+              // results are a plain list and are paged in the browser
+              ...(isSearchResult ? {} : { total: total === null ? MAX_BROWSE_ROWS : Math.min(total, MAX_BROWSE_ROWS) }),
               showSizeChanger: true,
               showQuickJumper: true,
               pageSizeOptions: ['10', '20', '50', '100'],
-              showTotal: (total, range) =>
-                `${range[0]}-${range[1]} of ${total} packages`,
+              showTotal: (shown, range) => {
+                if (isSearchResult) return `${range[0]}-${range[1]} of ${shown} packages`
+                if (total === null) return `${range[0]}-${range[1]} of ${MAX_BROWSE_ROWS.toLocaleString()}+ packages (total still being counted)`
+                const more = total > MAX_BROWSE_ROWS
+                  ? ` (newest ${MAX_BROWSE_ROWS.toLocaleString()} can be paged; use filters or search for older ones)`
+                  : ''
+                return `${range[0]}-${range[1]} of ${total.toLocaleString()} packages${more}`
+              },
               onChange: (page, size) => {
-                setCurrentPage(page)
+                const newPage = size !== pageSize ? 1 : page
+                setCurrentPage(newPage)
                 setPageSize(size)
-                updateURLParams(searchQuery, filters, page, size)
+                updateURLParams(searchQuery, filters, newPage, size)
+                if (!isSearchResult) fetchPackages(newPage, size)
               },
             }}
             scroll={{ x: 1200 }}

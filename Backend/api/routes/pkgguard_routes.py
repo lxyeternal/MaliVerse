@@ -148,6 +148,52 @@ async def get_statistics():
         raise HTTPException(status_code=500, detail=f"Failed to get statistics: {str(e)}")
 
 
+def _package_list_query(pyguard_result, package_manager, min_risk_score, tool_filter):
+    query = {}
+    if pyguard_result is not None:
+        query["detection_results.pyguard"] = pyguard_result
+    if package_manager:
+        query["package_manager"] = build_package_manager_filter(package_manager)
+    if min_risk_score is not None:
+        query["risk_score"] = {"$gte": min_risk_score}
+    if tool_filter:
+        valid_tools = ["pyguard", "bandit4mal", "guarddog", "ossgadget", "pypiwarehouse"]
+        if tool_filter not in valid_tools:
+            raise HTTPException(status_code=400, detail=f"Invalid tool_filter. Must be one of: {', '.join(valid_tools)}")
+        query[f"detection_results.{tool_filter}"] = 1
+    return query
+
+
+@router.get("/packages_count")
+async def count_packages(
+    pyguard_result: Optional[int] = Query(None, ge=0, le=3),
+    package_manager: Optional[str] = Query(None),
+    min_risk_score: Optional[int] = Query(None, ge=0, le=100),
+    tool_filter: Optional[str] = Query(None),
+):
+    """Total rows for the list filters, for server-side paging (cached per filter set)."""
+    db = db_manager.async_db
+    if db is None:
+        await db_manager.connect_async()
+        db = db_manager.async_db
+    query = _package_list_query(pyguard_result, package_manager, min_risk_score, tool_filter)
+
+    async def compute():
+        if not query:
+            return await db.pyguard_threats.estimated_document_count()
+        return await db.pyguard_threats.count_documents(query)
+
+    key = f"pkgguard_count:{pyguard_result}:{package_manager}:{min_risk_score}:{tool_filter}"
+    try:
+        # a first count over millions of rows can take minutes; it keeps running in
+        # the background and is cached, but the page only waits 5 s for it
+        return {"total": await asyncio.wait_for(asyncio.shield(cached_stats(db, key, compute)), 5)}
+    except asyncio.TimeoutError:
+        return {"total": None, "counting": True}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to count packages: {str(e)}")
+
+
 @router.get("/packages", response_model=List[PackageDetectionSummary])
 async def list_packages(
     pyguard_result: Optional[int] = Query(None, ge=0, le=3, description="Filter by PyGuard result: 0=benign, 1=malicious, 2=timeout, 3=error"),
@@ -174,22 +220,7 @@ async def list_packages(
             await db_manager.connect_async()
             db = db_manager.async_db
 
-        # Build query filter
-        query = {}
-        if pyguard_result is not None:
-            query["detection_results.pyguard"] = pyguard_result
-        if package_manager:
-            query["package_manager"] = build_package_manager_filter(package_manager)
-        if min_risk_score is not None:
-            query["risk_score"] = {"$gte": min_risk_score}
-
-        # Tool filter: only show packages detected as malicious by the specified tool
-        if tool_filter:
-            valid_tools = ["pyguard", "bandit4mal", "guarddog", "ossgadget", "pypiwarehouse"]
-            if tool_filter in valid_tools:
-                query[f"detection_results.{tool_filter}"] = 1
-            else:
-                raise HTTPException(status_code=400, detail=f"Invalid tool_filter. Must be one of: {', '.join(valid_tools)}")
+        query = _package_list_query(pyguard_result, package_manager, min_risk_score, tool_filter)
 
         # Query database
         cursor = db.pyguard_threats.find(
@@ -213,7 +244,9 @@ async def list_packages(
 
         packages = await cursor.to_list(length=limit)
         return packages
-        
+
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to list packages: {str(e)}")
 

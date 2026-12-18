@@ -12,6 +12,7 @@ from ..models import (
     UserInDB, PaginationParams, SortParams
 )
 from ..database import db_manager
+from ..stats_cache import cached_stats
 from ..auth import get_optional_current_user
 from loguru import logger
 
@@ -146,22 +147,26 @@ async def get_threats(
 async def get_latest_threats():
     """Get latest 10 malicious packages"""
     try:
-        logger.info("Getting latest threats...")
-        threats = await db_manager.get_latest_threats(limit=10)
-        logger.info(f"Found {len(threats)} threats")
-        
-        latest_packages = []
-        for threat in threats:
-            package_info = {
-                "id": str(threat.get("_id")),
-                "package_name": threat.get("package_name", "Unknown"),
-                "package_manager": threat.get("package_manager", "Unknown"),
-                "version": threat.get("package_versions", ["Unknown"]) if threat.get("package_versions") else ["Unknown"],
-                "collected_time": threat.get("metadata", {}).get("last_updated") or threat.get("metadata", {}).get("created_at"),
-                "confidence_level": threat.get("metadata", {}).get("confidence_level", "unknown")
-            }
-            latest_packages.append(package_info)
-        
+        async def compute():
+            # the pipeline sorts on a computed field = full collection scan, so the
+            # homepage reads a cached copy (refreshed in the background every 2 min)
+            threats = await db_manager.get_latest_threats(limit=10)
+            latest = []
+            for threat in threats:
+                latest.append({
+                    "id": str(threat.get("_id")),
+                    "package_name": threat.get("package_name", "Unknown"),
+                    "package_manager": threat.get("package_manager", "Unknown"),
+                    "version": threat.get("package_versions", ["Unknown"]) if threat.get("package_versions") else ["Unknown"],
+                    "collected_time": threat.get("metadata", {}).get("last_updated") or threat.get("metadata", {}).get("created_at"),
+                    "confidence_level": threat.get("metadata", {}).get("confidence_level", "unknown")
+                })
+            return latest
+
+        if db_manager.async_db is None:
+            await db_manager.connect_async()
+        latest_packages = await cached_stats(db_manager.async_db, "threats_latest", compute, ttl=120)
+
         return JSONResponse(content={"latest_packages": latest_packages})
         
     except Exception as e:

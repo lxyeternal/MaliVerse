@@ -69,6 +69,12 @@ export const getSkillGuardSkills = async (params = {}) => {
   return skillguardApiCall(endpoint)
 }
 
+// Total rows for the same filters (server-side paging)
+export const getSkillGuardSkillsCount = async (params = {}) => {
+  const queryString = buildQueryString(params)
+  return skillguardApiCall(queryString ? `/skills_count?${queryString}` : '/skills_count')
+}
+
 // Get skill detail report
 export const getSkillGuardSkillDetail = async (sgId) => {
   if (!sgId) {
@@ -104,6 +110,7 @@ export const getClawHubStatistics = async () => {
 export default {
   getSkillGuardStatistics,
   getSkillGuardSkills,
+  getSkillGuardSkillsCount,
   getSkillGuardSkillDetail,
   searchSkillGuardSkills,
   getMaliciousSkills,

@@ -69,6 +69,12 @@ export const getPkgGuardPackages = async (params = {}) => {
   return pkgguardApiCall(endpoint)
 }
 
+// Total rows for the same filters (server-side paging)
+export const getPkgGuardPackagesCount = async (params = {}) => {
+  const queryString = buildQueryString(params)
+  return pkgguardApiCall(queryString ? `/packages_count?${queryString}` : '/packages_count')
+}
+
 // Get package detail report
 export const getPkgGuardPackageDetail = async (packageName, version, packageManager = 'pypi') => {
   if (!packageName || !version) {
@@ -122,6 +128,7 @@ export const getRecentDetections = async (hours = 24) => {
 export default {
   getPkgGuardStatistics,
   getPkgGuardPackages,
+  getPkgGuardPackagesCount,
   getPkgGuardPackageDetail,
   getPkgGuardPackageVersions,
   searchPkgGuardPackages,

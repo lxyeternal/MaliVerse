@@ -119,6 +119,49 @@ async def get_statistics():
         raise HTTPException(status_code=500, detail=f"Failed to get statistics: {str(e)}")
 
 
+def _skill_list_query(detection_result, platform, min_risk_score, tool_filter):
+    query = {}
+    if detection_result:
+        query["detection_flag"] = detection_result
+    if platform:
+        query["platform"] = platform
+    if min_risk_score is not None:
+        query["risk_score"] = {"$gte": min_risk_score}
+    if tool_filter:
+        query[f"detection_results.{tool_filter}"] = 1
+    return query
+
+
+@router.get("/skills_count")
+async def count_skills(
+    detection_result: Optional[str] = Query(None),
+    platform: Optional[str] = Query(None),
+    min_risk_score: Optional[int] = Query(None, ge=0, le=100),
+    tool_filter: Optional[str] = Query(None),
+):
+    """Total rows for the list filters, for server-side paging (cached per filter set)."""
+    db = db_manager.async_db
+    if db is None:
+        await db_manager.connect_async()
+        db = db_manager.async_db
+    query = _skill_list_query(detection_result, platform, min_risk_score, tool_filter)
+
+    async def compute():
+        if not query:
+            return await db.skillguard_threats.estimated_document_count()
+        return await db.skillguard_threats.count_documents(query)
+
+    key = f"skillguard_count:{detection_result}:{platform}:{min_risk_score}:{tool_filter}"
+    try:
+        # a first count over millions of rows can take minutes; it keeps running in
+        # the background and is cached, but the page only waits 5 s for it
+        return {"total": await asyncio.wait_for(asyncio.shield(cached_stats(db, key, compute)), 5)}
+    except asyncio.TimeoutError:
+        return {"total": None, "counting": True}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to count skills: {str(e)}")
+
+
 @router.get("/skills", response_model=List[SkillDetectionSummary])
 async def list_skills(
     detection_result: Optional[str] = Query(None, description="Filter by detection result: malicious/benign"),
@@ -137,15 +180,7 @@ async def list_skills(
             await db_manager.connect_async()
             db = db_manager.async_db
 
-        query = {}
-        if detection_result:
-            query["detection_flag"] = detection_result
-        if platform:
-            query["platform"] = platform
-        if min_risk_score is not None:
-            query["risk_score"] = {"$gte": min_risk_score}
-        if tool_filter:
-            query[f"detection_results.{tool_filter}"] = 1
+        query = _skill_list_query(detection_result, platform, min_risk_score, tool_filter)
 
         cursor = db.skillguard_threats.find(
             query,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   Table,
   Card,
@@ -31,6 +31,7 @@ import {
 } from '@ant-design/icons'
 import {
   getSkillGuardSkills,
+  getSkillGuardSkillsCount,
   getSkillGuardStatistics,
   searchSkillGuardSkills
 } from '../services/skillguardApi'
@@ -40,6 +41,10 @@ const PLATFORM_COLOR = { SkillsMP: 'cyan', ClawHub: 'purple', SkillHub: 'geekblu
 const PLATFORMS = Object.keys(PLATFORM_COLOR)
 
 const { Title, Text } = Typography
+
+// Deep skip() on 1.6M rows takes seconds, so paging stops here;
+// filters and search reach everything else.
+const MAX_BROWSE_ROWS = 10000
 const { Option } = Select
 
 const SkillGuardDatabase = () => {
@@ -47,6 +52,9 @@ const SkillGuardDatabase = () => {
   const [skills, setSkills] = useState([])
   const [statistics, setStatistics] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [total, setTotal] = useState(0)          // rows matching the filters (server)
+  const [isSearchResult, setIsSearchResult] = useState(false)
+  const isInitialMount = useRef(true)
 
   const getInitialSearchQuery = () => searchParams.get('search') || ''
   const getInitialFilters = () => ({
@@ -82,25 +90,22 @@ const SkillGuardDatabase = () => {
     }
   }
 
-  const fetchSkills = async () => {
+  const fetchSkills = async (page = currentPage, size = pageSize, currentFilters = filters) => {
     setLoading(true)
     try {
-      const params = {
-        limit: 500,
-      }
+      const params = {}
+      if (currentFilters.detection_result) params.detection_result = currentFilters.detection_result
+      if (currentFilters.selected_tool) params.tool_filter = currentFilters.selected_tool
+      if (currentFilters.platform) params.platform = currentFilters.platform
 
-      if (filters.detection_result) {
-        params.detection_result = filters.detection_result
-      }
-      if (filters.selected_tool) {
-        params.tool_filter = filters.selected_tool
-      }
-      if (filters.platform) {
-        params.platform = filters.platform
-      }
-
-      const data = await getSkillGuardSkills(params)
+      const [data, count] = await Promise.all([
+        getSkillGuardSkills({ ...params, skip: (page - 1) * size, limit: size }),
+        getSkillGuardSkillsCount(params).catch(() => null),
+      ])
+      setIsSearchResult(false)
       setSkills(data)
+      // null = the server is still counting (first time for these filters)
+      setTotal(count && typeof count.total === 'number' ? count.total : null)
     } catch (error) {
       console.error('Failed to fetch skills:', error)
       message.error('Failed to load skill data')
@@ -114,7 +119,7 @@ const SkillGuardDatabase = () => {
     updateURLParams(searchQuery, filters, 1, pageSize)
 
     if (!searchQuery.trim()) {
-      fetchSkills()
+      fetchSkills(1, pageSize)
       return
     }
 
@@ -128,6 +133,7 @@ const SkillGuardDatabase = () => {
       const result = await searchSkillGuardSkills(searchQuery, searchApiParams)
       const resultSkills = result.skills || []
 
+      setIsSearchResult(true)
       setSkills(resultSkills)
       message.success(`Found ${result.total_results || resultSkills.length} skill(s)`)
     } catch (error) {
@@ -149,7 +155,7 @@ const SkillGuardDatabase = () => {
     setCurrentPage(1)
     setPageSize(20)
     setSearchParams({})
-    fetchSkills()
+    // the [filters] effect below fetches page 1
   }
 
   useEffect(() => {
@@ -162,11 +168,17 @@ const SkillGuardDatabase = () => {
   }, [])
 
   useEffect(() => {
-    if (!searchQuery) {
-      updateURLParams('', filters, currentPage, pageSize)
-      fetchSkills()
+    // Skip the initial mount (already fetched in the [] useEffect above)
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
     }
-  }, [filters])
+    if (!searchQuery) {
+      setCurrentPage(1)
+      updateURLParams('', filters, 1, pageSize)
+      fetchSkills(1, pageSize, filters)
+    }
+  }, [filters])  // eslint-disable-line react-hooks/exhaustive-deps
 
   const getFlagColor = (flag) => {
     switch (flag) {
@@ -444,15 +456,26 @@ const SkillGuardDatabase = () => {
             pagination={{
               current: currentPage,
               pageSize: pageSize,
+              // server paging: tell the table how many rows exist (capped); search
+              // results are a plain list and are paged in the browser
+              ...(isSearchResult ? {} : { total: total === null ? MAX_BROWSE_ROWS : Math.min(total, MAX_BROWSE_ROWS) }),
               showSizeChanger: true,
               showQuickJumper: true,
               pageSizeOptions: ['10', '20', '50', '100'],
-              showTotal: (total, range) =>
-                `${range[0]}-${range[1]} of ${total} skills`,
+              showTotal: (shown, range) => {
+                if (isSearchResult) return `${range[0]}-${range[1]} of ${shown} skills`
+                if (total === null) return `${range[0]}-${range[1]} of ${MAX_BROWSE_ROWS.toLocaleString()}+ skills (total still being counted)`
+                const more = total > MAX_BROWSE_ROWS
+                  ? ` (newest ${MAX_BROWSE_ROWS.toLocaleString()} can be paged; use filters or search for older ones)`
+                  : ''
+                return `${range[0]}-${range[1]} of ${total.toLocaleString()} skills${more}`
+              },
               onChange: (page, size) => {
-                setCurrentPage(page)
+                const newPage = size !== pageSize ? 1 : page
+                setCurrentPage(newPage)
                 setPageSize(size)
-                updateURLParams(searchQuery, filters, page, size)
+                updateURLParams(searchQuery, filters, newPage, size)
+                if (!isSearchResult) fetchSkills(newPage, size)
               },
             }}
             scroll={{ x: 1210 }}
