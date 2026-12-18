@@ -164,26 +164,36 @@ def _package_list_query(pyguard_result, package_manager, min_risk_score, tool_fi
     return query
 
 
+# Public endpoint: every distinct filter set starts a (possibly full-scan) count,
+# so only known values are accepted (bounded number of cache keys), at most two
+# counts run at once, and each one is cut off by the server after 5 minutes.
+_COUNT_PACKAGE_MANAGERS = {"pypi", "npm", "maven"}
+_COUNT_SLOTS = asyncio.Semaphore(2)
+
+
 @router.get("/packages_count")
 async def count_packages(
     pyguard_result: Optional[int] = Query(None, ge=0, le=3),
     package_manager: Optional[str] = Query(None),
-    min_risk_score: Optional[int] = Query(None, ge=0, le=100),
     tool_filter: Optional[str] = Query(None),
 ):
     """Total rows for the list filters, for server-side paging (cached per filter set)."""
+    if package_manager and package_manager.lower() not in _COUNT_PACKAGE_MANAGERS:
+        raise HTTPException(status_code=400, detail="Invalid package_manager")
+    package_manager = package_manager.lower() if package_manager else None
     db = db_manager.async_db
     if db is None:
         await db_manager.connect_async()
         db = db_manager.async_db
-    query = _package_list_query(pyguard_result, package_manager, min_risk_score, tool_filter)
+    query = _package_list_query(pyguard_result, package_manager, None, tool_filter)
 
     async def compute():
         if not query:
             return await db.pyguard_threats.estimated_document_count()
-        return await db.pyguard_threats.count_documents(query)
+        async with _COUNT_SLOTS:
+            return await db.pyguard_threats.count_documents(query, maxTimeMS=300000)
 
-    key = f"pkgguard_count:{pyguard_result}:{package_manager}:{min_risk_score}:{tool_filter}"
+    key = f"pkgguard_count:{pyguard_result}:{package_manager}:{tool_filter}"
     try:
         # a first count over millions of rows can take minutes; it keeps running in
         # the background and is cached, but the page only waits 5 s for it

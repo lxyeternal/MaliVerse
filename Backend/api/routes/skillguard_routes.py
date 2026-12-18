@@ -132,26 +132,41 @@ def _skill_list_query(detection_result, platform, min_risk_score, tool_filter):
     return query
 
 
+# Public endpoint: every distinct filter set starts a (possibly full-scan) count,
+# so only known values are accepted (bounded number of cache keys), at most two
+# counts run at once, and each one is cut off by the server after 5 minutes.
+_COUNT_RESULTS = {"malicious", "benign", "timeout", "error"}
+_COUNT_PLATFORMS = {"SkillsMP", "ClawHub", "SkillHub", "skills.sh"}
+_COUNT_TOOLS = {"skill_security_scan", "cisco_skill_scanner", "clawdex", "skillguard_scan", "llm_guard"}
+_COUNT_SLOTS = asyncio.Semaphore(2)
+
+
 @router.get("/skills_count")
 async def count_skills(
     detection_result: Optional[str] = Query(None),
     platform: Optional[str] = Query(None),
-    min_risk_score: Optional[int] = Query(None, ge=0, le=100),
     tool_filter: Optional[str] = Query(None),
 ):
     """Total rows for the list filters, for server-side paging (cached per filter set)."""
+    if detection_result and detection_result not in _COUNT_RESULTS:
+        raise HTTPException(status_code=400, detail="Invalid detection_result")
+    if platform and platform not in _COUNT_PLATFORMS:
+        raise HTTPException(status_code=400, detail="Invalid platform")
+    if tool_filter and tool_filter not in _COUNT_TOOLS:
+        raise HTTPException(status_code=400, detail="Invalid tool_filter")
     db = db_manager.async_db
     if db is None:
         await db_manager.connect_async()
         db = db_manager.async_db
-    query = _skill_list_query(detection_result, platform, min_risk_score, tool_filter)
+    query = _skill_list_query(detection_result, platform, None, tool_filter)
 
     async def compute():
         if not query:
             return await db.skillguard_threats.estimated_document_count()
-        return await db.skillguard_threats.count_documents(query)
+        async with _COUNT_SLOTS:
+            return await db.skillguard_threats.count_documents(query, maxTimeMS=300000)
 
-    key = f"skillguard_count:{detection_result}:{platform}:{min_risk_score}:{tool_filter}"
+    key = f"skillguard_count:{detection_result}:{platform}:{tool_filter}"
     try:
         # a first count over millions of rows can take minutes; it keeps running in
         # the background and is cached, but the page only waits 5 s for it
