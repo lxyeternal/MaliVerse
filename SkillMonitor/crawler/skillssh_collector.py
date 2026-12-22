@@ -1,11 +1,14 @@
 """skills.sh collector.
 
 skills.sh is a directory of skills that live in GitHub repositories; a skill is
-addressed as ``<owner>/<repo>/<skill>``. The site publishes its catalogue as
-sitemaps (10,000 skills per file), which is what we enumerate.
+addressed as ``<owner>/<repo>/<skill>``. The skill sitemaps stop at 20,000 skills
+and the home page at about 10,000, a small part of the directory. The owner pages
+have no such cap: ``/<owner>`` lists every repository with its skill count and
+``/<owner>/<repo>`` lists every skill. So a sweep walks the owners named in the
+sitemaps, least recently checked first (a restart therefore resumes), and reads a
+repository page only when its skill count changed.
 
-A sweep groups the catalogue by repository and fetches each repository ONCE as a
-tarball from codeload.github.com (anonymous, not subject to the API rate limit).
+Each repository is fetched ONCE as a tarball from codeload.github.com (anonymous, not subject to the API rate limit).
 The tarball's ETag is remembered per repository, so a later sweep costs one
 conditional request (304) for every repository that did not change.
 
@@ -14,17 +17,20 @@ of the skill directory's content fingerprint: unchanged content is recognised
 before anything is inserted, and a changed skill becomes a new version.
 """
 
+import html
 import os
 import re
 import shutil
 import tarfile
 import tempfile
+import threading
 import time
 import uuid
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
-from typing import Dict, List, Optional
+from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Tuple
+from urllib.parse import unquote
 
 import requests
 from loguru import logger
@@ -42,7 +48,14 @@ PLATFORM = "skills.sh"
 TARBALL_MAX_SECONDS = int(os.getenv("SKILLSSH_TARBALL_SECONDS", "900"))
 PROFILE = "skillguard_skillssh"
 SITE = "https://www.skills.sh"
+# Pause between two catalogue page requests, over all workers.
+PAGE_INTERVAL = float(os.getenv("SKILLSSH_PAGE_INTERVAL", "0.5"))
+# A repository whose tarball is too large or too slow costs a worker 15 minutes per
+# attempt: leave it alone for this long before trying again.
+SLOW_REPO_RETRY_DAYS = int(os.getenv("SKILLSSH_SLOW_REPO_RETRY_DAYS", "7"))
 
+# GitHub account names have no dots; dotted sources are web sites, not repositories.
+_OWNER = re.compile(r"^[A-Za-z0-9_-]+$")
 _LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 _NAME = re.compile(r"^name:\s*(.+?)\s*$", re.M)
 _DESC = re.compile(r"^description:\s*(.+?)\s*$", re.M)
@@ -81,6 +94,8 @@ class SkillsShCollector:
         self.packages_dir = SkillMonitorConfig.PACKAGES_DIR
         self.staging_dir = self.packages_dir / ".staging"
         self.session = self._build_session()
+        self._page_lock = threading.Lock()
+        self._next_page = 0.0
 
     @staticmethod
     def _build_session() -> requests.Session:
@@ -93,29 +108,96 @@ class SkillsShCollector:
 
     # ─────────────────── catalogue ───────────────────
 
-    def fetch_catalogue(self) -> Dict[str, List[str]]:
-        """{"owner/repo": [skill, ...]} from the site's sitemaps."""
+    def fetch_catalogue(self) -> Dict[str, Dict[str, List[str]]]:
+        """{owner: {"owner/repo": [skill, ...]}} from the site's sitemaps.
+
+        The skills are only the ones the sitemaps name; the owner pages add the rest.
+        """
         resp = self.session.get(SkillMonitorConfig.SKILLSSH_SITEMAP_URL, timeout=60)
         resp.raise_for_status()
-        sitemaps = [u for u in _LOC.findall(resp.text) if "sitemap-skills" in u]
-        if not sitemaps:
+        index = _LOC.findall(resp.text)
+        if not any("sitemap-skills" in u for u in index):
             raise RuntimeError("skills.sh sitemap index lists no skill sitemaps")
-        repos = defaultdict(set)
-        for url in sitemaps:
+        if not any("sitemap-owners" in u for u in index):
+            logger.warning("skills.sh sitemap index lists no owner sitemap: only owners of listed skills are swept")
+        owners = {}                                   # lower-case owner -> (owner, {lower-case repo: (repo, skills)})
+        for url in index:
+            if "sitemap-skills" not in url and "sitemap-owners" not in url:
+                continue
             resp = self.session.get(url, timeout=120)
             resp.raise_for_status()
             for loc in _LOC.findall(resp.text):
-                parts = loc.split("skills.sh/", 1)[-1].strip("/").split("/")
-                if len(parts) == 3 and all(parts):
-                    repos[f"{parts[0]}/{parts[1]}"].add(parts[2])
-        return {repo: sorted(skills) for repo, skills in repos.items()}
+                parts = [unquote(p) for p in html.unescape(loc).split("skills.sh/", 1)[-1].strip("/").split("/")]
+                if len(parts) > 3 or not all(parts) or not _OWNER.match(parts[0]):
+                    continue
+                repos = owners.setdefault(parts[0].lower(), (parts[0], {}))[1]
+                if len(parts) > 1:
+                    repo = f"{parts[0]}/{parts[1]}"
+                    skills = repos.setdefault(repo.lower(), (repo, set()))[1]
+                    if len(parts) == 3:
+                        skills.add(parts[2])
+        return {owner: {repo: sorted(skills) for repo, skills in repos.values()}
+                for owner, repos in owners.values()}
+
+    def _page(self, path: str) -> str:
+        """HTML of a public skills.sh page; requests of all workers are spaced out."""
+        with self._page_lock:
+            wait = self._next_page - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            self._next_page = time.time() + PAGE_INTERVAL
+        resp = self.session.get(f"{SITE}/{path}", timeout=(10, 90))
+        resp.raise_for_status()
+        return resp.text
+
+    @staticmethod
+    def parse_owner_page(page: str, owner: str) -> Dict[str, Optional[int]]:
+        """{"owner/repo": number of skills} from an owner page."""
+        out = {}
+        for m in re.finditer(rf'href="/({re.escape(owner)}/[^"/?#]+)"(.*?)</a>', page, re.S | re.I):
+            text = re.sub(r"<[^>]+>", "", m.group(2))
+            n = re.search(r"([\d,]+)\s*skills?\b", text)
+            out[unquote(html.unescape(m.group(1)))] = int(n.group(1).replace(",", "")) if n else None
+        return out
+
+    @staticmethod
+    def parse_repo_page(page: str, repo: str) -> List[str]:
+        """Skill names from a repository page."""
+        return sorted({unquote(html.unescape(x)) for x in
+                       re.findall(rf'href="/{re.escape(repo)}/([^"/?#]+)"', page, re.I)})
+
+    def list_repo(self, db, repo: str, count: Optional[int], known: List[str]) -> List[str]:
+        """Every skill the site lists for the repository.
+
+        The page is read again only when the count on the owner page changed. A page
+        that cannot be read leaves what the sitemaps and earlier sweeps know.
+        """
+        state = db.source_state.find_one({"_id": f"skillssh:{repo}"}, {"listed": 1, "listed_count": 1}) or {}
+        listed = state.get("listed") or []
+        if count is None or state.get("listed_count") != count:
+            try:
+                page = self.parse_repo_page(self._page(repo), repo)
+            except requests.RequestException as e:
+                logger.warning(f"skills.sh {repo}: repository page not read: {e}")
+            else:
+                if page:
+                    listed = page
+                    db.source_state.update_one(
+                        {"_id": f"skillssh:{repo}"},
+                        {"$set": {"platform": PLATFORM, "listed": page, "listed_count": count}}, upsert=True)
+        return sorted(set(listed) | set(known))
 
     # ─────────────────── one repository ───────────────────
 
     def process_repo(self, db, repo: str, skills: List[str]) -> Dict[str, int]:
-        stats = {"listed": len(skills), "new": 0, "known": 0, "missing": 0, "unchanged_repo": 0}
+        stats = {"listed": len(skills), "new": 0, "known": 0, "missing": 0, "unchanged_repo": 0, "skipped_slow_repo": 0}
         state_id = f"skillssh:{repo}"
         state = db.source_state.find_one({"_id": state_id}) or {}
+        if str(state.get("error") or "").startswith("tarball "):
+            retry_from = (datetime.utcnow() - timedelta(days=SLOW_REPO_RETRY_DAYS)).isoformat()
+            if (state.get("checked_at") or "") > retry_from:
+                stats["skipped_slow_repo"] = 1
+                return stats
         headers = {}
         # The stored ETag is only usable when every listed skill was already looked at.
         if state.get("etag") and set(skills) <= set(state.get("skills") or []):
@@ -309,36 +391,67 @@ class SkillsShCollector:
         self.staging_dir.mkdir(parents=True, exist_ok=True)
 
         catalogue = self.fetch_catalogue()
-        totals = {"repos": len(catalogue), "repos_failed": 0, "listed": 0, "new": 0, "known": 0,
-                  "missing": 0, "unchanged_repo": 0}
-        logger.info(f"skills.sh sweep: {sum(len(v) for v in catalogue.values())} skills "
-                    f"in {len(catalogue)} repositories")
+        totals = {"owners": len(catalogue), "owners_done": 0, "repos": 0, "repos_failed": 0, "listed": 0,
+                  "new": 0, "known": 0, "missing": 0, "unchanged_repo": 0, "skipped_slow_repo": 0}
+        checked = {d["_id"]: d.get("checked_at") or "" for d in
+                   db.source_state.find({"_id": {"$regex": "^skillssh-owner:"}}, {"checked_at": 1})}
+        order = sorted(catalogue, key=lambda o: checked.get(f"skillssh-owner:{o}", ""))
+        logger.info(f"skills.sh sweep: {len(catalogue)} owners, "
+                    f"{sum(1 for o in order if f'skillssh-owner:{o}' not in checked)} never checked")
         done = 0
         with ThreadPoolExecutor(max_workers=SkillMonitorConfig.DOWNLOAD_WORKERS) as pool:
-            futures = {}
-            for repo, skills in catalogue.items():
-                futures[pool.submit(self._guarded, db, repo, skills, should_stop)] = repo
+            futures = {pool.submit(self.process_owner, db, owner, catalogue[owner], should_stop): owner
+                       for owner in order}
             for future in as_completed(futures):
-                repo = futures[future]
                 done += 1
                 try:
-                    stats = future.result()
-                    if stats is None:
-                        continue                                  # stopped / disk floor
-                    for k, v in stats.items():
+                    for k, v in future.result().items():
                         totals[k] = totals.get(k, 0) + v
-                    if stats["new"] or stats["missing"]:
-                        logger.info(f"skills.sh {repo}: {stats['new']} new, {stats['known']} known, "
-                                    f"{stats['missing']} not found in the repository")
                 except Exception as e:
-                    totals["repos_failed"] += 1
-                    logger.warning(f"skills.sh {repo}: {e}")
+                    logger.warning(f"skills.sh {futures[future]}: {e}")
                 if done % 200 == 0:
-                    logger.info(f"skills.sh sweep progress: {done}/{len(catalogue)} repositories, {totals}")
+                    logger.info(f"skills.sh sweep progress: {done}/{len(catalogue)} owners, {totals}")
         logger.info(f"skills.sh sweep finished: {totals}")
         return totals
 
-    def _guarded(self, db, repo, skills, should_stop):
+    def process_owner(self, db, owner: str, sitemap: Dict[str, List[str]], should_stop) -> Dict[str, int]:
+        """List and fetch every repository of one owner; stamps the owner when nothing was cut short."""
+        totals = defaultdict(int)
         if should_stop() or not archive.disk_ok():
-            return None
-        return self.process_repo(db, repo, skills)
+            return totals
+        page_ok = True
+        try:
+            counts = self.parse_owner_page(self._page(owner), owner)
+        except requests.RequestException as e:
+            logger.warning(f"skills.sh {owner}: owner page not read: {e}")
+            counts, page_ok = {}, False
+        repos = {r.lower(): (r, skills) for r, skills in sitemap.items()}
+        for repo in counts:
+            repos.setdefault(repo.lower(), (repo, []))
+        by_lower = {r.lower(): n for r, n in counts.items()}
+        for key, (repo, known) in sorted(repos.items()):
+            if should_stop() or not archive.disk_ok():
+                return totals
+            totals["repos"] += 1
+            try:
+                skills = self.list_repo(db, repo, by_lower.get(key), known)
+                if not skills:
+                    continue
+                stats = self.process_repo(db, repo, skills)
+            except Exception as e:
+                totals["repos_failed"] += 1
+                logger.warning(f"skills.sh {repo}: {e}")
+                continue
+            for k, v in stats.items():
+                totals[k] += v
+            if stats["new"] or stats["missing"]:
+                logger.info(f"skills.sh {repo}: {stats['new']} new, {stats['known']} known, "
+                            f"{stats['missing']} not found in the repository")
+        if page_ok:
+            totals["owners_done"] = 1
+            db.source_state.update_one(
+                {"_id": f"skillssh-owner:{owner}"},
+                {"$set": {"platform": PLATFORM, "kind": "owner", "repos": len(repos),
+                          "listed": sum(n or 0 for n in counts.values()),
+                          "checked_at": datetime.utcnow().isoformat()}}, upsert=True)
+        return totals
