@@ -54,8 +54,11 @@ PAGE_INTERVAL = float(os.getenv("SKILLSSH_PAGE_INTERVAL", "0.5"))
 # attempt: leave it alone for this long before trying again.
 SLOW_REPO_RETRY_DAYS = int(os.getenv("SKILLSSH_SLOW_REPO_RETRY_DAYS", "7"))
 
+# A repository's skill list is read again after this long even if its count is the same.
+LISTING_MAX_AGE_DAYS = int(os.getenv("SKILLSSH_LISTING_MAX_AGE_DAYS", "7"))
 # GitHub account names have no dots; dotted sources are web sites, not repositories.
-_OWNER = re.compile(r"^[A-Za-z0-9_-]+$")
+_OWNER = re.compile(r"[A-Za-z0-9_-]+")
+_REPO = re.compile(r"[A-Za-z0-9_-]+/(?!\.{1,2}$)[A-Za-z0-9._-]+")
 _LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 _NAME = re.compile(r"^name:\s*(.+?)\s*$", re.M)
 _DESC = re.compile(r"^description:\s*(.+?)\s*$", re.M)
@@ -128,7 +131,9 @@ class SkillsShCollector:
             resp.raise_for_status()
             for loc in _LOC.findall(resp.text):
                 parts = [unquote(p) for p in html.unescape(loc).split("skills.sh/", 1)[-1].strip("/").split("/")]
-                if len(parts) > 3 or not all(parts) or not _OWNER.match(parts[0]):
+                if len(parts) > 3 or not all(parts) or not _OWNER.fullmatch(parts[0]):
+                    continue
+                if len(parts) > 1 and not _REPO.fullmatch(f"{parts[0]}/{parts[1]}"):
                     continue
                 repos = owners.setdefault(parts[0].lower(), (parts[0], {}))[1]
                 if len(parts) > 1:
@@ -155,9 +160,14 @@ class SkillsShCollector:
         """{"owner/repo": number of skills} from an owner page."""
         out = {}
         for m in re.finditer(rf'href="/({re.escape(owner)}/[^"/?#]+)"(.*?)</a>', page, re.S | re.I):
-            text = re.sub(r"<[^>]+>", "", m.group(2))
-            n = re.search(r"([\d,]+)\s*skills?\b", text)
-            out[unquote(html.unescape(m.group(1)))] = int(n.group(1).replace(",", "")) if n else None
+            repo = unquote(html.unescape(m.group(1)))
+            if not _REPO.fullmatch(repo):
+                continue
+            # The count opens the paragraph under the heading; the heading is the
+            # repository's own name and may itself look like a count ("5skills").
+            p = re.search(r"<p\b[^>]*>(.*?)</p>", m.group(2), re.S)
+            n = re.match(r"\s*([\d,]+)\s*skills?\b", re.sub(r"<[^>]+>", "", p.group(1))) if p else None
+            out[repo] = int(n.group(1).replace(",", "")) if n else None
         return out
 
     @staticmethod
@@ -169,12 +179,17 @@ class SkillsShCollector:
     def list_repo(self, db, repo: str, count: Optional[int], known: List[str]) -> List[str]:
         """Every skill the site lists for the repository.
 
-        The page is read again only when the count on the owner page changed. A page
-        that cannot be read leaves what the sitemaps and earlier sweeps know.
+        The page is read again when the count on the owner page changed, when the last
+        read did not yield that many, and after LISTING_MAX_AGE_DAYS (one skill swapped
+        for another leaves the count as it was). A page that cannot be read leaves what
+        the sitemaps and earlier sweeps know.
         """
-        state = db.source_state.find_one({"_id": f"skillssh:{repo}"}, {"listed": 1, "listed_count": 1}) or {}
+        state = db.source_state.find_one({"_id": f"skillssh:{repo}"},
+                                         {"listed": 1, "listed_count": 1, "listed_at": 1}) or {}
         listed = state.get("listed") or []
-        if count is None or state.get("listed_count") != count:
+        oldest = (datetime.utcnow() - timedelta(days=LISTING_MAX_AGE_DAYS)).isoformat()
+        if (count is None or state.get("listed_count") != count or len(listed) != count
+                or (state.get("listed_at") or "") < oldest):
             try:
                 page = self.parse_repo_page(self._page(repo), repo)
             except requests.RequestException as e:
@@ -184,7 +199,8 @@ class SkillsShCollector:
                     listed = page
                     db.source_state.update_one(
                         {"_id": f"skillssh:{repo}"},
-                        {"$set": {"platform": PLATFORM, "listed": page, "listed_count": count}}, upsert=True)
+                        {"$set": {"platform": PLATFORM, "listed": page, "listed_count": count,
+                                  "listed_at": datetime.utcnow().isoformat()}}, upsert=True)
         return sorted(set(listed) | set(known))
 
     # ─────────────────── one repository ───────────────────
@@ -208,7 +224,7 @@ class SkillsShCollector:
         now = datetime.utcnow().isoformat()
         if resp.status_code == 304:
             resp.close()
-            db.source_state.update_one({"_id": state_id}, {"$set": {"checked_at": now}})
+            db.source_state.update_one({"_id": state_id}, {"$set": {"checked_at": now, "error": None}})
             stats["unchanged_repo"] = 1
             stats["known"] = len(skills)
             return stats

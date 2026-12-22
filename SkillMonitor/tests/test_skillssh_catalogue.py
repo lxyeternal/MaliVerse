@@ -67,11 +67,11 @@ class CatalogueTest(unittest.TestCase):
         return self.c.process_owner(self.db, "acme", sitemap, stop)
 
     def test_every_repository_and_skill_is_taken(self):
-        self.pages = {"acme": owner_page("acme", {"one": 1200, "two": 1}),
+        self.pages = {"acme": owner_page("acme", {"one": 2, "two": 1}),
                       "acme/one": repo_page("acme/one", ["a", "b"]), "acme/two": repo_page("acme/two", ["c"])}
         totals = self.run_owner({"acme/one": ["a", "gone-from-page"]})
         self.assertEqual(self.fetched, [("acme/one", ["a", "b", "gone-from-page"]), ("acme/two", ["c"])])
-        self.assertEqual(self.db.source_state.docs["skillssh:acme/one"]["listed_count"], 1200)
+        self.assertEqual(self.db.source_state.docs["skillssh:acme/one"]["listed_count"], 2)
         self.assertEqual((totals["repos"], totals["owners_done"]), (2, 1))
 
     def test_repository_page_is_read_again_only_when_the_count_changes(self):
@@ -82,6 +82,34 @@ class CatalogueTest(unittest.TestCase):
         self.pages = {"acme": owner_page("acme", {"one": 2}), "acme/one": repo_page("acme/one", ["a", "b"])}
         self.run_owner({})
         self.assertEqual(self.fetched[-1], ("acme/one", ["a", "b"]))
+
+    def test_same_count_is_read_again_after_a_week_or_when_the_page_was_short(self):
+        self.pages = {"acme": owner_page("acme", {"one": 1}), "acme/one": repo_page("acme/one", ["a"])}
+        self.run_owner({})
+        self.db.source_state.docs["skillssh:acme/one"]["listed_at"] = (
+            datetime.utcnow() - timedelta(days=8)).isoformat()
+        self.pages["acme/one"] = repo_page("acme/one", ["swapped"])
+        self.run_owner({})
+        self.assertEqual(self.fetched[-1], ("acme/one", ["swapped"]))
+        self.pages["acme"] = owner_page("acme", {"one": 3})
+        self.run_owner({})
+        self.run_owner({})
+        self.assertEqual(self.read.count("acme/one"), 4)
+
+    def test_count_comes_from_the_paragraph_and_bad_names_are_dropped(self):
+        page = owner_page("acme", {"5skills": 1200, "..": 1, "%2e%2e": 1, "a%2Fb": 1})
+        self.assertEqual(self.c.parse_owner_page(page, "acme"), {"acme/5skills": 1200})
+
+    def test_unchanged_repository_clears_an_old_tarball_error(self):
+        class R:
+            status_code = 304
+            def close(self): pass
+        self.c.session.get = lambda *a, **k: R()
+        self.db.source_state.docs["skillssh:acme/big"] = {
+            "error": "tarball larger than 1 bytes", "etag": "x", "skills": ["a"],
+            "checked_at": (datetime.utcnow() - timedelta(days=8)).isoformat()}
+        self.real_process_repo(self.db, "acme/big", ["a"])
+        self.assertIsNone(self.db.source_state.docs["skillssh:acme/big"]["error"])
 
     def test_unreadable_owner_page_falls_back_to_the_sitemap_and_is_not_stamped(self):
         totals = self.run_owner({"acme/one": ["a"]})
