@@ -44,12 +44,12 @@ class RetentionTest(unittest.TestCase):
         subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd or self.origin,
                        check=True, capture_output=True)
 
-    def advise(self, state, eco, name, versions):
+    def advise(self, state, eco, name, versions, ranges=()):
         path = os.path.join(self.origin, "osv", state, eco, name.replace("/", "_"))
         os.makedirs(path)
         with open(os.path.join(path, "MAL-1.json"), "w") as f:
             json.dump({"affected": [{"package": {"ecosystem": "PyPI" if eco == "pypi" else eco, "name": name},
-                                     "versions": versions}]}, f)
+                                     "versions": versions, "ranges": list(ranges)}]}, f)
         self.git("add", "-A")
         self.git("commit", "-qm", name)
 
@@ -90,6 +90,13 @@ class RetentionTest(unittest.TestCase):
         path = self.package("plain")
         with patch.object(mod, "OSV_URL", os.path.join(self.tmp, "missing")), self.assertRaises(RuntimeError):
             mod.run_cleanup(dry_run=False)
+        self.assertTrue(os.path.exists(path))
+
+    def test_a_range_protects_versions_that_are_not_listed(self):
+        self.advise("malicious", "npm", "ranged", ["999.9.9"],
+                    [{"type": "SEMVER", "events": [{"introduced": "0"}]}])
+        path = self.package("ranged", "1.2.3")
+        mod.run_cleanup(dry_run=False)
         self.assertTrue(os.path.exists(path))
 
     def test_dry_run_removes_nothing(self):

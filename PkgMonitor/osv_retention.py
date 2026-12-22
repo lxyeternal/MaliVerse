@@ -14,8 +14,8 @@ advisories count as listed: keep more, never less.
 
 Only files are removed; detection records stay and get retention_state="removed".
 
-OSV version semantics: an advisory with concrete versions matches only those; one
-without versions (or with "*") matches every version of the package.
+OSV version semantics: an advisory with only concrete versions matches those; one with
+a version range, without versions or with "*" matches every version of the package.
 """
 
 import json
@@ -127,7 +127,10 @@ def build_osv_index(commit: str):
                 name = _norm_name(package.get("name"), manager)
                 if manager not in index or not name:
                     continue
-                versions = _versions_from_osv(affected.get("versions"))
+                # A version is affected when it is listed OR inside a range, and most ranges are
+                # "introduced: 0" (all versions). Any range keeps the whole package.
+                ranged = any(r.get("type") in ("SEMVER", "ECOSYSTEM") for r in affected.get("ranges") or [])
+                versions = {"*"} if ranged else _versions_from_osv(affected.get("versions"))
                 known = index[manager].setdefault(name, set())
                 index[manager][name] = {"*"} if "*" in known | versions else known | versions
         cat.stdin.close()

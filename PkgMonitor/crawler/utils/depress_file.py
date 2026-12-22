@@ -12,6 +12,8 @@ import os
 import tarfile
 import zipfile
 
+from loguru import logger
+
 
 def mkdir(new_filepath, pkgname) -> None:
     dirpath = os.path.join(new_filepath, pkgname)
@@ -19,11 +21,24 @@ def mkdir(new_filepath, pkgname) -> None:
         os.makedirs(dirpath)
 
 
+def _inside_only(member, path):
+    """Skip members that would be written, or link, outside the target directory.
+
+    The packages are hostile by assumption. Skipping (not raising) keeps the rest of
+    such a package extracted, so it is still scanned.
+    """
+    try:
+        return tarfile.data_filter(member, path)
+    except tarfile.FilterError as e:
+        logger.warning(f"Skipped unsafe archive member: {e}")
+        return None
+
+
 def untar_file(raw_filepath, new_filepath, pkgname, version):
     '''Extract tar.gz package'''
     output_path = os.path.join(new_filepath, pkgname, version)
     with tarfile.open(raw_filepath) as tf:
-        tf.extractall(output_path)
+        tf.extractall(output_path, filter=_inside_only)
     return output_path
 
 
