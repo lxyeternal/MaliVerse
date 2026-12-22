@@ -1,39 +1,40 @@
-"""OSV-referenced retention cleanup for downloaded PyPI/npm packages.
+"""Daily retention cleanup for downloaded PyPI/npm packages.
 
-Why this exists
----------------
-PkgMonitor downloads every new/updated package and runs detection. Our own tool
-(pyguard) decides malicious/benign, but it has false positives AND false
-negatives. OSV is a stronger reference, but OSV advisories LAG package
-publication by days — so cross-referencing OSV at download time is useless (OSV
-hasn't caught up yet).
+PkgMonitor keeps the archive of every package it scans; this job removes the ones
+that nothing calls malicious. Same rule as the manual Resources/osv-purge/run_purge.sh:
 
-Strategy (grace period + OSV backstop)
---------------------------------------
-1. At detection time we now KEEP every archive (see crawler/utils/cleanup.py —
-   detection only reclaims the re-extractable unzip tree). Nothing is deleted for
-   a grace window, giving OSV time to catch up.
-2. This job runs daily. For packages older than the grace window it decides:
-       keep  = (our pyguard verdict != benign)      # preserve the prior policy
-               OR (OSV lists this package as malicious)   # recover our misses
-       remove = pyguard==benign AND not in OSV, older than grace
-   Only files are ever removed; detection DB records are never touched
-   (a `retention_state` field is stamped for audit).
+    remove = older than grace_days
+             AND guarddog judged it benign
+             AND pyguard did not judge it malicious
+             AND the LATEST OSV data does not list it
 
-OSV version semantics (per spec)
---------------------------------
-OSV entries may or may not pin a version. If OSV gives a concrete version we keep
-only matching versions; if OSV marks all versions (`*` / empty / missing) a bare
-name match is enough to keep every version we have.
+OSV means github.com/ossf/malicious-packages, fetched at the start of every run and
+compared with the branch head on GitHub. If that fails, nothing is deleted. Withdrawn
+advisories count as listed: keep more, never less.
+
+Only files are removed; detection records stay and get retention_state="removed".
+
+OSV version semantics: an advisory with concrete versions matches only those; one
+without versions (or with "*") matches every version of the package.
 """
 
+import json
 import os
 import re
 import shutil
+import subprocess
+from collections import Counter
 from datetime import datetime, timedelta
 
 from pymongo import MongoClient
 from loguru import logger
+
+OSV_URL = os.getenv("OSV_REPO_URL", "https://github.com/ossf/malicious-packages.git")
+OSV_DIR = os.getenv("OSV_REPO_DIR", "/app/pkgmonitor/packages/.osv-malicious-packages")
+OSV_REF = "refs/remotes/origin/main"
+# Only records this recent are read (index package_manager + detection_time): earlier
+# runs dealt with older ones, and reading all 2.7M records takes hours on a busy disk.
+LOOKBACK_DAYS = 30
 
 # Version tokens that mean "all versions affected" → name-only match is enough.
 _ALL_VERSIONS = {"*", "", ">=0", ">= 0", "all", "any"}
@@ -78,34 +79,62 @@ def _versions_from_osv(v) -> set:
     return out
 
 
-def build_osv_index(db):
-    """Build {manager: {norm_name: set(versions) | {'*'}}} from OSV analysis docs."""
+def _git(*args, timeout=1800) -> str:
+    done = subprocess.run(["git", "-C", OSV_DIR, *args], capture_output=True, text=True, timeout=timeout)
+    if done.returncode:
+        raise RuntimeError(f"git {args[0]} failed: {done.stderr.strip()[-300:]}")
+    return done.stdout
+
+
+def fetch_latest_osv() -> str:
+    """Fetch the newest OSV commit and return it. Raises unless it is GitHub's branch head."""
+    if not os.path.isdir(os.path.join(OSV_DIR, ".git")):
+        os.makedirs(OSV_DIR, exist_ok=True)
+        _git("init", "-q")
+    for attempt in range(3):                      # the branch can move between the two calls
+        _git("fetch", "-q", "--depth", "1", OSV_URL, f"+refs/heads/main:{OSV_REF}")
+        commit = _git("rev-parse", OSV_REF).strip()
+        if _git("ls-remote", OSV_URL, "refs/heads/main", timeout=120).split()[:1] == [commit]:
+            return commit
+    raise RuntimeError("fetched OSV commit is not the head of main on GitHub")
+
+
+def build_osv_index(commit: str):
+    """{manager: {norm_name: set(versions) | {'*'}}} from the advisories at an OSV commit.
+
+    Read from git's object store: checking out ~240k small files takes hours on a busy disk.
+    """
+    roots = [f"osv/{state}/{eco}" for state in ("malicious", "withdrawn") for eco in ("npm", "pypi")]
+    blobs = []
+    for line in _git("ls-tree", "-r", commit, "--", *roots).splitlines():
+        meta, path = line.split("\t", 1)
+        if path.endswith(".json"):
+            blobs.append(meta.split()[2])
     index = {"pypi": {}, "npm": {}}
-    cur = db.intelliradar_analysis.find(
-        {"source": "osv", "step": "verify"},
-        {"result.Package Name": 1, "result.Package Manager": 1,
-         "result.Package Version": 1, "_id": 0},
-    )
-    n = 0
-    for d in cur:
-        r = d.get("result") or {}
-        pm = (r.get("Package Manager") or "").lower()
-        if pm not in index:
-            continue
-        name = _norm_name(r.get("Package Name"), pm)
-        if not name:
-            continue
-        vers = _versions_from_osv(r.get("Package Version"))
-        slot = index[pm].setdefault(name, set())
-        if "*" in slot:
-            pass  # already all-versions; nothing tightens it
-        elif "*" in vers:
-            index[pm][name] = {"*"}
-        else:
-            slot |= vers
-        n += 1
-    logger.info(f"[osv-retention] OSV index: {len(index['pypi'])} pypi + "
-                f"{len(index['npm'])} npm names ({n} advisories)")
+    with subprocess.Popen(["git", "-C", OSV_DIR, "cat-file", "--batch"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as cat:
+        for sha in blobs:
+            cat.stdin.write(sha.encode() + b"\n")
+            cat.stdin.flush()
+            header = cat.stdout.readline().split()
+            if len(header) != 3:
+                raise RuntimeError(f"cannot read OSV object {sha}: {header}")
+            body = cat.stdout.read(int(header[2]))
+            cat.stdout.read(1)                    # trailing newline
+            for affected in json.loads(body).get("affected") or []:
+                package = affected.get("package") or {}
+                manager = (package.get("ecosystem") or "").lower()
+                name = _norm_name(package.get("name"), manager)
+                if manager not in index or not name:
+                    continue
+                versions = _versions_from_osv(affected.get("versions"))
+                known = index[manager].setdefault(name, set())
+                index[manager][name] = {"*"} if "*" in known | versions else known | versions
+        cat.stdin.close()
+    if not index["npm"] or not index["pypi"]:
+        raise RuntimeError(f"no npm or PyPI advisories in OSV commit {commit}")
+    logger.info(f"[osv-retention] OSV {commit[:12]}: {len(index['pypi'])} pypi + {len(index['npm'])} npm names "
+                f"({len(blobs)} advisories)")
     return index
 
 
@@ -165,110 +194,76 @@ def _remove_archive(local_path: str) -> bool:
     return True
 
 
-def run_cleanup(grace_days: int = 10, dry_run: bool = True, keep_only_malicious: bool = True):
-    """Apply the grace + OSV retention policy once.
-
-    Args:
-        grace_days: only packages older than this (by created_at) are considered.
-        dry_run: when True, log what would happen but delete nothing.
-        keep_only_malicious: keep only archives pyguard flagged malicious (or OSV lists);
-            False restores the legacy "keep anything not explicitly benign" rule.
-
-    Returns a stats dict.
-    """
+def run_cleanup(grace_days: int = 2, dry_run: bool = True):
+    """Apply the retention rule (see the module docstring) once. Returns a stats dict."""
     client, db = _mongo()
     try:
-        index = build_osv_index(db)
-        cutoff = (datetime.utcnow() - timedelta(days=grace_days)).isoformat()
-        logger.info(f"[osv-retention] grace={grace_days}d cutoff(created_at)<{cutoff} "
-                    f"dry_run={dry_run} keep_only_malicious={keep_only_malicious}")
-
-        q = {
+        index = build_osv_index(fetch_latest_osv())
+        now = datetime.utcnow()
+        cutoff = (now - timedelta(days=grace_days)).isoformat()
+        logger.info(f"[osv-retention] grace={grace_days}d cutoff(created_at)<{cutoff} dry_run={dry_run}")
+        query = {
+            "package_manager": {"$in": ["pypi", "npm"]},
+            "detection_time": {"$gte": (now - timedelta(days=LOOKBACK_DAYS)).isoformat()},
             "created_at": {"$lt": cutoff},
             "local_path": {"$exists": True, "$nin": ["", None]},
-            "package_manager": {"$in": ["pypi", "npm"]},
+            "retention_state": {"$ne": "removed"},
+            "detection_results.guarddog": 0,
         }
-        proj = {"package_name": 1, "version": 1, "package_manager": 1,
-                "local_path": 1, "detection_results.pyguard": 1}
+        fields = {"package_name": 1, "version": 1, "package_manager": 1,
+                  "local_path": 1, "unzip_path": 1, "detection_results.pyguard": 1}
+        # Loaded first: a server-side cursor expires during long deletes.
+        records = list(db.pyguard_threats.find(query, fields).hint(
+            [("package_manager", 1), ("detection_time", -1)]))
 
-        stats = {"scanned": 0, "kept_pyguard": 0, "kept_osv": 0,
-                 "removed": 0, "already_gone": 0}
-
-        for p in db.pyguard_threats.find(q, proj):
-            stats["scanned"] += 1
-            pm = (p.get("package_manager") or "").lower()
-            name = p.get("package_name") or ""
-            version = p.get("version") or ""
-            local_path = p.get("local_path") or ""
-            pyguard_flag = (p.get("detection_results") or {}).get("pyguard")
-
-            # Retention rule (2026-09-15): keep an archive ONLY when our own analyst flagged
-            # it malicious (pyguard flag 1) or OSV lists it. Benign (0), timeout (2), error (3)
-            # and records with no pyguard verdict at all are disposable — the package can be
-            # re-downloaded from the registry. The previous rule kept every non-benign AND
-            # every verdict-less record (~34k archives), which filled the disk.
-            # --legacy-keep / keep_only_malicious=False restores the old rule.
-            if keep_only_malicious:
-                keep_pyguard = pyguard_flag == 1
-            else:
-                keep_pyguard = pyguard_flag is None or pyguard_flag != 0
-            keep_osv = osv_matches(index, pm, name, version)
-
-            if keep_pyguard or keep_osv:
-                reason = "pyguard" if keep_pyguard else "osv"
-                if keep_pyguard:
-                    stats["kept_pyguard"] += 1
-                else:
-                    stats["kept_osv"] += 1
-                if not dry_run:
-                    db.pyguard_threats.update_one(
-                        {"_id": p["_id"]},
-                        {"$set": {"retention_state": "kept",
-                                  "retention_reason": reason,
-                                  "retention_checked_at": datetime.utcnow().isoformat()}},
-                    )
+        stats, removed = Counter(scanned=len(records)), []
+        for p in records:
+            package = (p["package_manager"], p.get("package_name") or "", p.get("version") or "")
+            if (p.get("detection_results") or {}).get("pyguard") == 1:
+                stats["kept_pyguard"] += 1
                 continue
-
-            # remove: benign by our tool AND not referenced by OSV, past grace
-            if not os.path.isdir(os.path.dirname(local_path)):
+            if osv_matches(index, *package):
+                stats["kept_osv"] += 1
+                continue
+            archive, unzip = p["local_path"], p.get("unzip_path") or ""
+            has_archive, has_unzip = os.path.isdir(os.path.dirname(archive)), bool(unzip) and os.path.isdir(unzip)
+            if not has_archive and not has_unzip:
                 stats["already_gone"] += 1
-                if not dry_run:
-                    db.pyguard_threats.update_one(
-                        {"_id": p["_id"]},
-                        {"$set": {"retention_state": "removed",
-                                  "retention_reason": "benign_no_osv",
-                                  "retention_checked_at": datetime.utcnow().isoformat()}},
-                    )
                 continue
-
             if dry_run:
-                stats["removed"] += 1
-                if stats["removed"] <= 10:
-                    logger.info(f"[osv-retention][DRY] would remove {pm} {name} {version}")
-            else:
-                if _remove_archive(local_path):
-                    stats["removed"] += 1
-                    db.pyguard_threats.update_one(
-                        {"_id": p["_id"]},
-                        {"$set": {"retention_state": "removed",
-                                  "retention_reason": "benign_no_osv",
-                                  "retention_checked_at": datetime.utcnow().isoformat()}},
-                    )
+                stats["would_remove"] += 1
+                continue
+            if has_unzip:
+                shutil.rmtree(unzip, ignore_errors=True)
+            if has_archive and not _remove_archive(archive):
+                stats["failed"] += 1
+                continue
+            stats["removed"] += 1
+            removed.append(package)
+            db.pyguard_threats.update_one({"_id": p["_id"]}, {"$set": {
+                "retention_state": "removed", "retention_reason": "guarddog_benign_no_osv",
+                "retention_checked_at": datetime.utcnow().isoformat()}})
 
-        logger.info(f"[osv-retention] done: {stats}")
-        return stats
+        # OSV may have listed something while files were being deleted: say so.
+        if removed:
+            try:
+                index = build_osv_index(fetch_latest_osv())
+                late = [f"{m}:{n}@{v}" for m, n, v in removed if osv_matches(index, m, n, v)]
+                stats["listed_after_removal"] = len(late)
+                if late:
+                    logger.warning(f"[osv-retention] listed by OSV only after removal: {late[:50]}")
+            except Exception as e:
+                logger.warning(f"[osv-retention] re-check against OSV failed: {e}")
+        logger.info(f"[osv-retention] done: {dict(stats)}")
+        return dict(stats)
     finally:
         client.close()
 
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser(description="OSV-referenced retention cleanup")
-    ap.add_argument("--grace-days", type=int, default=10)
+    ap = argparse.ArgumentParser(description="Retention cleanup against the latest OSV")
+    ap.add_argument("--grace-days", type=int, default=2)
     ap.add_argument("--apply", action="store_true", help="actually delete (default is dry-run)")
-    ap.add_argument("--legacy-keep", action="store_true",
-                    help="keep every non-benign/verdict-less archive (pre-2026-09-15 rule)")
     args = ap.parse_args()
-    result = run_cleanup(grace_days=args.grace_days, dry_run=not args.apply,
-                         keep_only_malicious=not args.legacy_keep)
-    print(result)
+    print(run_cleanup(grace_days=args.grace_days, dry_run=not args.apply))

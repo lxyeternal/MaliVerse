@@ -23,8 +23,7 @@ def cleanup_package_files(detection_record, download_dir, unzip_dir, pkgname, ve
 
     Archives are NO LONGER deleted here. Every archive is retained for a grace
     window so OSV can catch up, then the daily osv_retention job decides whether
-    to keep it (our pyguard verdict != benign, OR OSV lists it as malicious) or
-    remove it. See PkgMonitor/osv_retention.py.
+    to keep or remove it. See PkgMonitor/osv_retention.py.
 
     At detection time we only remove the unzipped tree — it is large and always
     re-extractable from the retained archive.

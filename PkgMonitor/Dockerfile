@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y \
     gnupg \
     lsb-release \
     ca-certificates \
+    git \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

@@ -221,12 +221,12 @@ class MonitoringService:
         logger.info(f"[{name}] Monitor thread stopped")
 
     def _run_osv_cleanup_loop(self):
-        """Daily grace + OSV retention cleanup (see osv_retention.py).
+        """Daily retention cleanup against the latest OSV (see osv_retention.py).
 
         Config lives in settings.scheduler.pkgmonitor_osv_cleanup:
-          {enabled, interval_sec (default 86400=daily), grace_days (10), dry_run}
-        dry_run defaults True so the first activation only logs what it *would*
-        delete; flip it to false in /admin/config once the numbers look right.
+          {enabled, interval_sec (default 86400=daily), grace_days (2), dry_run}
+        dry_run defaults True: without a setting it only logs what it would delete.
+        A failed run (database or GitHub unreachable) is tried again after an hour.
         """
         from osv_retention import run_cleanup
         default_interval = 86400  # daily
@@ -235,19 +235,17 @@ class MonitoringService:
             enabled, interval = get_service_schedule(
                 "pkgmonitor_osv_cleanup", default_interval, default_enabled=True)
             cfg = (get_section("scheduler", {}) or {}).get("pkgmonitor_osv_cleanup", {}) or {}
-            grace_days = int(cfg.get("grace_days", 10))
+            grace_days = int(cfg.get("grace_days", 2))
             dry_run = bool(cfg.get("dry_run", True))
-            keep_only_malicious = bool(cfg.get("keep_only_malicious", True))
 
             if enabled:
                 try:
-                    logger.info(f"[osv-cleanup] running (grace={grace_days}d, dry_run={dry_run}, "
-                                f"keep_only_malicious={keep_only_malicious})")
-                    stats = run_cleanup(grace_days=grace_days, dry_run=dry_run,
-                                        keep_only_malicious=keep_only_malicious)
+                    logger.info(f"[osv-cleanup] running (grace={grace_days}d, dry_run={dry_run})")
+                    stats = run_cleanup(grace_days=grace_days, dry_run=dry_run)
                     logger.info(f"[osv-cleanup] cycle done: {stats}")
                 except Exception as e:
                     logger.error(f"[osv-cleanup] error: {e}")
+                    interval = min(interval, 3600)
                     import traceback
                     logger.error(traceback.format_exc())
             else:
