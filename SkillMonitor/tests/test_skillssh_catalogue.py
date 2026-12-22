@@ -100,6 +100,11 @@ class CatalogueTest(unittest.TestCase):
         page = owner_page("acme", {"5skills": 1200, "..": 1, "%2e%2e": 1, "a%2Fb": 1})
         self.assertEqual(self.c.parse_owner_page(page, "acme"), {"acme/5skills": 1200})
 
+    def test_owner_redirected_to_its_only_repository(self):
+        self.pages = {"acme": repo_page("acme/only", ["a", "b"]), "acme/only": repo_page("acme/only", ["a", "b"])}
+        self.run_owner({})
+        self.assertEqual(self.fetched, [("acme/only", ["a", "b"])])
+
     def test_unchanged_repository_clears_an_old_tarball_error(self):
         class R:
             status_code = 304

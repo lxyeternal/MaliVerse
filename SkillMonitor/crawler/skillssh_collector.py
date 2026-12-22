@@ -168,6 +168,12 @@ class SkillsShCollector:
             p = re.search(r"<p\b[^>]*>(.*?)</p>", m.group(2), re.S)
             n = re.match(r"\s*([\d,]+)\s*skills?\b", re.sub(r"<[^>]+>", "", p.group(1))) if p else None
             out[repo] = int(n.group(1).replace(",", "")) if n else None
+        if not out:
+            # An owner with a single repository is redirected to that repository's page.
+            for m in re.finditer(rf'href="/({re.escape(owner)}/[^"/?#]+)/[^"/?#]+"', page, re.I):
+                repo = unquote(html.unescape(m.group(1)))
+                if _REPO.fullmatch(repo):
+                    out[repo] = None
         return out
 
     @staticmethod
