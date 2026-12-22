@@ -32,7 +32,8 @@ class _TokenManager:
         """Switch to the next token. Returns the new token."""
         with self._lock:
             if len(self._tokens) <= 1:
-                return self.current
+                # not self.current: it takes the same non-reentrant lock
+                return self._tokens[0] if self._tokens else ""
             old_index = self._index
             self._index = (self._index + 1) % len(self._tokens)
             logger.info(f"Rotated GitHub token: #{old_index} -> #{self._index}")

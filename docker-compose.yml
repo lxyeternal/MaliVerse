@@ -295,6 +295,8 @@ services:
       - DOCKER_ENV=${DOCKER_ENV:-true}
       - SKILLGUARD_API_URL=http://skillguard:8004
       - SKILLGUARD_SCAN_INTERVAL=${SKILLGUARD_SCAN_INTERVAL:-7200}
+      # Comma-separated GitHub tokens for skill downloads (value lives in .env)
+      - GITHUB_TOKENS=${GITHUB_TOKENS:-}
       # FlareSolverr solves skillsmp.com's Cloudflare challenge for SkillsMP collection.
       - FLARESOLVERR_URL=${FLARESOLVERR_URL:-http://flaresolverr:8191/v1}
     depends_on:

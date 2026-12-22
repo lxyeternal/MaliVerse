@@ -73,13 +73,10 @@ class SkillMonitorConfig:
     CLAWHUB_PAGE_LIMIT = int(os.getenv("CLAWHUB_PAGE_LIMIT", "200"))
     CLAWHUB_REQUEST_TIMEOUT = int(os.getenv("CLAWHUB_REQUEST_TIMEOUT", "30"))
 
-    # GitHub download configuration (multiple tokens for auto-rotation)
-    GITHUB_TOKENS = [
-        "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",
-        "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",
-        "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",
-    ]
-    GITHUB_TOKEN = GITHUB_TOKENS[0]  # backward compatibility
+    # GitHub download configuration. Comma-separated tokens, rotated on rate limit.
+    # Set GITHUB_TOKENS in .env only: a token committed here is public and gets revoked.
+    # Empty = anonymous requests (60 per hour).
+    GITHUB_TOKENS = [t.strip() for t in os.getenv("GITHUB_TOKENS", "").split(",") if t.strip()]
     GITHUB_DOWNLOAD_TIMEOUT = int(os.getenv("GITHUB_DOWNLOAD_TIMEOUT", "30"))
 
     # Parallel download configuration
