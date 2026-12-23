@@ -79,6 +79,14 @@ class RetentionTest(unittest.TestCase):
         self.assertEqual(self.db.pyguard_threats.count_documents({}), 12)
         self.assertEqual(self.db.pyguard_threats.count_documents({"retention_state": "removed"}), 5)
 
+    def test_archives_neither_tool_could_scan_are_kept(self):
+        kept = [self.package(f"unscanned{g}{p}", guarddog=g, pyguard=p) for g in (2, 3) for p in (2, 3, None)]
+        gone = self.package("pyguardfailed", guarddog=0, pyguard=3)
+        stats = mod.run_cleanup(dry_run=False)
+        self.assertEqual([os.path.exists(p) for p in kept], [True] * 6)
+        self.assertFalse(os.path.exists(gone))
+        self.assertEqual((stats["kept_unscanned"], stats["removed"]), (6, 1))
+
     def test_an_advisory_published_since_the_last_run_counts(self):
         mod.run_cleanup(dry_run=False)
         path = self.package("newly-listed")

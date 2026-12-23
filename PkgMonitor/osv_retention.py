@@ -6,6 +6,7 @@ that nothing calls malicious. Same rule as the manual Resources/osv-purge/run_pu
     remove = older than grace_days
              AND guarddog did not judge it malicious (benign, timeout or error)
              AND pyguard did not judge it malicious
+             AND at least one of the two judged it benign (both failed = never scanned: kept)
              AND the LATEST OSV data does not list it
 
 OSV means github.com/ossf/malicious-packages, fetched at the start of every run and
@@ -225,8 +226,12 @@ def run_cleanup(grace_days: int = 2, dry_run: bool = True):
         stats, removed = Counter(scanned=len(records)), []
         for p in records:
             package = (p["package_manager"], p.get("package_name") or "", p.get("version") or "")
-            if (p.get("detection_results") or {}).get("pyguard") == 1:
+            verdicts = p["detection_results"]
+            if verdicts.get("pyguard") == 1:
                 stats["kept_pyguard"] += 1
+                continue
+            if verdicts["guarddog"] != 0 and verdicts.get("pyguard") != 0:
+                stats["kept_unscanned"] += 1
                 continue
             if osv_matches(index, *package):
                 stats["kept_osv"] += 1
@@ -246,7 +251,7 @@ def run_cleanup(grace_days: int = 2, dry_run: bool = True):
                 continue
             stats["removed"] += 1
             removed.append(package)
-            benign = p["detection_results"]["guarddog"] == 0
+            benign = verdicts["guarddog"] == 0
             db.pyguard_threats.update_one({"_id": p["_id"]}, {"$set": {
                 "retention_state": "removed",
                 "retention_reason": "guarddog_benign_no_osv" if benign else "guarddog_no_verdict_no_osv",
