@@ -4,7 +4,7 @@ PkgMonitor keeps the archive of every package it scans; this job removes the one
 that nothing calls malicious. Same rule as the manual Resources/osv-purge/run_purge.sh:
 
     remove = older than grace_days
-             AND guarddog judged it benign
+             AND guarddog did not judge it malicious (benign, timeout or error)
              AND pyguard did not judge it malicious
              AND the LATEST OSV data does not list it
 
@@ -35,6 +35,8 @@ OSV_REF = "refs/remotes/origin/main"
 # Only records this recent are read (index package_manager + detection_time): earlier
 # runs dealt with older ones, and reading all 2.7M records takes hours on a busy disk.
 LOOKBACK_DAYS = 30
+# guarddog results whose archives may go: benign, timeout, error. 1 (malicious) is kept.
+REMOVABLE_GUARDDOG = [0, 2, 3]
 
 # Version tokens that mean "all versions affected" → name-only match is enough.
 _ALL_VERSIONS = {"*", "", ">=0", ">= 0", "all", "any"}
@@ -211,10 +213,11 @@ def run_cleanup(grace_days: int = 2, dry_run: bool = True):
             "created_at": {"$lt": cutoff},
             "local_path": {"$exists": True, "$nin": ["", None]},
             "retention_state": {"$ne": "removed"},
-            "detection_results.guarddog": 0,
+            "detection_results.guarddog": {"$in": REMOVABLE_GUARDDOG},
         }
         fields = {"package_name": 1, "version": 1, "package_manager": 1,
-                  "local_path": 1, "unzip_path": 1, "detection_results.pyguard": 1}
+                  "local_path": 1, "unzip_path": 1, "detection_results.pyguard": 1,
+                  "detection_results.guarddog": 1}
         # Loaded first: a server-side cursor expires during long deletes.
         records = list(db.pyguard_threats.find(query, fields).hint(
             [("package_manager", 1), ("detection_time", -1)]))
@@ -243,8 +246,10 @@ def run_cleanup(grace_days: int = 2, dry_run: bool = True):
                 continue
             stats["removed"] += 1
             removed.append(package)
+            benign = p["detection_results"]["guarddog"] == 0
             db.pyguard_threats.update_one({"_id": p["_id"]}, {"$set": {
-                "retention_state": "removed", "retention_reason": "guarddog_benign_no_osv",
+                "retention_state": "removed",
+                "retention_reason": "guarddog_benign_no_osv" if benign else "guarddog_no_verdict_no_osv",
                 "retention_checked_at": datetime.utcnow().isoformat()}})
 
         # OSV may have listed something while files were being deleted: say so.

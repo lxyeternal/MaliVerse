@@ -65,18 +65,19 @@ class RetentionTest(unittest.TestCase):
             "detection_results": {"guarddog": guarddog, "pyguard": pyguard}})
         return path
 
-    def test_only_old_benign_unlisted_archives_are_removed(self):
-        gone = [self.package("plain"), self.package("@evil/listed", "9.9.9"), self.package("plain", "2.0", "pypi")]
-        kept = [self.package("fresh", days=1), self.package("dog", guarddog=1), self.package("dogtimeout", guarddog=2),
-                self.package("ours", pyguard=1), self.package("@evil/listed"), self.package("withdrawn", "7"),
-                self.package("bad-name", "2.0", "pypi")]
+    def test_only_old_unflagged_unlisted_archives_are_removed(self):
+        gone = [self.package("plain"), self.package("@evil/listed", "9.9.9"), self.package("plain", "2.0", "pypi"),
+                self.package("dogtimeout", guarddog=2), self.package("dogerror", guarddog=3)]
+        kept = [self.package("fresh", days=1), self.package("dog", guarddog=1), self.package("ours", pyguard=1),
+                self.package("oursdogerror", guarddog=3, pyguard=1), self.package("@evil/listed", guarddog=3),
+                self.package("withdrawn", "7"), self.package("bad-name", "2.0", "pypi")]
         stats = mod.run_cleanup(dry_run=False)
-        self.assertEqual([os.path.exists(p) for p in gone], [False] * 3)
+        self.assertEqual([os.path.exists(p) for p in gone], [False] * 5)
         self.assertEqual([os.path.exists(p) for p in kept], [True] * 7)
         self.assertEqual((stats["removed"], stats["kept_osv"], stats["kept_pyguard"], stats["listed_after_removal"]),
-                         (3, 3, 1, 0))
-        self.assertEqual(self.db.pyguard_threats.count_documents({}), 10)
-        self.assertEqual(self.db.pyguard_threats.count_documents({"retention_state": "removed"}), 3)
+                         (5, 3, 2, 0))
+        self.assertEqual(self.db.pyguard_threats.count_documents({}), 12)
+        self.assertEqual(self.db.pyguard_threats.count_documents({"retention_state": "removed"}), 5)
 
     def test_an_advisory_published_since_the_last_run_counts(self):
         mod.run_cleanup(dry_run=False)
