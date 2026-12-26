@@ -224,7 +224,7 @@ class MonitoringService:
         """Daily retention cleanup against the latest OSV (see osv_retention.py).
 
         Config lives in settings.scheduler.pkgmonitor_osv_cleanup:
-          {enabled, interval_sec (default 86400=daily), grace_days (2), dry_run}
+          {enabled, interval_sec (default 86400=daily), grace_days (3), dry_run}
         dry_run defaults True: without a setting it only logs what it would delete.
         A failed run (database or GitHub unreachable) is tried again after an hour.
         """
@@ -235,7 +235,7 @@ class MonitoringService:
             enabled, interval = get_service_schedule(
                 "pkgmonitor_osv_cleanup", default_interval, default_enabled=True)
             cfg = (get_section("scheduler", {}) or {}).get("pkgmonitor_osv_cleanup", {}) or {}
-            grace_days = int(cfg.get("grace_days", 2))
+            grace_days = int(cfg.get("grace_days", 3))
             dry_run = bool(cfg.get("dry_run", True))
 
             if enabled:

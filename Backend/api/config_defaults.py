@@ -34,7 +34,7 @@ DEFAULT_SETTINGS = {
         # by default so activation only logs what it would remove; flip to false
         # once verified. grace_days = keep everything this long before evaluating.
         "pkgmonitor_osv_cleanup": {
-            "enabled": True, "interval_sec": 86400, "grace_days": 2, "dry_run": True,
+            "enabled": True, "interval_sec": 86400, "grace_days": 3, "dry_run": True,
         },
         "skillmonitor_incremental": {"enabled": True, "interval_sec": 7200},
         "skillmonitor_fullscan": {"enabled": True, "interval_days": 7},

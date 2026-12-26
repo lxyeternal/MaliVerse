@@ -1,13 +1,9 @@
 """Daily retention cleanup for downloaded PyPI/npm packages.
 
 PkgMonitor keeps the archive of every package it scans; this job removes the ones
-that nothing calls malicious. Same rule as the manual Resources/osv-purge/run_purge.sh:
+OSV does not list, whatever guarddog and pyguard said:
 
-    remove = older than grace_days
-             AND guarddog did not judge it malicious (benign, timeout or error)
-             AND pyguard did not judge it malicious
-             AND at least one of the two judged it benign (both failed = never scanned: kept)
-             AND the LATEST OSV data does not list it
+    remove = older than grace_days AND the LATEST OSV data does not list it
 
 OSV means github.com/ossf/malicious-packages, fetched at the start of every run and
 compared with the branch head on GitHub. If that fails, nothing is deleted. Withdrawn
@@ -36,8 +32,6 @@ OSV_REF = "refs/remotes/origin/main"
 # Only records this recent are read (index package_manager + detection_time): earlier
 # runs dealt with older ones, and reading all 2.7M records takes hours on a busy disk.
 LOOKBACK_DAYS = 30
-# guarddog results whose archives may go: benign, timeout, error. 1 (malicious) is kept.
-REMOVABLE_GUARDDOG = [0, 2, 3]
 
 # Version tokens that mean "all versions affected" → name-only match is enough.
 _ALL_VERSIONS = {"*", "", ">=0", ">= 0", "all", "any"}
@@ -200,7 +194,7 @@ def _remove_archive(local_path: str) -> bool:
     return True
 
 
-def run_cleanup(grace_days: int = 2, dry_run: bool = True):
+def run_cleanup(grace_days: int = 3, dry_run: bool = True):
     """Apply the retention rule (see the module docstring) once. Returns a stats dict."""
     client, db = _mongo()
     try:
@@ -214,11 +208,9 @@ def run_cleanup(grace_days: int = 2, dry_run: bool = True):
             "created_at": {"$lt": cutoff},
             "local_path": {"$exists": True, "$nin": ["", None]},
             "retention_state": {"$ne": "removed"},
-            "detection_results.guarddog": {"$in": REMOVABLE_GUARDDOG},
         }
         fields = {"package_name": 1, "version": 1, "package_manager": 1,
-                  "local_path": 1, "unzip_path": 1, "detection_results.pyguard": 1,
-                  "detection_results.guarddog": 1}
+                  "local_path": 1, "unzip_path": 1}
         # Loaded first: a server-side cursor expires during long deletes.
         records = list(db.pyguard_threats.find(query, fields).hint(
             [("package_manager", 1), ("detection_time", -1)]))
@@ -226,13 +218,6 @@ def run_cleanup(grace_days: int = 2, dry_run: bool = True):
         stats, removed = Counter(scanned=len(records)), []
         for p in records:
             package = (p["package_manager"], p.get("package_name") or "", p.get("version") or "")
-            verdicts = p["detection_results"]
-            if verdicts.get("pyguard") == 1:
-                stats["kept_pyguard"] += 1
-                continue
-            if verdicts["guarddog"] != 0 and verdicts.get("pyguard") != 0:
-                stats["kept_unscanned"] += 1
-                continue
             if osv_matches(index, *package):
                 stats["kept_osv"] += 1
                 continue
@@ -251,10 +236,9 @@ def run_cleanup(grace_days: int = 2, dry_run: bool = True):
                 continue
             stats["removed"] += 1
             removed.append(package)
-            benign = verdicts["guarddog"] == 0
             db.pyguard_threats.update_one({"_id": p["_id"]}, {"$set": {
                 "retention_state": "removed",
-                "retention_reason": "guarddog_benign_no_osv" if benign else "guarddog_no_verdict_no_osv",
+                "retention_reason": "not_in_osv",
                 "retention_checked_at": datetime.utcnow().isoformat()}})
 
         # OSV may have listed something while files were being deleted: say so.
@@ -276,7 +260,7 @@ def run_cleanup(grace_days: int = 2, dry_run: bool = True):
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description="Retention cleanup against the latest OSV")
-    ap.add_argument("--grace-days", type=int, default=2)
+    ap.add_argument("--grace-days", type=int, default=3)
     ap.add_argument("--apply", action="store_true", help="actually delete (default is dry-run)")
     args = ap.parse_args()
     print(run_cleanup(grace_days=args.grace_days, dry_run=not args.apply))
